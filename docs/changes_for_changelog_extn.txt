@@ -1,0 +1,7 @@
+Input for the CHANGELOG from the extinction work, in the same spirit as
+changes_for_changelog.txt (to be curated into the real CHANGELOG at release
+time, after which this file is dropped).
+
+     * fixme: mention new PowderBragg constructors and infrastructure for
+       setting up input data for such processes.
+     * Fixme: update with everything about the new extinction features.

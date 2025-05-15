@@ -24,6 +24,7 @@
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
 #include "NCrystal/internal/utils/NCFastSearch.hh"
+#include "NCrystal/internal/utils/NCExtraTypes.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -36,7 +37,8 @@ namespace NCRYSTAL_NAMESPACE {
 
     const char * name() const noexcept override { return "PowderBragg"; }
 
-    //Constructor:
+    //Constructors (see NCPowderBraggUtils.hh for how to prepare MergedData):
+    PowderBragg( PowderBraggInput::MergedData&& );
     PowderBragg( const Info& );
 
     //Specialised constructors taking (dspacing,fsquared*multiplicity) pairs.

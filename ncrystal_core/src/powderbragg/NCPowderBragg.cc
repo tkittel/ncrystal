@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/powderbragg/NCPowderBragg.hh"
+#include "NCrystal/internal/powderbragg/NCPowderBraggUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
@@ -147,30 +148,19 @@ NC::PowderBragg::PowderBragg( double v0_times_natoms, VectDFM&&  data)
   init(v0_times_natoms,std::move(data));
 }
 
-NC::PowderBragg::PowderBragg(const Info&ci)
+NC::PowderBragg::PowderBragg( PowderBraggInput::MergedData&& input )
 {
-  if (!ci.hasHKLInfo())
-    NCRYSTAL_THROW(BadInput,"Passed Info object lacks HKL information.");
-  if (!ci.hasStructureInfo())
-    NCRYSTAL_THROW(BadInput,
-                   "Passed Info object lacks structure information.");
-  const auto& hklList = ci.hklList();
+  PowderBraggUtils::checkData(input);
   VectDFM data;
-  data.reserve(hklList.size());
+  data.reserve( input.planes.size() );
+  for ( const auto& p : input.planes )
+    data.emplace_back( p.dsp, p.fsqmult );
+  init( input.cell.volume * input.cell.n_atoms_average, std::move(data) );
+}
 
-  for ( const auto& hkl : hklList ) {
-    double f = hkl.fsquared * hkl.multiplicity;
-    if (f<0)
-      NCRYSTAL_THROW(CalcError,
-                     "Inconsistent data implies negative |F|^2*multiplicity.");
-    if (data.empty()||data.back().first!=hkl.dspacing) {
-      data.emplace_back(hkl.dspacing,f);
-    } else {
-      data.back().second += f;
-    }
-  }
-  //Per-atom normalisation, with the average number of atoms:
-  init(ci.getStructureInfo(),std::move(data));
+NC::PowderBragg::PowderBragg( const Info& info )
+  : PowderBragg( PowderBraggUtils::prepareMergedData( info ) )
+{
 }
 
 NC::EnergyDomain NC::PowderBragg::domain() const noexcept
