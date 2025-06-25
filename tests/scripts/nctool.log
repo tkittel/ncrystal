@@ -225,6 +225,7 @@ Advanced parameters related to scattering processes (single crystals):
   dir1
   dir2
   dirtol
+  extn
   lcaxis
   lcmode
   mos
@@ -504,6 +505,11 @@ Advanced parameters related to scattering processes (single crystals):
                  up a single crystal monochromator where one is only interested
                  in the primary direction. When dirtol is set, dir1 must also be
                  provided.
+
+  extn:
+    Type: extinction parameters
+    No default value.
+    Description: Extinction (fixme).
 
   lcaxis:
     Type: axis
