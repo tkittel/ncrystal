@@ -82,10 +82,22 @@ namespace NCRYSTAL_NAMESPACE {
     //cf. ParsedDblValue::origStrRep): the shorter of the two, preferring the
     //bare number in the base unit:
     ShortStrDbl valDblStrRep( double value, const ValDbl_ShortStrOrigRep& );
+    //Templated variant with options, see below the units_xxx structs:
+    using ShortStrDblWithUnit = ShortStr<ShortStrDbl::bufsize + 8>;
     static_assert( ValDbl_ShortStrOrigRep::bufsize <= ShortStrDbl::bufsize,
                    "" );
 
     void standardInputStrSanityCheck( const char * parname, StrView strrep );
+
+    namespace detail {
+      //Implementation of the valDblStrRep<TTag> template (see below), given the
+      //value in the unit to write:
+      ShortStrDblWithUnit valDblStrRepImpl( double value_in_unit,
+                                            const char * unit,
+                                            bool show_unit,
+                                            const char * base_unit,
+                                            const ValDbl_ShortStrOrigRep& );
+    }
 
     //Shared by built-in and factory cfg-variables (NullOpt on syntax errors):
     Optional<bool> parseBool( StrView );//"true", "1", "false" or "0"
@@ -1063,6 +1075,43 @@ namespace NCRYSTAL_NAMESPACE {
       static void listAvailableUnits(std::ostream&){}
       static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
     };
+
+    //Variant of valDblStrRep with options given by a tag struct, for values
+    //where the unit should always be visible (e.g. when several values are
+    //separated by '/') or where another unit than the base unit is more
+    //natural. The tag must provide:
+    //
+    //  using units = units_xxx;//one of the structs above
+    //  static constexpr const char * preferred_unit = nullptr;//or e.g. "mu"
+    //  static constexpr double preferred_unit_size = 1.0;//in the base unit
+    //  static constexpr bool always_show_unit = false;
+    //
+    //The number is written in the preferred unit (the base unit if nullptr),
+    //followed by the unit if a preferred unit is set or always_show_unit is
+    //true. The shorter of that and the input number in its own unit is
+    //returned, preferring the former. With a preferred unit or
+    //always_show_unit, the result always shows a unit.
+    template<class TTag>
+    inline ShortStrDblWithUnit valDblStrRep( double value,
+                                             const ValDbl_ShortStrOrigRep& origrep )
+    {
+      using TUnits = typename TTag::units;
+      static_assert( TUnits::actual_unit != nullptr, "" );
+      if ( !TTag::preferred_unit ) {
+        return detail::valDblStrRepImpl( value, TUnits::actual_unit,
+                                         TTag::always_show_unit,
+                                         TUnits::actual_unit, origrep );
+      }
+      //FIXME: Consider constexpr unit tables in the units_xxx structs, so the
+      //preferred unit size could be derived (and checked) at compile time.
+      nc_assert( [](){
+        auto p = TUnits::parse( std::string("1") + TTag::preferred_unit );
+        return p.has_value() && p.value().first == TTag::preferred_unit_size;
+      }() );
+      return detail::valDblStrRepImpl( value / TTag::preferred_unit_size,
+                                       TTag::preferred_unit, true,
+                                       TUnits::actual_unit, origrep );
+    }
 
     template <class Derived>
     class ValRot : public ValBase<Derived,std::pair<LabAxis,double>> {

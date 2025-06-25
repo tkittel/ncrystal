@@ -162,6 +162,38 @@ NC::ShortStrDbl NC::Cfg::valDblStrRep( double value,
   return ShortStrDbl( unitrep.to_view() );
 }
 
+NC::Cfg::ShortStrDblWithUnit
+NC::Cfg::detail::valDblStrRepImpl( double value_in_unit,
+                                   const char * unit,
+                                   bool show_unit,
+                                   const char * base_unit,
+                                   const ValDbl_ShortStrOrigRep& origrep )
+{
+  auto append = []( StrView num, StrView u )
+  {
+    char buf[ShortStrDblWithUnit::max_strlen];
+    nc_assert_always( num.size() + u.size() <= ShortStrDblWithUnit::max_strlen );
+    std::memcpy( &buf[0], num.data_begin(), num.size() );
+    if ( u.size() )
+      std::memcpy( &buf[num.size()], u.data_begin(), u.size() );
+    return ShortStrDblWithUnit( &buf[0], num.size() + u.size() );
+  };
+  const auto numstr = dbl2shortstr( value_in_unit );
+  const auto res = append( numstr.to_view(),
+                           show_unit ? StrView(unit) : StrView::make("") );
+  if ( origrep.empty() )
+    return res;
+  //The input number in its own unit. Without a unit, it is in the base unit,
+  //which must then be shown when show_unit is set:
+  auto orig = origrep.to_view();
+  const char last = orig[orig.size()-1];
+  const bool orig_has_unit = !( ( last >= '0' && last <= '9' ) || last == '.' );
+  const auto origres = ( show_unit && !orig_has_unit
+                         ? append( orig, StrView(base_unit) )
+                         : append( orig, StrView::make("") ) );
+  return origres.size() < res.size() ? origres : res;
+}
+
 NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
 NC::Cfg::units_temperature::parse(StrView sv)
 {
