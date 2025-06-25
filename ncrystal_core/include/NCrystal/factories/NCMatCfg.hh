@@ -211,6 +211,7 @@ namespace NCRYSTAL_NAMESPACE {
     void set_mos( MosaicityFWHM );
     void set_mosprec( double );
     void set_sccutoff( double );
+    void set_extn( const Cfg::ExtnCfg& );
     void set_dirtol( double );
     void set_strain( double );
     void set_coh_elas( bool );
@@ -264,6 +265,7 @@ namespace NCRYSTAL_NAMESPACE {
     MosaicityFWHM get_mos() const;
     double get_mosprec() const;
     double get_sccutoff() const;
+    Cfg::ExtnCfg get_extn() const;
     double get_dirtol() const;
     std::string get_infofactory() const;
     std::string get_scatfactory() const;

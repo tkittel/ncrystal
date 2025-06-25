@@ -178,6 +178,8 @@ namespace NCRYSTAL_NAMESPACE {
 
 double NCF::ScatterRequest::get_mosprec() const { return CfgManip::get_mosprec(rawCfgData()); }
 double NCF::ScatterRequest::get_sccutoff() const { return CfgManip::get_sccutoff(rawCfgData()); }
+bool NCF::ScatterRequest::has_extn() const { return CfgManip::get_extn(rawCfgData()).enabled(); }
+NC::Cfg::ExtnCfg NCF::ScatterRequest::get_extn() const { return CfgManip::get_extn(rawCfgData()); }
 std::int_least32_t NCF::ScatterRequest::get_lcmode() const { return CfgManip::get_lcmode(rawCfgData()); }
 
 bool NCF::ScatterRequest::isSingleCrystal() const

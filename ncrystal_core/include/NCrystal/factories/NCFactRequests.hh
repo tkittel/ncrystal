@@ -97,6 +97,8 @@ namespace NCRYSTAL_NAMESPACE {
       std::string get_scatfactory() const;
 
       //Parameters (advanced: single crystal, ucn, ...):
+      bool has_extn() const;
+      Cfg::ExtnCfg get_extn() const;
       MosaicityFWHM get_mos() const;
       double get_mosprec() const;
       double get_sccutoff() const;
