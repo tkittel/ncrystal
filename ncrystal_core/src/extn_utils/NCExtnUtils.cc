@@ -22,7 +22,7 @@
 #include "NCrystal/internal/utils/NCFMA.hh"
 
 namespace NC = NCrystal;
-namespace NCE = NCrystal::Extinction;
+namespace NCE = NCrystal::Extn;
 
 double NCE::calcSabineA( double y )
 {
