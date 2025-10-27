@@ -51,6 +51,7 @@ int main(int argc, char** argv)
       testcfg(argv[i]);
     return 0;
   }
+  testcfg("stdlib::Be_sg194.ncmat;extn=0mu/mdl:bc/rec:std");
   testcfg("stdlib::Al_sg225.ncmat");
   testcfg("stdlib::Al_sg225.ncmat;dcutoff=0.6;vdoslux=2");
   testcfg("stdlib::Ni_sg225.ncmat");
