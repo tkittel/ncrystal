@@ -1,7 +1,7 @@
-MatCfg("Al_sg225.ncmat;extn=10e-6m")
+MatCfg("Al_sg225.ncmat;extn=1e-5m")
 
 TESTING "extn=10e-6m"
-  Normalised: "10e-6m"
+  Normalised: "1e-5m"
   Base: "ExtnCfg_Base(1e-05m/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
@@ -11,34 +11,34 @@ TESTING "extn=1e-5m"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=1"
-  Normalised: "1"
+  Normalised: "1Aa"
   Base: "ExtnCfg_Base(1e-10m/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=0.01mm/1mm/2deg"
-  Normalised: "0.01mm/1mm/2deg"
+  Normalised: "10mu/1mm/2deg"
   Base: "ExtnCfg_Base(1e-05m/0.001m/0.0349066/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=   0.01   mm  /   1  mm   / 2.0   deg  "
-  Normalised: "0.01mm/1mm/2.0deg"
+  Normalised: "10mu/1mm/2deg"
   Base: "ExtnCfg_Base(1e-05m/0.001m/0.0349066/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=   0.01   mm  /   1  mm   / .123456789123456789123456789   deg  "
-  Normalised: "0.01mm/1mm/0.002154727454144645"
+  Normalised: "10mu/1mm/0.002154727454144645rad"
   Base: "ExtnCfg_Base(1e-05m/0.001m/0.00215473/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=   0.01   mm  /   1  mm   / .123456789123456789123456789   rad  "
-  Normalised: "0.01mm/1mm/0.12345678912345678"
+  Normalised: "10mu/1mm/0.12345678912345678rad"
   Base: "ExtnCfg_Base(1e-05m/0.001m/0.123457/mdl:sabine)"
   Sabine: "ExtnCfg_Sabine(tilt:rec/corr:1)"
 
 TESTING "extn=10mu/mdl:bc"
   Normalised: "10mu/mdl:bc"
   Base: "ExtnCfg_Base(1e-05m/mdl:bc)"
-  BC: "ExtnCfg_BC(rec:lux)"
+  BC: "ExtnCfg_BC(rec:std)"
 
 TESTING "extn=10mu/mdl:bc/rec:cls"
   Normalised: "10mu/mdl:bc/rec:cls"
@@ -46,11 +46,11 @@ TESTING "extn=10mu/mdl:bc/rec:cls"
   BC: "ExtnCfg_BC(rec:cls)"
 
 TESTING "extn=10mu/mdl:bc/rec:std"
-  Normalised: "10mu/mdl:bc/rec:std"
+  Normalised: "10mu/mdl:bc"
   Base: "ExtnCfg_Base(1e-05m/mdl:bc)"
   BC: "ExtnCfg_BC(rec:std)"
 
 TESTING "extn=10mu/mdl:bc/rec:lux"
-  Normalised: "10mu/mdl:bc"
+  Normalised: "10mu/mdl:bc/rec:lux"
   Base: "ExtnCfg_Base(1e-05m/mdl:bc)"
   BC: "ExtnCfg_BC(rec:lux)"
