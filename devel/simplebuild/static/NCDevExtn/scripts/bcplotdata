@@ -4,7 +4,7 @@
 ##                                                                            ##
 ##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
 ##                                                                            ##
-##  Copyright 2015-2025 NCrystal developers                                   ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
 ##                                                                            ##
 ##  Licensed under the Apache License, Version 2.0 (the "License");           ##
 ##  you may not use this file except in compliance with the License.          ##
@@ -20,14 +20,16 @@
 ##                                                                            ##
 ################################################################################
 
-import numpy as np
-import json
-import pathlib
 import gzip
+import json
+import math
+import pathlib
+
 import matplotlib
 import matplotlib.pyplot as plt
+import numpy as np
 import scipy.optimize
-import math
+
 kDeg2Rad = math.pi/180
 
 def load_data( datafile ):
@@ -195,7 +197,7 @@ def yp_curve1( x, *params, safe = True ):
 def fit_curve( xvals, ypvals ):
     res = scipy.optimize.curve_fit(np.vectorize(yp_curve1),
                                    xvals, ypvals, p0 = [0.5, 0.2] )
-    params = list(float(v) for v in res[0])
+    params = [float(v) for v in res[0]]
     #print(params)
     #print('A=%g, B=%g'%tuple(params))
     return params
@@ -228,14 +230,14 @@ def plot_newfcts( data ):
             A = 0.20 + 0.45*cos2th
             B = 0.22 - 0.12*(0.5-cos2th)**2
             plt.plot( xvals,
-                      np.vectorize(lambda x : yp_curve1(x,A,B,safe=False))(xvals) + offset,
+                      np.vectorize(lambda x, A=A, B=B : yp_curve1(x,A,B,safe=False))(xvals) + offset,
                       label = lbl+' (BCs original recipe)',
                       color = color, ls = '--' )
 
         if show_bestAB_at_each_point:
             A, B = fit_curve(xvals,ypvals)
             plt.plot( xvals,
-                      np.vectorize(lambda x : yp_curve1(x,A,B,safe=False))(xvals) + offset,
+                      np.vectorize(lambda x, A=A, B=B : yp_curve1(x,A,B,safe=False))(xvals) + offset,
                       label = lbl+' (best A+B at each $\\theta$)',
                       color = color, ls = '-.' )
 
@@ -243,7 +245,7 @@ def plot_newfcts( data ):
             A = 0.524255 + 0.505151 *cos2th
             B = 0.568505 - 0.206324*(0.5-cos2th)**2
             plt.plot( xvals,
-                      np.vectorize(lambda x : yp_curve1(x,A,B,safe=False))(xvals) + offset,
+                      np.vectorize(lambda x, A=A, B=B : yp_curve1(x,A,B,safe=False))(xvals) + offset,
                       label = lbl+' (our updated recipe)',
                       color = color, ls = '--' )
         if show_proposed_luxrecipe:
@@ -251,7 +253,7 @@ def plot_newfcts( data ):
             B = proposed_B_of_theta( theta_degree )
             C = proposed_C_of_theta( theta_degree )
             plt.plot( xvals,
-                      np.vectorize(lambda x : yp_proposed_curve(x,A,B,C))(xvals) + offset,
+                      np.vectorize(lambda x, A=A, B=B, C=C : yp_proposed_curve(x,A,B,C))(xvals) + offset,
                       label = lbl+' (our new lux recipe)',
                       color = color, ls = ':', lw=3 )
         offset += 0.2
@@ -380,9 +382,9 @@ def try_various_fits( data ):
         plt.plot( thvals, parvals, label=par_name)
         res = scipy.optimize.curve_fit( np.vectorize(generic_paramfit),
                                         thvals, parvals, p0 = [0.5,0.5,0.5,0.5] )
-        parvals_fit = np.vectorize(lambda th : generic_paramfit(th,*res[0]))(thvals)
+        parvals_fit = np.vectorize(lambda th, res=res : generic_paramfit(th,*res[0]))(thvals)
         trunc_res = [ truncfloat(e,4) for e in res[0] ]
-        parvals_fit_trunc = np.vectorize(lambda th : generic_paramfit(th,*trunc_res))(thvals)
+        parvals_fit_trunc = np.vectorize(lambda th, trunc_res=trunc_res : generic_paramfit(th,*trunc_res))(thvals)
         plt.plot( thvals, parvals_fit, ls=':', label='FIT')
         plt.plot( thvals,parvals_fit_trunc,ls='-.', label='FIT (3 digits)')
         #print( res[0] )
@@ -405,11 +407,11 @@ def try_various_fits( data ):
         ax.plot( xvals, ypvals + offset,
                   label = lbl, color = color, alpha=0.5 )
 
-        all_curves = list(n for n in newcurves)
+        all_curves = list(newcurves)
         focus_paramvals = []
         for p in focus_paramfit_pars:
             focus_paramvals.append( generic_paramfit( theta_degree, *p ) )
-        def focus_curve_from_fit( x ):
+        def focus_curve_from_fit( x, focus_paramvals = focus_paramvals ):
             if x is None:
                 name, _ = focus_curve(None)
                 return name+'-FITTED', []
@@ -424,14 +426,14 @@ def try_various_fits( data ):
                 print(res[0])
             else:
                 res = [[]]
-            yvals = np.vectorize(lambda x : curvefct(x,*res[0]))(xvals)
+            yvals = np.vectorize(lambda x, curvefct=curvefct, res=res : curvefct(x,*res[0]))(xvals)
             yvals_diff = yvals - ref_yvals
             ilbl = lbl+f' ({curvename} best fit)'
-            curve_args = dict( label = ilbl,
-                               color = color,
-                               ls = ls,
-                               alpha = 0.5,
-                               lw = 4 )
+            curve_args = { 'label' : ilbl,
+                           'color' : color,
+                           'ls' : ls,
+                           'alpha' : 0.5,
+                           'lw' : 4 }
             ax.plot( xvals, yvals + offset, **curve_args)
             axdiff.plot(xvals,yvals_diff,**curve_args)
 

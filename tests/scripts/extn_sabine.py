@@ -4,7 +4,7 @@
 ##                                                                            ##
 ##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
 ##                                                                            ##
-##  Copyright 2015-2025 NCrystal developers                                   ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
 ##                                                                            ##
 ##  Licensed under the Apache License, Version 2.0 (the "License");           ##
 ##  you may not use this file except in compliance with the License.          ##
@@ -23,9 +23,9 @@
 # NEEDS: mpmath
 
 from NCTestUtils.loadlib import Lib
-import mpmath
-mp = mpmath.mp
-mp.dps = 140
+from NCTestUtils.mpmathctx import get_mpmath_context
+
+mp = get_mpmath_context(140)
 mpf = mp.mpf
 import NCTestUtils.enable_fpe # noqa F401
 
@@ -121,12 +121,12 @@ def cmp( fct, reffct, x, fctname, x2 = None, rel_eps=1e-15, abs_eps=1e-99,
          fmtstr_res='%.13g' ):
     def fmt(v):
         return f'{float(v):.13g}'
-    argstr = fmt(x) if x2 is None else '%s, %s'%(fmt(x), fmt(x2))
+    argstr = fmt(x) if x2 is None else f'{fmt(x)}, {fmt(x2)}'
     args = (x,) if x2 is None else (x,x2)
     y = mpf(fct(*args))
     print(f"   {fctname}({argstr}) = {fmtstr_res}"%y)
     yr = mpf(reffct(*args))
-    if not mpmath.almosteq(y,yr, rel_eps=rel_eps, abs_eps=abs_eps):
+    if not mp.almosteq(y,yr, rel_eps=rel_eps, abs_eps=abs_eps):
         rd = y/yr - mpf(1)
         raise SystemExit(f'Function produced wrong output at argument ({argstr}).'
                          f' Got {fmt(y)} but expected {fmt(yr)} (reldiff: {float(rd):e})')

@@ -4,7 +4,7 @@
 ##                                                                            ##
 ##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
 ##                                                                            ##
-##  Copyright 2015-2025 NCrystal developers                                   ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
 ##                                                                            ##
 ##  Licensed under the Apache License, Version 2.0 (the "License");           ##
 ##  you may not use this file except in compliance with the License.          ##
@@ -21,8 +21,8 @@
 ################################################################################
 
 import matplotlib.pyplot as plt
-import numpy as np
 import NCrystalDev as NC
+import numpy as np
 
 try:
     import NCrystal as NCenv
@@ -64,8 +64,8 @@ def test( ncmatkey, *, dcutoff, extncfg ):
     mdl_name = p['decoded']['model']['name']
     if mdl_name=='bc':
         for m in ('cls','lux'):
-            extncfgs.append( p['encoded'].replace('/rec:%s'%p['decoded']['model']
-                                                  ['recipeVersion'],f'/rec:{m}') )
+            extncfgs.append( p['encoded'].replace('/rec:{}'.format(p['decoded']['model']
+                                                  ['recipeVersion']),f'/rec:{m}') )
     else:
         extncfgs.append( p['encoded'] )
 
@@ -107,7 +107,7 @@ def test( ncmatkey, *, dcutoff, extncfg ):
 
 
 
-    colors = list(e for e in plt.get_cmap('Set1').colors)
+    colors = list(plt.get_cmap('Set1').colors)
     linestyles = [ (1, 1),     # Short dash
                    (5, 2),     # Longer dash
                    (5, 1),     # Longer dash with shorter gap
@@ -116,11 +116,11 @@ def test( ncmatkey, *, dcutoff, extncfg ):
                    (3, 1, 1, 1), # Variably spaced dashes
                    ]
 
-    for extncfg in extncfgs:
+    for ecfg in extncfgs:
         mat_dev = load( NC,
                         create_data( ncmatkey ),
-                        f'{extra_cfg};extn={extncfg}' )
-        plt.plot(wls,mat_dev.xsect(wl=wls),label=f'NCrystal "{extncfg}" (devel)',
+                        f'{extra_cfg};extn={ecfg}' )
+        plt.plot(wls,mat_dev.xsect(wl=wls),label=f'NCrystal "{ecfg}" (devel)',
                  color = colors.pop(0))
 
 
@@ -129,7 +129,7 @@ def test( ncmatkey, *, dcutoff, extncfg ):
                         create_data( ncmatkey, plugin_lines = ll ),
                         extra_cfg )
         plt.plot(wls,mat_ref.xsect(wl=wls),
-                 label='CrysExtn plugin (%s)'%'\n'.join(ll),
+                 label='CrysExtn plugin ({})'.format('\n'.join(ll)),
                  dashes=linestyles.pop(0),
                  lw=4,#alpha=0.5,
                  color = colors.pop(0))#,color='red'
@@ -228,7 +228,7 @@ def extncfg_2_plugincfg( extncfg, *,
             return f'BC_pure  0.0  {par_g}  {par_L}  {scndtype}'
         return f'BC_mix  {par_l}  {par_g}  {par_L}  {scndtype}'
     else:
-        raise RuntimeError('Unkown model: %s'%mdl['name'])
+        raise RuntimeError('Unknown model: {}'.format(mdl['name']))
 
 def main():
     cfg = '10mu'
