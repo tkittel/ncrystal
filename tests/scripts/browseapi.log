@@ -86,12 +86,19 @@ Errors OK
 Lazy loading OK
   virtual::mem.lau: comments=None error=None
      sg=225 crystalsystem=cubic formula=Al npositions=4 braggthreshold=4.67605 vdos=False scatknl=False
+     load OK
   virtual::mem.laz: comments=None error=None
      sg=225 crystalsystem=cubic formula=Al npositions=4 braggthreshold=4.67605 vdos=False scatknl=False
+     load OK
   relpath::disk.lau: comments=None error=None
      sg=225 crystalsystem=cubic formula=Al npositions=4 braggthreshold=4.67605 vdos=False scatknl=False
+     load OK
   relpath::disk.laz: comments=None error=None
      sg=225 crystalsystem=cubic formula=Al npositions=4 braggthreshold=4.67605 vdos=False scatknl=False
+     load OK
+lazlau: leaving tmpdir
+lazlau: tmpdir cleaned up
+lazlau: relative paths disabled again
 LAZ/LAU data OK
   relpath files: ['mixed.Laz', 'upper.NCMAT']
 NCrystal: Normalising provided HKL list with 6 entries
