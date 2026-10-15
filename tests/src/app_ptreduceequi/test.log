@@ -45,5 +45,5 @@ repeated reduction ok
 large input ok
 randomised inputs ok
 known bug case (li_from_li2o_e0grid): robust algorithm much more stable ok
-  [real data] sum(maxdiff) old=54 robust=7
+  [real data] sum(maxdiff) old=45 robust=3
 real data across materials: no regression ok
