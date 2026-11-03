@@ -36,6 +36,9 @@ namespace NCRYSTAL_NAMESPACE {
   namespace detail {
     //fwd declare internal fct:
     std::vector<SymOp> rawSymOpsFromHallSymbol( StrView );
+    //Declared in the private header src/sgsym/NCSGExactOrbit.hh:
+    Optional<std::pair<std::int64_t,std::int64_t>>
+    rationalFromDouble( double x, std::int64_t maxDenominator );
   }
 }
 
@@ -798,6 +801,18 @@ namespace {
     return m;
   }
 
+  //Value as recovered by rationalFromDouble, e.g. "1/10" or "0":
+  std::string fracStr( double x )
+  {
+    const auto r = NC::detail::rationalFromDouble( x, 100 );
+    nc_assert_always( r.has_value() );
+    std::ostringstream ss;
+    ss << r.value().first;
+    if ( r.value().second != 1 )
+      ss << '/' << r.value().second;
+    return ss.str();
+  }
+
   bool inUnitCell( const NC::Vector& v )
   {
     return ( v.x() >= 0.0 && v.x() < 1.0 && v.y() >= 0.0 && v.y() < 1.0
@@ -872,11 +887,64 @@ void run()
     const auto orbit = expand( "194", s );
     REQUIRE( orbit.positions.size() == 2 );
     REQUIRE( orbit.siteSymmetryOrder == 12 );
-    REQUIRE( pdist( orbit.positions.front(),
-                    NC::Vector( 1.0/3, 2.0/3, 0.25 ) ) < 1e-14 );
+    REQUIRE( orbit.positions.front() == NC::Vector( 1.0/3, 2.0/3, 0.25 ) );
   }
   std::cout << "  194 site (0.3333, 0.6667, 0.25) etc.: symmetrised to"
             << " (1/3, 2/3, 1/4)" << std::endl;
+  //Also with more digits than the exact expansion handles (z off by 1e-10,
+  //within the tolerances), still giving exactly the doubles of 1/3, 2/3 and
+  //1/4 (as all coordinates fixed by the site symmetry):
+  for ( auto s : { NC::Vector( 0.333333333, 0.666666667, 0.2500000001 ),
+                   NC::Vector( 0.3333333333333, 0.6666666666667, 0.25 ) } ) {
+    const auto orbit = expand( "194", s );
+    REQUIRE( orbit.positions.size() == 2 );
+    REQUIRE( orbit.positions.front() == NC::Vector( 1.0/3, 2.0/3, 0.25 ) );
+    REQUIRE( orbit.positions.back() == NC::Vector( 2.0/3, 1.0/3, 0.75 ) );
+  }
+  std::cout << "  194 site (0.333333333, 0.666666667, 0.2500000001) etc.:"
+            << " symmetrised to (1/3, 2/3, 1/4)" << std::endl;
+  //In all settings, sites with coordinates k/24 (many of them special
+  //positions) and the same sites moved by about 1e-11 (expanded in doubles,
+  //not exactly) give the same values for all coordinates fixed by the site
+  //symmetry, while the others move by about 1e-11:
+  {
+    std::size_t nfixed = 0, nfree = 0;
+    std::uint64_t lcg = 1;
+    auto rnd24 = [&lcg]()
+    {
+      lcg = lcg * 6364136223846793005ULL + 1442695040888963407ULL;
+      return static_cast<double>( ( lcg >> 33 ) % 24 ) / 24.0;
+    };
+    for ( std::uint16_t hn = 1; hn <= 530; ++hn ) {
+      const auto& sym = NC::SGSymmetry::get(
+                                NC::SpaceGroup{ NC::SpaceGroupSettingIdx{ hn } } );
+      for ( int isite = 0; isite < 10; ++isite ) {
+        const NC::Vector s( rnd24(), rnd24(), rnd24() );
+        const NC::Vector s2( s.x() + 1.1e-11, s.y() + 3.7e-11,
+                             s.z() + 8.3e-11 );
+        const auto o1 = NC::expandSiteToOrbit( sym, s );
+        const auto o2 = NC::expandSiteToOrbit( sym, s2 );
+        REQUIRE( o1.positions.size() == o2.positions.size() );
+        for ( auto& p : o1.positions ) {
+          const NC::Vector* q = nullptr;
+          for ( auto& e : o2.positions )
+            if ( !q || pdist( p, e ) < pdist( p, *q ) )
+              q = &e;
+          const double a[3] = { p.x(), p.y(), p.z() };
+          const double b[3] = { q->x(), q->y(), q->z() };
+          for ( auto i : NC::ncrange( 3 ) ) {
+            const double d = NC::ncabs( b[i] - a[i]
+                                        - std::round( b[i] - a[i] ) );
+            REQUIRE( d == 0.0 || ( d > 1e-13 && d < 1e-9 ) );
+            ++( d == 0.0 ? nfixed : nfree );
+          }
+        }
+      }
+    }
+    REQUIRE( nfixed > 1000 && nfree > 10000 );
+    std::cout << "  sites k/24 in all settings: fixed coordinates identical"
+              << " when expanded in doubles" << std::endl;
+  }
   //3 digits are rejected:
   expectBad( "194", NC::Vector( 0.333, 0.667, 0.25 ) );
   expectBad( "227:2", NC::Vector( 0.125, 0.125, 0.12 ) );
@@ -911,6 +979,67 @@ void run()
   expectBad( "1", NC::Vector( std::numeric_limits<double>::quiet_NaN(),
                               0.0, 0.0 ) );
   expectBad( "1", NC::Vector( 0.0, NC::kInfinity, 0.0 ) );
+
+  //Rational coordinates are expanded exactly, so all positions are the
+  //correctly rounded values of their fractions (e.g. 1-1/10 gives exactly the
+  //double of 9/10, unlike 1.0-0.1 in double arithmetic):
+  std::cout << "Exact expansion of rational coordinates:" << std::endl;
+  {
+    //Images of (1/10,7/20,7/10) have denominators dividing lcm(20,24)=120:
+    std::size_t ncoords = 0;
+    for ( std::uint16_t hn = 1; hn <= 530; ++hn ) {
+      const NC::SpaceGroup sg{ NC::SpaceGroupSettingIdx{ hn } };
+      const auto orbit = NC::expandSiteToOrbit( NC::SGSymmetry::get( sg ),
+                                                NC::Vector( 0.1, 0.35, 0.7 ) );
+      for ( auto& p : orbit.positions ) {
+        for ( double c : { p.x(), p.y(), p.z() } ) {
+          const auto r = NC::detail::rationalFromDouble( c, 1000000 );
+          REQUIRE( r.has_value() && 120 % r.value().second == 0 );
+          ++ncoords;
+        }
+      }
+    }
+    std::cout << "  (0.1, 0.35, 0.7) in all 530 settings: all " << ncoords
+              << " coordinates exact" << std::endl;
+    //Printing the positions:
+    const auto o = expand( "62", NC::Vector( 0.1, 0.25, 0.2 ) );
+    std::cout << "  62 site (0.1, 0.25, 0.2):";
+    for ( auto& p : o.positions ) {
+      std::cout << " (" << fracStr( p.x() ) << ", " << fracStr( p.y() )
+                << ", " << fracStr( p.z() )
+                << ")";
+      REQUIRE( p.x() == 0.1 || p.x() == 0.4 || p.x() == 0.6 || p.x() == 0.9 );
+    }
+    std::cout << std::endl;
+    //Rounded special positions are symmetrised to exactly 1/3, 2/3:
+    const auto o2 = expand( "194", NC::Vector( 0.3333, 0.6667, 0.25 ) );
+    REQUIRE( o2.positions.size() == 2 );
+    REQUIRE( o2.positions.front().x() == 1.0 / 3.0 );
+    REQUIRE( o2.positions.front().y() == 2.0 / 3.0 );
+    REQUIRE( o2.positions.back().x() == 2.0 / 3.0 );
+    REQUIRE( o2.positions.back().y() == 1.0 / 3.0 );
+    std::cout << "  194 site (0.3333, 0.6667, 0.25): exactly (1/3, 2/3, 1/4)"
+              << " and (2/3, 1/3, 3/4)" << std::endl;
+    //Coordinates which are not simple rationals, or with a too large common
+    //denominator (here about 1e16), are expanded in double arithmetic
+    //instead:
+    const double s2 = std::sqrt( 2.0 ) - 1.0;
+    const auto o3 = expand( "62", NC::Vector( s2, 0.25, 0.2 ) );
+    REQUIRE( o3.positions.size() == 4 && o3.positions.front().x() == s2 );
+    const double big1 = 12345677.0 / 99999989.0;
+    const double big2 = 23456789.0 / 99999971.0;
+    const auto o4 = expand( "191", NC::Vector( big1, big2, 0.1 ) );
+    REQUIRE( o4.positions.size() == 24 );
+    REQUIRE( o4.positions.front().x() == big1 );
+    for ( auto& p : o4.positions ) {
+      bool found = false;
+      for ( auto& q : o4.positions )
+        if ( pdist( p, NC::Vector( q.y(), q.x(), 1.0 - q.z() ) ) < 1e-15 )
+          found = true;
+      REQUIRE( found );//(y,x,-z) is an operation of 191
+    }
+    std::cout << "  Fallback to double arithmetic: OK" << std::endl;
+  }
   std::cout << "All OK" << std::endl;
 }
 
