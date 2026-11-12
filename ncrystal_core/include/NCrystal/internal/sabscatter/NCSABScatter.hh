@@ -23,11 +23,9 @@
 
 #include "NCrystal/interfaces/NCProcImpl.hh"
 
-//fixme: rename NG<->Legacy? Or put all new stuff in new namespace?
-
 namespace NCRYSTAL_NAMESPACE {
 
-  namespace SABUtils {
+  namespace SAB {
     class SABExtended;
   }
 
@@ -45,7 +43,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     const char * name() const noexcept override { return "SABScatter"; }
 
-    using SABExtended = SABUtils::SABExtended;
+    using SABExtended = SAB::SABExtended;
 
     SABScatter( shared_obj<const SABExtended>, double scale );
 
