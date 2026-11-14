@@ -1,0 +1,165 @@
+Input for the CHANGELOG from the tk_aniso branch (anisotropic displacements),
+in the same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+### Anisotropic displacements
+
+     * NCMAT v8 @ATOMSITES lines can end with "uij" and six numbers, the
+       anisotropic displacement tensor of the site in the CIF convention
+       (U11,U22,U33,U12,U13,U23). The tensors only give the shapes: each is
+       scaled so its Ueq equals the msd from @DYNINFO (sites with different
+       msds need separate labels). Tensors must be given for all or none of
+       the sites of an element, must be positive definite, and are snapped to
+       the site symmetry (clear breaks are rejected).
+     * Bragg structure factors use anisotropic Debye-Waller factors, and the
+       incoherent elastic model the powder average over directions of the
+       projected msd. No change for materials without tensors.
+     * Kernels expanded from VDOS with tensors are powder averages: weighted
+       sums of the expansions of the spectra seen at a few orientations of
+       the momentum transfer. Only the directionally averaged spectrum is
+       known, so it is split among the principal axes of the tensors, with
+       softer axes holding more of the low-energy modes. From vdoslux 2 each
+       site is treated by itself (one expansion for an isotropic site, three
+       for a uniaxial one, and three at vdoslux 2, six at vdoslux 3-5 or 25
+       at vdoslux 6 for a triaxial one, where kernels of atoms with triaxial
+       sites use the expansions and grids of vdoslux 5). At vdoslux 0-1 all sites are treated together with at
+       most three expansions, which is less accurate for triaxial tensors
+       and for sites with different tensors. If a tensor is more anisotropic
+       than the spectrum allows at the temperature, the inelastic model is
+       less anisotropic, with a warning (at vdoslux 0-1, for atoms with a
+       triaxial site or several site shapes, adding that a higher vdoslux
+       might help). Tensors are not
+       supported with legacy vdoslux values.
+     * VDOSDebye entries with tensors follow one Debye spectrum per principal
+       axis (with the Debye temperature giving the msd of the axis), and take
+       part in the grouped treatment as one entry per axis: one-phonon cross
+       sections of the model (Debye-Waller factor averaged over directions by
+       a 3-point rule), and multi-phonon ones from direction averages of
+       isotropic models plus a fitted correction for light atoms (tuning
+       script devel/simplebuild/static/NCDev/scripts/fit_vdosdebye_aniso).
+       They agree with phonon expansions of the model within 0.3% for heavy
+       atoms and 0.4% for hydrogen up to msd ratios of 2 (at a ratio of 4:
+       hydrogen 2-4%, carbon 1.1%).
+       Such groups are sampled by parts: the one-phonon part of each axis
+       exactly (new VDOSDebyeSglPhSampler, without tables), the multi-phonon
+       parts of the directions with kernels of isotropic Debye models
+       without the one-phonon order. Mean energy transfers agree with the
+       kernels of the model within ~1% for eigenvalue ratios of 2 and ~4%
+       for ratios of 4 (it was up to 16%).
+     * ProcComposition evaluates its merged cross section table directly when
+       all components are in it.
+     * Python: DI_VDOSDebye.vdosData gives the averaged per-axis spectrum for
+       entries with tensors (on a grid four times finer than for isotropic
+       entries, also used for their kernels at vdoslux 6).
+     * Nearly isotropic displacement tensors are taken as isotropic in
+       inelastic scattering, when the estimated change of the inelastic cross
+       section is below a threshold per vdoslux (0.1 at vdoslux 0 down to
+       5e-5 at vdoslux 6). The effective temperature used to extend a kernel
+       beyond its range uses the same tensors as the kernel.
+     * AtomInfo::Site::uijEigenvalues (of the new type UijEigenvalues) holds
+       the eigenvalues of the Cartesian tensors, also available as
+       'uij_eigenvalues' in the "sites" JSON query and the Python
+       AtomInfo.sites. The new type UijShape holds such eigenvalues divided
+       by their mean (UijEigenvalues::toShape), and both have validate().
+     * NCrystal.vdos.extractKnl and DynamicInfo.extract_custom_knl: the
+       order_weight_fct parameter is replaced by order_weights, a list of
+       (low,high,weight) order ranges. extractKnl has new
+       displacement_shapes and debye_temperature (Debye model of VDOSDebye
+       entries) parameters. extract_custom_knl and ncmat2endf now give the
+       kernels used by the library, and extract_custom_knl has a new
+       target_emax parameter. The
+       C functions ncrystal_raw_vdos2kernel and ncrystal_raw_vdos2knl are
+       obsolete and give an error if called.
+     * Python: DynamicInfo.loadKernel, plot_knl and extract_custom_knl use by
+       default (vdoslux=None) the vdoslux of the new Info.cfgData (the cfg
+       variables an Info object keeps as defaults for Scatter and Absorption
+       objects created from it), instead of 3. The results of
+       extract_custom_knl and extractKnl include teff, the effective
+       temperature used with the kernel, which ncmat2endf now writes. The C
+       function ncrystal_dyninfo_extract_scatknl is obsolete and gives an
+       error if called.
+     * New C function ncrystal_jsonquery_inputarray for passing large arrays
+       of numbers to JSON queries (NCrystal.misc.evaluate_query does so for
+       numpy float64 arrays).
+     * Fix DynamicInfo::correspondingAtomInfo() pointing to a destroyed object
+       for materials with at most four elements (since 3.9.0).
+     * Incoherent elastic scattering uses one cross section table for all
+       elements, both for cross sections and sampling (much faster setup for
+       many elements or tensor sites). Sampled scattering angles of materials
+       with several elements change (same distribution).
+     * AtomInfo::Site::uij holds the tensors (mapped to the representative
+       position, symmetrised and scaled), also available in the "sites" JSON
+       query, the Python AtomInfo.sites, and the dumps.
+     * NCMATComposer always writes NCMAT v8 data (non-crystalline materials
+       therefore need set_state_of_matter, unless implied by the dynamics),
+       set_cellsg accepts space group settings like "227:2", and the new
+       set_atomsites takes one position per site, optionally with an
+       occupancy and/or a uij tensor. Site occupancies are written to
+       @ATOMOCCUPANCIES.
+     * NCMATComposer.refine_crystal_structure keeps sites with uij tensors
+       (transformed to the refined cell). Site tensors enter the symmetry
+       detection via their eigenvalues, and are dropped with a warning if
+       those of equivalent sites are not each other's symmetry images.
+     * NCMATComposer.refine_crystal_structure and .verify_crystal_structure
+       have new tolerance parameters tol, tol_symprec (and tol_uij for
+       refinement), limited to 5% (relative) and 0.5Aa. The symprec
+       parameter is an obsolete alias of tol_symprec, and all parameters
+       are now keyword-only.
+     * cif2ncmat and CIFLoader keep anisotropic displacements, also when
+       spglib refines the structure (e.g. from P1 or primitive cells), with
+       the tensors transformed accordingly. Sites given separately are only
+       considered equivalent if their compositions, occupancies, Uiso values
+       and tensor eigenvalues agree within tolerances (new CIFLoader
+       parameters tol, tol_symprec, tol_uij, tol_occu, and cif2ncmat options
+       --tol, --tol-symprec, --tol-uij, --tol-occu), and tensors are dropped
+       with a warning if those of equivalent sites are not each other's
+       symmetry images. CIFLoader.atoms no longer has an 'aniso' key, and the
+       new CIFLoader.sites gives one entry per site, with the tensor.
+     * CIF loading reworked: gemmi now only parses the CIF text, and the
+       symmetry handling (setting, site expansion, special positions, split
+       sites, uij site symmetry, cell constraints) is done by the NCrystal
+       library, with the same code as the NCMAT loader (lenient tolerances
+       based on the rounding of the printed values). The setting comes from
+       the listed symmetry operations (decimal translations like 0.5 are
+       accepted), cross-checked against the space group symbol, or else from
+       the symbol, with several candidate settings resolved by the cell
+       (otherwise an error asking for --spacegroup). Listed operations which
+       are not those of a tabulated setting (e.g. pymatgen primitive cells,
+       origin shifts) are rejected. Elements of sites without a usable
+       _atom_site_type_symbol come from their labels, checked against
+       _chemical_formula_sum (one warning per file). Split sites (copies of
+       an atom within 0.5 Aa) are rejected unless permissive. Site
+       multiplicities in the CIF data are no longer used.
+     * CIFLoader and cif2ncmat reject CIF data with inconsistent symmetry
+       information (listed symmetry operations not matching the space group
+       symbol or being incomplete or unparsable, anisotropic displacements of
+       equivalent sites
+       which are not each other's symmetry images). The new permissive mode
+       (CIFLoader permissive parameter, cif2ncmat --permissive) loads some of
+       these anyway with warnings, when the needed information can be
+       recovered. Cell parameters slightly off the declared symmetry are
+       accepted (with a warning) if refinement confirms the space group.
+     * CIFLoader and cif2ncmat reject sites whose Uiso differs from the Ueq
+       of their tensor by more than rounding of the printed values (Uiso,
+       tensor and cell) explains, plus tol_uij (with permissive mode, the Uiso
+       is used with a warning). The Ueq of tensors without Uiso is now correct
+       for non-orthogonal cells (it was the mean of the diagonal).
+     * CIF fixes: tritium ("T") sites are loaded as H3 instead of rejected;
+       override_spacegroup (cif2ncmat --spacegroup) now also applies to CIF
+       data listing symmetry operations, and accepts settings like "70:1";
+       charges like "O-2" in type symbols are understood; remapping an element
+       of a mixed site no longer duplicates the site; an unparsable
+       _atom_type_number_in_cell (e.g. "?") is ignored instead of crashing;
+       Biso values are also considered in the Uiso versus Ueq check; a
+       missing Materials Project API key gives the intended error message;
+       sites without coordinates ("?") are rejected with a clear error
+       (instead of a ValueError).
+     * cif2ncmat and CIFLoader.create_ncmat(_composer) now always use Uiso
+       (Biso) values in the CIF data. Their temperature is taken from the
+       uiso_temperature parameter (--uisotemp), or else from the
+       _diffrn_ambient_temperature or _cell_measurement_temperature CIF field,
+       or else assumed to be 293K (with a warning). Inconsistent (more than 5%
+       apart) or invalid (outside 0.1K-3000K) CIF fields are errors, unless in
+       permissive mode. The NCMAT header documents the temperature used and
+       its source. The fallback Debye temperature (--debyetemp) is only used
+       for atoms without Uiso values.
