@@ -303,18 +303,9 @@ class NCMATComposer:
         """The atompos parameter must be list of entries
         (label,x,y,z) or (label,x,y,z,site_occupancy).
 
-        If provided, the site_occupancy value (a number in (0,1] must be the
-        same for all identical labels.
-
-        The site_occupancy parameter is for now highly experimental and will
-        result in generated NCMAT files with fake sterile atoms inserted for
-        technical reasons (resulting in a higher density but hopefully correct
-        physics as long as the user does not subsequently try to override the
-        density directly via the cfg-string parameters). This is perfectly fine
-        for usage in a MC simulation context where NCrystal provides the entire
-        physics of the material (e.g. McStas), but in a context where a base
-        material must be created using the composition from NCrystal
-        (e.g. Geant4 or OpenMC), it most likely will result in an error.
+        If provided, the site_occupancy value (a number in (0,1]) must be the
+        same for all identical labels. Values below 1 are written to the
+        @ATOMOCCUPANCIES section of the generated NCMAT data.
         """
         return self.__impl.set_atompos( atompos = atompos )
 
@@ -443,20 +434,14 @@ class NCMATComposer:
         strictly of zeroes will be trimmed off (with the exception that the
         lower alpha-edge is almost left alone).
 
-        The effective_temperature parameter (kelvin), and the msd (mean-squared
-        displacement in Aa^2, with msd_at_temperature indicating the temperature
-        in kelvin at which the value applies, when not the kernel temperature)
-        or alternatively the debye_temp (kelvin) parameters needed for the
-        elastic physics of solid materials, emit the corresponding NCMAT v8
-        keywords - and their usage therefore results in NCMAT v8 output. When
-        they are absent, NCrystal will anyway attempt to estimate the values
-        directly from the kernel where needed (NCMAT v8+ only, in the case of
-        msd estimation).
+        The effective_temperature (kelvin) and the msd (mean-squared
+        displacement in Aa^2, with msd_at_temperature the temperature in kelvin
+        at which it applies, when not the kernel temperature) or debye_temp
+        (kelvin) parameters provide what solid materials need for their elastic
+        physics. When absent, NCrystal estimates them from the kernel where
+        needed.
 
         """
-
-        #FIXME: ^^^ The above is too convoluted. Perhaps we should simply always
-        #           emit NCMAT v8 with the NCMATComposer from now on.
 
         return self.__impl.set_dyninfo_scatknl( label = label,
                                                 alphagrid = alphagrid,
