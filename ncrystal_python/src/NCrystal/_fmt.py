@@ -47,6 +47,12 @@ def _strquery( query ):
     assert raw[0] == '"' and raw[-1] == '"' and '\\' not in raw
     return raw[1:-1]
 
+def _parse_text( t ):
+    if '/' in t:
+        p, q = t.split( '/' )
+        return float( p ) / float( q )
+    return float( t )
+
 def fmt_vector_rtol( values, rtol, *, is_grid = False,
                      strip_leading_zero = True, max_denominator = 0 ):
     #Texts for values, rounded to the significant digits for the relative

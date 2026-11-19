@@ -531,6 +531,15 @@ class NCMATComposer:
         """
         return self.__impl.set_state_of_matter( state_of_matter )
 
+    def set_number_format( self, *, scalar_rtol = None, vector_rtol = None ):
+        """Precision of numbers in the NCMAT data. Each number is rounded to the
+        significant digits for the given relative tolerance. The vector_rtol
+        applies to vectors with at least 20 values, and scalar_rtol applies to
+        all other values. Defaults are scalar_rol=1e-13 and vector_rtol=1e-6.
+        """
+        return self.__impl.set_number_format( scalar_rtol = scalar_rtol,
+                                              vector_rtol = vector_rtol )
+
 
     def add_secondary_phase(self, fraction, cfgstr, normalise = True ):
         """Add a secondary phase to the material, by specifying the phase volume
@@ -798,15 +807,21 @@ class NCMATComposer:
     def _get_impl_obj( self ):
         return self.__impl
 
-def formatVectorForNCMAT(name,values,indent='  '):
+def formatVectorForNCMAT( name, values, indent = '  ', *, scalar_rtol = None,
+                          vector_rtol = None, is_grid = False ):
     """Utility function for help in python scripts composing .ncmat files,
        transforming an array of of values into a properly formatted text string,
-       with word-wrapping, usage of <val>r<n> syntax, etc.
+       with word-wrapping, usage of <val>r<n> syntax, etc. Values are written
+       with the precision of NCMATComposer.set_number_format (by default that
+       of a new NCMATComposer), and is_grid should be set for grids (e.g.
+       vdos_egrid or alphagrid).
     """
+    from ._ncmatimpl import _default_number_format as d
     from ._ncmatimpl import formatVectorForNCMAT as _
-    return _( name = name,
-              values = values,
-              indent = indent )
+    return _( name, values, indent,
+              scalar_rtol = d[0] if scalar_rtol is None else scalar_rtol,
+              vector_rtol = d[1] if vector_rtol is None else vector_rtol,
+              is_grid = is_grid )
 
 def _rawParseNCMAT(text_data_name,*,asJSONStr=False):
     """Parses NCMAT content and returns as Python data structure (a dictionary). The
