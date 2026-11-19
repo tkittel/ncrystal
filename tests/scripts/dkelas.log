@@ -18,7 +18,6 @@
     dyninfo H: DI_ScatKnlDirect fraction=0.666667
     dyninfo O: DI_FreeGas fraction=0.333333
 ==> Process inspection of stdlib::LiquidWaterH2O_T293.6K.ncmat:
-NCrystal WARNING: Discarding 52 edges of provided kernel data due to missing S values.
     scatter comps: FreeGas+SABScatter
     comp=elas: null=True xs(3pts)=0 0 0
     comp=inelas: null=False xs(3pts)=81.33 35.92 15.62
@@ -27,8 +26,6 @@ NCrystal WARNING: Discarding 52 edges of provided kernel data due to missing S v
     dyninfo D: DI_ScatKnlDirect fraction=0.666667
     dyninfo O: DI_ScatKnlDirect fraction=0.333333
 ==> Process inspection of stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat:
-NCrystal WARNING: Discarding 204 edges of provided kernel data due to missing S values.
-NCrystal WARNING: Discarding 120 edges of provided kernel data due to missing S values.
     scatter comps: SABScatter+SABScatter
     comp=elas: null=True xs(3pts)=0 0 0
     comp=inelas: null=False xs(3pts)=6.064 4.689 3.54

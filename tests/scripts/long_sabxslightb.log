@@ -11,10 +11,7 @@
 =====> stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat;temp=293.15;vdoslux=3;knllux=0
 =====> stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat;temp=3000;vdoslux=5;knllux=2
 =====> stdlib::LiquidWaterH2O_T293.6K.ncmat;vdoslux=1;knllux=5
-NCrystal WARNING: Discarding 52 edges of provided kernel data due to missing S values.
 =====> stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat;vdoslux=3;knllux=1
-NCrystal WARNING: Discarding 204 edges of provided kernel data due to missing S values.
-NCrystal WARNING: Discarding 120 edges of provided kernel data due to missing S values.
 =====> stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat;vdoslux=5;knllux=3
 =====> solid::H2O/1gcm3;temp=293.15;vdoslux=1;knllux=0
 ALL OK
