@@ -26,6 +26,61 @@ def fmt( value ):
     s = repr( float( value ) or 0.0 )
     return s.removesuffix('.0')
 
+def _hexdoubles( values ):
+    #The values (flattened) as a text with 16 hex digits for each, the 8
+    #bytes of the IEEE 754 double in little-endian order, for passing many
+    #numbers to C++ queries exactly and much faster than as decimal texts:
+    if hasattr( values, 'ravel' ):
+        from ._numpy import _np
+        a = _np.ascontiguousarray( values, dtype = '<f8' )
+        return a.ravel().tobytes().hex()
+    import struct
+    v = _flat_values( values )
+    return struct.pack( f'<{len(v)}d', *v ).hex()
+
+def _strquery( query ):
+    #Query returning a JSON string without escapes, so no need for a JSON
+    #decoder (e.g. texts separated by spaces):
+    from ._miscimpl import evalquery
+    raw = evalquery( query, unpack = False, readonly = False,
+                     huge_arrays = False )
+    assert raw[0] == '"' and raw[-1] == '"' and '\\' not in raw
+    return raw[1:-1]
+
+def fmt_vector_rtol( values, rtol, *, is_grid = False,
+                     strip_leading_zero = True, max_denominator = 0 ):
+    #Texts for values, rounded to the significant digits for the relative
+    #tolerance rtol (the fewest n with 10^(1-n) <= rtol, or exact if more than
+    #15 would be needed), so they read back within rtol/2 of the values, and
+    #formatting the read back values gives the same texts. Zeros are written
+    #as "0". With max_denominator, values in (0,1) which are fractions p/q
+    #with q up to that within the precision are written as such (then within
+    #rtol). For a grid, more digits are used where needed so neighbouring
+    #values also keep their differences within rtol.
+    hx = _hexdoubles( values )
+    if not hx:
+        return []
+    return _strquery( [ 'util', 'numfmt', repr( float( rtol ) ),
+                        '1' if is_grid else '0',
+                        '1' if strip_leading_zero else '0',
+                        str( int( max_denominator ) ), hx ] ).split( ' ' )
+
+def _flat_values( values ):
+    out = []
+    for v in values:
+        if hasattr( v, '__len__' ) and not isinstance( v, str ):
+            out += _flat_values( v )
+        else:
+            out.append( v )
+    return out
+
+def fmt_value_rtol( x, rtol, *, strip_leading_zero = False,
+                    max_denominator = 0 ):
+    #Text for x as from fmt_vector_rtol.
+    return fmt_vector_rtol( [ x ], rtol,
+                            strip_leading_zero = strip_leading_zero,
+                            max_denominator = max_denominator )[0]
+
 def find_fraction( x, tol = 1e-15, max_denom = 1000000 ):
     import fractions
     f = fractions.Fraction.from_float( x )
