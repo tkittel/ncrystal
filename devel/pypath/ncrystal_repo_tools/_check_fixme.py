@@ -28,6 +28,7 @@ def main():
     whitelist = {
         'tests/scripts/vdos2ncmat.log' : 2,
         '.github/workflows/fix'+'me.yml' : 1,
+        'AGENTS.md' : 2,#lines describing the check
     }
     actually_ignored = []
     for f in all_files_iter():
