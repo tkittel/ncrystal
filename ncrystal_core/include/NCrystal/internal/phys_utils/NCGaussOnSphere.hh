@@ -48,9 +48,10 @@ namespace NCRYSTAL_NAMESPACE {
     //sphere, and to sample a point on a circle according to the density. The
     //circle integrals (the geometrical factor g of Eqs. 22-24 in the NCrystal
     //elastic paper, CPC 267 (2021) 108082) will be evaluated - where
-    //appropriate - via an approximation formula (Eqs. 35-36 there), which
-    //employs splined lookup tables to avoid expensive calls (exp+acos+sqrt+erf
-    //calls), and otherwise numerically with Gauss-Legendre quadrature or a
+    //appropriate - via a closed-form approximation (Eqs. 35-36 there, but with
+    //the exact density and a first order correction, cf. closedFormF), which
+    //employs a splined lookup table,
+    //and otherwise numerically with Gauss-Legendre quadrature or a
     //table of such results. Sampling points on circles is implemented
     //precisely as rejection sampling.
     //
@@ -99,11 +100,12 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Integrated density along a circle which is the result of intersecting the
     //sphere with a cone located an angle of gamma away from the Gaussian center
-    //and with an opening angle of alpha.
-    double circleIntegral( double cosgamma, double singamma, double cosalpha, double sinalpha ) const;
+    //and with an opening angle of alpha (sin(gamma) is calculated from
+    //cos(gamma)):
+    double circleIntegral( double cosgamma, double cosalpha, double sinalpha ) const;
 
     //Same for n circles in one go, which is faster than separate calls
-    //(same results). Here singamma is calculated as sqrt(1-cosgamma^2):
+    //(same results):
     void circleIntegrals( std::size_t n, const double* cosgamma,
                           const double* cosalpha, const double* sinalpha,
                           double* results ) const;
@@ -141,9 +143,16 @@ namespace NCRYSTAL_NAMESPACE {
 
   private:
     double circleIntegralSlow( double cacg, double sasg, double ca, double sa ) const;
+    double closedFormF( double cosdelta0 ) const;
     double m_cta = -1.0;
     double m_circleint_k1 = -1.0;
     double m_circleint_k2 = -1.0;
+    //Constants for estimating the error of the closed form:
+    double m_cf_s4 = -1.0;//0.75*sigma^4
+    double m_cf_lim = -1.0;//3*prec*sigma^2
+    //Parameters and spline table of the closed form (see NCGaussOnSphere_FMA.hh):
+    std::array<double,8> m_cf_pars;
+    VectD m_cf_tab;
     double m_norm = -1.0;
     double m_expfact = -1.0;
     double m_truncangle = -1.0;
@@ -169,7 +178,6 @@ namespace NCRYSTAL_NAMESPACE {
       double cosamin = 0.0;
     } m_table;
     void setupTable();
-    SplinedLookupTable m_lt_sofcosd;
     SplinedLookupTable m_lt_evalcosx;
     double m_prec = -1.0;//for reference
     double m_sta = -1.0;//for reference
@@ -226,27 +234,6 @@ inline double NCrystal::GaussOnSphere::evalCosXInRange(double cosx) const {
   nc_assert(cosx<=1.0000001);
   double res = ncmax(0.0,m_lt_evalcosx.eval(cosx));
   return res;
-}
-
-inline double NCrystal::GaussOnSphere::circleIntegral( double cg, double sg, double ca, double sa ) const
-{
-  nc_assert(isValid());
-  nc_assert(ncabs(cg*cg+sg*sg-1.0)<1e-6);
-  nc_assert(ncabs(ca*ca+sa*sa-1.0)<1e-6);
-  const double sasg = sa*sg; nc_assert(sasg>=0.0);
-  const double cacg = ca*cg;
-  const double cd = cacg+sasg;
-
-  if (cd>m_cta&&sasg>=1e-14&&m_circleint_k2 > m_circleint_k1*sasg+cacg) {
-    //closed-form approximation gives accurate result here:
-    return m_lt_sofcosd.eval(cd)*std::sqrt(sa/sg);
-  }
-
-  //special case, needs more careful treatment:
-  return circleIntegralSlow( cg,sg,ca,sa );
-  //NB: Passing in sasc and cacg to circleIntegralSlow seems like it might save
-  //a few multiplications, but it actually slows down in certain benchmarks
-  //(because it breaks tail calls or inlining somehow?).
 }
 
 #endif
