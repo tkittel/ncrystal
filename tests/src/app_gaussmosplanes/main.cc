@@ -262,8 +262,7 @@ namespace {
       gos.circleIntegrals( n, cosvals.data(), ca.data(), sa.data(), res.data() );
       for ( auto i : NC::ncrange(n) ) {
         const double cg = cosvals.at(i);
-        REQUIRE( res.at(i) == gos.circleIntegral( cg, std::sqrt(1.0-cg*cg),
-                                                  ca.at(i), sa.at(i) ) );
+        REQUIRE( res.at(i) == gos.circleIntegral( cg, ca.at(i), sa.at(i) ) );
       }
     }
   }
