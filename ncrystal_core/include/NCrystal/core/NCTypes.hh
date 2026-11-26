@@ -432,15 +432,6 @@ namespace NCRYSTAL_NAMESPACE {
     CrysDir crystal;
     LabAxis lab;
   };
-  inline bool operator==( const OrientDir::CrysDir& a,
-                          const OrientDir::CrysDir& b ) noexcept
-  {
-    return a.basis == b.basis && a.v == b.v;
-  }
-  inline bool operator==( const OrientDir& a, const OrientDir& b ) noexcept
-  {
-    return a.crystal == b.crystal && a.lab == b.lab;
-  }
   NCRYSTAL_API std::ostream& operator<<( std::ostream&, const OrientDir& );
 
   class NCRYSTAL_API LCAxis final : public StronglyTypedFixedVector<LCAxis,double,3> {
@@ -458,6 +449,18 @@ namespace NCRYSTAL_NAMESPACE {
     using StronglyTypedFixedVector::StronglyTypedFixedVector;
     void validate() const;//throws BadInput unless positive and ascending
   };
+
+  struct NCRYSTAL_API LCAxisState {
+    //Layered crystal axis: a direction in the crystal (as for OrientDir) or
+    //in the lab, or the crystal direction of the primary orientation
+    //direction. The vector v is null exactly when form is Primary, which
+    //validate() checks.
+    enum class Form { Cartesian, HKL, UVW, Lab, Primary };
+    Form form = Form::Primary;
+    ThreeVector v = { 0.0, 0.0, 0.0 };
+    void validate() const;//throws BadInput if invalid
+  };
+  NCRYSTAL_API std::ostream& operator<<( std::ostream&, const LCAxisState& );
 
   //Composite value types used in some interfaces:
   struct NCRYSTAL_API EnergyDomain {
@@ -1058,6 +1061,22 @@ namespace NCRYSTAL_NAMESPACE {
   {
     if ( !(value>0.0) || !( value <= 1.0e200) )
       NCRYSTAL_THROW2(BadInput,"Density value invalid or out of bounds: "<<*this);
+  }
+
+  inline bool operator==( const OrientDir::CrysDir& a,
+                          const OrientDir::CrysDir& b ) noexcept
+  {
+    return a.basis == b.basis && a.v == b.v;
+  }
+
+  inline bool operator==( const OrientDir& a, const OrientDir& b ) noexcept
+  {
+    return a.crystal == b.crystal && a.lab == b.lab;
+  }
+
+  inline bool operator==( const LCAxisState& a, const LCAxisState& b ) noexcept
+  {
+    return a.form == b.form && a.v == b.v;
   }
 
   inline bool ThreadCount::indicatesAutoDetect() const noexcept

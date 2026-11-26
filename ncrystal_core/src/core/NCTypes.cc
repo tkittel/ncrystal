@@ -80,6 +80,17 @@ std::ostream& NC::operator<<( std::ostream& os, const OrientDir& od )
   return os;
 }
 
+std::ostream& NC::operator<<( std::ostream& os, const LCAxisState& a )
+{
+  using Form = LCAxisState::Form;
+  if ( a.form == Form::Primary )
+    return os << "@dir1";
+  os << ( a.form == Form::Cartesian ? ""
+          : ( a.form == Form::HKL ? "@crys_hkl:"
+              : ( a.form == Form::UVW ? "@crys_uvw:" : "@lab:" ) ) );
+  return os << fmt(a.v[0]) << ',' << fmt(a.v[1]) << ',' << fmt(a.v[2]);
+}
+
 std::ostream& NC::operator<< (std::ostream& os, const DensityState& ds)
 {
   if ( ds.type == DensityState::Type::SCALEFACTOR ) {
@@ -93,3 +104,13 @@ std::ostream& NC::operator<< (std::ostream& os, const DensityState& ds)
   return os;
 }
 
+void NC::LCAxisState::validate() const
+{
+  const bool isnull = !( v[0] || v[1] || v[2] );
+  if ( isnull != ( form == Form::Primary ) )
+    NCRYSTAL_THROW(BadInput,"Invalid layered crystal axis: the vector must"
+                   " be null exactly when the form is Primary");
+  const double m2 = v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
+  if ( !std::isfinite( m2 ) )
+    NCRYSTAL_THROW2(BadInput,"Invalid layered crystal axis: "<<*this);
+}
