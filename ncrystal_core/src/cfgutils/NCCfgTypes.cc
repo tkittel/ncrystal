@@ -153,7 +153,7 @@ void NC::Cfg::units_length::listAvailableUnits(std::ostream& os )
 
 void NC::Cfg::units_angle::listAvailableUnits(std::ostream& os)
 {
-  os << "rad [default], deg, arcmin, arcsec";
+  os << units_descr;
 }
 
 NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
@@ -339,15 +339,20 @@ NC::Optional<std::array<double,3>> NC::Cfg::parseThreeDoubles( StrView sv )
   return res;
 }
 
+double NC::Cfg::checkFiniteDbl( double v, const char * parname )
+{
+  v = sanitiseDblValue( v, parname );
+  if ( !std::isfinite( v ) )
+    NCRYSTAL_THROW2(BadInput,"Infinite value provided for parameter \""
+                    <<parname<<"\"");
+  return v;
+}
+
 NC::Vector NC::Cfg::checkVector( const Vector& v, const char * parname )
 {
-  Vector res( no_init );
-  for ( auto i : ncrange(3) ) {
-    res[i] = sanitiseDblValue( v[i], parname );
-    if ( !std::isfinite( res[i] ) )
-      NCRYSTAL_THROW2(BadInput,"Infinite value provided for parameter \""
-                      <<parname<<"\"");
-  }
+  Vector res( checkFiniteDbl( v[0], parname ),
+              checkFiniteDbl( v[1], parname ),
+              checkFiniteDbl( v[2], parname ) );
   const double amax = ncmax( ncabs( res[0] ),
                              ncmax( ncabs( res[1] ), ncabs( res[2] ) ) );
   if ( !( amax > 0.0 ) )
