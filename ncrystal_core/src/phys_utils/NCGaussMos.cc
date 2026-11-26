@@ -242,6 +242,52 @@ void NC::GaussMos::calcCrossSections( const PlaneList& pl,
   //Cross sections are summed up separately in each family:
   double xscommul = xs_commul.empty() ? 0.0 : xs_commul.back();
   double xsoffset(0.0), xssum(0.0);
+  //Contributing (demi-)normals are evaluated in batches, which is faster (with
+  //the same results as calcRawCrossSectionValue):
+  constexpr unsigned ncand_max = 64;
+  double cand_cos[ncand_max], cand_ca[ncand_max], cand_sa[ncand_max];
+  double cand_Q[ncand_max], cand_sign[ncand_max], cand_g[ncand_max];
+  double cand_inv2dsp[ncand_max];
+  std::uint32_t cand_fam[ncand_max];
+  const Vector* cand_normal[ncand_max];
+  unsigned ncand = 0;
+  std::uint32_t flushfam = nofam;
+  auto flush = [&]()
+  {
+    if ( !ncand )
+      return;
+    m_gos.circleIntegrals( ncand, cand_cos, cand_ca, cand_sa, cand_g );
+    for ( auto j : ncrange( ncand ) ) {
+      if ( cand_fam[j] != flushfam ) {
+        //New family => new sum:
+        flushfam = cand_fam[j];
+        xsoffset = xscommul;
+        xssum = 0.0;
+      }
+      const double Q = cand_Q[j];
+      const double xs = ( Q == kInfinity ? kInfinity : Q * cand_g[j] );
+      if ( xs ) {
+        xs_commul.push_back( xscommul = xsoffset + ( xssum += xs ) );
+        cache.emplace_back( *cand_normal[j] * cand_sign[j], cand_inv2dsp[j] );
+      }
+    }
+    ncand = 0;
+  };
+  double famQ = 0.0;
+  auto add = [&]( double cosval, const Vector& normal, double sign )
+  {
+    nc_assert( ncabs(cosval) <= 1.0 + 1e-10 );
+    cand_cos[ncand] = ncclamp( cosval, -1.0, 1.0 );
+    cand_ca[ncand] = ip.m_sin_perfect_theta;
+    cand_sa[ncand] = ip.m_cos_perfect_theta;
+    cand_Q[ncand] = famQ;
+    cand_inv2dsp[ncand] = ip.m_inv2dsp;
+    cand_fam[ncand] = ifam;
+    cand_normal[ncand] = &normal;
+    cand_sign[ncand] = sign;
+    if ( ++ncand == ncand_max )
+      flush();
+  };
   //Planes are preselected in batches, since it is faster to not interleave
   //preselection and exact calculations too finely:
   constexpr unsigned nbatch = 4*gmpl_chunk;
@@ -265,16 +311,12 @@ void NC::GaussMos::calcCrossSections( const PlaneList& pl,
       if ( i >= nplanes )
         break;
       const auto& plane = vectAt( pl.m_planes, i );
-      const auto& fam = vectAt( fams, plane.ifam );
-      //New family => new sum (selecting via arrays to avoid branches which
-      //can not be predicted):
-      const std::size_t newfam = ( plane.ifam != ifam ? 1 : 0 );
-      ifam = plane.ifam;
-      const double xsoffset_select[2] = { xsoffset, xscommul };
-      const double xssum_select[2] = { xssum, 0.0 };
-      xsoffset = xsoffset_select[newfam];
-      xssum = xssum_select[newfam];
-      ip.setRoundedNoReuse( wl_rounded, fam.inv2dsp_rounded, fam.xsfact );
+      if ( plane.ifam != ifam ) {
+        ifam = plane.ifam;
+        const auto& fam = vectAt( fams, plane.ifam );
+        ip.setRoundedNoReuse( wl_rounded, fam.inv2dsp_rounded, fam.xsfact );
+        famQ = initQ( ip );
+      }
       const Vector& normal = plane.normal;
       const double dot = normal.dot(indir);
       const double sdotcptsq = (1.0 - dot * dot)*ip.m_cos_perfect_theta_sq;
@@ -292,24 +334,15 @@ void NC::GaussMos::calcCrossSections( const PlaneList& pl,
       const double A1 = cta + absds;
       if ( !( sdotcptsq > A1*A1 ) ) {
         //Usual case, just one of them contributes.
-        const double xs = calcRawCrossSectionValue( ip, ncabs(dot) );
-        if (xs) {
-          xs_commul.push_back( xscommul = xsoffset + (xssum += xs) );
-          cache.emplace_back( normal * ( ds > 0.0 ? -1.0 : 1.0 ),
-                              ip.m_inv2dsp );
-        }
+        add( ncabs(dot), normal, ( ds > 0.0 ? -1.0 : 1.0 ) );
       } else {
         //Both contribute, first the anti-normal, then the normal:
-        for ( double sign : { -1.0, 1.0 } ) {
-          const double xs = calcRawCrossSectionValue( ip, -sign*dot );
-          if (xs) {
-            xs_commul.push_back( xscommul = xsoffset + (xssum += xs) );
-            cache.emplace_back( normal * sign, ip.m_inv2dsp );
-          }
-        }
+        add( dot, normal, -1.0 );
+        add( -dot, normal, 1.0 );
       }
     }
   }
+  flush();
 }
 
 void NC::GaussMos::calcRawCrossSectionValues( InteractionPars& ip,
@@ -317,28 +350,22 @@ void NC::GaussMos::calcRawCrossSectionValues( InteractionPars& ip,
                                               const double* cosvals,
                                               double* results ) const
 {
-  if ( !n )
-    return;
-  //The first value separately, which also initialises ip.m_Q if needed:
-  results[0] = calcRawCrossSectionValue( ip, cosvals[0] );
+  const double Q = initQ( ip );
   if ( !( ip.m_Q > 0.0 ) ) {
-    //Special case (vanishing or infinite cross sections).
-    for ( std::size_t i = 1; i < n; ++i )
-      results[i] = calcRawCrossSectionValue( ip, cosvals[i] );
+    //Special case (vanishing or infinite cross sections):
+    for ( auto i : ncrange( n ) )
+      results[i] = Q;
     return;
   }
-  constexpr std::size_t nchunk = 32;
+  constexpr std::size_t nchunk = 64;
   double cg[nchunk], ca[nchunk], sa[nchunk];
-  for ( auto& e : ca )
-    e = ip.m_sin_perfect_theta;
-  for ( auto& e : sa )
-    e = ip.m_cos_perfect_theta;
-  const double Q = ip.m_Q;
-  for ( std::size_t i0 = 1; i0 < n; i0 += nchunk ) {
+  for ( std::size_t i0 = 0; i0 < n; i0 += nchunk ) {
     const std::size_t m = ncmin( n - i0, nchunk );
     for ( std::size_t i = 0; i < m; ++i ) {
       nc_assert(ncabs(cosvals[i0+i])<=1.+1e-10);
       cg[i] = ncclamp( cosvals[i0+i], -1.0, 1.0 );
+      ca[i] = ip.m_sin_perfect_theta;
+      sa[i] = ip.m_cos_perfect_theta;
     }
     m_gos.circleIntegrals( m, cg, ca, sa, results + i0 );
     for ( std::size_t i = 0; i < m; ++i )

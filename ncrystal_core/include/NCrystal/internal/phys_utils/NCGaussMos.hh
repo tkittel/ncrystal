@@ -157,6 +157,9 @@ namespace NCRYSTAL_NAMESPACE {
     float m_presel_eps = 0.0f;//tolerance of PlaneList preselection
     void updateDerivedValues();
     double calcRawCrossSectionValueInit( InteractionPars&, double ) const;
+    //Initialises ip.m_Q if possible and returns it (or kInfinity or 0, where
+    //cross sections are infinite or vanish, leaving ip.m_Q<=0):
+    double initQ( InteractionPars& ) const;
   };
 
   class GaussMos::PlaneList final : private MoveOnly {
@@ -281,15 +284,15 @@ namespace NCRYSTAL_NAMESPACE {
     nc_assert(ncabs(cos_angle_indir_normal)<=1.+1e-10);
     cos_angle_indir_normal = ncclamp(cos_angle_indir_normal,-1.0,1.0);
     if (ip.m_Q>0.) {
-      double sin_angle_indir_normal = std::sqrt(1.0-cos_angle_indir_normal*cos_angle_indir_normal);//>0 since angle is in 0..pi.
-      return ip.m_Q * m_gos.circleIntegral( cos_angle_indir_normal, sin_angle_indir_normal, ip.m_sin_perfect_theta, ip.m_cos_perfect_theta );
+      return ip.m_Q * m_gos.circleIntegral( cos_angle_indir_normal, ip.m_sin_perfect_theta, ip.m_cos_perfect_theta );
     }
     return calcRawCrossSectionValueInit(ip,cos_angle_indir_normal);
   }
 
-  inline double GaussMos::calcRawCrossSectionValueInit(InteractionPars& ip, double cos_angle_indir_normal ) const
+  inline double GaussMos::initQ( InteractionPars& ip ) const
   {
-    nc_assert(ip.m_Q<=0.);
+    if ( ip.m_Q > 0.0 )
+      return ip.m_Q;
     if ( ip.m_Qprime == -1 ) {
       //First call after getting new wavelength or d-spacing.
       ip.m_cos_perfect_theta = std::sqrt(ip.m_cos_perfect_theta_sq);// = sinalpha
@@ -308,15 +311,18 @@ namespace NCRYSTAL_NAMESPACE {
     if (ip.m_Qprime>0.) {
       ip.m_Q = ip.m_Qprime * ip.m_xsfact;
       nc_assert(ip.m_Q>0.);
-      return calcRawCrossSectionValue(ip,cos_angle_indir_normal);
+      return ip.m_Q;
     }
+    nc_assert(ip.m_Qprime==-2||ip.m_Qprime==0);
+    return ip.m_Qprime ? kInfinity : 0.0;
+  }
 
-    if (ip.m_Qprime) {
-      nc_assert(ip.m_Qprime==-2);
-      return kInfinity;//Q=inf, W factor irrelevant (assuming called within truncation radius)
-    } else {
-      return 0.0;//Q=0, W factor irrelevant
-    }
+  inline double GaussMos::calcRawCrossSectionValueInit(InteractionPars& ip, double cos_angle_indir_normal ) const
+  {
+    nc_assert(ip.m_Q<=0.);
+    const double Q = initQ( ip );
+    //Q=inf or Q=0: W factor irrelevant (assuming called within truncation radius):
+    return ip.m_Q > 0.0 ? calcRawCrossSectionValue(ip,cos_angle_indir_normal) : Q;
   }
 }
 

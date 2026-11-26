@@ -69,6 +69,8 @@ namespace NCRYSTAL_NAMESPACE {
     double getLower() const { return m_a; }
     double getUpper() const { return m_b; }
     double getInvDelta() const { return m_invdelta; }
+    //Node values and second derivatives (as used by CubicSpline::evalUnbounded):
+    const std::vector<PairDD>& splineData() const { return m_spline.m_data; }
   private:
     double m_a;
     double m_invdelta;
