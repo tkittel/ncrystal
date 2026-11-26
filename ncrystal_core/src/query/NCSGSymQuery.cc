@@ -85,17 +85,31 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
       " \"fromhall\", \"fromhm\", \"fromnumber\", \"cell\","
       " \"fmtcoords\", \"setting\"]";
   } else if ( key == sv_fromops ) {
-    //["sgsym","fromops","RAWDATA",OPS]: the settings with exactly the
+    //["sgsym","fromops",DOTHROW,"RAWDATA",OPS]: the settings with exactly the
     //symmetry operations OPS, joined by "@" (like "x,y,z@-x,-y,-z", cf.
-    //SymOp), as ["14:b1",...]:
-    if ( nargs != 2 || !isRaw(0) || arg(1).empty() )
-      invalid( "correct usage: [\"sgsym\",\"fromops\",\"RAWDATA\",OPS]" );
-    const auto items = arg(1).split( '@' );
+    //SymOp), as {"settings":["14:b1",...],"error_msg":null}. If an operation
+    //can not be parsed, a BadInput is thrown if DOTHROW is 1, and if it is 0
+    //the result is {"settings":[],"error_msg":".."}:
+    if ( nargs != 3 || ( arg(0) != "0" && arg(0) != "1" ) || !isRaw(1)
+         || arg(2).empty() )
+      invalid( "correct usage: [\"sgsym\",\"fromops\",0|1,\"RAWDATA\",OPS]" );
+    const auto items = arg(2).split( '@' );
     std::vector<SymOp> ops;
     ops.reserve( items.size() );
-    for ( auto& e : items )
-      ops.emplace_back( e );
+    for ( auto& e : items ) {
+      auto r = SymOp::tryParse( e );
+      if ( !r.op.has_value() ) {
+        if ( arg(0) == "1" )
+          NCRYSTAL_THROW(BadInput,r.errorMsg);
+        os << "{\"settings\":[]";
+        streamJSONDictEntry( os, "error_msg", r.errorMsg, JSONDictPos::LAST );
+        return;
+      }
+      ops.push_back( r.op.value() );
+    }
+    os << "{\"settings\":";
     streamSettings( settingsFromOperations( ops ) );
+    os << ",\"error_msg\":null}";
   } else if ( key == sv_fmtcoords ) {
     //["sgsym","fmtcoords",ATOL,HEXVALUES]: texts of fractional coordinates
     //for data files (cf. SgFmt::fractionalCoordinate), with the values
