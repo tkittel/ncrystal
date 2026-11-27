@@ -396,7 +396,11 @@ namespace NCRYSTAL_NAMESPACE {
       const unsigned rankM = exactRank( M );
       auto implied = [&M,rankM]( const Row& L )
       {
-        std::vector<Row> tmp = M;
+        //NB: reserve+assign (not copy+push_back) avoids a reallocation, which
+        //triggered a false -Wfree-nonheap-object with g++-16 (20260322):
+        std::vector<Row> tmp;
+        tmp.reserve( M.size() + 1 );
+        tmp.assign( M.begin(), M.end() );
         tmp.push_back( L );
         return exactRank( tmp ) == rankM;
       };
