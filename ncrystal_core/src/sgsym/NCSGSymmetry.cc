@@ -530,8 +530,18 @@ void NC::SGCellConstraints::check( const CellParameters& cp ) const
 
 void NC::SGCellConstraints::complete( CellParameters& cp ) const
 {
+  auto r = tryComplete( cp );
+  if ( !r.cell.has_value() )
+    NCRYSTAL_THROW(BadInput,r.errorMsg.value());
+  cp = r.cell.value();
+}
+
+NC::SGCellConstraints::SnapResult
+NC::SGCellConstraints::tryComplete( const CellParameters& given ) const
+{
   using LC = LengthConstraint;
   using AC = AngleConstraint;
+  CellParameters cp = given;
   if ( b == LC::EqualToA && cp.b == 0.0 )
     cp.b = cp.a;
   if ( c == LC::EqualToA && cp.c == 0.0 )
@@ -548,7 +558,7 @@ void NC::SGCellConstraints::complete( CellParameters& cp ) const
     else if ( ac[i] == AC::EqualToAlpha )
       *angles[i] = cp.alpha;//(alpha is never EqualToAlpha itself)
   }
-  cp = snap( cp, Tolerances::strict() );
+  return trySnap( cp, Tolerances::strict() );
 }
 
 NC::CellParameters
