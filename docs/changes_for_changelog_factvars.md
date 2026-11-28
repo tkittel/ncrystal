@@ -29,6 +29,12 @@ To be curated into the CHANGELOG at release time.
 * Values in units like `meV`, `neV` and `kgm3` are now exact (`7meV` is exactly
   `7e-3 eV`). The same for meV energies, thicknesses and km output in minimc.
 
+## Plugins
+
+* The use of the `ncrystal-pluginmanager` command can now also be disabled at
+  run time, by setting the `NCRYSTAL_DISABLE_CMDLINEPLUGINMGR` environment
+  variable (in addition to the existing build-time define of the same name).
+
 ## C++ API (plugin developers)
 
 * New virtual methods `cfgVarPrefix()` and `cfgVarDefs()` in the factory base
