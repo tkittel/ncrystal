@@ -390,7 +390,7 @@ def define_files():
               link_target = dirs.genroot.joinpath(ncapi_loc_in_genroot) )
     includemap.append( ( 'NCrystal/ncapi.h', f'{pkgname_core}/ncapi.h' ) )
 
-    for fn in ['NCrystal.hh','NCPluginBoilerplate.hh','NCRNG.hh','ncrystal.h']:
+    for fn in ['NCrystal.hh','NCPluginBoilerplate.hh','ncrystal.h']:
         add_file( f'pkgs/{cfg.sbpkgname_ncrystalhh}/libinc/{fn}',
                   link_target = dirs.srcroot.joinpath(f'include/NCrystal/{fn}') )
         #Map, or changes are not tracked (plain -I dirs are not scanned):

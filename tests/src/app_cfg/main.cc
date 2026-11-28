@@ -66,7 +66,6 @@ void test_strrep_and_dump(const NC::MatCfg& cfg) {
 void test()
 {
   NC::MatCfg cfg( "Al_fake.ncmat;temp=77.0" );
-  //  REQUIRE( !cfg.ignoredEmbeddedConfig() );
   REQUIRE( !cfg.isSingleCrystal() );
   REQUIRE( !cfg.isLayeredCrystal() );
   //method removed  REQUIRE( cfg.isPolyCrystal() );
@@ -79,20 +78,15 @@ void test()
   REQUIRE( cfg.get_temp().dbl() == 190.0 );
   cfg.applyStrCfg("temp= 500");
   REQUIRE( cfg.get_temp().dbl() == 500.0 );
-  //  REQUIRE( !cfg.ignoredEmbeddedConfig() );
 
   REQUIRE( cfg.get_dcutoff() == 0 );
   cfg.set_dcutoff(0.2);
   REQUIRE( cfg.get_dcutoff() == 0.2 );
 
-  //packfact is now obsolete (The get_packfact function is certainly obsolete
-  //and always return 1). But we can use density=0.2x or cfg.scale_density(0.2)
-  //which has the same (albeit now commulative) effect..
+  //density=0.2x or cfg.scale_density(0.2) scales the density:
   REQUIRE( cfg.get_density().type == NC::DensityState::Type::SCALEFACTOR );
   REQUIRE( cfg.get_density().value == 1.0 );
-  REQUIRE( cfg.get_packfact() == 1.0 );
   cfg.scale_density(0.2);
-  REQUIRE( cfg.get_packfact() == 1.0 );
   REQUIRE( cfg.get_density().type == NC::DensityState::Type::SCALEFACTOR );
   REQUIRE( cfg.get_density().value == 0.2 );
 
@@ -504,7 +498,6 @@ std::string filterPWD( std::string s ) {
 void openBadInput(const std::string& filename, bool doCreateInfo = false )
 {
   // auto cfg = NC::MatCfg(filename);//+";ignorefilecfg");
-  // //  REQUIRE(cfg.ignoredEmbeddedConfig());
   // REQUIRE(cfg.get_temp().dbl()==-1.0);
   // REQUIRE(cfg.get_dcutoff()==0);
   try
@@ -548,15 +541,12 @@ void test_filecfg()
   REQUIRE(cfg.get_inelas()=="auto");
   REQUIRE(cfg.get_infofactory()=="");
   REQUIREFLTEQ(cfg.get_dirtol(),0.0001);
-  REQUIRE(cfg.get_packfact()==1.0);
   REQUIRE(cfg.get_scatfactory()=="");
   cfg = NC::MatCfg("fakefile.bla");//;ignorefilecfg");
-  //  REQUIRE( cfg.ignoredEmbeddedConfig() );
   cfg.dump(std::cout);
   //  REQUIRE(cfg.get_temp().dbl()==-1.0);
   //REQUIRE(cfg.get_dcutoff()==0);
   cfg = NC::MatCfg("fakefile.bla;temp=40");//had ignorefilecfg
-  //  REQUIRE( cfg.ignoredEmbeddedConfig() );
   cfg.dump(std::cout);
   REQUIRE(cfg.get_temp().dbl()==40);
   //REQUIRE(cfg.get_dcutoff()==0);
