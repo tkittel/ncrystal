@@ -72,7 +72,6 @@ namespace NCRYSTAL_NAMESPACE {
     PowderBragg( no_init_t ) {}
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    bool isPureElasticScatter() const override { return true; }
     std::pair<CrossSect,ScatterOutcome>
     evalXSAndSampleScatter( CachePtr&,
                             RNG&,
