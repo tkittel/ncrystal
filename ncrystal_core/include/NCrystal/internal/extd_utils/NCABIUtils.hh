@@ -40,29 +40,6 @@ namespace NCRYSTAL_NAMESPACE {
   namespace ProcImpl {
 
     namespace NewABI {
-      inline bool isPureElasticScatter( const Process& p )
-      {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-        return p.isPureElasticScatter();
-#else
-        auto proc_comp = dynamic_cast<const ProcImpl::ProcComposition*>(&p);
-        if ( proc_comp ) {
-          for ( auto& comp : proc_comp->components() ) {
-            if ( !isPureElasticScatter( comp.process ) )
-              return false;
-          }
-          return true;
-        } else {
-          std::string name(p.name());
-          return ( name == "PowderBragg"
-                   || name == "LCBragg"
-                   || name == "SCBragg"
-                   || name == "ElIncScatter"
-                   || name == "NullScatter" );
-        }
-#endif
-      }
-
       //If you know you need both the cross section and to sample a scatterings,
       //it is usually more efficient to request both at once:
       inline std::pair<CrossSect,ScatterOutcome>

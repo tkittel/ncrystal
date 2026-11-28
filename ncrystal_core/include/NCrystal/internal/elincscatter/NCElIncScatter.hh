@@ -90,7 +90,6 @@ namespace NCRYSTAL_NAMESPACE {
     static bool hasSufficientInfo( const Info&, const ElIncScatterCfg& cfg = ElIncScatterCfg() );
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    bool isPureElasticScatter() const override { return true; }
     std::pair<CrossSect,ScatterOutcomeIsotropic>
     evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
 #endif
