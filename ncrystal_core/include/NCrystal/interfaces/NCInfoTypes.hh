@@ -33,6 +33,10 @@ namespace NCRYSTAL_NAMESPACE {
 
   class Info;
   class DynamicInfo;
+  namespace detail {
+    struct AtomInfoExtra;
+    struct DynamicInfoExtra;
+  }
 
   struct NCRYSTAL_API StructureInfo final {
     unsigned spacegroup = 0;//From 1-230 if provided, 0 if not available
@@ -207,6 +211,7 @@ namespace NCRYSTAL_NAMESPACE {
     std::vector<Pos> m_pos;
     std::vector<Site> m_sites;
     const DynamicInfo* m_dyninfo = nullptr;
+    std::shared_ptr<const detail::AtomInfoExtra> m_extra;//reserved
   public:
     //Implementation details for builder infrastructure (todo: avoid with proper
     //builder-pattern for AtomInfo objects):
@@ -240,6 +245,7 @@ namespace NCRYSTAL_NAMESPACE {
     IndexedAtomData m_atom;
     Temperature m_temperature;
     AtomInfo* m_atomInfo = nullptr;
+    std::shared_ptr<const detail::DynamicInfoExtra> m_extra;//reserved
     friend class AtomInfo;
   };
 
