@@ -422,19 +422,4 @@ NC::PowderBragg::evalXSAndSampleScatterIsotropic(CachePtr& cp, RNG& rng,
   }
 }
 
-void NC::PowderBragg::evalManyXSIsotropic( CachePtr&, const double* ekin,
-                                           std::size_t N,
-                                           double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++i ) {
-    if ( ekin[i] < m_threshold.dbl() || !std::isfinite(ekin[i]) ) {
-      nc_assert( ekin[i] >= 0.0 );
-      out_xs[i] = 0.0;
-    } else {
-      std::size_t idx = findLastValidPlaneIdx(NeutronEnergy{ekin[i]});
-      nc_assert(idx<m_fdm_commul.size());
-      out_xs[i] = m_fdm_commul[idx] / ekin[i];
-    }
-  }
-}
 #endif
