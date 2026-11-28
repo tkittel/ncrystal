@@ -40,31 +40,6 @@ namespace NCRYSTAL_NAMESPACE {
   namespace ProcImpl {
 
     namespace NewABI {
-      //If you know you need both the cross section and to sample a scatterings,
-      //it is usually more efficient to request both at once:
-      inline std::pair<CrossSect,ScatterOutcome>
-      evalXSAndSampleScatter( const Process& p,
-                              CachePtr& cp, RNG& rng,
-                              NeutronEnergy ekin, const NeutronDirection& ndir )
-      {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-        return p.evalXSAndSampleScatter(cp,rng,ekin,ndir);
-#else
-        auto xs = p.crossSection( cp, ekin, ndir );
-        return { xs, p.sampleScatter( cp, rng, ekin, ndir ) };
-#endif
-      }
-
-      inline std::pair<CrossSect,ScatterOutcomeIsotropic>
-      evalXSAndSampleScatterIsotropic(const Process& p, CachePtr& cp, RNG& rng, NeutronEnergy ekin )
-      {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-        return p.evalXSAndSampleScatterIsotropic( cp, rng, ekin );
-#else
-        auto xs = p.crossSectionIsotropic( cp, ekin );
-        return { xs, p.sampleScatterIsotropic( cp, rng, ekin ) };
-#endif
-      }
     }
   }
 }
