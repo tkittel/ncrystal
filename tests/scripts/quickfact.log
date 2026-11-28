@@ -851,11 +851,11 @@ Got TextData(uid=25) with contents:
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  C
----->   fraction 0.29167851489694763
+---->   fraction 0.2916785148969476
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  O
----->   fraction 0.58335702979389525
+---->   fraction 0.5833570297938953
 ---->   type     freegas
 
 ====================================================================================================
@@ -873,17 +873,17 @@ Got TextData(uid=27) with contents:
 ----> #
 ----> #  T   = 293.15K
 ----> #  P   = 101325Pa
-----> #  Rho = 1.7788514155658179kg/m^3
+----> #  Rho = 1.778851415565818kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   293.15
 ----> @DENSITY
----->   1.7788514155658179 kg_per_m3
+---->   1.778851415565818 kg_per_m3
 ----> @DYNINFO
 ---->   element  H
----->   fraction 1.9239306255331645e-05
+---->   fraction 1.9239306255331645e-5
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Ar
@@ -1014,7 +1014,7 @@ Got TextData(uid=36) with contents:
 ----> # Resulting gas parameters:
 ----> #
 ----> #  T   = 293.15K
-----> #  P   = 998678.12432542152Pa
+----> #  P   = 998678.1243254215Pa
 ----> #  Rho = 1.64kg/m^3
 ----> #
 ----> @STATEOFMATTER
@@ -1037,12 +1037,12 @@ Got TextData(uid=37) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::He/10bar"
+----> # Request: "gasmix::He/1e6Pa"
 ----> #
 ----> # Resulting gas parameters:
 ----> #
 ----> #  T   = 293.15K
-----> #  P   = 1000000Pa
+----> #  P   = 1e6Pa
 ----> #  Rho = 1.6421707455620629kg/m^3
 ----> #
 ----> @STATEOFMATTER
@@ -1065,7 +1065,7 @@ Got TextData(uid=42) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-05xNe+5.24e-06xHe+1.79e-06xCH4+1e-06xKr+5e-07xH2+9e-08xXe"
+----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe"
 ----> #
 ----> # Resulting gas parameters:
 ----> #
@@ -1081,23 +1081,23 @@ Got TextData(uid=42) with contents:
 ---->   1.2041520979269056 kg_per_m3
 ----> @DYNINFO
 ---->   element  Xe
----->   fraction 4.5202215274184131e-08
+---->   fraction 4.520221527418413e-8
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Kr
----->   fraction 5.0224683637982365e-07
+---->   fraction 5.022468363798237e-7
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  He
----->   fraction 2.6317734226302762e-06
+---->   fraction 2.6317734226302762e-6
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  H
----->   fraction 4.0983341848593612e-06
+---->   fraction 4.098334184859361e-6
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Ne
----->   fraction 9.1308474853851943e-06
+---->   fraction 9.130847485385194e-6
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  C
@@ -1105,15 +1105,15 @@ Got TextData(uid=42) with contents:
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Ar
----->   fraction 0.0046909854517875526
+---->   fraction 0.004690985451787553
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  O
----->   fraction 0.21080505115268511
+---->   fraction 0.2108050511526851
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  N
----->   fraction 0.78427973027295717
+---->   fraction 0.7842797302729572
 ---->   type     freegas
 
 ====================================================================================================
@@ -1125,7 +1125,7 @@ Got TextData(uid=43) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-05xNe+5.24e-06xHe+1.79e-06xCH4+1e-06xKr+5e-07xH2+9e-08xXe/0.3relhumidity/-10C/0.8atm"
+----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.3relhumidity/-10C/0.8atm"
 ----> #
 ----> # Resulting gas parameters:
 ----> #
@@ -1141,19 +1141,19 @@ Got TextData(uid=43) with contents:
 ---->   1.0727534535400651 kg_per_m3
 ----> @DYNINFO
 ---->   element  Xe
----->   fraction 4.5136744091954109e-08
+---->   fraction 4.513674409195411e-8
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Kr
----->   fraction 5.0151937879949013e-07
+---->   fraction 5.015193787994901e-7
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  He
----->   fraction 2.6279615449093283e-06
+---->   fraction 2.6279615449093283e-6
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  Ne
----->   fraction 9.11762230657473e-06
+---->   fraction 9.11762230657473e-6
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  C

@@ -80,7 +80,7 @@ Caught expected NCBadInput('Invalid energy unit on "1.0ergs". Possible units inc
   cfgstr   = "solid::Al/1gcm3;temp=1K"
 
     -> geomcfg   = "sphere;r=0.1490995"
-    -> srccfg    = "circular;z=-0.1490995;r=0.1490995;ekin=8.61733e-05;n=1e6"
+    -> srccfg    = "circular;z=-0.1490995;r=0.1490995;ekin=8.61733e-5;n=1e6"
 
 >>> Testing
   scenario = ""
@@ -192,29 +192,29 @@ Caught expected NCBadInput('Invalid MiniMC scenario string: "1Aa on slab 1mm: ".
   scenario = "1BT on 1mm"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "sphere;r=0.0005"
-    -> srccfg    = "circular;z=-0.0005;r=0.0005;wl=4.67605;n=1e6"
+    -> geomcfg   = "sphere;r=5e-4"
+    -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=4.67605;n=1e6"
 
 >>> Testing
   scenario = "1BT on 1mm"
   cfgstr   = "phases<0.001*stdlib::C_sg194_pyrolytic_graphite.ncmat&0.999*solid::Al/1gcm3>"
 
-    -> geomcfg   = "sphere;r=0.0005"
-    -> srccfg    = "circular;z=-0.0005;r=0.0005;wl=6.711;n=1e6"
+    -> geomcfg   = "sphere;r=5e-4"
+    -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=6.711;n=1e6"
 
 >>> Testing
   scenario = "1BT on 1mm"
   cfgstr   = "phases<0.001*stdlib::C_sg194_pyrolytic_graphite.ncmat;temp=100K&0.999*solid::Al/1gcm3;temp=200K>"
 
-    -> geomcfg   = "sphere;r=0.0005"
-    -> srccfg    = "circular;z=-0.0005;r=0.0005;wl=6.711;n=1e6"
+    -> geomcfg   = "sphere;r=5e-4"
+    -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=6.711;n=1e6"
 
 >>> Testing
   scenario = "1BT on 1mm"
   cfgstr   = "phases<0.001*solid::Be/1gcm3;temp=100K&0.999*solid::Al/1gcm3;temp=200K>"
 
-    -> geomcfg   = "sphere;r=0.0005"
-    -> srccfg    = "circular;z=-0.0005;r=0.0005;wl=4;n=1e6"
+    -> geomcfg   = "sphere;r=5e-4"
+    -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=4;n=1e6"
 
 >>> Testing
   scenario = "1kT on 1mm"
@@ -450,8 +450,8 @@ Caught expected NCBadInput('Invalid count specification "-100". Count must be a 
   scenario = "3Aa on 1mm"
   cfgstr   = "Ge_sg227.ncmat;mos=20.0arcmin;dir1=@crys_hkl:5,1,1@lab:0,0,1;dir2=@crys_hkl:0,-1,1@lab:0,1,0"
 
-    -> geomcfg   = "sphere;r=0.0005"
-    -> srccfg    = "circular;z=-0.0005;r=0.0005;wl=3;n=1e5"
+    -> geomcfg   = "sphere;r=5e-4"
+    -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=3;n=1e5"
 
 Testing scenario: "Al_sg225.ncmat" + ""
   decoded geomcfg="sphere;r=0.0530995"
