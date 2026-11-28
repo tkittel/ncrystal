@@ -21,8 +21,8 @@ Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.66666666666666663")
 toStrCfg(false) : "lcaxis=0,0.5,0.66666666666666663"
 Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.66666666666666663;lcmode=10023")
 toStrCfg(false) : "lcaxis=0,0.5,0.66666666666666663;lcmode=10023"
-NCrystal::MissingInfo: Value for parameter mos not available
-NCrystal::MissingInfo: Value for parameter dir1 not available
+NCrystal::BadInput: Value for parameter mos not available
+NCrystal::BadInput: Value for parameter dir1 not available
 Dump: MatCfg("Al_fake.ncmat;mos=0.5")
 toStrCfg(false) : "mos=0.5"
 Dump: MatCfg("Al_fake.ncmat")

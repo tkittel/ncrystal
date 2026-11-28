@@ -27,7 +27,7 @@ NC::BkgdExtCurve::BkgdExtCurve( shared_obj<const Info> ci )
   : m_ci(std::move(ci))
 {
   if (!m_ci->providesNonBraggXSects())
-    NCRYSTAL_THROW(MissingInfo,"BkgdExtCurve: Passed Info object lacks NonBraggXSects needed for cross sections.");
+    NCRYSTAL_THROW(BadInput,"BkgdExtCurve: Passed Info object lacks NonBraggXSects needed for cross sections.");
 }
 
 NC::BkgdExtCurve::~BkgdExtCurve() = default;
