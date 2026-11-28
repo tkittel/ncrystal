@@ -37,18 +37,6 @@ namespace NCRYSTAL_NAMESPACE {
   // in development builds, but to hopefully be able to postpone the actual ABI
   // breakage to a point when it is most suitable.
 
-  namespace NewABI {
-    inline void generateMany( RNG& rng, std::size_t n, double* tgt )
-    {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      rng.generateMany(n,tgt);
-#else
-      for ( std::size_t i = 0; i < n; ++i )
-        *tgt++ = rng.generate();
-#endif
-    }
-  }
-
   namespace ProcImpl {
 
     namespace NewABI {

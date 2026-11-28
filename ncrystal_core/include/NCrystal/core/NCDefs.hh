@@ -187,10 +187,7 @@ namespace NCRYSTAL_NAMESPACE {
     virtual std::uint32_t generate32RndmBits() = 0;
 
     //Possibly a more efficient version for getting many numbers at once:
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
     virtual void generateMany( std::size_t n, double* tgt );
-    virtual void generateRandomBits( std::size_t nbytes, std::uint8_t* data );
-#endif
 
   protected:
     virtual double actualGenerate() = 0;//uniformly in (0,1]

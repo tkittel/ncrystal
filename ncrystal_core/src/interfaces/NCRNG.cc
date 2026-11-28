@@ -149,12 +149,10 @@ namespace NCRYSTAL_NAMESPACE {
     uint64_t generate64RndmBits() override { return m_impl.genUInt64(); }
     uint32_t generate32RndmBits() override { return m_impl.genUInt32(); }
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
     void generateMany( std::size_t n, double* tgt ) override
     {
       return m_impl.generateMany(n,tgt);
     }
-#endif
 
   protected:
 

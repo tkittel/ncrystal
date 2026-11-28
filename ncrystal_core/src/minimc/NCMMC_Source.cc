@@ -225,7 +225,7 @@ namespace NCRYSTAL_NAMESPACE {
         nc_assert( counts.N > counts.i0 );
         std::size_t nvals = counts.N - counts.i0;
         nc_assert( nvals <= basket_N );
-        NewABI::generateMany( rng, nvals, buf_ekin.data + counts.i0 );
+        rng.generateMany( nvals, buf_ekin.data + counts.i0 );
         for ( std::size_t i = counts.i0; i < counts.N; ++i )
           buf_ekin.data[i] *= delta_genval;
         for ( std::size_t i = counts.i0; i < counts.N; ++i )

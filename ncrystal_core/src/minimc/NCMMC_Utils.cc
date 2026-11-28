@@ -155,7 +155,7 @@ void NCMMCU::sampleRandDists( RNG& rng,
                               std::size_t N,
                               double * ncrestrict tgt )
 {
-  NewABI::generateMany( rng, N, tgt );
+  rng.generateMany( N, tgt );
   for ( auto i : ncrange(N) ) {
     double macroxs = xsvals[i];
     if ( !macroxs ) ncunlikely {
