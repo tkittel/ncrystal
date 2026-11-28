@@ -177,7 +177,7 @@ namespace NCRYSTAL_NAMESPACE {
 
         for ( const auto& pl : getSharedLibPLList() ) {
           if ( pl.pluginName == pinfo.pluginName )
-            NCRYSTAL_THROW2(CalcError,"ERROR: attempting to load plugin named \""<<pinfo.pluginName<<"\" more than once!");
+            NCRYSTAL_THROW2(BadInput,"ERROR: attempting to load plugin named \""<<pinfo.pluginName<<"\" more than once!");
         }
 
         try {
@@ -452,7 +452,7 @@ namespace NCRYSTAL_NAMESPACE {
     std::string getSBLDPkgLib(const char* pkgname) {
       auto sbld_libdir_raw = std::getenv("SBLD_LIB_DIR");
       if ( !sbld_libdir_raw)
-        NCRYSTAL_THROW(CalcError,"SBLD_LIB_DIR not set");
+        NCRYSTAL_THROW(BadInput,"SBLD_LIB_DIR not set");
       auto soprefix = std::string(sbld_libdir_raw) + "/libPKG__";
       std::string lib(soprefix + pkgname);
       if ( file_exists(lib+".so") ) {

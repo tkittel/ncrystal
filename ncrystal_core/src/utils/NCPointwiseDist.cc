@@ -34,18 +34,18 @@ NC::PointwiseDist::PointwiseDist( VectD&& xvals, VectD&& yvals )
   : m_x(xvals), m_y(yvals)
 {
   if(m_x.size()!=m_y.size() || m_y.size()<2 )
-    NCRYSTAL_THROW(CalcError, "input vector size error.");
+    NCRYSTAL_THROW(BadInput, "input vector size error.");
 
   if(!std::is_sorted(m_x.begin(),m_x.end()))
-    NCRYSTAL_THROW(CalcError, "points of the distribution are not sorted.");
+    NCRYSTAL_THROW(BadInput, "points of the distribution are not sorted.");
 
   for(std::size_t i=0;i<m_y.size();i++)
   {
     if(m_y[i]<0.)
-      NCRYSTAL_THROW(CalcError, "function is negative.");
+      NCRYSTAL_THROW(BadInput, "function is negative.");
 
     if(ncisinf(m_y[i]))
-      NCRYSTAL_THROW(CalcError, "function is not finite.");
+      NCRYSTAL_THROW(BadInput, "function is not finite.");
   }
 
   m_cdf.reserve(m_y.size());
@@ -56,14 +56,14 @@ NC::PointwiseDist::PointwiseDist( VectD&& xvals, VectD&& yvals )
   {
     double area = (m_x[i]-m_x[i-1])*0.5*(m_y[i]+m_y[i-1]);
     if(area<0)
-      NCRYSTAL_THROW(CalcError, "Negative probability density");
+      NCRYSTAL_THROW(BadInput, "Negative probability density");
     totalArea.add( area );
     m_cdf.push_back( totalArea.sum() );
   }
 
   double totalAreaVal = totalArea.sum();
   if ( !(totalAreaVal>0.0) )
-    NCRYSTAL_THROW(CalcError, "No area in distribution.");
+    NCRYSTAL_THROW(BadInput, "No area in distribution.");
 
   double normfact = 1.0/totalAreaVal;
   for ( auto& e : m_cdf )
