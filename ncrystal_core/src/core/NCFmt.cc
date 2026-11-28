@@ -221,6 +221,30 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //"1e-05" -> "1e-5", "1e+06" -> "1e6" (in place, returns new length):
+    std::size_t compactExponent( char * buf, std::size_t n )
+    {
+      char * src = static_cast<char*>( std::memchr( buf, 'e', n ) );
+      if ( !src )
+        return n;
+      char * end = buf + n;
+      char * dst = ++src;
+      if ( src < end && *src == '-' )
+        *dst++ = *src++;
+      else if ( src < end && *src == '+' )
+        ++src;
+      while ( src + 1 < end && *src == '0' )
+        ++src;
+      while ( src < end )
+        *dst++ = *src++;
+      *dst = '\0';
+      return static_cast<std::size_t>( dst - buf );
+    }
+  }
+}
+
 NC::ShortStrDbl NC::dbl2shortstr( double value, const char * fmtstr )
 {
   //Consistent handling of special values (also means we won't have to worry
@@ -285,9 +309,11 @@ NC::ShortStrDbl NC::dbl2shortstr( double value, const char * fmtstr )
 
     constexpr int idxfmt_std = std::numeric_limits<double>::max_digits10-1;
     const int idxfmt = std::max<int>(1,idxfmt_std-nstrip);
+    const int idxfmtm1 = std::max<int>(0,(idxfmt_std-1)-nstrip);
     const int idxfmtm2 = std::max<int>(0,(idxfmt_std-2)-nstrip);
 
     const char * fmt_full = fmt_patterns[idxfmt];
+    const char * fmt_full_m1 = fmt_patterns[idxfmtm1];
     const char * fmt_full_m2 = fmt_patterns[idxfmtm2];
 
     //First try with a bit less than maxdigits10, which can prevent some
@@ -305,10 +331,51 @@ NC::ShortStrDbl NC::dbl2shortstr( double value, const char * fmtstr )
     };
     std::size_t n = rawsnprintf( fmt_full_m2 );
     const int saved_errno = errno;//strtod sets ERANGE for denormals
-    if ( std::strtod( raw, nullptr ) != value )
-      n = rawsnprintf( fmt_full );
+    if ( std::strtod( raw, nullptr ) != value ) {
+      n = rawsnprintf( fmt_full_m1 );
+      if ( std::strtod( raw, nullptr ) != value )
+        n = rawsnprintf( fmt_full );
+    }
     errno = saved_errno;
     n = detail::normaliseDecimalPoint( raw, n );
+    if ( std::memchr( raw, 'e', n ) ) {
+      //%g only picks this for decimal exponents E<-4 or E>=precision:
+      n = compactExponent( raw, n );
+    } else {
+      //Plain form with k significant digits and decimal exponent E. Use the
+      //exponent form instead if E>=7, or if it is at least 2 characters
+      //shorter (e.g. "1e5" rather than "100000", but "1000" rather than
+      //"1e3"). Same digits, so no new round-trip check is needed:
+      auto pdot = static_cast<const char*>( std::memchr( raw, '.', n ) );
+      const std::size_t idot = ( pdot ? static_cast<std::size_t>( pdot - raw )
+                                 : n );
+      std::size_t ifirst = n;
+      std::size_t ilast = 0;
+      for ( auto i : ncrange( n ) ) {
+        if ( raw[i] >= '1' && raw[i] <= '9' ) {
+          if ( ifirst == n )
+            ifirst = i;
+          ilast = i;
+        }
+      }
+      nc_assert( ifirst < n );
+      const int k = static_cast<int>( ilast - ifirst + 1 )
+        - ( ifirst < idot && idot < ilast ? 1 : 0 );
+      const int E = ( ifirst < idot
+                      ? static_cast<int>( idot - ifirst ) - 1
+                      : -static_cast<int>( ifirst - idot ) );
+      const std::size_t nexp = static_cast<std::size_t>
+        ( ( raw[0] == '-' ? 1 : 0 ) + k + ( k > 1 ? 1 : 0 ) + 1
+          + ( E < 0 ? 1 : 0 ) + ( ( E < 0 ? -E : E ) >= 10 ? 2 : 1 ) );
+      if ( E >= 7 || nexp + 2 <= n ) {
+        const int ne = std::snprintf( raw, sizeof(raw), "%.*e", k - 1, value );
+        nc_assert_always( ne > 0 && ne < static_cast<int>( sizeof(raw) ) );
+        n = detail::normaliseDecimalPoint( raw,
+                                           static_cast<std::size_t>( ne ) );
+        n = compactExponent( raw, n );
+        nc_assert( n == nexp );
+      }
+    }
     nc_assert_always( n <= ShortStrDbl::max_strlen );
     std::memcpy( buf, raw, n );
     buf[n] = '\0';

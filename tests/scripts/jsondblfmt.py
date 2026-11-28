@@ -23,10 +23,12 @@
 #Exact JSON output of doubles from the C++ layer (streamJSON and the arrays of
 #streamJSONHugeDblVect via streamJSONFastNotPretty), checked against
 #a platform independent reference computed with Python's correctly rounded
-#formatting, and decoded back to the identical Python floats.
+#formatting, and decoded back to the identical Python floats. This also keeps
+#the Python fmt() in sync with the C++ dbl2shortstr.
 
 import NCTestUtils.enable_fpe # noqa F401
 from NCrystalDev.misc import evaluate_query
+from NCrystalDev._fmt import fmt as ref_shortstr
 import ctypes
 import json
 import locale
@@ -34,24 +36,9 @@ import math
 import os
 import random
 import struct
-import sys
 
 def bits( x ):
     return struct.unpack( '<Q', struct.pack( '<d', x ) )[0]
-
-def ref_shortstr( x ):
-    #Reference for NCrystal's dbl2shortstr: %.15g if it round-trips, otherwise
-    #%.17g (both with fewer digits for denormals).
-    nstrip, t = 0, x
-    while abs( t ) < sys.float_info.min:
-        nstrip += 1
-        t *= 10
-    if nstrip:
-        nstrip -= 1
-    s = f'{x:.{max(0,14-nstrip)+1}g}'
-    if float( s ) != x:
-        s = f'{x:.{max(1,16-nstrip)+1}g}'
-    return s
 
 def ref_streamjson( x ):
     if math.isinf( x ):
@@ -83,7 +70,11 @@ def edge_values():
              1e-17, 0.1, 5.0, -5.0, 1234.5, 3.0e-5, 1e-300, -2.5e-300,
              5e-324, -5e-324, 2.2250738585072014e-308,
              2.225073858507201e-308, 1.7976931348623157e308,
-             -1.7976931348623157e308, 1.0, 0.0, -0.0, math.inf, -math.inf ]
+             -1.7976931348623157e308, 1.0, 0.0, -0.0, math.inf, -math.inf,
+             #around the plain/exponent form thresholds:
+             99999.0, 1e5, 1.2e5, 1.23e5, 999999.5, 1e6, 1.2e6, 1.23e6,
+             1234567.0, 9999999.5, 1e7, 12345678.0, 1234567890123450.0,
+             0.001, 0.00012, 0.0002, 1e-4, 0.00099, 5e-5, 1.23e-5, -1.2e6 ]
 
 def random_values( n ):
     rng = random.Random( 123456 )

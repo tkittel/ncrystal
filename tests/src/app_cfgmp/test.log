@@ -79,11 +79,11 @@ Testing get_dcutoffup() and set_dcutoffup():
   Calling again get_dcutoffup() with result: 10
 
 Testing get_mosprec() and set_mosprec():
-  initial cfg: MatCfg("phases<0.2*Al.ncmat;mosprec=0.0001&0.75*water.ncmat&0.05*Be.ncmat;mosprec=1e-05>")
+  initial cfg: MatCfg("phases<0.2*Al.ncmat;mosprec=1e-4&0.75*water.ncmat&0.05*Be.ncmat;mosprec=1e-5>")
   trying get_mosprec() with result: BadInputException[Could not determine unique value of parameter "mosprec" on multiphase MatCfg object (different values found in different phases).]
-  Calling set_mosprec() changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;mosprec=0.0001")
+  Calling set_mosprec() changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;mosprec=1e-4")
   Calling again get_mosprec() with result: 0.0001
-  Applying str cfg "mosprec=0.00002" changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;mosprec=2e-05")
+  Applying str cfg "mosprec=0.00002" changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;mosprec=2e-5")
   Calling again get_mosprec() with result: 2e-05
 
 Testing get_sccutoff() and set_sccutoff():
@@ -95,7 +95,7 @@ Testing get_sccutoff() and set_sccutoff():
   Calling again get_sccutoff() with result: 0.5
 
 Testing get_dirtol() and set_dirtol():
-  initial cfg: MatCfg("phases<0.2*Al.ncmat;dirtol=0.017453292519943295&0.75*water.ncmat;dirtol=120deg&0.05*Be.ncmat;dirtol=3.1415926535897931>;dir1=@crys:0,0,1@lab:0,0,1;dir2=@crys:0,1,0@lab:0,1,0;mos=0.123arcsec")
+  initial cfg: MatCfg("phases<0.2*Al.ncmat;dirtol=0.017453292519943295&0.75*water.ncmat;dirtol=120deg&0.05*Be.ncmat;dirtol=3.141592653589793>;dir1=@crys:0,0,1@lab:0,0,1;dir2=@crys:0,1,0@lab:0,1,0;mos=0.123arcsec")
   trying get_dirtol() with result: BadInputException[Could not determine unique value of parameter "dirtol" on multiphase MatCfg object (different values found in different phases).]
   Calling set_dirtol() changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;dir1=@crys:0,0,1@lab:0,0,1;dir2=@crys:0,1,0@lab:0,1,0;dirtol=0.017453292519943295;mos=0.123arcsec")
   Calling again get_dirtol() with result: 0.0174533

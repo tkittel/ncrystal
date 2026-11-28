@@ -101,7 +101,7 @@ Caught expected NCBadInput('Invalid src cfg: ""')
               'energy_description': '0.025eV'}}
 
 >>> Sending query: ['mmc', 'inspectcfg', 'src', 'circular; r=0.1;z=-1;wl=1.8;ux=1']
-{'cfgstr': 'circular;n=1e6;z=-1;wl=1.8;ux=0.70710678118654746;uy=0;uz=0.70710678118654746;r=0.1',
+{'cfgstr': 'circular;n=1e6;z=-1;wl=1.8;ux=0.7071067811865475;uy=0;uz=0.7071067811865475;r=0.1',
  'decoded': {'name': 'circular',
              'n': 1000000,
              'x': 0.0,
@@ -241,7 +241,7 @@ Caught expected NCBadInput('For a Maxwell distribution, do not use the "wl" para
              'short_description': 'slab with thickness 0.2nm'}}
 
 >>> Sending query: ['mmc', 'inspectcfg', 'geom', 'slab;dz=2e-6']
-{'cfgstr': 'slab;dz=2e-06',
+{'cfgstr': 'slab;dz=2e-6',
  'decoded': {'name': 'slab',
              'dz': 2e-06,
              'short_description': 'slab with thickness 4micrometer'}}
@@ -983,7 +983,7 @@ Caught expected NCBadInput('Invalid tally "nobreakdown" (use "tallybreakdown=0" 
               'energy_description': '1.8Aa'}}
 
 >>> Sending query: ['mmc', 'inspectcfg', 'src', 'constant;ekin=0.001-0.1;x=2;z=-0.1;ux=0;uy=1;uz=1']
-{'cfgstr': 'constant;n=1e6;x=2;z=-0.1;ekin=0.001-0.1;ux=0;uy=0.70710678118654746;uz=0.70710678118654746',
+{'cfgstr': 'constant;n=1e6;x=2;z=-0.1;ekin=0.001-0.1;ux=0;uy=0.7071067811865475;uz=0.7071067811865475',
  'decoded': {'name': 'constant',
              'n': 1000000,
              'x': 2.0,

@@ -22,9 +22,31 @@
 """Internal utilities for formatting values."""
 
 def fmt( value ):
-    #like our C++ NC::fmt()
+    #Like our C++ NC::fmt() (i.e. NC::dbl2shortstr): shortest round-trip
+    #digits, in plain form only for decimal exponents -5<E<7 and when the
+    #exponent form is not at least 2 characters shorter.
     s = repr( float( value ) or 0.0 )
-    return s.removesuffix('.0')
+    if s[-1] not in '0123456789':
+        return s#inf, nan
+    sign, s = ( '-', s[1:] ) if s[0] == '-' else ( '', s )
+    m, _, e = s.partition( 'e' )
+    ip, _, fp = m.partition( '.' )
+    d = ip + fp
+    nlead = len( d ) - len( d.lstrip( '0' ) )
+    d = d.strip( '0' )
+    if not d:
+        return '0'
+    k, E = len( d ), int( e or 0 ) + len( ip ) - 1 - nlead
+    s_exp = f'{sign}{d[0]}{"." if k > 1 else ""}{d[1:]}e{E}'
+    if not ( -5 < E < 7 ):
+        return s_exp
+    if E < 0:
+        s_plain = f'{sign}0.{"0"*(-E-1)}{d}'
+    else:
+        fpart = d[E+1:]
+        s_plain = ( f'{sign}{d[:E+1]}{"0"*(E+1-k)}'
+                    f'{"." if fpart else ""}{fpart}' )
+    return s_exp if len( s_exp ) + 2 <= len( s_plain ) else s_plain
 
 def _hexdoubles( values ):
     #The values (flattened) as a text with 16 hex digits for each, the 8

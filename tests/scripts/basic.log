@@ -460,7 +460,7 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                   'type': 'crystal axis orientation'},
                  {'allowed_input_units': 'rad [default], deg, arcmin, arcsec',
                   'default_value': 0.0001,
-                  'default_value_str': '0.0001',
+                  'default_value_str': '1e-4',
                   'description': 'Tolerance parameter for the secondary '
                                  'direction of the single crystal orientation '
                                  '(see the dir2 parameter description for more '

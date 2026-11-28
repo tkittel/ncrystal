@@ -6,29 +6,29 @@ Al_fake.ncmat | Al_fake.ncmat
 <anonymous-ncmat-data> | my #data
 Dump: MatCfg("Al_fake.ncmat;temp=77")
 toStrCfg(false) : "temp=77"
-toStrCfg: Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.1415926535897931;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=0.2x
-toStrCfg: Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.1415926535897931;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3
-toEmbeddableCfg: NCRYSTALMATCFG[absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.1415926535897931;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3]
-Dump: MatCfg("Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.1415926535897931;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3")
-toStrCfg(false) : "absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.1415926535897931;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3"
+toStrCfg: Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.141592653589793;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=0.2x
+toStrCfg: Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.141592653589793;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3
+toEmbeddableCfg: NCRYSTALMATCFG[absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.141592653589793;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3]
+Dump: MatCfg("Al_fake.ncmat;absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.141592653589793;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3")
+toStrCfg(false) : "absnfactory=SomeAbsFact;coh_elas=1;dcutoff=0.2;dir1=@crys:1,2,3@lab:4,5,6;dir2=@crys_hkl:1.1,2,3@lab:4.01,5,6;dirtol=3.141592653589793;incoh_elas=1;inelas=auto;infofactory=mycoolfact;mos=0.02;sans=1;scatfactory=SomeScatterFact;temp=500;density=1.2gcm3"
 Dump: MatCfg("Al_fake.ncmat;temp=80")
 toStrCfg(false) : "temp=80"
 Dump: MatCfg("Al_fake.ncmat;mos=0.08")
 toStrCfg(false) : "mos=0.08"
-Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.66666666666666663")
-toStrCfg(false) : "lcaxis=0,0.5,0.66666666666666663"
-Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.66666666666666663")
-toStrCfg(false) : "lcaxis=0,0.5,0.66666666666666663"
-Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.66666666666666663;lcmode=10023")
-toStrCfg(false) : "lcaxis=0,0.5,0.66666666666666663;lcmode=10023"
+Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.6666666666666666")
+toStrCfg(false) : "lcaxis=0,0.5,0.6666666666666666"
+Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.6666666666666666")
+toStrCfg(false) : "lcaxis=0,0.5,0.6666666666666666"
+Dump: MatCfg("Al_fake.ncmat;lcaxis=0,0.5,0.6666666666666666;lcmode=10023")
+toStrCfg(false) : "lcaxis=0,0.5,0.6666666666666666;lcmode=10023"
 NCrystal::BadInput: Value for parameter mos not available
 NCrystal::BadInput: Value for parameter dir1 not available
 Dump: MatCfg("Al_fake.ncmat;mos=0.5")
 toStrCfg(false) : "mos=0.5"
 Dump: MatCfg("Al_fake.ncmat")
 toStrCfg(false) : ""
-Dump: MatCfg("Al_fake.ncmat;dir1=@crys_hkl:5,1,1@lab:1,0,0;dir2=@crys:0,0,0.33333333333333331@lab:0,1,1;mos=0.001")
-toStrCfg(false) : "dir1=@crys_hkl:5,1,1@lab:1,0,0;dir2=@crys:0,0,0.33333333333333331@lab:0,1,1;mos=0.001"
+Dump: MatCfg("Al_fake.ncmat;dir1=@crys_hkl:5,1,1@lab:1,0,0;dir2=@crys:0,0,0.3333333333333333@lab:0,1,1;mos=0.001")
+toStrCfg(false) : "dir1=@crys_hkl:5,1,1@lab:1,0,0;dir2=@crys:0,0,0.3333333333333333@lab:0,1,1;mos=0.001"
 ======= COW =====================================
 ===  1 new, 3 copies:
 ===  trigger cow:
@@ -175,12 +175,12 @@ NCrystal::BadInput: Syntax error in parameter string: The "ignorefilecfg" keywor
 => Trying to load:
    -> NCMAT v999
    -> # NCRYSTALMATCFG[density=1.23e163gcm3]
-=> Went OK! Resulting toStrCfg(): "<anonymous>;density=1.23e+163gcm3"
+=> Went OK! Resulting toStrCfg(): "<anonymous>;density=1.23e163gcm3"
 
 => Trying to load:
    -> NCMAT v999
    -> # NCRYSTALMATCFG[density=1.0000000001e200gcm3]
-=> Got expected MatCfg ERROR: NC::BadInput: Density value invalid or out of bounds: 1.0000000001e+200gcm3
+=> Got expected MatCfg ERROR: NC::BadInput: Density value invalid or out of bounds: 1.0000000001e200gcm3
 
 => Trying to load:
    -> NCMAT v999
@@ -200,7 +200,7 @@ NCrystal::BadInput: Syntax error in parameter string: The "ignorefilecfg" keywor
 => Trying to load:
    -> NCMAT v999
    -> # NCRYSTALMATCFG[density=1.23e163gcm3;density=1e40x]
-=> Got expected MatCfg ERROR: NC::BadInput: Density value invalid or out of bounds: 1.23e+203gcm3
+=> Got expected MatCfg ERROR: NC::BadInput: Density value invalid or out of bounds: 1.23e203gcm3
 
 => Trying to load:
    -> NCMAT v999
@@ -220,7 +220,7 @@ NCrystal::BadInput: Syntax error in parameter string: The "ignorefilecfg" keywor
 => Trying to load:
    -> NCMAT v999
    -> # NCRYSTALMATCFG[density=1.23e163kgm3]
-=> Went OK! Resulting toStrCfg(): "<anonymous>;density=1.23e+160gcm3"
+=> Went OK! Resulting toStrCfg(): "<anonymous>;density=1.23e160gcm3"
 
 => Trying to load:
    -> NCMAT v999

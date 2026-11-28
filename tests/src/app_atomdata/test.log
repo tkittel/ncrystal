@@ -444,4 +444,4 @@ General chem form "al2": invalid
 General chem form "": invalid
 General chem form "Al2 (O3)": invalid
 General chem form "H1e2": invalid
-General chem form "Fe1000000001": 1000000001*Fe
+General chem form "Fe1000000001": 1.000000001e9*Fe
