@@ -142,32 +142,6 @@ namespace NCRYSTAL_NAMESPACE {
       //This can be called only when processType is Scatter and materialType is Isotropic:
       virtual ScatterOutcomeIsotropic sampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const = 0;
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      //Experimental ABI-breaking additions. For now, it is best to use
-      //functions in NCABIUtils.hh to access these.
-
-      //Advanced cross section methods more suitable for vectorisation. These do
-      //not use the same level of type-safety, and any passed arrays are
-      //required to be non-aliasing (i.e. not overlap in memory):
-      virtual void evalManyXS( CachePtr&, const double* ekin,
-                               const double* ux, const double* uy, const double* uz,
-                               std::size_t N, double* out_xs ) const = 0;
-      virtual void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                        double* out_xs ) const = 0;
-
-      //Elastic scattering processes that *never* change the neutrons energy can
-      //advertise themselves as such (this is optional but highly recommended).
-      virtual bool isPureElasticScatter() const = 0;
-
-      //If you know you need both the cross section and to sample a scattering,
-      //it is usually more efficient to request both at once:
-      virtual std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const = 0;
-
-      virtual std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const = 0;
-
-#endif
       //Callers who would like to reduce allocations during their event loops,
       //can call the following function which is likely (but not 100%
       //guaranteed) to preallocate any required objects in the cache:
@@ -219,18 +193,6 @@ namespace NCRYSTAL_NAMESPACE {
       CrossSect crossSection(CachePtr&, NeutronEnergy, const NeutronDirection& ) const final;
       ScatterOutcome sampleScatter(CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const override;
-      void evalManyXS( CachePtr&, const double*, const double*, const double*,
-                       const double*, std::size_t, double* ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double*,
-                                std::size_t, double* ) const override;
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-#endif
-
       // NB: Several methods are marked as "override" here instead of "final",
       // since some models might be able to do something more efficient than the
       // default implementation).
@@ -250,20 +212,6 @@ namespace NCRYSTAL_NAMESPACE {
       //throw LogicError if attempted):
       CrossSect crossSectionIsotropic(CachePtr&, NeutronEnergy ) const final;
       ScatterOutcomeIsotropic sampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const final;
-
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const override;
-      void evalManyXS( CachePtr&, const double*, const double*, const double*,
-                       const double*, std::size_t, double* ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double*,
-                                std::size_t, double* ) const final;
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-#endif
-
-
     };
 
     ///////////////////////////////////////////////////////////////////////////////
@@ -278,25 +226,10 @@ namespace NCRYSTAL_NAMESPACE {
       //Isotropic material, anisotropic xsect is implemented in terms of the isotropic one:
       CrossSect crossSection(CachePtr& cp, NeutronEnergy ekin, const NeutronDirection& ) const final;
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      void evalManyXS( CachePtr& cp, const double* ekin,
-                       const double*, const double*, const double*,
-                       std::size_t N, double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
-#endif
-
       //Absorption process, it is not allowed to call scattering methods (will
       //throw LogicError if attempted):
       ScatterOutcome sampleScatter(CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const final;
       ScatterOutcomeIsotropic sampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const final;
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const final;
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const final;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const final;
-#endif
     };
 
     ///////////////////////////////////////////////////////////////////////////////
@@ -370,20 +303,6 @@ namespace NCRYSTAL_NAMESPACE {
       template<typename... Args>
       static ProcPtr combine(Args &&... args);
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const override;
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-      void evalManyXS( CachePtr&, const double* ekin,
-                       const double* ux, const double* uy, const double* uz,
-                       std::size_t N,
-                       double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
-#endif
-
     protected:
       Optional<std::string> specificJSONDescription() const override;
     private:
@@ -411,14 +330,6 @@ namespace NCRYSTAL_NAMESPACE {
       CrossSect crossSection(CachePtr&, NeutronEnergy, const NeutronDirection& ) const final { return CrossSect{0.0}; }
       ScatterOutcomeIsotropic sampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const final;
       ScatterOutcome sampleScatter(CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const final;
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      void evalManyXS( CachePtr&, const double* ekin,
-                       const double* ux, const double* uy, const double* uz,
-                       std::size_t N,
-                       double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
-#endif
 
     private:
       //Only NullScatter/NullAbsorption can inherit from this class:
@@ -431,26 +342,12 @@ namespace NCRYSTAL_NAMESPACE {
     public:
       const char * name() const noexcept override { return "NullScatter"; }
       ProcessType processType() const noexcept override { return ProcessType::Scatter; }
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const override { return true; }
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-#endif
     };
 
     class NullAbsorption final : public NullProcess {
     public:
       const char * name() const noexcept override { return "NullAbsorption"; }
       ProcessType processType() const noexcept override { return ProcessType::Absorption; }
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      bool isPureElasticScatter() const override { return false; }
-      std::pair<CrossSect,ScatterOutcome>
-        evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
-      std::pair<CrossSect,ScatterOutcomeIsotropic>
-        evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-#endif
     };
 
     //Global instances (better caching):

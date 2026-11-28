@@ -20,7 +20,6 @@
 
 #include "NCrystal/internal/minimc/NCMMC_SimEngine.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
-#include "NCrystal/internal/extd_utils/NCABIUtils.hh"
 #include "NCrystal/internal/minimc/NCMMC_Utils.hh"
 #include "NCMMC_BasketUtils.hh"
 #ifndef NCRYSTAL_DISABLE_THREADS
@@ -210,11 +209,11 @@ namespace NCRYSTAL_NAMESPACE {
           const double * values_abs_xs_or_nullptr = nullptr;
           if ( has_abs ) {
             if ( absorption_is_isotropic ) {
-              ProcImpl::NewABI::evalManyXSIsotropic( *m_mat.absorption,
-                                                     m_abs_cacheptr,
-                                                     inbasket.neutrons->fields.ekin.data,
-                                                     inbasket.size(),
-                                                     m_buf_xs_abs.data );
+              const double * ekin = inbasket.neutrons->fields.ekin.data;
+              for ( auto i : ncrange( inbasket.size() ) )
+                m_buf_xs_abs.data[i]
+                  = m_mat.absorption->crossSectionIsotropic( m_abs_cacheptr,
+                                                             NeutronEnergy{ ekin[i] } ).dbl();
             } else {
               for ( auto i : ncrange( inbasket.size() ) ) {
                 m_buf_xs_abs.data[i]

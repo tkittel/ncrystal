@@ -42,7 +42,6 @@
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSToScatKnl.hh"
 #include "NCrystal/internal/sab/NCSABUtils.hh"
-#include "NCrystal/internal/extd_utils/NCABIUtils.hh"
 #include "NCrystal/threads/NCFactThreads.hh"
 #include "NCrystal/internal/ncmat/NCParseNCMAT.hh"
 #include "NCrystal/misc/NCCompositionUtils.hh"
@@ -1321,19 +1320,9 @@ void ncrystal_crosssection_nonoriented_many_sz( ncrystal_process_t o,
   double* results_orig = results;
   try {
     auto& process = ncc::extractProcess(o);
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    auto& theCachePtr = process.underlyingCachePtr();
-    auto& underlyingProcess = process.underlying();
-#endif
     while (repeat--) {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      NC::ProcImpl::NewABI::evalManyXSIsotropic( underlyingProcess, theCachePtr,
-                                                 ekin, n_ekin, results );
-      results += n_ekin;
-#else
       for (std::size_t i = 0; i < n_ekin; ++i)
         *results++ = process.crossSectionIsotropic(NC::NeutronEnergy{ekin[i]}).get();
-#endif
     }
     return;
   } NCCATCH;

@@ -23,7 +23,6 @@
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/utils/NCVector.hh"
 #include "NCrystal/internal/utils/NCStrView.hh"
-#include "NCrystal/internal/extd_utils/NCABIUtils.hh"
 #include "NCMMC_ParseCfg.hh"
 
 namespace NC = NCrystal;

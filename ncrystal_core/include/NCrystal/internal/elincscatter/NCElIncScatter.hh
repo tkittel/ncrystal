@@ -89,13 +89,6 @@ namespace NCRYSTAL_NAMESPACE {
     //(i.e. if there is enough info to estimate Debye-Waller factors):
     static bool hasSufficientInfo( const Info&, const ElIncScatterCfg& cfg = ElIncScatterCfg() );
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    bool isPureElasticScatter() const override { return true; }
-    std::pair<CrossSect,ScatterOutcomeIsotropic>
-    evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-    void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N, double* out_xs ) const override;
-#endif
-
   protected:
     Optional<std::string> specificJSONDescription() const override;
   private:
