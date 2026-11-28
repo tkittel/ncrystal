@@ -51,10 +51,6 @@ namespace NCRYSTAL_NAMESPACE {
     //tail of the tabulation format has no 1/sqrt(e) term):
     Optional<IsoXSTable> createIsoXSTable() const override;
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                              double* out_xs ) const override;
-#endif
 
   protected:
     Optional<std::string> specificJSONDescription() const override;

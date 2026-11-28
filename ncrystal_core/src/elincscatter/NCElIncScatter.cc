@@ -402,11 +402,6 @@ NC::Optional<std::string> NC::ElIncScatter::specificJSONDescription() const
 }
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-void NC::ElIncScatter::evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N, double* out_xs ) const
-{
-  for ( auto i : ncrange( N ) )
-    out_xs[i] = m_xs.eval( ekin[i] );
-}
 
 std::pair<NC::CrossSect,NC::ScatterOutcomeIsotropic>
 NC::ElIncScatter::evalXSAndSampleScatterIsotropic( CachePtr&, RNG& rng, NeutronEnergy ekin ) const

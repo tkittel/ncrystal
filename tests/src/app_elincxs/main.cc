@@ -134,17 +134,10 @@ int main()
   auto d = base.createIsoXSTable();
   nc_assert_always( base.createIsoXSBreakpoints().empty() && d.has_value() );
   NC::CachePtr cp;
-  NC::VectD many( energies.size() );
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-  sc.evalManyXSIsotropic( cp, energies.data(), energies.size(), many.data() );
-#endif
   for ( auto i : NC::ncrange( energies.size() ) ) {
     const double e = energies[i];
     const double v = sc.crossSectionIsotropic( cp, NC::NeutronEnergy{ e } ).dbl();
     nc_assert_always( v == NC::evalIsoXS( d.value(), e ) );
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    nc_assert_always( v == many[i] );
-#endif
     double ref = 0.0;
     for ( auto j : NC::ncrange( msd.size() ) )
       ref += scale[j] * refXS( e, msd[j], bixs[j] );
