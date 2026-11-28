@@ -26,6 +26,7 @@
 namespace NCRYSTAL_NAMESPACE {
 
   class AtomData;
+  namespace detail { struct AtomDataExtra; }
 
   using AtomDataSP = shared_obj<const AtomData>;
   using OptionalAtomDataSP = std::shared_ptr<const AtomData>;
@@ -157,6 +158,7 @@ namespace NCRYSTAL_NAMESPACE {
     Component * m_components = nullptr;
     int16_t m_classify;//>=1: 1 isotope with that A, 0: nat. elem., <0: composite with -m_classify parts.
     uint16_t m_z;//0 if not element
+    std::shared_ptr<const detail::AtomDataExtra> m_extra;//reserved
     struct Impl;
     friend struct Impl;
   };
