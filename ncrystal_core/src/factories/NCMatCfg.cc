@@ -525,7 +525,7 @@ NC::SCOrientation NC::MatCfg::createSCOrientation() const
   if ( isMultiPhase() )
     NCRYSTAL_THROW(CalcError,"MatCfg::createSCOrientation() should not be called for multiphase materials");
   if ( !isSingleCrystal() )
-    NCRYSTAL_THROW(MissingInfo,"Can only create SCOrientation object for single crystals (must set dir1, dir2, and mos parameters)");
+    NCRYSTAL_THROW(BadInput,"Can only create SCOrientation object for single crystals (must set dir1, dir2, and mos parameters)");
 
 
   //Check that we are single phase or that none of the four relevant parameters
