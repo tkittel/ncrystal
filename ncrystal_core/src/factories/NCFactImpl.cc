@@ -258,7 +258,7 @@ namespace NCRYSTAL_NAMESPACE {
           bool inserted(false);
           for ( auto& f_existing : m_db ) {
             if ( newname == f_existing->name() ) {
-              NCRYSTAL_THROW2(CalcError,"Trying to add "<<FactDef::name()
+              NCRYSTAL_THROW2(BadInput,"Trying to add "<<FactDef::name()
                               <<" factory \""<<newname <<"\"but existing"
                               " factory with that name is already registered");
             }
@@ -815,7 +815,7 @@ NC::ProcImpl::ProcPtr NCF::createScatter( const ScatterRequest& cfg )
   auto p = scatterDB().loadPluginsAndCreate( { cfg } );
   nc_assert( p!=nullptr );
   if ( p->processType() != ProcessType::Scatter )
-    NCRYSTAL_THROW2(CalcError,"Scatter factory created "<<p->processType()<<" process!");
+    NCRYSTAL_THROW2(BadInput,"Scatter factory created "<<p->processType()<<" process!");
   //All null processes use same global instances:
   return p->isNull() ? ProcImpl::getGlobalNullProcess(p->processType()) : ProcImpl::ProcPtr{p};
 }
@@ -825,7 +825,7 @@ NC::ProcImpl::ProcPtr NCF::createAbsorption( const AbsorptionRequest& cfg )
   auto p = absorptionDB().loadPluginsAndCreate( { cfg } );
   nc_assert( p!=nullptr );
   if ( p->processType() != ProcessType::Absorption )
-    NCRYSTAL_THROW2(CalcError,"Absorption factory created "<<p->processType()<<" process!");
+    NCRYSTAL_THROW2(BadInput,"Absorption factory created "<<p->processType()<<" process!");
   //All null processes use same global instances:
   return p->isNull() ? ProcImpl::getGlobalNullProcess(p->processType()) : ProcImpl::ProcPtr{p};
 }
