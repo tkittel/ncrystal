@@ -452,14 +452,14 @@ std::string NC::MatCfg::toStrCfg( bool include_datafile ) const
 bool NC::MatCfg::isSingleCrystal() const
 {
   if ( isMultiPhase() )
-    NCRYSTAL_THROW(CalcError,"MatCfg::isSingleCrystal() should not be called for multiphase materials");
+    NCRYSTAL_THROW(BadInput,"MatCfg::isSingleCrystal() should not be called for multiphase materials");
   return CfgManip::isSingleCrystal( m_impl->m_cfgdata );
 }
 
 bool NC::MatCfg::isLayeredCrystal() const
 {
   if ( isMultiPhase() )
-    NCRYSTAL_THROW(CalcError,"MatCfg::isLayeredCrystal() should not be called for multiphase materials");
+    NCRYSTAL_THROW(BadInput,"MatCfg::isLayeredCrystal() should not be called for multiphase materials");
   return CfgManip::isLayeredCrystal( m_impl->m_cfgdata );
 }
 
@@ -523,7 +523,7 @@ NC::OrientDir NC::MatCfg::get_dir2() const
 NC::SCOrientation NC::MatCfg::createSCOrientation() const
 {
   if ( isMultiPhase() )
-    NCRYSTAL_THROW(CalcError,"MatCfg::createSCOrientation() should not be called for multiphase materials");
+    NCRYSTAL_THROW(BadInput,"MatCfg::createSCOrientation() should not be called for multiphase materials");
   if ( !isSingleCrystal() )
     NCRYSTAL_THROW(BadInput,"Can only create SCOrientation object for single crystals (must set dir1, dir2, and mos parameters)");
 
