@@ -57,6 +57,17 @@ NC::DynamicInfo::DynamicInfo(double fr, NC::IndexedAtomData atom, Temperature tt
 {
 }
 
+NC::DI_ScatKnlDirect::DI_ScatKnlDirect( double fraction, IndexedAtomData atom,
+                                        Temperature tt, TeffMSD v )
+  : DI_ScatKnl( fraction, std::move(atom), tt ),
+    m_teffmsd( std::move(v) )
+{
+  const double m = m_teffmsd.msd;
+  if ( !( ( m > 0.0 && std::isfinite( m ) ) || m == 0.0 || m == -1.0 ) )
+    NCRYSTAL_THROW2(BadInput,"Invalid msd value provided for DI_ScatKnlDirect"
+                    " object: "<<m<<" (must be >0, 0 or -1).");
+}
+
 bool NC::DI_ScatKnlDirect::hasBuiltSAB() const
 {
   NCRYSTAL_LOCK_GUARD(m_mutex);

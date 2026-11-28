@@ -19,7 +19,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/ncmat/NCLoadNCMAT.hh"
-#include "NCrystal/internal/dyninfoutils/NCDynInfoWithTeffMSD.hh"
 #include "NCrystal/internal/extd_utils/NCSABAnalyser.hh"
 #include "NCrystal/internal/ncmat/NCParseNCMAT.hh"
 #include "NCrystal/internal/ncmat/NCNCMATData.hh"
@@ -46,7 +45,7 @@ namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
 
-  class DI_ScatKnlImpl final : public DI_ScatKnlDirectWithTeffMSD {
+  class DI_ScatKnlImpl final : public DI_ScatKnlDirect {
   public:
     virtual ~DI_ScatKnlImpl(){}
 
@@ -54,10 +53,10 @@ namespace NCRYSTAL_NAMESPACE {
                     IndexedAtomData atom,
                     VectD&& egrid,
                     SAB::ScatKnlData&& data,
-                    TeffMSDData teffmsd )
-      : DI_ScatKnlDirectWithTeffMSD(fraction,std::move(atom),
-                                    data.temperature,
-                                    std::move(teffmsd)),
+                    TeffMSD teffmsd )
+      : DI_ScatKnlDirect(fraction,std::move(atom),
+                         data.temperature,
+                         std::move(teffmsd)),
         m_inputdata(ncmake_unique<SAB::ScatKnlData>(std::move(data)))
     {
       if (!egrid.empty())
@@ -571,15 +570,16 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
           //release, so kernel-based msd estimation is forbidden for them (Teff
           //estimation on the other hand is just considered a pure modelling
           //improvement):
-          DI_ScatKnlDirectWithTeffMSD::TeffMSDData teffmsd;
-          teffmsd.allow_msd_estimation = ( data.version >= 8 );
+          DI_ScatKnlDirect::TeffMSD teffmsd;
+          if ( data.version < 8 )
+            teffmsd.msd = 0.0;//unavailable (unless explicitly given below)
           //(a copy goes into the DI object below; this one stays
           //readable for the crystalline handling further down)
           {
             auto it_efft = e.fields.find("effective_temperature");
             if ( it_efft != e.fields.end() )
-              teffmsd.explicit_teff.emplace( DoValidate,
-                                             it_efft->second.at(0) );
+              teffmsd.effectiveTemperature.emplace( DoValidate,
+                                                    it_efft->second.at(0) );
             auto it_msd = e.fields.find("msd");
             auto it_dT = e.fields.find("debye_temp");
             auto it_msdT = e.fields.find("msd_temperature");
@@ -598,10 +598,10 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
                 auto dT = debyeTempFromIsotropicMSD( msdval, msdT, mass );
                 msdval = debyeIsotropicMSD( dT, cfgvars.temp, mass );
               }
-              teffmsd.explicit_msd = msdval;
+              teffmsd.msd = msdval;
             } else if ( has_dT ) {
               nc_assert_always( !has_msdT );
-              teffmsd.explicit_msd
+              teffmsd.msd
                 = debyeIsotropicMSD( DebyeTemperature{ it_dT->second.at(0) },
                                      cfgvars.temp, mass );
             }
@@ -621,8 +621,8 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
           //can be done more cleanly at time of usage with an ABI breaking
           //DynInfo_ScatKnlDirect update):
           if ( data.version >= 8 && data_hasUnitCell ) {
-            if ( teffmsd.explicit_msd.has_value() ) {
-              const double msd = teffmsd.explicit_msd.value();
+            if ( teffmsd.msd > 0.0 ) {
+              const double msd = teffmsd.msd;
               elem2msd[iad.index] = msd;
               perelemdebye_map[iad.index]
                 = debyeTempFromIsotropicMSD( msd, cfgvars.temp,
