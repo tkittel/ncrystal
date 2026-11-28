@@ -120,7 +120,7 @@ const NC::Info::CustomSectionData& NC::Info::getCustomSection( const NC::Info::C
       return e.second;
     ++i;
   }
-  NCRYSTAL_THROW2(MissingInfo,"Call to Info::getCustomSectionData requested the section "<<name
+  NCRYSTAL_THROW2(BadInput,"Call to Info::getCustomSectionData requested the section "<<name
                   <<" with index="<<index<<" but info does not have at least "<<index+1
                   <<" such entries. Check with countCustomSections(..) before calling this method.");
 }
@@ -394,7 +394,7 @@ double NC::Info::dspacingFromHKL( int h, int k, int l ) const
 {
   singlePhaseOnly("structure info");
   if (!hasStructureInfo())
-    NCRYSTAL_THROW(MissingInfo,"Info object lacks Structure information.");
+    NCRYSTAL_THROW(BadInput,"Info object lacks Structure information.");
   const StructureInfo & si = getStructureInfo();
   const KSqCalc calc( si.lattice_a, si.lattice_b, si.lattice_c,
                       si.alpha*kDeg, si.beta*kDeg, si.gamma*kDeg );

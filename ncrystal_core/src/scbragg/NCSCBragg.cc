@@ -97,7 +97,7 @@ NC::SCBragg::pimpl::pimpl(const NC::Info& cinfo, MosaicityFWHM mosaicity,
 
   //Always needs structure info:
   if (!cinfo.hasStructureInfo())
-    NCRYSTAL_THROW(MissingInfo,"Passed Info object lacks Structure information.");
+    NCRYSTAL_THROW(BadInput,"Passed Info object lacks Structure information.");
 
   //Setup based on structure info:
   RotMatrix reci_lattice = getReciprocalLatticeRot( cinfo.getStructureInfo() );

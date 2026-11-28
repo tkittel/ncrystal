@@ -81,7 +81,7 @@ NC::Optional<std::string> NC::readEntireFileToString( const std::string& path )
   while ( fh.read( &buffer[0], read_block_size ) ) {
     out.append( buffer, fh.gcount() );
     if ( maxread_blocks-- == 1 )
-      NCRYSTAL_THROW2(DataLoadError,"NCrystal: File too large to read (max size allowed is "
+      NCRYSTAL_THROW2(BadInput,"NCrystal: File too large to read (max size allowed is "
                       <<maxread_megabytes
                       <<"MB - increase by setting NCRYSTAL_MAXREAD_MEGABYTES env. var): "<<path);
   }
