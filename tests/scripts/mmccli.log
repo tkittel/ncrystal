@@ -520,8 +520,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1e-20gcm3"
      engine   : ""
-     source   : "circular;n=1e6;z=-1.024515e+18;ekin=0.0252617;r=1.024515e+18"
-     geometry : "sphere;r=1.024515e+18"
+     source   : "circular;n=1e6;z=-1.024515e18;ekin=0.0252617;r=1.024515e18"
+     geometry : "sphere;r=1.024515e18"
    output:
      src ray count: 1e+06 particles (weight sum: 1e+06)
      src rays missing geometry: 0 particles (weight sum: 0)
