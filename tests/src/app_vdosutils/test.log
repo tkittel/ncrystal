@@ -34,9 +34,9 @@ Calling spaceOutGrid([-2, -1, 0, 1, 2], rtol=4.94066e-324)
 Calling spaceOutGrid([1, 1.01, 1.0201, 1.1], rtol=0.02)
    -> result: [1, 1.02, 1.0404, 1.1]
 Calling spaceOutGrid([-1, -0.99, -0.98, -0.8], rtol=0.02)
-   -> result: [-1, -0.98039215686274506, -0.96116878123798533, -0.8]
+   -> result: [-1, -0.9803921568627451, -0.9611687812379853, -0.8]
 Calling spaceOutGrid([-1, -0.99, -0.9, -0.89999], rtol=0.005)
-   -> result: [-1, -0.99, -0.90448994999999988, -0.89999]
+   -> result: [-1, -0.99, -0.9044899499999999, -0.89999]
 Calling spaceOutGrid([1, 1.0001, 2], rtol=0.001)
    -> result: [1, 1.001, 2]
 Calling spaceOutGrid([0, 1, 1.01, 2], rtol=0.1)
@@ -46,13 +46,13 @@ Calling spaceOutGrid([-2, -1.01, -1, 0], rtol=0.1)
 Calling spaceOutGrid([1, 1.5, 1.51, 1.6], rtol=0.1)
    -> result: [1, 1.3223140495867767, 1.4545454545454546, 1.6]
 Calling spaceOutGrid([-1, -0.99, -0.8, -0.5], rtol=0.1)
-   -> result: [-1, -0.90909090909090906, -0.8, -0.5]
+   -> result: [-1, -0.9090909090909091, -0.8, -0.5]
 Calling spaceOutGrid([1, 1.01, 1.0201, 1.1], rtol=0.02)
    -> result: [1, 1.02, 1.0404, 1.1]
 Calling spaceOutGrid([1, 1.5, 1.51, 1.6], rtol=0.1)
    -> result: [1, 1.3223140495867767, 1.4545454545454546, 1.6]
 Calling spaceOutGrid([-1, -0.99, -0.8, -0.5], rtol=0.1)
-   -> result: [-1, -0.90909090909090906, -0.8, -0.5]
+   -> result: [-1, -0.9090909090909091, -0.8, -0.5]
 Calling spaceOutGrid([-10, -2, -1, -0.99], rtol=0.1)
    -> result: [-10, -2, -1.089, -0.99]
 Calling spaceOutGrid([-1.6, -1.51, -1.5, -1], rtol=0.1)
@@ -146,12 +146,12 @@ Test topOffGrid([1, 2, 3.999], npts=4, rtol=1)
    ->   result: [1, 2, 3.999]
 Test topOffGrid([0, 1, 2], npts=4, rtol=0.1)
    ->   result: [0, 0.5, 1, 2]
-Test topOffGrid([1e-300, 1e-150, 1e+150, 1e+300], npts=7, rtol=0.1)
-   ->   result: [1e-300, 5e-151, 1e-150, 5e+149, 1e+150, 5e+299, 1e+300]
-Test topOffGrid([-1e+300, -1e+150, -1e-150, -1e-300], npts=7, rtol=0.1)
-   ->   result: [-1e+300, -5e+299, -1e+150, -5e+149, -1e-150, -5e-151, -1e-300]
-Test topOffGrid([-1e+300, -1e+150, 0, 1e+150, 1e+300], npts=9, rtol=0.1)
-   ->   result: [-1e+300, -5e+299, -1e+150, -5e+149, 0, 5e+149, 1e+150, 5e+299, 1e+300]
+Test topOffGrid([1e-300, 1e-150, 1e150, 1e300], npts=7, rtol=0.1)
+   ->   result: [1e-300, 5e-151, 1e-150, 5e149, 1e150, 5e299, 1e300]
+Test topOffGrid([-1e300, -1e150, -1e-150, -1e-300], npts=7, rtol=0.1)
+   ->   result: [-1e300, -5e299, -1e150, -5e149, -1e-150, -5e-151, -1e-300]
+Test topOffGrid([-1e300, -1e150, 0, 1e150, 1e300], npts=9, rtol=0.1)
+   ->   result: [-1e300, -5e299, -1e150, -5e149, 0, 5e149, 1e150, 5e299, 1e300]
 Test topOffGrid([1, 2, 4], npts=4, rtol=1e+308)
    ->   result: [1, 2, 4]
 Test topOffGrid([1e-300, 2e-300, 4e-300], npts=5, rtol=0.1)
@@ -172,7 +172,7 @@ Testing topOffGrid... done
 Testing capGridRatio
 Test capGridRatio([0, 1, 1.5, 2, 2.5, 3], rmax=2)
    ->   result: [0, 1, 1.5, 2, 2.5, 3]
-Test capGridRatio([0, 1e-05, 1.5e-05, 2e-05, 3e-05], rmax=2)
+Test capGridRatio([0, 1e-5, 1.5e-5, 2e-5, 3e-5], rmax=2)
    ->   result: [0, 1e-05, 1.5e-05, 2e-05, 3e-05]
 Test capGridRatio([0, 1, 1.001, 1.5, 2, 2.002, 3, 24, 30, 35, 40, 45, 50], rmax=2)
    ->   result: [0, 1, 1.001, 1.5, 2, 2.002, 3, 6, 12, 24, 30, 40, 50]

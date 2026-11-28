@@ -433,7 +433,7 @@ Advanced parameters related to scattering processes (single crystals):
   dirtol:
     Type: floating point number
     Allowed input units: rad [default], deg, arcmin, arcsec
-    Default value: 0.0001 rad
+    Default value: 1e-4 rad
     Description: Tolerance parameter for the secondary direction of the single
                  crystal orientation (see the dir2 parameter description for
                  more information). A value of 180deg can be used to easily set
