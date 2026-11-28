@@ -34,6 +34,8 @@
 
 namespace NCRYSTAL_NAMESPACE {
 
+  namespace detail { struct InfoDataExtra; }
+
   class NCRYSTAL_API Info final {
 
   public:
@@ -498,6 +500,7 @@ namespace NCRYSTAL_NAMESPACE {
     };
     mutable ODataCache oDataCache;//NB: Mutable! (always lock the mutex inside before accessing)
 
+    std::shared_ptr<const detail::InfoDataExtra> extra;//reserved
   };
 
   inline const DataSourceName& Info::getDataSourceName() const { return m_data->dataSourceName; }
