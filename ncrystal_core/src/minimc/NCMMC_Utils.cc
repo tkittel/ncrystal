@@ -364,7 +364,7 @@ NCMMCU::ScenarioDecoded NCMMCU::decodeScenario( const MatCfg& matcfg,
     if ( e_unit == "eV" ) {
       neutron_energy = NeutronEnergy{ e_val };
     } else if ( e_unit == "meV" ) {
-      neutron_energy = NeutronEnergy{ e_val * 0.001 };
+      neutron_energy = NeutronEnergy{ e_val / 1000.0 };
     } else if ( e_unit == "keV" ) {
       neutron_energy = NeutronEnergy{ e_val * 1e3 };
     } else if ( e_unit == "MeV" ) {
@@ -445,7 +445,7 @@ NCMMCU::ScenarioDecoded NCMMCU::decodeScenario( const MatCfg& matcfg,
                       " \"mfp\" (mean-free-path between scatterings) or one of"
                       " the standard length units: "<<ss.str());
     }
-    thickness_meter = pv.value().first * 1e-10;//units_length::parse returns Aa
+    thickness_meter = pv.value().first / 1e10;//units_length::parse returns Aa
   }
   if ( thickness_meter < 1e-120 || thickness_meter > 1e120 )
     NCRYSTAL_THROW2(BadInput,"Could not determine suitable thickness from \""
@@ -590,7 +590,7 @@ void NCMMCU::fmtBestUnit( std::ostream& os, Length val, const char * fmtstr )
   else if ( t < 0.1e-3 )
     os << fmt(t*1e6,fmtstr) << "micrometer";
   else if ( t > 100.0 )
-    os << fmt(t*1e-3,fmtstr) << "km";
+    os << fmt(t/1000.0,fmtstr) << "km";
   else if ( t > 1.0 )
     os << fmt(t,fmtstr) << "m";
   else if ( t > 0.1 )
