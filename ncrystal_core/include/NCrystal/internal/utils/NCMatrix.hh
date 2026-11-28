@@ -235,7 +235,7 @@ inline void NCrystal::Matrix::unit()
   if (themag2==1.0)
     return;
   if (!themag2)
-    NCRYSTAL_THROW(CalcError,"NCMatrix::unit(): Can't scale null-matrix.");
+    NCRYSTAL_THROW(LogicError,"NCMatrix::unit(): Can't scale null-matrix.");
   *this *= 1.0/sqrt(themag2);
 }
 

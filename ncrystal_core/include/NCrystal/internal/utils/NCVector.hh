@@ -175,7 +175,7 @@ inline NCrystal::Vector NCrystal::Vector::unit() const
   if (themag2==1.0)
     return *this;
   if (!themag2)
-    NCRYSTAL_THROW(CalcError,"NCVector::unit(): Can't scale null-vector.");
+    NCRYSTAL_THROW(LogicError,"NCVector::unit(): Can't scale null-vector.");
   double factor = 1.0 / std::sqrt(themag2);
   return { m_data[0]*factor, m_data[1]*factor, m_data[2]*factor };
 }
@@ -202,9 +202,9 @@ inline void NCrystal::Vector::normalise()
   if ( themag2 >= one_low && themag2 <= one_high )
     return;//already normalised (normalising it again might change the values slightly)
   if (!themag2)
-    NCRYSTAL_THROW(CalcError,"NCVector::normalise(): Can't scale null-vector.");
+    NCRYSTAL_THROW(LogicError,"NCVector::normalise(): Can't scale null-vector.");
   if (std::isinf(themag2))
-    NCRYSTAL_THROW(CalcError,"NCVector::normalise(): Can't scale vector with infinite length.");
+    NCRYSTAL_THROW(LogicError,"NCVector::normalise(): Can't scale vector with infinite length.");
   *this /= std::sqrt(themag2);
 }
 
@@ -233,7 +233,7 @@ inline double NCrystal::Vector::angle(const NCrystal::Vector& vec2) const
 {
   double norm = std::sqrt( mag2()*vec2.mag2() );
   if (!norm)
-    NCRYSTAL_THROW(CalcError,"NCVector::angle(): Can't find angle to/from null-vector.");
+    NCRYSTAL_THROW(LogicError,"NCVector::angle(): Can't find angle to/from null-vector.");
   double result = dot(vec2) / norm;
   return std::acos( std::min(1.,std::max(-1.,result)) );
 }
@@ -249,7 +249,7 @@ inline double NCrystal::Vector::angle_highres(const NCrystal::Vector& vec2) cons
   double mag2_a = a.mag2();
   double mag2_b = b.mag2();
   if (!mag2_a||!mag2_b)
-    NCRYSTAL_THROW(CalcError,"NCVector::angle_highres(): Can't find angle to/from null-vector.");
+    NCRYSTAL_THROW(LogicError,"NCVector::angle_highres(): Can't find angle to/from null-vector.");
   a *= 1.0/std::sqrt(mag2_a);
   b *= 1.0/std::sqrt(mag2_b);
   return 2*std::atan2((a-b).mag(),(a+b).mag());

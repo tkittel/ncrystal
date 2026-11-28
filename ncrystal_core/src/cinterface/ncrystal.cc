@@ -2383,9 +2383,9 @@ void ncrystal_setrngstate_ofscatter(ncrystal_scatter_t sh,const char* state_raw)
     } else {
       auto rng = sc.rngSO().tryDynCast<NC::RNGStream>();
       if ( rng == nullptr )
-        NCRYSTAL_THROW(CalcError,"ncrystal_setrngstate_ofscatter ERROR: scatter has RNG source which is not actually derived from RNGStream.");
+        NCRYSTAL_THROW(BadInput,"ncrystal_setrngstate_ofscatter ERROR: scatter has RNG source which is not actually derived from RNGStream.");
       if ( ! rng->supportsStateManipulation() )
-        NCRYSTAL_THROW(CalcError,"ncrystal_setrngstate_ofscatter ERROR: scatter has RNG source which does not support state manipulation.");
+        NCRYSTAL_THROW(BadInput,"ncrystal_setrngstate_ofscatter ERROR: scatter has RNG source which does not support state manipulation.");
       rng->setState(state);
       sc.replaceRNGAndUpdateProducer(rng);
     }

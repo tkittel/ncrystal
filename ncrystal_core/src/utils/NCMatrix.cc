@@ -82,7 +82,7 @@ void NCrystal::Matrix::rref(double epsilon)
 void NCrystal::Matrix::inv(double epsilon  )
 {
   if( m_colcount!= m_rowcount)
-    NCRYSTAL_THROW(CalcError,"inv: asking inverse matrix for a non-square matrix.");
+    NCRYSTAL_THROW(LogicError,"inv: asking inverse matrix for a non-square matrix.");
 
   unsigned tmp_colcount = m_colcount*2;
   decltype(m_data) new_data;

@@ -57,7 +57,7 @@ const NC::Info& NCFD::ProcessRequestData::info() const
 {
   //Todo CalcError is not really a great type for this.
   if ( m_infoPtr == nullptr )
-    NCRYSTAL_THROW(CalcError,"Do not use thinned ScatterRequest or"
+    NCRYSTAL_THROW(BadInput,"Do not use thinned ScatterRequest or"
                    " Absorptionrequest objects to access Info objects.");
   return *m_infoPtr;
 }
@@ -65,7 +65,7 @@ const NC::Info& NCFD::ProcessRequestData::info() const
 NC::InfoPtr NCFD::ProcessRequestData::infoPtr() const {
   //Todo CalcError is not really a great type for this.
   if ( m_infoPtr == nullptr )
-    NCRYSTAL_THROW(CalcError,"Do not use thinned ScatterRequest or"
+    NCRYSTAL_THROW(BadInput,"Do not use thinned ScatterRequest or"
                    " Absorptionrequest objects to access Info objects.");
   return m_infoPtr;
 }
