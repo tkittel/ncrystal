@@ -165,7 +165,6 @@ namespace NCRYSTAL_NAMESPACE {
     uint64_t genUInt64WithBadLowerBits() noexcept;
   private:
     state_t m_s;
-    void genmanyimpl(int n, double* tgt)  ncnoexceptndebug;
 
   };
 
