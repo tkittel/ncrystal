@@ -96,15 +96,15 @@ vdoslux=100: SABScatter
 vdoslux=105: SABScatter
 vdoslux=1003: SABScatter
 vdoslux=1:
-    n=10;scale=0.89999999999999991;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
+    n=10;scale=0.8999999999999999;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=1000K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=150K;nalpha=110;nbeta=240;Emax=5eV
 vdoslux=2:
-    n=10;scale=0.89999999999999991;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
+    n=10;scale=0.8999999999999999;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=1000K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=150K;nalpha=110;nbeta=240;Emax=5eV
 vdoslux=3:
-    n=10;scale=0.89999999999999991;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
+    n=10;scale=0.8999999999999999;TDebye=397.503K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=1000K;nalpha=110;nbeta=240;Emax=5eV
     n=1;scale=0.05;TDebye=150K;nalpha=110;nbeta=240;Emax=5eV
 vdoslux=5:

@@ -39,19 +39,19 @@ N(cohSL=9.36fm cohXS=11.0093barn incXS=0.5barn absXS=1.9barn mass=14.0068amu Z=7
 N14(cohSL=9.37fm cohXS=11.0329barn incXS=0.5barn absXS=1.91barn mass=14.0031amu Z=7 A=14)
 '14.00307400446u 9.37fm 0.5b 1.91b'
 N15(cohSL=6.44fm cohXS=5.21173barn incXS=5e-05barn absXS=2.4e-05barn mass=15.0001amu Z=7 A=15)
-'15.00010889894u 6.44fm 5e-05b 2.4e-05b'
+'15.00010889894u 6.44fm 5e-5b 2.4e-5b'
 O(cohSL=5.803fm cohXS=4.2317barn incXS=0.0008barn absXS=0.00019barn mass=15.9993amu Z=8)
-'15.999304712099u 5.803fm 0.0008b 0.00019b'
+'15.999304712099u 5.803fm 8e-4b 0.00019b'
 O16(cohSL=5.803fm cohXS=4.2317barn incXS=0barn absXS=0.0001barn mass=15.9949amu Z=8 A=16)
-'15.9949146196u 5.803fm 0b 0.0001b'
+'15.9949146196u 5.803fm 0b 1e-4b'
 O17(cohSL=5.78fm cohXS=4.19822barn incXS=0.004barn absXS=0.236barn mass=16.9991amu Z=8 A=17)
 '16.99913175664u 5.78fm 0.004b 0.236b'
 O18(cohSL=5.84fm cohXS=4.28584barn incXS=0barn absXS=0.00016barn mass=17.9992amu Z=8 A=18)
 '17.99915961284u 5.84fm 0b 0.00016b'
 F(cohSL=5.654fm cohXS=4.01718barn incXS=0.0008barn absXS=0.0096barn mass=18.9984amu Z=9)
-'18.99840316288u 5.654fm 0.0008b 0.0096b'
+'18.99840316288u 5.654fm 8e-4b 0.0096b'
 F19(cohSL=5.654fm cohXS=4.01718barn incXS=0.0008barn absXS=0.0096barn mass=18.9984amu Z=9 A=19)
-'18.99840316288u 5.654fm 0.0008b 0.0096b'
+'18.99840316288u 5.654fm 8e-4b 0.0096b'
 Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794amu Z=10)
 '20.17944669657u 4.566fm 0.008b 0.039b'
 Ne20(cohSL=4.631fm cohXS=2.695barn incXS=0barn absXS=0.036barn mass=19.9924amu Z=10 A=20)
@@ -361,7 +361,7 @@ Cd116(cohSL=6.3fm cohXS=4.98759barn incXS=0barn absXS=0.075barn mass=115.905amu 
 In(cohSL=4.065fm cohXS=2.0765barn incXS=0.54barn absXS=193.8barn mass=114.818amu Z=49)
 '114.817886585u 4.065fm 0.54b 193.8b'
 In113(cohSL=5.39fm cohXS=3.65079barn incXS=3.7e-05barn absXS=12barn mass=112.904amu Z=49 A=113)
-'112.904060448u 5.39fm 3.7e-05b 12b'
+'112.904060448u 5.39fm 3.7e-5b 12b'
 In115(cohSL=4.01fm cohXS=2.02068barn incXS=0.55barn absXS=202barn mass=114.904amu Z=49 A=115)
 '114.903878773u 4.01fm 0.55b 202b'
 Sn(cohSL=6.225fm cohXS=4.86955barn incXS=0.022barn absXS=0.626barn mass=118.685amu Z=50)
@@ -389,7 +389,7 @@ Sn124(cohSL=5.97fm cohXS=4.47877barn incXS=0barn absXS=0.133barn mass=123.905amu
 Sb(cohSL=5.57fm cohXS=3.8987barn incXS=0.007barn absXS=4.91barn mass=121.758amu Z=51)
 '121.75798257u 5.57fm 0.007b 4.91b'
 Sb121(cohSL=5.71fm cohXS=4.09715barn incXS=0.0003barn absXS=5.75barn mass=120.904amu Z=51 A=121)
-'120.90381009u 5.71fm 0.0003b 5.75b'
+'120.90381009u 5.71fm 3e-4b 5.75b'
 Sb123(cohSL=5.38fm cohXS=3.63726barn incXS=0.001barn absXS=3.8barn mass=122.904amu Z=51 A=123)
 '122.90421402u 5.38fm 0.001b 3.8b'
 Te(cohSL=5.8fm cohXS=4.22733barn incXS=0.09barn absXS=4.7barn mass=127.586amu Z=52)
@@ -1092,17 +1092,17 @@ B10    5  10     10.012936862     -0.1     0.001        3       3.0     3835
   'scatxs': 3.0012566371,
   'absxs': 3835.0}]
 ==> atomdb_lines():
-He    4.0026018729265u 3.26548fm       0b 0.00747b
-He3     3.01602932265u    5.74fm     1.6b    5333b
-He4     4.00260325413u    3.26fm       0b       0b
-N15    15.00010889894u    6.44fm   5e-05b 2.4e-05b
-In113   112.904060448u    5.39fm 3.7e-05b      12b
-Gd157    156.92396787u   -1.14fm     394b  259000b
+He    4.0026018729265u 3.26548fm      0b 0.00747b
+He3     3.01602932265u    5.74fm    1.6b    5333b
+He4     4.00260325413u    3.26fm      0b       0b
+N15    15.00010889894u    6.44fm   5e-5b  2.4e-5b
+In113   112.904060448u    5.39fm 3.7e-5b      12b
+Gd157    156.92396787u   -1.14fm    394b  259000b
 ==> atomdb_lines(align=False):
 He 4.0026018729265u 3.26548fm 0b 0.00747b
 He3 3.01602932265u 5.74fm 1.6b 5333b
 He4 4.00260325413u 3.26fm 0b 0b
-N15 15.00010889894u 6.44fm 5e-05b 2.4e-05b
+N15 15.00010889894u 6.44fm 5e-5b 2.4e-5b
 atomdb_lines roundtrip OK for 348 entries
 Caught expected NCBadInput('Invalid property "foo" in condition "foo > 1" (must be one of: Z, A, mass, cohsl, cohxs, incohxs, scatxs, absxs)')
 Caught expected NCBadInput('Invalid property "COHSL" in condition "COHSL<0" (names are case-sensitive, did you mean "cohsl"?)')
