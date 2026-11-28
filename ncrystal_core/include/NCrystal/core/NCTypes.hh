@@ -757,7 +757,7 @@ namespace NCRYSTAL_NAMESPACE {
   inline void Length::validate() const
   {
     if ( !(m_value>=0.0) || !std::isfinite(m_value) )
-      NCRYSTAL_THROW2(CalcError,"Length::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"Length::validate() failed. Invalid value:" << *this );
   }
 
   inline constexpr MosaicitySigma MosaicityFWHM::sigma() const noexcept
@@ -858,23 +858,23 @@ namespace NCRYSTAL_NAMESPACE {
   inline void AtomMass::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e9 )  )
-      NCRYSTAL_THROW2(CalcError,"AtomMass::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"AtomMass::validate() failed. Invalid value:" << *this );
   }
 
   inline void Pressure::validate() const
   {
     if ( ! ( m_value > 0.0 && m_value < 1e15 ) )
-      NCRYSTAL_THROW2(CalcError,"Pressure::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"Pressure::validate() failed. Invalid value:" << *this );
   }
 
   inline void Temperature::validate() const
   {
     if ( ! ( m_value > 0.0 && m_value < 1e99 ) )
-      NCRYSTAL_THROW2(CalcError,"Temperature::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"Temperature::validate() failed. Invalid value:" << *this );
     if ( ! ( m_value >= allowed_range.first ) )
-      NCRYSTAL_THROW2(CalcError,"Temperature::validate() failed for T="<<*this<<" (temperature values below "<<Temperature{allowed_range.first}<< " are not supported).");
+      NCRYSTAL_THROW2(BadInput,"Temperature::validate() failed for T="<<*this<<" (temperature values below "<<Temperature{allowed_range.first}<< " are not supported).");
     if ( ! ( m_value <= allowed_range.second ) )
-      NCRYSTAL_THROW2(CalcError,"Temperature::validate() failed for T="<<*this<<" (temperature values above "<<Temperature{allowed_range.second}<< " are not supported).");
+      NCRYSTAL_THROW2(BadInput,"Temperature::validate() failed for T="<<*this<<" (temperature values above "<<Temperature{allowed_range.second}<< " are not supported).");
   }
 
   inline void SpaceGroupSettingIdx::validate() const
@@ -887,43 +887,43 @@ namespace NCRYSTAL_NAMESPACE {
   inline void DebyeTemperature::validate() const
   {
     if ( ! ( m_value > 0.0 && m_value < 1e9 ) )
-      NCRYSTAL_THROW2(CalcError,"DebyeTemperature::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"DebyeTemperature::validate() failed. Invalid value:" << *this );
   }
 
   inline void CosineScatAngle::validate() const
   {
     if ( ! ( m_value >= -1.0 && m_value <= 1.0 ) )
-      NCRYSTAL_THROW2(CalcError,"CosineScatAngle::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"CosineScatAngle::validate() failed. Invalid value:" << *this );
   }
 
   inline void CrossSect::validate() const
   {
     if ( ! ( m_value >= 0.0 && std::isfinite(m_value) ) )
-      NCRYSTAL_THROW2(CalcError,"CrossSect::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"CrossSect::validate() failed. Invalid value:" << *this );
   }
 
   inline void SigmaBound::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e9 ) )
-      NCRYSTAL_THROW2(CalcError,"SigmaBound::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"SigmaBound::validate() failed. Invalid value:" << *this );
   }
 
   inline void SigmaFree::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e9 ) )
-      NCRYSTAL_THROW2(CalcError,"SigmaFree::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"SigmaFree::validate() failed. Invalid value:" << *this );
   }
 
   inline void SigmaAbsorption::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e9 ) )
-      NCRYSTAL_THROW2(CalcError,"SigmaAbsorption::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"SigmaAbsorption::validate() failed. Invalid value:" << *this );
   }
 
   inline void ScatLenDensity::validate() const
   {
     if ( std::isnan( m_value ) || m_value < -1.0e9 || m_value > 1.0e9 )
-      NCRYSTAL_THROW2(CalcError,"ScatLenDensity::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"ScatLenDensity::validate() failed. Invalid value:" << *this );
   }
 
   inline void ScatLenDensity::stream(std::ostream& os) const
@@ -954,43 +954,43 @@ namespace NCRYSTAL_NAMESPACE {
   inline void SLDContrast::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e9 ) )
-      NCRYSTAL_THROW2(CalcError,"SLDContrast::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"SLDContrast::validate() failed. Invalid value:" << *this );
   }
 
   inline void Density::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e6 ) )
-      NCRYSTAL_THROW2(CalcError,"Density::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"Density::validate() failed. Invalid value:" << *this );
   }
 
   inline void NumberDensity::validate() const
   {
     if ( ! ( m_value >= 0.0 && m_value < 1e6 ) )
-      NCRYSTAL_THROW2(CalcError,"NumberDensity::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"NumberDensity::validate() failed. Invalid value:" << *this );
   }
 
   inline void MosaicityFWHM::validate() const
   {
     if ( ! ( m_value > 0.0 && m_value <= kPiHalf ) )
-      NCRYSTAL_THROW2(CalcError,"MosaicityFWHM::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"MosaicityFWHM::validate() failed. Invalid value:" << *this );
   }
 
   inline void MosaicitySigma::validate() const
   {
     if ( ! ( m_value > 0.0 && m_value*kSigma2FWHM <= kPiHalf ) )
-      NCRYSTAL_THROW2(CalcError,"MosaicitySigma::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"MosaicitySigma::validate() failed. Invalid value:" << *this );
   }
 
   inline void NeutronWavelength::validate() const
   {
     if ( ! ( m_value >= 0.0 ) )
-      NCRYSTAL_THROW2(CalcError,"NeutronWavelength::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"NeutronWavelength::validate() failed. Invalid value:" << *this );
   }
 
   inline void NeutronEnergy::validate() const
   {
     if ( ! ( m_value >= 0.0 ) )
-      NCRYSTAL_THROW2(CalcError,"NeutronEnergy::validate() failed. Invalid value:" << *this );
+      NCRYSTAL_THROW2(BadInput,"NeutronEnergy::validate() failed. Invalid value:" << *this );
   }
 
   constexpr inline HKL::HKL(int hh, int kk, int ll) noexcept : h(hh), k(kk), l(ll) {}
