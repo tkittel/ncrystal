@@ -614,7 +614,7 @@ std::vector<uint8_t> NC::hexstr2bytes(const std::string& v) {
 void NC::streamJSON( std::ostream& os, double val )
 {
   if ( std::isnan( val ) )
-    NCRYSTAL_THROW(CalcError,"Can not represent not-a-number (NaN) values in JSON format!");
+    NCRYSTAL_THROW(BadInput,"Can not represent not-a-number (NaN) values in JSON format!");
 
   if ( std::isinf(val) ) {
     //infinity is not supported in json, but at least the python json modules
