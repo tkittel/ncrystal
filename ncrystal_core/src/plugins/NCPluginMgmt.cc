@@ -119,6 +119,8 @@ namespace NCRYSTAL_NAMESPACE {
 #ifdef NCRYSTAL_DISABLE_CMDLINEPLUGINMGR
         return result;//just the ncrystal-pluginmanager disabled
 #endif
+        if ( ncgetenv_bool("DISABLE_CMDLINEPLUGINMGR") )
+          return result;//same, but at run time
 #if ( defined (_WIN32) || defined (WIN32) )
         if (!win_pluginmgr_cmd_exists())
           return result;
