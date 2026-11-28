@@ -95,6 +95,10 @@ namespace NCRYSTAL_NAMESPACE {
     HKL getEquivalentReflectionsRepresentativeValue( const HKL& hkl ) const;
     HKL getEquivalentReflectionsRepresentativeValue( int h, int k, int l ) const;
 
+    //Whether (h,k,l) equals getEquivalentReflectionsRepresentativeValue(h,k,l)
+    //(but faster, as it stops at the first image sorting before (h,k,l)):
+    bool isRepresentative( int h, int k, int l ) const;
+
     //Number of distinct rotation parts modulo sign (i.e. half the order of
     //the Laue class, at most 24):
     unsigned nRotations() const noexcept { return m_nrot; }
@@ -181,6 +185,22 @@ namespace NCRYSTAL_NAMESPACE {
         itLow = it;
     }
     return *itLow;
+  }
+
+  inline bool EqRefl::isRepresentative( int h, int k, int l ) const
+  {
+    const HKL a( h, k, l );
+    const int v[10] = { h, k, l, -h, -k, -l, h+k, -h-k, h-k, k-h };
+    for ( unsigned i = 0; i < m_nrot; ++i ) {
+      const RowIdx& r = m_rows[i];
+      HKL b( v[r[0]], v[r[1]], v[r[2]] );
+      const HKL bm = b.flipped();
+      if ( bm < b )
+        b = bm;
+      if ( b < a )
+        return false;
+    }
+    return true;
   }
 
   inline HKL EqRefl::getEquivalentReflectionsRepresentativeValue( const HKL& e ) const
