@@ -89,7 +89,7 @@ void NCrystal::rotateToFrame( double sinab, double cosab, const Vector& a, const
 
   if (ncabs(sinab)<1e-10) {
     if (!rng)
-      NCRYSTAL_THROW(CalcError,"rotateToFrame called with parallel vectors so rotation is not fully specified.")
+      NCRYSTAL_THROW(BadInput,"rotateToFrame called with parallel vectors so rotation is not fully specified.")
     //a and b are essentially parallel, the rotation is not well defined! First,
     //we apply the rotation which takes (0,0,1) into b=(bx,by,bz), by rotating
     //around crossproduct((0,0,1),(bx,by,bz))=(by,-bx,0):
