@@ -55,18 +55,6 @@ NC::CrossSect NC::AbsOOV::crossSectionIsotropic(CachePtr&, NeutronEnergy ekin ) 
   return CrossSect{ sqrtE ? m_c / sqrtE : kInfinity };
 }
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-void NC::AbsOOV::evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                      double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++i )
-    out_xs[i] = std::sqrt( ekin[i] );
-  for ( std::size_t i = 0; i < N; ++i )
-    out_xs[i] = ( out_xs[i] ? ( 1.0 / out_xs[i] ) : kInfinity );
-  for ( std::size_t i = 0; i < N; ++i )
-    out_xs[i] *= m_c;
-}
-#endif
 
 std::shared_ptr<NC::ProcImpl::Process> NC::AbsOOV::createMerged( const Process& oraw,
                                                                  double scale_self,

@@ -88,36 +88,6 @@ namespace NCRYSTAL_NAMESPACE {
         return { xs, p.sampleScatterIsotropic( cp, rng, ekin ) };
 #endif
       }
-
-      inline void evalManyXS( const Process& p, CachePtr& cp, const double* ekin,
-                              const double* ux, const double* uy, const double* uz,
-                              std::size_t N,
-                              double* out_xs )
-      {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-        return p.evalManyXS( cp, ekin, ux, uy, uz, N, out_xs );
-#else
-        for ( auto i: ncrange(N) ) {
-          (void)i;
-          *out_xs++ = p.crossSection( cp,
-                                      NeutronEnergy{*ekin++},
-                                      NeutronDirection{ *ux++, *uy++, *uz++ } ).dbl();
-        }
-#endif
-      }
-
-      inline void evalManyXSIsotropic( const Process& p, CachePtr& cp, const double* ekin, std::size_t N,
-                                       double* out_xs )
-      {
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-        return p.evalManyXSIsotropic( cp, ekin, N, out_xs );
-#else
-        for ( auto i : ncrange(N) ) {
-          (void)i;
-          *out_xs++ = p.crossSectionIsotropic( cp, NeutronEnergy{*ekin++} ).dbl();
-        }
-#endif
-      }
     }
   }
 }
