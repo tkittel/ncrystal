@@ -299,8 +299,20 @@ namespace NCRYSTAL_NAMESPACE {
     //SABData format before it is available. For reasons of efficiency, this
     //conversion is actually not required to be carried out before calling code
     //calls the MT-safe ensureBuildThenReturnSAB().
+    //
+    //It can optionally provide the effective temperature and the mean squared
+    //displacement (msd, in Aa^2). If not provided, NCrystal may try to estimate
+    //them from the kernel when needed:
+    struct TeffMSD {
+      Optional<Temperature> effectiveTemperature;
+      double msd = -1.0;//>0: the msd value, 0: unavailable, -1: may be estimated
+    };
     using DI_ScatKnl::DI_ScatKnl;
+    DI_ScatKnlDirect( double fraction, IndexedAtomData, Temperature, TeffMSD );
     virtual ~DI_ScatKnlDirect();
+
+    //The provided values (see above):
+    const TeffMSD& providedTeffMSD() const noexcept { return m_teffmsd; }
 
     //Use ensureBuildThenReturnSAB to access the scattering kernel:
     std::shared_ptr<const SABData> ensureBuildThenReturnSAB() const;
@@ -316,6 +328,7 @@ namespace NCRYSTAL_NAMESPACE {
   private:
     mutable std::shared_ptr<const SABData> m_sabdata;
     mutable std::mutex m_mutex;
+    TeffMSD m_teffmsd;
   };
 
   class NCRYSTAL_API DI_VDOS : public DI_ScatKnl {
