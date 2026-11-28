@@ -19,7 +19,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
-#include "NCrystal/internal/dyninfoutils/NCDynInfoWithTeffMSD.hh"
 #include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
@@ -402,12 +401,10 @@ NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di )
                         VDOS::VDOSEval( di_vdos->vdosData() )
                         .calcEffectiveTemperature() };
   }
-  if ( auto di_tm = dynamic_cast<const DI_ScatKnlDirectWithTeffMSD*>( di ) ) {
-    if ( di_tm->teffMSDData().explicit_teff.has_value() )
-      return Temperature{ DoValidate,
-                          di_tm->teffMSDData().explicit_teff.value().dbl() };
-  }
   if ( auto di_direct = dynamic_cast<const DI_ScatKnlDirect*>( di ) ) {
+    const auto& teff = di_direct->providedTeffMSD().effectiveTemperature;
+    if ( teff.has_value() )
+      return Temperature{ DoValidate, teff.value().dbl() };
     return ( SABAnalyser::
              estimateTeffMSD( *di_direct->ensureBuildThenReturnSAB() )
              .effectiveTemperature );
@@ -424,15 +421,15 @@ NCDI::extractMSDFromDynInfo( const DI_ScatKnl* di )
     return debyeIsotropicMSD( di_vdebye->debyeTemperature(),
                               di->temperature(),
                               di->atomData().averageMassAMU() );
-  if ( auto di_tm = dynamic_cast<const DI_ScatKnlDirectWithTeffMSD*>( di ) ) {
-    if ( di_tm->teffMSDData().explicit_msd.has_value() )
-      return di_tm->teffMSDData().explicit_msd;
-    if ( !di_tm->teffMSDData().allow_msd_estimation )
-      return NullOpt;//pre-v8 NCMAT provenance: physics must not change
-  }
-  if ( auto di_direct = dynamic_cast<const DI_ScatKnlDirect*>( di ) )
+  if ( auto di_direct = dynamic_cast<const DI_ScatKnlDirect*>( di ) ) {
+    const double msd = di_direct->providedTeffMSD().msd;
+    if ( msd > 0.0 )
+      return msd;
+    if ( msd == 0.0 )
+      return NullOpt;//unavailable
     return SABAnalyser
       ::estimateTeffMSD( *di_direct->ensureBuildThenReturnSAB() ).msd;
+  }
   return NullOpt;
 }
 
