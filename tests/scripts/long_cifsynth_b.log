@@ -415,7 +415,7 @@ cs0444.cif:
   default error: NCBadInput: CIF site "N3" in "cs0444.cif" (data_cs0444, line 54) is a split site: 3 of its symmetry-equivalent positions are 0.38 Aa apart (occupancy 0.1667). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "N3" in "cs0444.cif" (data_cs0444, line 54) is a split site: 3 of its symmetry-equivalent positions are 0.38 Aa apart (occupancy 0.1667). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive: SG-163 (163), 24 sites, 23 atoms, 18 with uij
-  material: NCBadInput: The sites Cl (0.66666666666666663, 0.33333333333333331, 0.1226) and Cl (0.66666666666666663, 0.33333333333333331, 0.1227) are symmetry-equivalent in space group 163, so both elements would occupy the same atom positions
+  material: NCBadInput: The sites Cl (0.6666666666666666, 0.3333333333333333, 0.1226) and Cl (0.6666666666666666, 0.3333333333333333, 0.1227) are symmetry-equivalent in space group 163, so both elements would occupy the same atom positions
 cs0446.cif:
   default error: NCBadInput: CIF site "F1" in "cs0446.cif" (data_cs0446, line 43) has Uiso=0.0166 which differs from the Ueq=0.02 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: Some CIF sites in "cs0446.cif" (data_cs0446) have no _atom_site_type_symbol, so their elements were taken from their labels (F from F1, C from C1, H from H1)
