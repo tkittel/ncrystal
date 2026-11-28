@@ -146,15 +146,6 @@ namespace NCRYSTAL_NAMESPACE {
       //Experimental ABI-breaking additions. For now, it is best to use
       //functions in NCABIUtils.hh to access these.
 
-      //Advanced cross section methods more suitable for vectorisation. These do
-      //not use the same level of type-safety, and any passed arrays are
-      //required to be non-aliasing (i.e. not overlap in memory):
-      virtual void evalManyXS( CachePtr&, const double* ekin,
-                               const double* ux, const double* uy, const double* uz,
-                               std::size_t N, double* out_xs ) const = 0;
-      virtual void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                        double* out_xs ) const = 0;
-
       //Elastic scattering processes that *never* change the neutrons energy can
       //advertise themselves as such (this is optional but highly recommended).
       virtual bool isPureElasticScatter() const = 0;
@@ -221,10 +212,6 @@ namespace NCRYSTAL_NAMESPACE {
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
       bool isPureElasticScatter() const override;
-      void evalManyXS( CachePtr&, const double*, const double*, const double*,
-                       const double*, std::size_t, double* ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double*,
-                                std::size_t, double* ) const override;
       std::pair<CrossSect,ScatterOutcome>
         evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
       std::pair<CrossSect,ScatterOutcomeIsotropic>
@@ -253,10 +240,6 @@ namespace NCRYSTAL_NAMESPACE {
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
       bool isPureElasticScatter() const override;
-      void evalManyXS( CachePtr&, const double*, const double*, const double*,
-                       const double*, std::size_t, double* ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double*,
-                                std::size_t, double* ) const final;
       std::pair<CrossSect,ScatterOutcome>
         evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
       std::pair<CrossSect,ScatterOutcomeIsotropic>
@@ -277,14 +260,6 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Isotropic material, anisotropic xsect is implemented in terms of the isotropic one:
       CrossSect crossSection(CachePtr& cp, NeutronEnergy ekin, const NeutronDirection& ) const final;
-
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      void evalManyXS( CachePtr& cp, const double* ekin,
-                       const double*, const double*, const double*,
-                       std::size_t N, double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
-#endif
 
       //Absorption process, it is not allowed to call scattering methods (will
       //throw LogicError if attempted):
@@ -376,12 +351,6 @@ namespace NCRYSTAL_NAMESPACE {
         evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
       std::pair<CrossSect,ScatterOutcomeIsotropic>
         evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const override;
-      void evalManyXS( CachePtr&, const double* ekin,
-                       const double* ux, const double* uy, const double* uz,
-                       std::size_t N,
-                       double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
 #endif
 
     protected:
@@ -411,14 +380,6 @@ namespace NCRYSTAL_NAMESPACE {
       CrossSect crossSection(CachePtr&, NeutronEnergy, const NeutronDirection& ) const final { return CrossSect{0.0}; }
       ScatterOutcomeIsotropic sampleScatterIsotropic(CachePtr&, RNG&, NeutronEnergy ) const final;
       ScatterOutcome sampleScatter(CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const final;
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      void evalManyXS( CachePtr&, const double* ekin,
-                       const double* ux, const double* uy, const double* uz,
-                       std::size_t N,
-                       double* out_xs ) const override;
-      void evalManyXSIsotropic( CachePtr&, const double* ekin, std::size_t N,
-                                double* out_xs ) const override;
-#endif
 
     private:
       //Only NullScatter/NullAbsorption can inherit from this class:

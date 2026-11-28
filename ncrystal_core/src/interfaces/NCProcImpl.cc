@@ -276,15 +276,6 @@ namespace NCRYSTAL_NAMESPACE {
                                         const NeutronDirection* dir,
                                         double& tot_xs );
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-      //Add the scaled cross sections of the remaining components to out_xs
-      //(ux==nullptr for isotropic evaluation):
-      static void addUntabulatedMany( const ProcComposition* THIS,
-                                      CachePtr& cacheptr, const double* ekin,
-                                      const double* ux, const double* uy,
-                                      const double* uz, std::size_t N,
-                                      double* out_xs );
-#endif
 
       static CacheProcComp& initAndAccessCache( const ProcComposition* THIS,
                                                 CachePtr& cacheptr )
@@ -538,46 +529,6 @@ std::size_t NCPI::ProcComposition::Impl::pickWithTable( const ProcComposition* T
   return tab.back();
 }
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-void NCPI::ProcComposition::Impl::addUntabulatedMany( const ProcComposition* THIS,
-                                                      CachePtr& cacheptr,
-                                                      const double* ekin,
-                                                      const double* ux,
-                                                      const double* uy,
-                                                      const double* uz,
-                                                      std::size_t N,
-                                                      double* out_xs )
-{
-  if ( THIS->m_untabulated.empty() )
-    return;
-  auto& cache = initAndAccessCache( THIS, cacheptr );
-  constexpr std::size_t nbuf = 4096;
-  double buf[nbuf];
-  while ( N > 0 ) {
-    const std::size_t nstep = std::min<std::size_t>( N, nbuf );
-    for ( auto icomp : THIS->m_untabulated ) {
-      const auto& comp = THIS->m_components[icomp];
-      if ( ux )
-        comp.process->evalManyXS( cache.componentCache[icomp].cachePtr,
-                                  ekin, ux, uy, uz, nstep, buf );
-      else
-        comp.process->evalManyXSIsotropic( cache.componentCache[icomp].cachePtr,
-                                           ekin, nstep, buf );
-      const double scale = comp.scale;
-      for ( std::size_t j = 0; j < nstep; ++j )
-        out_xs[j] += scale * buf[j];
-    }
-    ekin += nstep;
-    if ( ux ) {
-      ux += nstep;
-      uy += nstep;
-      uz += nstep;
-    }
-    out_xs += nstep;
-    N -= nstep;
-  }
-}
-#endif
 
 NC::Optional<NC::IsoXSTable>
 NCPI::ProcComposition::createIsoXSTable() const
@@ -866,45 +817,6 @@ bool NCPI::ScatterAnisotropicMat::isPureElasticScatter() const
   return false;
 }
 
-void NCPI::ScatterIsotropicMat::evalManyXS( CachePtr& cp, const double* ekin,
-                                            const double*, const double*, const double*,
-                                            std::size_t N,
-                                            double* out_xs ) const
-{
-  //Default implementation simply serialises, and ignores direction:
-  for ( std::size_t i = 0; i < N; ++i )
-    *out_xs++ = this->crossSectionIsotropic( cp, NeutronEnergy{*ekin++} ).dbl();
-}
-
-void NCPI::ScatterAnisotropicMat::evalManyXS( CachePtr& cp, const double* ekin,
-                                              const double* ux, const double* uy, const double* uz,
-                                              std::size_t N,
-                                              double* out_xs ) const
-{
-  //Default implementation simply serialises:
-  for ( std::size_t i = 0; i < N; ++i )
-    *out_xs++ = this->crossSection( cp,
-                                    NeutronEnergy{*ekin++},
-                                    NeutronDirection{ *ux++, *uy++, *uz++ } ).dbl();
-}
-
-void NCPI::ScatterIsotropicMat::evalManyXSIsotropic( CachePtr& cp,
-                                                     const double* ekin,
-                                                     std::size_t N,
-                                                     double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++i )
-    *out_xs++ = this->crossSectionIsotropic( cp, NeutronEnergy{*ekin++} ).dbl();
-}
-
-void NCPI::ScatterAnisotropicMat::evalManyXSIsotropic( CachePtr&,
-                                                       const double*,
-                                                       std::size_t,
-                                                       double* ) const
-{
-  NCRYSTAL_THROW(LogicError,"Process::evalManyXSIsotropic can only be called for isotropic materials.");
-}
-
 bool NCPI::ProcComposition::isPureElasticScatter() const
 {
   if ( m_processType != ProcessType::Scatter )
@@ -960,114 +872,6 @@ NCPI::ProcComposition::evalXSAndSampleScatterIsotropic( CachePtr& cachePtr,
            m_components[ichoice].process->sampleScatterIsotropic(cache.componentCache[ichoice].cachePtr,rng,ekin) };
 }
 
-void NCPI::ProcComposition::evalManyXS( CachePtr& cachePtr, const double* ekin,
-                                        const double* ux, const double* uy, const double* uz,
-                                        std::size_t N, double* out_xs ) const
-{
-  if ( m_tabulatedXS ) {
-    for ( auto i : ncrange(N) )
-      out_xs[i] = m_tabulatedXS->eval( ekin[i] );
-    Impl::addUntabulatedMany( this, cachePtr, ekin, ux, uy, uz, N, out_xs );
-    return;
-  }
-  auto& cache = Impl::initAndAccessCache(this,cachePtr);
-  if ( m_components.size() == 1 ) {
-    m_components.front().process->evalManyXS( cache.componentCache[0].cachePtr,
-                                              ekin, ux, uy, uz, N, out_xs );
-    double scale = m_components.front().scale;
-    if ( scale != 1.0 )
-      for ( auto i : ncrange(N) )
-        out_xs[i] *= scale;
-    return;
-  }
-
-  for ( auto i : ncrange(N) )
-    out_xs[i] = 0.0;
-
-  constexpr std::size_t nbuf = 4096;
-  double buf[nbuf];
-
-  while ( N > 0 ) {
-    std::size_t nstep = std::min<std::size_t>(N,nbuf);
-    for ( auto icomp : ncrange(m_components.size()) ) {
-      const auto& comp = m_components[icomp];
-      comp.process->evalManyXS( cache.componentCache[icomp].cachePtr,
-                                ekin, ux, uy, uz, nstep, buf );
-      double scale = comp.scale;
-      for ( std::size_t j = 0; j<nstep; ++j )
-        out_xs[j] += scale * buf[j];
-    }
-    ekin += nstep;
-    ux += nstep;
-    uy += nstep;
-    uz += nstep;
-    out_xs += nstep;
-    N -= nstep;
-  }
-}
-
-void NCPI::ProcComposition::evalManyXSIsotropic( CachePtr& cachePtr,
-                                                 const double* ekin,
-                                                 std::size_t N,
-                                                 double* out_xs ) const
-{
-  if ( m_tabulatedXS ) {
-    for ( auto i : ncrange(N) )
-      out_xs[i] = m_tabulatedXS->eval( ekin[i] );
-    Impl::addUntabulatedMany( this, cachePtr, ekin, nullptr, nullptr, nullptr, N, out_xs );
-    return;
-  }
-  auto& cache = Impl::initAndAccessCache(this,cachePtr);
-  if ( m_components.size() == 1 ) {
-    m_components.front().process->evalManyXSIsotropic( cache.componentCache[0].cachePtr,
-                                                       ekin, N, out_xs );
-    double scale = m_components.front().scale;
-    if ( scale != 1.0 )
-      for ( auto i : ncrange(N) )
-        out_xs[i] *= scale;
-    return;
-  }
-
-  for ( auto i : ncrange(N) )
-    out_xs[i] = 0.0;
-
-  constexpr std::size_t nbuf = 4096;
-  double buf[nbuf];
-
-  while ( N > 0 ) {
-    std::size_t nstep = std::min<std::size_t>(N,nbuf);
-    for ( auto icomp : ncrange(m_components.size()) ) {
-      const auto& comp = m_components[icomp];
-      comp.process->evalManyXSIsotropic( cache.componentCache[icomp].cachePtr,
-                                         ekin, nstep, buf );
-      double scale = comp.scale;
-      for ( std::size_t j = 0; j<nstep; ++j )
-        out_xs[j] += scale * buf[j];
-    }
-    ekin += nstep;
-    out_xs += nstep;
-    N -= nstep;
-  }
-}
-
-void NCPI::NullProcess::evalManyXS( CachePtr&, const double*,
-                                    const double*, const double*, const double*,
-                                    std::size_t N, double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++ i )
-    *out_xs++ = 0.0;
-}
-
-void NCPI::NullProcess::evalManyXSIsotropic( CachePtr&,
-                                             const double*,
-                                             std::size_t N,
-                                             double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++ i )
-    *out_xs++ = 0.0;
-}
-
-
 std::pair<NC::CrossSect,NC::ScatterOutcome>
 NCPI::NullAbsorption::evalXSAndSampleScatter( CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const
 {
@@ -1093,22 +897,5 @@ NCPI::NullScatter::evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, NeutronEnerg
 {
   return { CrossSect{0.0}, { ekin, CosineScatAngle{1.0} } };
 }
-
-void NCPI::AbsorptionIsotropicMat::evalManyXS( CachePtr& cp, const double* ekin,
-                                               const double*, const double*, const double*,
-                                               std::size_t N,
-                                               double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++i )
-    *out_xs++ = this->crossSectionIsotropic( cp, NeutronEnergy{*ekin++} ).dbl();
-}
-
-void NCPI::AbsorptionIsotropicMat::evalManyXSIsotropic( CachePtr& cp, const double* ekin, std::size_t N,
-                                                        double* out_xs ) const
-{
-  for ( std::size_t i = 0; i < N; ++i )
-    *out_xs++ = this->crossSectionIsotropic( cp, NeutronEnergy{*ekin++} ).dbl();
-}
-
 
 #endif
