@@ -62,10 +62,6 @@ namespace NCRYSTAL_NAMESPACE {
     CrossSect crossSection(CachePtr&, NeutronEnergy, const NeutronDirection& ) const override;
     ScatterOutcome sampleScatter(CachePtr&, RNG&, NeutronEnergy, const NeutronDirection& ) const override;
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    bool isPureElasticScatter() const override { return true; }
-#endif
-
   protected:
     Optional<std::string> specificJSONDescription() const override;
   private:
