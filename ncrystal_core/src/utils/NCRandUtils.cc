@@ -33,9 +33,8 @@ NC::Vector NC::randIsotropicDirection( RNG& rng )
   //           doi:10.1214/aoms/1177692644
   //Available at https://projecteuclid.org/euclid.aoms/1177692644
 
-  // NOTE1: We could speed up by allowing RNGs to generate two values in one.
-  //        call. Also note that if NCRYSTAL_ALLOW_ABI_BREAKAGE we already have:
-  //        rng.generateMany( std::size_t n, double* tgt );
+  // NOTE1: We could speed up by generating two values in one call with
+  //        rng.generateMany( std::size_t n, double* tgt ).
   // NOTE2: This algorithm code is replicated in randDirectionGivenScatterMu,
   //        since it is such a hotspot.
 
