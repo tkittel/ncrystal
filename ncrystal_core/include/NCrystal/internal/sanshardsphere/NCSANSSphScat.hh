@@ -59,11 +59,6 @@ namespace NCRYSTAL_NAMESPACE {
                                            double scale_self,
                                            double scale_other ) const override;
 
-
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    bool isPureElasticScatter() const override { return true; }
-#endif
-
     struct detail_direct_t;
     SANSSphereScatter(detail_direct_t,double r, double scale);
   protected:

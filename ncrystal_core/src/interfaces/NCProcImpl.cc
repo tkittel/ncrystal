@@ -105,12 +105,6 @@ NCPI::AbsorptionIsotropicMat::sampleScatterIsotropic( CachePtr&,
 }
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-bool NCPI::AbsorptionIsotropicMat::isPureElasticScatter() const
-{
-  NCRYSTAL_THROW(LogicError,"Process::isPureElasticScatter can not be"
-                 " called for an absorption process.");
-  return false;
-}
 
 std::pair<NC::CrossSect,NC::ScatterOutcome>
 NCPI::AbsorptionIsotropicMat::evalXSAndSampleScatter( CachePtr&, RNG&,
@@ -752,11 +746,6 @@ NC::Optional<std::string> NCPI::ProcComposition::specificJSONDescription() const
 
 #ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
 
-bool NCPI::Process::isPureElasticScatter() const
-{
-  return false;
-}
-
 std::pair<NC::CrossSect,NC::ScatterOutcome>
 NCPI::ScatterIsotropicMat::evalXSAndSampleScatter( CachePtr& cp, RNG& rng,
                                                    NeutronEnergy ekin,
@@ -805,26 +794,6 @@ NCPI::ScatterAnisotropicMat::evalXSAndSampleScatterIsotropic(CachePtr&, RNG&, Ne
 {
   NCRYSTAL_THROW(LogicError,"Process::evalXSAndSampleScatterIsotropic can only be called for isotropic materials.");
   return { CrossSect{0.0}, ScatterOutcomeIsotropic::noScat(ekin) };
-}
-
-bool NCPI::ScatterIsotropicMat::isPureElasticScatter() const
-{
-  return false;
-}
-
-bool NCPI::ScatterAnisotropicMat::isPureElasticScatter() const
-{
-  return false;
-}
-
-bool NCPI::ProcComposition::isPureElasticScatter() const
-{
-  if ( m_processType != ProcessType::Scatter )
-    return false;
-  for ( auto& e : m_components )
-    if ( !e.process->isPureElasticScatter() )
-      return false;
-  return true;
 }
 
 std::pair<NC::CrossSect,NC::ScatterOutcome>
