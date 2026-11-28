@@ -43,7 +43,6 @@
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSToScatKnl.hh"
 #include "NCrystal/internal/sab/NCSABUtils.hh"
-#include "NCrystal/internal/extd_utils/NCABIUtils.hh"
 #include "NCrystal/threads/NCFactThreads.hh"
 #include "NCrystal/internal/ncmat/NCParseNCMAT.hh"
 #include "NCrystal/misc/NCCompositionUtils.hh"
