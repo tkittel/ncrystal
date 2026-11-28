@@ -45,12 +45,6 @@ class NCException(RuntimeError):
 class NCFileNotFound(NCException):
     pass
 
-class NCDataLoadError(NCException):
-    pass
-
-class NCMissingInfo(NCException):
-    pass
-
 class NCCalcError(NCException):
     pass
 
@@ -59,6 +53,10 @@ class NCLogicError(NCException):
 
 class NCBadInput(NCException):
     pass
+
+#Obsolete names, kept for user code (NCrystal itself never uses them):
+NCDataLoadError = NCBadInput
+NCMissingInfo = NCBadInput
 
 def nc_assert(b,msg=""):
     """Assertion which throws NCLogicError on failure"""

@@ -262,7 +262,7 @@ namespace NCRYSTAL_NAMESPACE {
         if ( v < 0 ) {
           for ( auto f : flds )
             if ( f == 998 )
-              NCRYSTAL_THROW2( DataLoadError, "Dynamic plugin "<<fn
+              NCRYSTAL_THROW2( BadInput, "Dynamic plugin "<<fn
                                <<" has invalid ncplugin_getncversion value "
                                <<v<<" (wildcards are not supported for"
                                " minimum versions)." );
@@ -320,14 +320,14 @@ namespace NCRYSTAL_NAMESPACE {
           //version match (see pluginNCVersionOK for alternatives):
           auto vf = dl.tryGetFunction<long()>("ncplugin_getncversion");
           if ( !vf.first )
-            NCRYSTAL_THROW2( DataLoadError, "Dynamic plugin "<<pinfo.fileName
+            NCRYSTAL_THROW2( BadInput, "Dynamic plugin "<<pinfo.fileName
                              <<" lacks the ncplugin_getncversion function"
                              " (built for an older NCrystal release?). Plugins"
                              " must be rebuilt for NCrystal "
                              NCRYSTAL_VERSION_STR "." );
           const long v = vf.second();
           if ( !pluginNCVersionOK( v, pinfo.fileName ) )
-            NCRYSTAL_THROW2( DataLoadError, "Dynamic plugin "<<pinfo.fileName
+            NCRYSTAL_THROW2( BadInput, "Dynamic plugin "<<pinfo.fileName
                              <<" requires NCrystal "<<pluginNCVersionStr(v)
                              <<" and can not be used with NCrystal "
                              NCRYSTAL_VERSION_STR " (plugins must normally be"

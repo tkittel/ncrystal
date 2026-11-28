@@ -66,7 +66,7 @@ namespace NCRYSTAL_NAMESPACE {
   //trying to open a multi-gigabyte file and bringing their machine to a slow
   //halt. Will return NullOpt in case the file does not exists or is
   //unreadable. Calling on too large files will instead result in a
-  //DataLoadError.
+  //BadInput.
   Optional<std::string> readEntireFileToString( const std::string& path );
 
   //Use in applications (from main) needing to determine their own

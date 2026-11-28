@@ -26,23 +26,23 @@ Partial occupancy (nacl_occu.ncmat):
   n_atoms_average: 7.6
   cell_numberdensity: 0.00557394511528
 Gas (freegas::He/1e-3gcm3):
-  spacegroup: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "spacegroup")
-  spacegroup_setting: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "spacegroup_setting")
-  lattice_abc: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "lattice_abc")
-  lattice_angles: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "lattice_angles")
-  cell_volume: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "cell_volume")
-  n_positions: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "n_positions")
-  n_atoms_average: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "n_atoms_average")
-  cell_numberdensity: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "cell_numberdensity")
+  spacegroup: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "spacegroup")
+  spacegroup_setting: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "spacegroup_setting")
+  lattice_abc: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "lattice_abc")
+  lattice_angles: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "lattice_angles")
+  cell_volume: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "cell_volume")
+  n_positions: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "n_positions")
+  n_atoms_average: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "n_atoms_average")
+  cell_numberdensity: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "cell_numberdensity")
 Multiphase (phases<0.5*stdlib::Al_sg225.ncmat&0.5*stdlib::Cu_sg225.ncmat>):
-  spacegroup: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "spacegroup")
-  spacegroup_setting: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "spacegroup_setting")
-  lattice_abc: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "lattice_abc")
-  lattice_angles: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "lattice_angles")
-  cell_volume: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "cell_volume")
-  n_positions: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "n_positions")
-  n_atoms_average: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "n_atoms_average")
-  cell_numberdensity: ERROR (is_error=1): MissingInfo: Structure information is not available (needed for key "cell_numberdensity")
+  spacegroup: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "spacegroup")
+  spacegroup_setting: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "spacegroup_setting")
+  lattice_abc: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "lattice_abc")
+  lattice_angles: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "lattice_angles")
+  cell_volume: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "cell_volume")
+  n_positions: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "n_positions")
+  n_atoms_average: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "n_atoms_average")
+  cell_numberdensity: ERROR (is_error=1): BadInput: Structure information is not available (needed for key "cell_numberdensity")
 List of keys:
   list: "spacegroup,spacegroup_setting,lattice_abc,lattice_angles,cell_volume,n_positions,n_atoms_average,cell_numberdensity"
 Bad keys:

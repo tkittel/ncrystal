@@ -64,7 +64,7 @@ int main()
       std::cout<<">>> BadInput as expected: "<<dsn<<""<<std::endl;
       return;
     }
-    nc_assert_always(0&&"did not get expected DataLoadError");
+    nc_assert_always(0&&"did not get expected BadInput");
   };
 
   doprint(TextDataFromRaw("data with no descr",nullptr));
