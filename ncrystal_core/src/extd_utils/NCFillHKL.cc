@@ -614,105 +614,6 @@ namespace NCRYSTAL_NAMESPACE {
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-
-    class SymHKLSeenTracker {
-      //Bit table for tracking which (representative) hkl values were already
-      //seen, covering h in [0,mh], k in [-mk,mk] and l in [-ml,ml]. The index
-      //of l varies fastest, for cache locality in the hkl loop.
-    public:
-      struct Dims { int mh, mk, ml; };
-
-      //Dims needed for all hkl with d-spacing >= dcutoff*(1-1e-5) (which
-      //suffices for the loose ksq preselection). This is guaranteed by the
-      //safety margin in estimateHKLRange (0.1%), plus one extra index:
-      static Dims dimsNeeded( const StructureInfo& si, double dcutoff )
-      {
-        const auto m = estimateHKLRange( dcutoff, si.lattice_a, si.lattice_b,
-                                         si.lattice_c );
-        nc_assert_always( m.h < std::numeric_limits<int>::max()
-                          && m.k < std::numeric_limits<int>::max()
-                          && m.l < std::numeric_limits<int>::max() );
-        return { m.h + 1, m.k + 1, m.l + 1 };
-      }
-
-      static double bytesNeeded( const StructureInfo& si, double dcutoff )
-      {
-        //Calculated with doubles, to avoid integer overflow:
-        const auto m = estimateHKLRange( dcutoff, si.lattice_a, si.lattice_b,
-                                         si.lattice_c );
-        const double nbits = ( ( m.h + 2.0 ) * ( 2.0 * m.k + 3.0 )
-                               * ( 2.0 * m.l + 3.0 ) );
-        return 8.0 * std::ceil( nbits / 64.0 );
-      }
-
-      SymHKLSeenTracker( Dims d )
-        : m_mh( d.mh ), m_mk( d.mk ), m_ml( d.ml ),
-          m_nk( 2 * static_cast<std::size_t>( d.mk ) + 1 ),
-          m_nl( 2 * static_cast<std::size_t>( d.ml ) + 1 )
-      {
-        nc_assert_always( d.mh >= 0 && d.mk >= 0 && d.ml >= 0 );
-        const std::size_t nbits = ( ( static_cast<std::size_t>( d.mh ) + 1 )
-                                    * m_nk * m_nl );
-        m_bits.resize( ( nbits + 63 ) / 64, 0 );
-      }
-
-      bool isFirstCheck( const HKL& v )
-      {
-        //Outside the table would be a bug (not user error):
-        if ( !( v.h >= 0 && v.h <= m_mh && std::abs( v.k ) <= m_mk
-                && std::abs( v.l ) <= m_ml ) ) ncunlikely
-          NCRYSTAL_THROW2(LogicError,"hkl=("<<v.h<<","<<v.k<<","<<v.l<<") out"
-                          " of range in SymHKLSeenTracker");
-        const std::size_t idx
-          = ( static_cast<std::size_t>( v.l + m_ml )
-              + m_nl * ( static_cast<std::size_t>( v.k + m_mk )
-                         + m_nk * static_cast<std::size_t>( v.h ) ) );
-        std::uint64_t& w = m_bits[ idx >> 6 ];
-        const std::uint64_t bit = std::uint64_t(1) << ( idx & 63 );
-        if ( w & bit )
-          return false;
-        w |= bit;
-        return true;
-      }
-
-    private:
-      int m_mh, m_mk, m_ml;
-      std::size_t m_nk, m_nl;
-      std::vector<std::uint64_t> m_bits;
-    };
-
-    //Check memory needed by SymHKLSeenTracker against the limit (in MB) set
-    //by FILLHKL_MEMLIM (default 20MB):
-    void checkTrackerMemory( const StructureInfo& si, double dcutoff )
-    {
-      const double bytes = SymHKLSeenTracker::bytesNeeded( si, dcutoff );
-      const double limit_mb = ncgetenv_dbl( "FILLHKL_MEMLIM", 20.0 );
-      if ( !( limit_mb > 0.0 ) )
-        NCRYSTAL_THROW2(BadInput,"Invalid value of environment variable "
-                        <<ncgetenv_varname("FILLHKL_MEMLIM")<<" (must be a"
-                        " positive number of MB).");
-      const double mb = bytes / ( 1024.0 * 1024.0 );
-      //Number of bits must also be indexable (only relevant on 32bit):
-      if ( !( 8.0 * bytes
-              < static_cast<double>(std::numeric_limits<std::size_t>::max()) ) )
-        NCRYSTAL_THROW2(CalcError,"Calculation of HKL planes for dcutoff = "
-                        <<dcutoff<<" Aa would need "<<fmt(mb,"%.4g")<<" MB of"
-                        " memory for bookkeeping, which is too much for this"
-                        " platform. Increase dcutoff.");
-      if ( mb > limit_mb )
-        NCRYSTAL_THROW2(CalcError,"Calculation of HKL planes for dcutoff = "
-                        <<dcutoff<<" Aa would need "<<fmt(mb,"%.4g")<<" MB of"
-                        " memory for bookkeeping, which exceeds the limit of "
-                        <<fmt(limit_mb,"%.4g")<<" MB. Either increase dcutoff,"
-                        " or raise the limit by setting the environment"
-                        " variable "<<ncgetenv_varname("FILLHKL_MEMLIM")
-                        <<" to a value in MB.");
-    }
-  }
-}
-
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
     HKLList calculateHKLPlanesWithSymEqRefl( const StructureInfo& structureInfo,
                                              const AtomInfoList& atomList,
                                              const FillHKLCfg& cfg,
@@ -730,23 +631,17 @@ namespace NCRYSTAL_NAMESPACE {
       EqRefl sym( InfoUtils::getSpaceGroupCandidateForHKLFromStructureInfo( structureInfo ) );
       auto sym_findrepval = [&sym]( int hh, int kk, int ll )
       {
-        //NB: Tried to get eqv hkl with smallest min(|h|,|k|,|l|) instead to
-        //avoid using the large cache in symSeenTracker, but profiling showed
-        //this to cause a slowdown of 50% over the entire data library (in both
-        //rel and dbg builds!).
         return sym.getEquivalentReflectionsRepresentativeValue(hh,kk,ll);
       };
 
-      checkTrackerMemory( structureInfo, cfg.dcutoff );
-      SymHKLSeenTracker symSeenTracker(
-        SymHKLSeenTracker::dimsNeeded( structureInfo, cfg.dcutoff ) );
-
-      //Make sure to always skip the (0,0,0) group:
-      symSeenTracker.isFirstCheck(sym_findrepval(0,0,0));
-
       auto precalc = fillHKLPreCalc( structureInfo, atomList, cfg );
-      if ( selected_hkl.has_value() )
-        reduceLoopRangeForSelection( precalc, selected_hkl.value() );
+      if ( selected_hkl.has_value() ) {
+        //(the family is found at its representative, so the reduced range
+        //must include it):
+        const HKL& sel = selected_hkl.value();
+        reduceLoopRangeForSelection( precalc,
+                                     sym_findrepval( sel.h, sel.k, sel.l ) );
+      }
       FSquaredCalc fsqcalc( precalc, cfg.fsquarecut,
                             no_forceunitdebyewallerfactor );
 
@@ -786,9 +681,12 @@ namespace NCRYSTAL_NAMESPACE {
                        &rec_lat_approx.rawData()[0], loop_h, loop_k, loop_l ) ) )
               continue;
 
-            auto sym_key = sym_findrepval( loop_h, loop_k, loop_l );
-            if (!symSeenTracker.isFirstCheck(sym_key))
-              continue;//Already seen this sym_key once.
+            //Each family is handled once, at its representative (and never
+            //(0,0,0)):
+            if ( !sym.isRepresentative( loop_h, loop_k, loop_l )
+                 || ( !loop_h && !loop_k && !loop_l ) )
+              continue;
+            const HKL sym_key( loop_h, loop_k, loop_l );
 
             //calculate squared wave number at the cost of a matrix
             //multiplication, and preselect on it:
