@@ -650,32 +650,10 @@ uint64_t NC::RandXRSRImpl::splitmix64(uint64_t& x)
   return z ^ (z >> 31);
 }
 
-void NC::RandXRSRImpl::genmanyimpl(int n, double* tgt) ncnoexceptndebug
-{
-  //At most 1024 at a time. This doesn't actually vectorize much unfortunately.
-  constexpr int nvect = 1024;
-  uint64_t buf[nvect];
-  nc_assert( n <= nvect );
-  for ( int i = 0; i < n; ++i )
-    buf[i] = this->genUInt64WithBadLowerBits();
-  //NB: I tried to vectorize this next one as it has 3 internal statements that
-  //can be split out. Only the third statement vectorized, so skipping for now.
-  for ( int i = 0; i < n; ++i )
-    tgt[i] = randUInt64ToFP01(buf[i]);
-}
-
 void NC::RandXRSRImpl::generateMany(std::size_t n, double* tgt) ncnoexceptndebug
 {
-  nc_assert( n>0 );
-  constexpr int nvect = 1024;
-  while ( n >= nvect ) {
-    this->genmanyimpl(nvect,tgt);
-    tgt += nvect;
-    n -= nvect;
-  }
-  //Tail:
-  if ( n )
-    this->genmanyimpl(n,tgt);
+  for ( std::size_t i = 0; i < n; ++i )
+    tgt[i] = this->generate();
 }
 
 double NC::randKPowX( double k, double lnk, double R )
