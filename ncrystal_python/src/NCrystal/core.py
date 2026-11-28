@@ -439,13 +439,6 @@ class Info(RCBase):
         nc_assert( res or not self.hasAtomInfo() )
         return res
 
-    def hasComposition(self):
-        """OBSOLETE FUNCTION (always available now)."""
-        from ._common import warn_deprecated
-        warn_deprecated('The .hasComposition method is obsolete'
-             ' (it always returns True now).')
-        return True
-
     def getComposition(self):
         """Get basic composition as list of (fraction,AtomData). For a single-phase
         object, the list is always consistent with AtomInfo/DynInfo (if
@@ -536,15 +529,6 @@ class Info(RCBase):
         """Alias for hasAtomDebyeTemp()."""
         return self.hasAtomDebyeTemp()
 
-    def hasAnyDebyeTemperature(self):
-        """OBSOLETE FUNCTION which will be removed in a future release. Please
-           call hasDebyeTemperature() instead.
-        """
-        from ._common import warn_deprecated
-        warn_deprecated('The .hasAnyDebyeTemperature() method is deprecated.'
-             ' Please use .hasAtomDebyeTemp() instead')
-        return self.hasAtomDebyeTemp()
-
     def getDebyeTemperatureByElement(self,atomdata):
         """OBSOLETE FUNCTION which will be removed in a future release. Please access
            the AtomInfo objects instead and query the Debye temperature there.
@@ -560,26 +544,12 @@ class Info(RCBase):
         raise NCBadInput('Invalid atomdata object passed to Info.getDebyeTemperatureByElement'
                          +' (must be top-level AtomData from the same Info object)')
 
-    def hasDensity(self):
-        """OBSOLETE FUNCTION (densities are now always available)."""
-        from ._common import warn_deprecated
-        warn_deprecated('The hasDensity() method is deprecated'
-             ' (it always returns True now).')
-        return True
-
     def getDensity(self):
         """Get density in g/cm^3. See also getNumberDensity()."""
         t=_rawfct['ncrystal_info_getdensity'](self._rawobj)
         nc_assert(t>0.0)
         return t
     density = property(getDensity)
-
-    def hasNumberDensity(self):
-        """OBSOLETE FUNCTION (densities are now always available)."""
-        from ._common import warn_deprecated
-        warn_deprecated('The hasNumberDensity() method is deprecated'
-             ' (it always returns True now).')
-        return True
 
     def getNumberDensity(self):
         """Get number density in atoms/angstrom^3. See also getDensity()."""
@@ -596,25 +566,11 @@ class Info(RCBase):
         """
         return self.numberdensity
 
-    def hasXSectAbsorption(self):
-        """OBSOLETE FUNCTION"""
-        from ._common import warn_deprecated
-        warn_deprecated('The hasXSectAbsorption() method is deprecated'
-             ' (it always returns True now).')
-        return True
-
     def getXSectAbsorption(self):
         """Absorption cross section in barn (at 2200m/s)"""
         t=_rawfct['ncrystal_info_getxsectabsorption'](self._rawobj)
         nc_assert(t>-1)
         return t
-
-    def hasXSectFree(self):
-        """OBSOLETE FUNCTION"""
-        from ._common import warn_deprecated
-        warn_deprecated('The hasXSectFree() method is deprecated'
-             ' (it always returns True now).')
-        return True
 
     def getXSectFree(self):
         """Saturated (free) scattering cross section in barn in the high-E limit"""
@@ -805,16 +761,6 @@ class Info(RCBase):
         if self.__atominfo is None:
             self.__initAtomInfo()
         return self.__atominfo[1]
-
-    def hasAtomPositions(self):
-        """OBSOLETE FUNCTION: AtomInfo objects now always have positions
-           available. Returns same as hasAtomInfo(). Will be removed in a future
-           release.
-        """
-        from ._common import warn_deprecated
-        warn_deprecated('The hasAtomPositions() method is deprecated'
-             ' (it always returns the same as .hasAtomInfo() now).')
-        return self.hasAtomInfo()
 
     def hasPerElementDebyeTemperature(self):
         """OBSOLETE FUNCTION which will be removed in a future

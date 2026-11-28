@@ -228,6 +228,7 @@ namespace NCRYSTAL_NAMESPACE {
     bool hasHKLInfo() const;//same as isCrystalline() since we guarantee HKL
                             //planes in all crystalline materials.
     const HKLList& hklList() const;
+    unsigned nHKL() const;//same as hklList().size()
 
     //NB: it is ok to access hklList() even if hasHKLInfo()==false (the results
     //will simply be an empty list). However, the converse is not true: an empty
@@ -370,19 +371,11 @@ namespace NCRYSTAL_NAMESPACE {
     // Obsolete functions which will be removed in a future release //
     //////////////////////////////////////////////////////////////////
 
-    bool hasAtomPositions() const { return hasAtomInfo(); }
-    bool hasAnyDebyeTemperature() const { return hasAtomDebyeTemp(); };
-    bool hasXSectFree() const { return true; }
-    bool hasXSectAbsorption() const { return true; }
-    bool hasDensity() const { return true; }
-    bool hasNumberDensity() const { return true; }
-    unsigned nHKL() const;
     HKLList::const_iterator hklBegin() const;
     HKLList::const_iterator hklLast() const;
     HKLList::const_iterator hklEnd() const;
     AtomInfoList::const_iterator atomInfoBegin() const;
     AtomInfoList::const_iterator atomInfoEnd() const;
-    bool hasComposition() const { return true; }
 
     //////////////////////////////////////////////////////////////////////////////////////
     // Internals. Note that private members are just two shared ptrs, the second of     //

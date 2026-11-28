@@ -401,17 +401,6 @@ namespace NCRYSTAL_NAMESPACE {
     const Cfg::CfgData& rawCfgData() const;//NB: singlephase only fct
     void apply( const Cfg::CfgData& );//NB: applies to all phases if multiphase
 
-    //////////////////////////////////////////////////////////////////////
-    // Obsolete functions kept temporarily for backwards compatibility. //
-    //////////////////////////////////////////////////////////////////////
-
-    //The get_packfact function was replaced with get_density which plays a
-    //slightly different role:
-    double get_packfact() const { return 1.0; }
-    //The ignorefilecfg keyword is no longer supported (it was too complicated
-    //to support):
-    bool ignoredEmbeddedConfig() const { return false; }
-
   private:
     struct constructor_args;
     explicit MatCfg( constructor_args&& );
