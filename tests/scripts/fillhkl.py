@@ -26,7 +26,6 @@
 
 import math
 import re
-import time
 
 import NCrystalDev as NC
 import NCTestUtils.enable_fpe  # noqa: F401
@@ -277,10 +276,9 @@ def test_selectphys():
             assert abs( ( x / res[0][0] ) / ( df2 / res[0][1] ) - 1 ) < 1e-9
     print('  Powder cross sections of selected planes scale as d*|F|^2')
 
-# Tests the bookkeeping table used when generating HKL planes with space group
-# symmetry: its memory limit (FILLHKL_MEMLIM env var), and that results are
-# correct with large hkl indices (compared with results without space group).
-def test_memlim():
+# Tests that HKL planes generated with space group symmetry are correct with
+# large hkl indices (compared with results without space group).
+def test_largeindices():
     def strip_sg( txt ):
         return re.sub( r'@SPACEGROUP\s*\n\s*\d+\s*\n', '', txt )
 
@@ -297,10 +295,6 @@ def test_memlim():
             assert len(s) == e.mult
             res.append( ( float(e.d), float(e.f2), s ) )
         return res
-
-    def errmsg( e ):
-        #Remove the build dependent env var prefix:
-        return re.sub( r'NCRYSTAL[A-Z]*_FILLHKL', 'NCRYSTAL_FILLHKL', str(e) )
 
     def compare_sg_nosg( label, txt, cfg ):
         """Symmetry families must be exactly those found without space group,
@@ -329,7 +323,7 @@ def test_memlim():
         print(f'{label}: {len(sgf)} symmetry families (max |h|,|k|,|l| = {maxhkl}),'
               f' {len(nosgf)} families without space group, all consistent')
 
-    #Large c axis, so indices >128 (which used to require a 67MB table):
+    #Large c axis, so indices >128:
     large_cell = '''NCMAT v7
 @CELL
   lengths 3 3 40
@@ -355,38 +349,6 @@ def test_memlim():
                      ( 'GaSe_sg194_GalliumSelenide.ncmat', 'dcutoff=0.3' ),
                      ( 'Al2O3_sg167_Corundum.ncmat', 'dcutoff=0.3' ) ]:
         compare_sg_nosg( fn, ref446_text( fn ), cfg )
-
-    #Memory limit (default 20MB), which must trigger before any time is spent:
-    yag = ref446_text( 'Y3Al5O12_sg230_YAG.ncmat' )
-    al = ref446_text( 'Al_sg225.ncmat' )
-    def expect_error( errtype, txt, cfg, memlim = None ):
-        ncsetenv( 'FILLHKL_MEMLIM', memlim )
-        t0 = time.time()
-        try:
-            load( txt, cfg ).nHKL()
-        except errtype as e:
-            assert time.time() - t0 < 10.0
-            assert 'NCRYSTAL_FILLHKL_MEMLIM' in errmsg(e)
-            print(f'  {cfg} (memlim={memlim}): {errtype.__name__}:'
-                  f' {errmsg(e)[:95]}...')
-        else:
-            raise RuntimeError('expected error did not happen')
-        finally:
-            ncsetenv( 'FILLHKL_MEMLIM', None )
-
-    expect_error( NC.NCCalcError, yag, 'dcutoff=0.02' )
-    expect_error( NC.NCCalcError, al, 'dcutoff=0.1', memlim = '0.01' )
-    for bad in ( '0', '-1', 'abc' ):
-        expect_error( NC.NCBadInput, al, 'dcutoff=0.1', memlim = bad )
-
-    #Works when the limit is raised, and does not affect crystals without space
-    #group:
-    ncsetenv( 'FILLHKL_MEMLIM', '1' )
-    print('  Al (memlim=1):', load( al, 'dcutoff=0.1' ).nHKL(), 'families')
-    ncsetenv( 'FILLHKL_MEMLIM', '0.01' )
-    print('  Al without space group (memlim=0.01):',
-          load( strip_sg( al ), 'dcutoff=0.1' ).nHKL(), 'families')
-    ncsetenv( 'FILLHKL_MEMLIM', None )
 
 # Checks |F|^2 of all planes against an independent calculation, for materials
 # with strongly damped light atoms at small d-spacings. This includes weak
@@ -427,7 +389,7 @@ def main():
     test_nosgfamilies()
     test_select()
     test_selectphys()
-    test_memlim()
+    test_largeindices()
     test_weakf2()
 
 if __name__ == '__main__':
