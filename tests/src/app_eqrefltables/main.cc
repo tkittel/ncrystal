@@ -81,6 +81,12 @@ namespace {
           for ( int l = -N; l <= N && same; ++l )
             if ( h || k || l )
               same = ( sortedList( a, h, k, l ) == sortedList( b, h, k, l ) );
+      for ( int h = -N; h <= N; ++h )
+        for ( int k = -N; k <= N; ++k )
+          for ( int l = -N; l <= N; ++l )
+            REQUIRE( a.isRepresentative( h, k, l )
+                     == ( a.getEquivalentReflectionsRepresentativeValue( h, k, l )
+                          == NC::HKL( h, k, l ) ) );
       REQUIRE( same == NC::haveSameRotationParts( NC::SGSymmetry::get( sg ),
                                                   NC::SGSymmetry::get( assumed ) ) );
       ++( same ? nsame : ndiff );
@@ -95,7 +101,7 @@ namespace {
 int main()
 {
   constexpr int N = 6;
-  unsigned long npoints = 0, nsettings = 0;
+  unsigned long npoints = 0, nsettings = 0, nreps = 0;
   for ( int sg = 1; sg <= 230; ++sg ) {
     for ( int irh = 0; irh < 2; ++irh ) {
       const bool rhombo = ( irh == 1 );
@@ -115,8 +121,12 @@ int main()
             auto itb = b.begin();
             for ( auto& e : a )
               REQUIRE( e == *itb++ );
-            REQUIRE( er.getEquivalentReflectionsRepresentativeValue( h, k, l )
-                     == et.getEquivalentReflectionsRepresentativeValue( h, k, l ) );
+            const NC::HKL rep
+              = er.getEquivalentReflectionsRepresentativeValue( h, k, l );
+            REQUIRE( rep == et.getEquivalentReflectionsRepresentativeValue( h, k, l ) );
+            const bool isrep = er.isRepresentative( h, k, l );
+            REQUIRE( isrep == ( rep == NC::HKL( h, k, l ) ) );
+            nreps += ( isrep ? 1 : 0 );
             REQUIRE( a.contains( NC::HKL( h, k, l ) )
                      && b.contains( NC::HKL( -h, -k, -l ) ) );
             ++npoints;
@@ -127,7 +137,9 @@ int main()
   }
   std::cout << "EqRefl and EqReflTables agree for " << nsettings
             << " space group settings and " << npoints << " hkl points"
-            << " (|h|,|k|,|l| <= " << N << ")" << std::endl;
+            << " (|h|,|k|,|l| <= " << N << "), and EqRefl::isRepresentative"
+            << " for the " << nreps << " representatives among them"
+            << std::endl;
   expectBad<NC::EqRefl,NC::EqReflTables>( 0, false );
   expectBad<NC::EqRefl,NC::EqReflTables>( 231, false );
   expectBad<NC::EqRefl,NC::EqReflTables>( 225, true );//not rhombohedral
