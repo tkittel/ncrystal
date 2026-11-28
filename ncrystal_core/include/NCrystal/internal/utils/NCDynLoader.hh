@@ -30,7 +30,7 @@ namespace NCRYSTAL_NAMESPACE {
   class DynLoader : private MoveOnly {
   public:
 
-    //Constructor, getFunction, and findSymbolAddr functions throw DataLoadError
+    //Constructor, getFunction, and findSymbolAddr functions throw BadInput
     //exceptions in case of problems.
 
     //Flags (same meaning as dlopen's RTLD_ flags). Might not be used on Windows:
