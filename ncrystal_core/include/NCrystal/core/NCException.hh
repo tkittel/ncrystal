@@ -34,12 +34,12 @@
 // All Exceptions from NCrystal code will be of type NCrystal::Error::ErrType, where       //
 // ErrType will be one of:                                                                 //
 //                                                                                         //
-//   FileNotFound  : Could not find specified input file                                   //
-//   DataLoadError : Troubles while loading data from input file                           //
-//   MissingInfo   : Code does not have required info for requested operation              //
-//   CalcError     : Error encountered during calculations (inconsistent result, NaN, ...) //
-//   LogicError    : Implementation errors.                                                //
-//   BadInput      : Invalid input to function or method                                   //
+//   FileNotFound : A requested file (data file or shared library) does not exist.         //
+//   BadInput     : Invalid input (cfg-strings, data, arguments, API usage), or input      //
+//                  which can not provide what was requested.                              //
+//   CalcError    : Valid input, but a calculation failed (no convergence, resource        //
+//                  limits, ...).                                                          //
+//   LogicError   : A bug in NCrystal itself.                                              //
 //                                                                                         //
 // All error types inherit from NCrystal::Error::Exception, which again inherits from      //
 // std::runtime_exception. std::runtime_exception::what() provides the error message, and  //
@@ -76,12 +76,14 @@ namespace NCRYSTAL_NAMESPACE {
     }
     //List of error types (destructors implemented in .cc):
     NCRYSTAL_ADD_ERROR_TYPE(FileNotFound);
-    NCRYSTAL_ADD_ERROR_TYPE(DataLoadError);
-    NCRYSTAL_ADD_ERROR_TYPE(MissingInfo);
     NCRYSTAL_ADD_ERROR_TYPE(CalcError);
     NCRYSTAL_ADD_ERROR_TYPE(LogicError);
     NCRYSTAL_ADD_ERROR_TYPE(BadInput);
 #undef NCRYSTAL_ADD_ERROR_TYPE
+
+    //Obsolete names, kept for user code (NCrystal itself never uses them):
+    using DataLoadError = BadInput;
+    using MissingInfo = BadInput;
   }
 }
 
