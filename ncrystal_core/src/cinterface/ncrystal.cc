@@ -611,7 +611,7 @@ int ncrystal_info_cquery( ncrystal_info_t ci, const char* key,
       auto structInfo = [&info,&k]() -> const NC::StructureInfo&
       {
         if ( info->isMultiPhase() || !info->hasStructureInfo() )
-          NCRYSTAL_THROW2(MissingInfo,"Structure information is not"
+          NCRYSTAL_THROW2(BadInput,"Structure information is not"
                           " available (needed for key \""<<k<<"\")");
         return info->getStructureInfo();
       };
@@ -626,7 +626,7 @@ int ncrystal_info_cquery( ncrystal_info_t ci, const char* key,
       } else if ( k == "spacegroup_setting" ) {
         const auto& si = structInfo();
         if ( !si.spacegroup_setting.has_value() )
-          NCRYSTAL_THROW(MissingInfo,"Space group setting is not available");
+          NCRYSTAL_THROW(BadInput,"Space group setting is not available");
         setDbls( { double( si.spacegroup_setting.value().get() ) } );
         setStr( NC::SpaceGroup( si.spacegroup_setting.value() ).toString() );
         res->has_str = 1;
@@ -2478,8 +2478,6 @@ char* ncrystal_get_file_contents( const char * name )
     auto textData = NC::FactImpl::createTextData( name );
     return ncc::createString(textData->rawData().begin(), textData->rawData().end());
   } catch ( NC::Error::FileNotFound& e ) {
-    return nullptr;
-  } catch ( NC::Error::DataLoadError& e ) {
     return nullptr;
   } NCCATCH;
   return nullptr;

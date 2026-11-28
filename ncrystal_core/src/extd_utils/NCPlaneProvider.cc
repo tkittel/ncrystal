@@ -40,7 +40,7 @@ namespace NCRYSTAL_NAMESPACE {
       bool canProvide() const override { return false; }
       void prepareLoop() override
       {
-        NCRYSTAL_THROW(MissingInfo,"Insufficient information to provide reflection plane normals.");
+        NCRYSTAL_THROW(BadInput,"Insufficient information to provide reflection plane normals.");
       }
       Optional<Plane> getNextPlane() override
       {

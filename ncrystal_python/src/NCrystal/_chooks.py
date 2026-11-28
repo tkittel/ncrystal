@@ -174,16 +174,12 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     from .exceptions import (
         NCBadInput,
         NCCalcError,
-        NCDataLoadError,
         NCException,
         NCFileNotFound,
         NCLogicError,
-        NCMissingInfo,
         nc_assert,
     )
     _errmap = {'FileNotFound':NCFileNotFound,
-               'DataLoadError':NCDataLoadError,
-               'MissingInfo':NCMissingInfo,
                'CalcError':NCCalcError,
                'LogicError':NCLogicError,
                'BadInput':NCBadInput}

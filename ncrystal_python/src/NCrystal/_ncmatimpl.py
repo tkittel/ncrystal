@@ -1131,7 +1131,7 @@ class NCMATComposerImpl:
                                 'debye_temp': fbdt,
                                 'comment': 'WARNING: Using fallback Debye temperature value!' }
             if not dyninfo:
-                raise _nc_core.NCMissingInfo(f'Missing dyninfo for atom label "{lbl}" (add via call to set_dyninfo_...)')
+                raise _nc_core.NCBadInput(f'Missing dyninfo for atom label "{lbl}" (add via call to set_dyninfo_...)')
             comment = dyninfo['comment']
             if comment:
                 for e in comment.splitlines():
@@ -1300,7 +1300,7 @@ class NCMATComposerImpl:
         elif self.__params.get('cellsg'):
             #We could in principle proceed below, but for crystals, we promise that the
             #return value is always numbers per unit cell!
-            raise _nc_core.NCMissingInfo("Can not provide chemical composition of incomplete crystalline materials (missing atomic positions).")
+            raise _nc_core.NCBadInput("Can not provide chemical composition of incomplete crystalline materials (missing atomic positions).")
         if _lbl_counts is None:
             fractions = self.__params.get('fractions')
             dyninfos = self.__params.get('dyninfos')
@@ -1375,9 +1375,9 @@ class NCMATComposerImpl:
             md['cellsg'] = dict( cellsg.items() ) if cellsg else None
 
         if atompos and not cellsg:
-            raise _nc_core.NCMissingInfo("Atom positions in unit cell added but unit cell info missing (add via call to set_cellsg)")
+            raise _nc_core.NCBadInput("Atom positions in unit cell added but unit cell info missing (add via call to set_cellsg)")
         if cellsg and not atompos:
-            raise _nc_core.NCMissingInfo("Cell/spacegroup information added but atom positions in unit cell are missing (add via call to set_atompos)")
+            raise _nc_core.NCBadInput("Cell/spacegroup information added but atom positions in unit cell are missing (add via call to set_atompos)")
         is_crystal = bool(cellsg or atompos)
         if md is not None:
             md['is_crystal'] = is_crystal

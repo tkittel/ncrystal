@@ -131,7 +131,7 @@ NC::DynLoader::DynLoader( const std::string& filename,
     const char* errMsg = dlerror();
 #  endif
 #endif
-    NCRYSTAL_THROW2( DataLoadError, "Could not load shared library: " << filename
+    NCRYSTAL_THROW2( BadInput, "Could not load shared library: " << filename
                      << " (error was: " << ( errMsg ? errMsg : "<unknown>" ) << ")" );
   }
 }
@@ -168,7 +168,7 @@ void * NC::DynLoader::findSymbolAddr( const std::string& symbol ) const
 {
   auto result = implLookupSymbol( m_handle,  symbol );
   if ( !result.first.empty() )
-    NCRYSTAL_THROW2( DataLoadError, "Problems looking up symbol \""<<symbol
+    NCRYSTAL_THROW2( BadInput, "Problems looking up symbol \""<<symbol
                      <<"\" in shared library: " << m_filename
                      << " (error was: " << result.first << ")" );
   return result.second;

@@ -162,7 +162,7 @@ namespace NCRYSTAL_NAMESPACE {
       {
         auto full_path = lookupFile(p);
         if (full_path.empty())
-          NCRYSTAL_THROW2( DataLoadError,"File disappeared suddenly"
+          NCRYSTAL_THROW2( FileNotFound,"File disappeared suddenly"
                            " during request: " << p );
         return TextDataSource::createFromOnDiskPath( full_path );
       }
@@ -232,7 +232,7 @@ namespace NCRYSTAL_NAMESPACE {
       {
         std::string s = resolve(p);
         if (s.empty())
-          NCRYSTAL_THROW2(DataLoadError,"File disappeared suddenly during request: "<<p.path());
+          NCRYSTAL_THROW2(FileNotFound,"File disappeared suddenly during request: "<<p.path());
         return TextDataSource::createFromOnDiskPath( s );
       }
       std::vector<BrowseEntry> browse() const override
@@ -281,7 +281,7 @@ namespace NCRYSTAL_NAMESPACE {
       {
         std::string s = resolve(p);
         if (s.empty())
-          NCRYSTAL_THROW2(DataLoadError,"File disappeared suddenly during request: "<<p.path());
+          NCRYSTAL_THROW2(FileNotFound,"File disappeared suddenly during request: "<<p.path());
         return TextDataSource::createFromOnDiskPath( s );
       }
       std::vector<BrowseEntry> browse() const override
@@ -326,7 +326,7 @@ namespace NCRYSTAL_NAMESPACE {
       {
         auto s = resolve(p);
         if ( s.second.empty() )
-          NCRYSTAL_THROW2(DataLoadError,"File disappeared suddenly during request: "<<p.path());
+          NCRYSTAL_THROW2(FileNotFound,"File disappeared suddenly during request: "<<p.path());
         return TextDataSource::createFromOnDiskPath( s.second );
       }
       std::vector<BrowseEntry> browse() const override
@@ -610,7 +610,7 @@ namespace NCRYSTAL_NAMESPACE {
         NCRYSTAL_LOCK_GUARD(vfs.mtx);
         auto it = vfs.virtualFiles.find(p.path());
         if ( it == vfs.virtualFiles.end() )
-          NCRYSTAL_THROW2(DataLoadError,"Virtual file disappeared suddenly during request: "<<p.path());
+          NCRYSTAL_THROW2(FileNotFound,"Virtual file disappeared suddenly during request: "<<p.path());
         return it->second.first;
       }
       std::vector<BrowseEntry> browse() const override {

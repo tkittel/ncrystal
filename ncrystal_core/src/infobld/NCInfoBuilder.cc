@@ -708,7 +708,7 @@ NC::Info::Composition NC::InfoBuilder::buildCompositionFromChemForm( const std::
     nc_assert_always(n_smb.second.isElement());
     auto atom = AtomDB::getNaturalElement( n_smb.second.Z() );
     if ( !atom )
-      NCRYSTAL_THROW2(DataLoadError,"Does not have data for element with Z="<<n_smb.second.Z());
+      NCRYSTAL_THROW2(BadInput,"Does not have data for element with Z="<<n_smb.second.Z());
     composition.push_back( Info::CompositionEntry{
         n_smb.first / double(nelem_tot),
         IndexedAtomData{atom,AtomIndex{static_cast<AtomIndex::value_type>(composition.size())}} } );

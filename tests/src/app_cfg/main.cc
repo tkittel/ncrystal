@@ -237,10 +237,10 @@ void test()
 
   cfg = NC::MatCfg( "Al_fake.ncmat" );
   try { cfg.get_mos(); }
-  catch (NC::Error::MissingInfo&e) { std::cout<<"NCrystal::"<<e.getTypeName()<< ": "<<e.what() << std::endl; }
+  catch (NC::Error::BadInput&e) { std::cout<<"NCrystal::"<<e.getTypeName()<< ": "<<e.what() << std::endl; }
   try {
     cfg.get_dir1();
-  } catch (NC::Error::MissingInfo&e) { std::cout<<"NCrystal::"<<e.getTypeName()<< ": "<<e.what() << std::endl; }
+  } catch (NC::Error::BadInput&e) { std::cout<<"NCrystal::"<<e.getTypeName()<< ": "<<e.what() << std::endl; }
   cfg.applyStrCfg("mos=0.5");
   REQUIRE(cfg.get_mos()==NC::MosaicityFWHM{0.5});
   test_strrep_and_dump(cfg);

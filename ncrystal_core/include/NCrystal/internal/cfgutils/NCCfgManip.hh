@@ -374,7 +374,7 @@ namespace NCRYSTAL_NAMESPACE {
       if ( bufptr )
         return TVarDef::get_val( *bufptr );
       if ( !TVarDef::has_default_value() )
-        NCRYSTAL_THROW2(MissingInfo,"Value for parameter "<<TVarDef::name<<" not available");
+        NCRYSTAL_THROW2(BadInput,"Value for parameter "<<TVarDef::name<<" not available");
       //Copy default value to static var since we might be returning by reference:
       static typename TVarDef::value_type s_def_val = TVarDef::default_value_or_nonsense();
       return s_def_val;

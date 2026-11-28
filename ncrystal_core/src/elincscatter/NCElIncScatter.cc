@@ -59,7 +59,7 @@ namespace NCRYSTAL_NAMESPACE {
         nc_assert_always( !(cfg.scale_factor<=0.0) );
         nc_assert_always( cfg.use_sigma_incoherent || cfg.use_sigma_coherent );
         if ( !info.hasTemperature() )
-          NCRYSTAL_THROW(MissingInfo,"Info object passed to ElIncScatter lacks temperature.");
+          NCRYSTAL_THROW(BadInput,"Info object passed to ElIncScatter lacks temperature.");
       }
 
       ElIncInfo res;
@@ -144,7 +144,7 @@ namespace NCRYSTAL_NAMESPACE {
               if ( capOnly )
                 return NullOpt;
               else
-                NCRYSTAL_THROW(MissingInfo,"Info object passed to ElIncScatter has AtomInfo object without "
+                NCRYSTAL_THROW(BadInput,"Info object passed to ElIncScatter has AtomInfo object without "
                                "mean-square-displacements (MSD), and there is not enough information to"
                                " estimate one (a Debye temperature + material temperature is required).");
             }
@@ -186,7 +186,7 @@ namespace NCRYSTAL_NAMESPACE {
           if ( capOnly )
             return NullOpt;
           else
-            NCRYSTAL_THROW(MissingInfo,
+            NCRYSTAL_THROW(BadInput,
                            "Info object passed to ElIncScatter lacks"
                            " information to create Debye-Waller factors.");
         }
@@ -215,7 +215,7 @@ namespace NCRYSTAL_NAMESPACE {
     {
       auto res = extractInfo( info, cfg );
       if (!res.has_value())
-        NCRYSTAL_THROW(MissingInfo,"Info object passed to ElIncScatter lacks information to create Debye-Waller factors.");
+        NCRYSTAL_THROW(BadInput,"Info object passed to ElIncScatter lacks information to create Debye-Waller factors.");
       return ncmake_unique<ElIncXS>( std::move(res.value().msd),
                                      std::move(res.value().bixs),
                                      std::move(res.value().scale) );

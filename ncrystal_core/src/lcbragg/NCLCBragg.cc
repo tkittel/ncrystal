@@ -41,7 +41,7 @@ namespace NCRYSTAL_NAMESPACE {
     {
       nc_assert_always(lcbragg);
       if (!cinfo.hasStructureInfo())
-        NCRYSTAL_THROW(MissingInfo,"Passed Info object lacks structure information.");
+        NCRYSTAL_THROW(BadInput,"Passed Info object lacks structure information.");
 
       //Convert lcaxis to lab frame:
       const StructureInfo& si = cinfo.getStructureInfo();

@@ -203,8 +203,8 @@ class CIFSource:
         parameter, or in the MATERIALSPROJECT_USER_API_KEY environment variable.
         """
         if self.invalid:
-            raise _nc_core.NCDataLoadError( 'Can not load_data'
-                                            ' from invalid CIF source' )
+            raise _nc_core.NCBadInput( 'Can not load_data'
+                                       ' from invalid CIF source' )
         if self.__textdata is not None:
             return self.__textdata
         if self.__fp is not None:

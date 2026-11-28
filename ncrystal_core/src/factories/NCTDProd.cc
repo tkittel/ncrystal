@@ -128,7 +128,7 @@ namespace NCRYSTAL_NAMESPACE {
           lastKnownOnDiskPath = TextData::LastKnownOnDiskAbsPath{path};
           Optional<std::string> content = readEntireFileToString( lastKnownOnDiskPath.value().value );
           if ( !content.has_value() )
-            NCRYSTAL_THROW2(DataLoadError,"Missing or unreadable file: "<<path);
+            NCRYSTAL_THROW2(FileNotFound,"Missing or unreadable file: "<<path);
           rawdata = RawStrData(std::move(content.value()));
 
         } else {
@@ -164,7 +164,7 @@ namespace NCRYSTAL_NAMESPACE {
 #else
           const char * extraguidance = "";
 #endif
-          NCRYSTAL_THROW2(DataLoadError,"Input has unsupported data size ("<<(size*1e-6)
+          NCRYSTAL_THROW2(BadInput,"Input has unsupported data size ("<<(size*1e-6)
                           <<"MB, max allowed is "<<(very_large_threshold_nBytes*1e-6)
                           <<"MB): " << td.dataSourceName() << extraguidance );
           return { OptionalTextDataSP{nullptr}, false };//dummy

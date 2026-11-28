@@ -58,8 +58,6 @@ namespace NCRYSTAL_NAMESPACE {
     }
 
     FileNotFound::~FileNotFound() noexcept {}
-    MissingInfo::~MissingInfo() noexcept {}
-    DataLoadError::~DataLoadError() noexcept {}
     LogicError::~LogicError() noexcept {}
     CalcError::~CalcError() noexcept {}
     BadInput::~BadInput() noexcept {}
