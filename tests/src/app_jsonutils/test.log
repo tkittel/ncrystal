@@ -18,7 +18,7 @@ As JSON: >>>null<<<
 Test object: >>>17.5<<<
 As JSON: >>>17.5<<<
 Test object: >>>3.14159<<<
-As JSON: >>>3.1415926535897931<<<
+As JSON: >>>3.141592653589793<<<
 Test object: >>>-17<<<
 As JSON: >>>-17<<<
 Test object: >>>1234567891234567<<<
