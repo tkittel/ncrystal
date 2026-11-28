@@ -82,10 +82,6 @@ namespace NCRYSTAL_NAMESPACE {
     evalXSAndSampleScatterIsotropic(CachePtr&,
                                     RNG&,
                                     NeutronEnergy ) const override;
-    void evalManyXSIsotropic( CachePtr&,
-                              const double* ekin,
-                              std::size_t N,
-                              double* out_xs ) const override;
 #endif
 
   protected:
