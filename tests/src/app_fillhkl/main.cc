@@ -519,6 +519,37 @@ namespace test_ksqcalc {
   }
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Symmetry self-check
+////////////////////////////////////////////////////////////////////////////////
+
+//The hkl calculation with space group checks that the |F|^2 values of planes
+//equivalent by the space group agree, so a structure claimed to have a higher
+//symmetry than it has is an error. Here corundum (R-3c in hexagonal axes) is
+//claimed to be in P6/mmm (191), with the same cell:
+
+namespace test_symselfcheck {
+
+void run()
+{
+  auto info = NC::FactImpl::createInfo( "stdlib::Al2O3_sg167_Corundum.ncmat" );
+  NC::StructureInfo si = info->getStructureInfo();
+  si.spacegroup = 191;
+  si.spacegroup_setting = NC::NullOpt;
+  NC::FillHKLCfg cfg;
+  cfg.dcutoff = 0.5;
+  std::string msg;
+  try {
+    NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+  } catch ( NC::Error::BadInput& e ) {
+    msg = e.what();
+  }
+  nc_assert_always( !msg.empty() );
+  std::cout << "BadInput: " << msg << std::endl;
+}
+
+}
+
 int main()
 {
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
@@ -529,5 +560,7 @@ int main()
   test_range::run();
   std::cout << "==== KSqCalc ====" << std::endl;
   test_ksqcalc::run();
+  std::cout << "==== Symmetry self-check ====" << std::endl;
+  test_symselfcheck::run();
   return 0;
 }

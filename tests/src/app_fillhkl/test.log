@@ -66,3 +66,5 @@ rhombohedral axes: max rel diff vs matrix < 4e-15, bit-identical pairs checked: 
 monoclinic: max rel diff vs matrix < 4e-15, bit-identical pairs checked: 2197
 triclinic: max rel diff vs matrix < 4e-15, bit-identical pairs checked: 2197
 All OK
+==== Symmetry self-check ====
+BadInput: Crystal structure is not consistent with space group 191 (the planes 1,0,4 and 1,0,-4 should be symmetry-equivalent but have |F|^2 values of 5.6695 and 1.58465e-30 barn)
