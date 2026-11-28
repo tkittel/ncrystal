@@ -71,18 +71,6 @@ namespace NCRYSTAL_NAMESPACE {
     //Empty, no planes:
     PowderBragg( no_init_t ) {}
 
-#ifdef NCRYSTAL_ALLOW_ABI_BREAKAGE
-    std::pair<CrossSect,ScatterOutcome>
-    evalXSAndSampleScatter( CachePtr&,
-                            RNG&,
-                            NeutronEnergy,
-                            const NeutronDirection& ) const override;
-    std::pair<CrossSect,ScatterOutcomeIsotropic>
-    evalXSAndSampleScatterIsotropic(CachePtr&,
-                                    RNG&,
-                                    NeutronEnergy ) const override;
-#endif
-
   protected:
     Optional<std::string> specificJSONDescription() const override;
   private:
