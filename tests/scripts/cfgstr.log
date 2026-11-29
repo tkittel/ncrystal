@@ -505,6 +505,6 @@ NCMATComposer: data_name='<anonymous-ncmat-data>' textdata_name='(anonymous Text
 MaterialSource: data_name='<anonymous-ncmat-data>' textdata_name='(anonymous TextData, 3454bytes, type=ncmat)' pars=[['temp', 10.0], ['vdoslux', 1]] vdoslux=1
 MaterialSource+params: data_name='<anonymous-ncmat-data>' textdata_name='(anonymous TextData, 3454bytes, type=ncmat)' pars=[['temp', 10.0], ['vdoslux', 5]] vdoslux=5
 multiphase vdoslux: 2
-Caught expected NCCalcError('Could not determine unique value of parameter "vdoslux" on multiphase material (different values found in different phases).')
+Caught expected NCBadInput('Could not determine unique value of parameter "vdoslux" on multiphase material (different values found in different phases).')
 Caught expected NCBadInput('Can not decode cfg of a MaterialSource which is preloaded.')
 generateCfgStrDoc modes OK

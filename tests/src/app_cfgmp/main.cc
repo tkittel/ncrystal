@@ -91,7 +91,7 @@ namespace {
       std::cout<<"  trying get_"<<parname<<"() with result: ";
       (void)((&cfg)->*get_xxx)();
       nc_assert_always(false);//should not get here
-    } catch ( NC::Error::CalcError& e ) {
+    } catch ( NC::Error::BadInput& e ) {
       std::cout<<"BadInputException["<<e.what()<<"]"<<std::endl;
     }
     ((&cfg)->*set_xxx)(valexample1);
@@ -123,7 +123,7 @@ void test2()
   try {
     cfg.get_temp();
     nc_assert_always(false);//should not get here
-  } catch ( NC::Error::CalcError& e ) {
+  } catch ( NC::Error::BadInput& e ) {
     std::cout<<"BadInputException["<<e.what()<<"]";
   }
   std::cout<<std::endl;
