@@ -21,6 +21,7 @@
 #include "NCrystal/factories/NCFactRequestsImpl.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/plugins/NCPluginMgmt.hh"
 
 namespace NC = NCrystal;
 namespace NCFD = NCrystal::FactImpl::detail;
@@ -186,6 +187,7 @@ NCFD::ProcessRequestData NCFD::ProcessRequestData::modified( internal_t,
 {
   StrView sv(strdata,len);
   Cfg::CfgData tmpdata;
+  Plugins::ensurePluginsLoaded();//factory variables might come from plugins
   auto toplvlvars = CfgManip::applyStrCfg( tmpdata, sv );
   auto varNotApplicaple = [this](Cfg::detail::VarId varid){ return !m_paramDefs.varFilter(varid); };
   if ( !toplvlvars.empty() || CfgManip::filterSelectsAny( tmpdata, varNotApplicaple ) )

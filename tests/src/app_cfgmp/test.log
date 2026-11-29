@@ -51,7 +51,7 @@ Testing get_temp() and set_temp():
   trying get_temp() with result: BadInputException[Could not determine unique value of parameter "temp" on multiphase MatCfg object (different values found in different phases).]
   Calling set_temp() changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;temp=210")
   Calling again get_temp() with result: 210K
-  Applying str cfg "temp=10C" changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;temp=10C")
+  Applying str cfg "temp=10C" changing state to: MatCfg("phases<0.2*Al.ncmat&0.75*water.ncmat&0.05*Be.ncmat>;temp=283.15")
   Calling again get_temp() with result: 283.15K
 
 Testing get_mos() and set_mos():

@@ -137,6 +137,30 @@ def results_check_compat_impl( _self, other, threshold, errfct ):
         ('src','decoded','n'),
     ]
     volatile = set(volatile)
+    def cmp_allpars(l1,l2):
+        # Entries [name,value,is_set] must agree where both have them. Entries
+        # in only one must be unset (e.g. variables added in newer versions or
+        # by plugins).
+        d1 = { e[0]: e for e in l1 }
+        d2 = { e[0]: e for e in l2 }
+        for n in set(d1)|set(d2):
+            e1, e2 = d1.get(n), d2.get(n)
+            if e1 is None or e2 is None:
+                if (e1 or e2)[2]:
+                    return False
+            elif e1 != e2:
+                return False
+        return True
+    def cmpval(k,v1,v2,keylist):
+        if isinstance(v1,dict) and isinstance(v2,dict):
+            return cmp(v1,v2,keylist)
+        if k == 'allpars' and isinstance(v1,list) and isinstance(v2,list):
+            return cmp_allpars(v1,v2)
+        if ( isinstance(v1,list) and isinstance(v2,list)
+             and len(v1) == len(v2) ):
+            # Lists, e.g. of phases with nested cfg dicts:
+            return all( cmpval(None,e1,e2,keylist) for e1,e2 in zip(v1,v2) )
+        return v1 == v2
     def cmp(d1,d2,keylist):
         k1 = d1.keys()
         if k1 != d2.keys():
@@ -147,12 +171,7 @@ def results_check_compat_impl( _self, other, threshold, errfct ):
             if block:
                 keylist.pop()
                 continue
-            v1 = d1[k]
-            v2 = d2[k]
-            if isinstance(v1,dict) and isinstance(v2,dict):
-                if not cmp(v1,v2,keylist):
-                    return False
-            elif v1 != v2:
+            if not cmpval(k,d1[k],d2[k],keylist):
                 return False
             keylist.pop()
         return True
