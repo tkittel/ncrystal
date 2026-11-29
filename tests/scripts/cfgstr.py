@@ -77,7 +77,6 @@ def test_type_erasure():
     #decodeCfg and decodecfg_vdoslux accept anything MaterialSource accepts,
     #with optional cfg_params (incl. any embedded NCRYSTALMATCFG in the data):
     import NCrystalDev as NC
-    from NCrystalDev.exceptions import NCCalcError
     from NCrystalDev.misc import MaterialSource
     txt = NC.createTextData('stdlib::Al_sg225.ncmat').rawData
     txt_emb = txt + '# NCRYSTALMATCFG[vdoslux=1]\n'
@@ -116,7 +115,7 @@ def test_type_erasure():
              == nc_cfgstr.decodeCfg( txt_emb, 'temp=50K' )['allpars'] )
     print('multiphase vdoslux:', nc_cfgstr.decodecfg_vdoslux(
         'phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;vdoslux=2' ))
-    with ensure_error(NCCalcError,
+    with ensure_error(NCBadInput,
                       'Could not determine unique value of parameter'
                       ' "vdoslux" on multiphase material (different values'
                       ' found in different phases).'):
