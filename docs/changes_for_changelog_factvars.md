@@ -1,0 +1,40 @@
+# Changelog input: cfg-string variables provided by factories
+
+To be curated into the CHANGELOG at release time.
+
+## Cfg-string variables from factories
+
+* Factories, including those of plugins, can provide their own cfg-string
+  variables, written as `<prefix>.<name>` (e.g.
+  `"somefile.ncmat;dummyplugin.cutoffshape=smooth"`). Values are normalised
+  like those of the built-in variables, and the variables are listed with the
+  built-in ones in the parameter documentation and in the `"pars"` and
+  `"allpars"` JSON entries of MatCfg objects. Floating point values must be
+  finite.
+* An Info variable which was not used by the factory loading the material (or,
+  for a variable set on a single phase, that phase) is an error.
+* The example plugin (`examples/plugin`) shows how to provide such a variable.
+
+## Changed output
+
+* Normalised cfg-strings write temperatures in kelvin (`temp=20C` becomes
+  `temp=293.15`).
+* Numbers are written more compactly, in C++ and in the Python module: 16
+  digits when enough to give back the same value, compact exponents (`1e-5`,
+  `1e6`), and the exponent form for very large or small values or when it is
+  at least 2 characters shorter (`1e5`, but `1000` and `0.00012`).
+
+## Fixes
+
+* Values in units like `meV`, `neV` and `kgm3` are now exact (`7meV` is exactly
+  `7e-3 eV`). The same for meV energies, thicknesses and km output in minimc.
+
+## C++ API (plugin developers)
+
+* New virtual methods `cfgVarPrefix()` and `cfgVarDefs()` in the factory base
+  classes (`NCFactImpl.hh`), and helper classes for defining variables in
+  `NCrystal/internal/cfgutils/NCFactCfg.hh` (`FactCfg::VarDbl`,
+  `FactCfg::VarLength`, `FactCfg::VarChoice`, ...). Plugins must be rebuilt.
+* New `FactCfg::VarDef` class in `NCTypes.hh`, and new overloads of
+  `createInfo`, `createScatter` and `createAbsorption` taking `NoUnusedCheck`,
+  which skip the check for unused variables.

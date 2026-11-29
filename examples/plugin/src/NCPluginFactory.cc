@@ -66,6 +66,16 @@ const char * NCP::PluginFactory::name() const noexcept
   return NCPLUGIN_NAME_CSTR "Factory";
 }
 
+std::string NCP::PluginFactory::cfgVarPrefix() const
+{
+  return pluginNameLowerCase();
+}
+
+NC::FactCfg::VarDefList NCP::PluginFactory::cfgVarDefs() const
+{
+  return { m_cutoffshape.def() };
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 // Here follows the factory logic, for how the physics model provided by the  //
@@ -99,8 +109,10 @@ NCP::PluginFactory::produce( const NC::FactImpl::ScatterRequest& cfg ) const
 {
   //Ok, we are selected as the provider! First create our own scatter model:
 
+  const bool smooth = ( m_cutoffshape.get( cfg ) == "smooth" );
   auto sc_ourmodel
-    = NC::makeSO<PluginScatter>( PhysicsModel::createFromInfo( cfg.info() ) );
+    = NC::makeSO<PluginScatter>( PhysicsModel::createFromInfo( cfg.info(),
+                                                               smooth ) );
 
   //Now we just need to combine this with all the other physics
   //(i.e. Bragg+inelastic).  So ask the framework to set this up, except for
