@@ -472,6 +472,12 @@ namespace NCRYSTAL_NAMESPACE {
 
 void NCP::ensurePluginsLoaded()
 {
+  //Set once loading is done (while holding the mutex), so later calls need no
+  //lock:
+  static std::atomic<bool> s_loaded{false};
+  if ( s_loaded.load( std::memory_order_acquire ) )
+    return;//usual case
+
   bool run_test_functions = false;
   std::size_t ntestfcts = 0;
 
@@ -594,6 +600,7 @@ void NCP::ensurePluginsLoaded()
     if ( !cfg_disable_dynload )
       appendPluginDataDirDB( std::move( ddirs ) );
 
+    s_loaded.store( true, std::memory_order_release );
   }//release mutex
 
   auto required_plugins = ncgetenv("REQUIRED_PLUGINS");
