@@ -68,7 +68,14 @@ namespace NCRYSTAL_NAMESPACE {
       //whitespace must be edited away, e.g. "1.0 Aa" -> "1.0Aa".
       ValDbl_ShortStrOrigRep origStrRep;//empty if did not fit.
     };
+    //Parse number with optional unit. Infinite values must be written as
+    //"inf", "+inf" or "-inf", without a unit:
     Optional<ParsedDblValue> unitSplit(StrView sv);
+
+    //Hint for values starting with "inf" (any case, after any sign) which are
+    //not one of the allowed spellings above (e.g. "Infinity" or "inf m"),
+    //nullptr otherwise:
+    const char * infSpellingHint( StrView );
 
     //String representation of a parsed value, given the value in the base
     //unit and the canonical spelling in the unit of the input (empty if none,
@@ -255,9 +262,12 @@ namespace NCRYSTAL_NAMESPACE {
       static VarBuf from_str( VarId varid, StrView orig_str ) {
         standardInputStrSanityCheck(Derived::name,orig_str);
         auto opt_val = Derived::units::parse(orig_str);//this allows derived class to handle units and ranges
-        if (!opt_val.has_value())
+        if (!opt_val.has_value()) {
+          auto hint = infSpellingHint( orig_str );
           NCRYSTAL_THROW2(BadInput,"Syntax error - invalid value \""
-                          <<orig_str<<"\" provided for parameter \""<<Derived::name<<"\"");
+                          <<orig_str<<"\" provided for parameter \""<<Derived::name<<"\""
+                          <<(hint?" (":"")<<(hint?hint:"")<<(hint?")":""));
+        }
         double value = opt_val.value().first;
         value = Derived::value_validate( sanitiseDblValue( value, Derived::name ) );
         auto strrep = valDblStrRep( value, opt_val.value().second );

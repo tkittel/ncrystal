@@ -25,9 +25,35 @@ namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
   namespace Cfg {
+    namespace {
+      //0: does not start with "inf" (any case, after any sign), 1: allowed
+      //spelling ("inf", "+inf" or "-inf"), 2: other spelling:
+      int infSpelling( StrView sv )
+      {
+        sv = sv.trimmed();
+        if ( !sv.empty() && ( sv[0] == '+' || sv[0] == '-' ) )
+          sv = sv.substr(1);
+        auto lc = []( char c ) { return ( c >= 'A' && c <= 'Z' )
+                                   ? static_cast<char>( c - 'A' + 'a' ) : c; };
+        if ( sv.size() < 3 || lc(sv[0]) != 'i' || lc(sv[1]) != 'n'
+             || lc(sv[2]) != 'f' )
+          return 0;
+        return sv == StrView::make("inf") ? 1 : 2;
+      }
+    }
+
+    const char * infSpellingHint( StrView sv )
+    {
+      return ( infSpelling( sv ) == 2
+               ? "write infinite values as inf, +inf or -inf, without a unit"
+               : nullptr );
+    }
+
     Optional<ParsedDblValue> unitSplit(StrView sv)
     {
       sv = sv.trimmed();
+      if ( infSpelling( sv ) == 2 )
+        return NullOpt;
       auto val = sv.toDbl();
       StrView sv_unit = StrView::make("");
       if ( !val.has_value() ) {
