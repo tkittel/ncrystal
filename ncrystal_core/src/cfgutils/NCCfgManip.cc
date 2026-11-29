@@ -19,6 +19,8 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCFactCfgImpl.hh"
+#include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
 
@@ -222,7 +224,7 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
       } else if ( val_str.endswith( StrView::make("kgm3") ) ) {
         val = val_str.substr(0,val_str.size()-4).toDbl();
         if ( val.has_value() )
-          val.value() *= 0.001;
+          val.value() /= 1000.0;
         dt = DensityState::Type::DENSITY;
       } else if ( val_str.endswith( StrView::make("perAa3") ) ) {
         val = val_str.substr(0,val_str.size()-6).toDbl();
@@ -266,6 +268,23 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
         NCRYSTAL_THROW2(BadInput,errintro<<"syntax error around the part \""<<par_str<<"\".");
       }
     }
+    auto dotpos = par_str.find('.');
+    if ( dotpos != StrView::npos ) {
+      opt_varid = FactCfg::detail::varIdFromName( par_str );
+      if ( opt_varid.has_value() ) {
+        setVarByStr( data, opt_varid.value(), val_str );
+        continue;
+      }
+      auto prefix = par_str.substr( 0, dotpos );
+      auto names = FactCfg::detail::varNamesWithPrefix( prefix );
+      if ( names.empty() )
+        NCRYSTAL_THROW2(BadInput,errintro<<"unknown parameter \""<<par_str
+                        <<"\" (no factory provides parameters with the"
+                        " prefix \""<<prefix<<"\").");
+      NCRYSTAL_THROW2(BadInput,errintro<<"unknown parameter \""<<par_str
+                      <<"\" (parameters with the prefix \""<<prefix
+                      <<"\" are: "<<joinstr(names,StrView::make(", "))<<").");
+    }
     for ( auto& rp : removedParameters )
       if ( par_str == rp.name )
         NCRYSTAL_THROW2(BadInput,errintro<<rp.msg);
@@ -274,20 +293,43 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
   return toplvlVars;
 }
 
+NC::SmallVector<const NC::Cfg::VarBuf*,8>
+NC::Cfg::CfgManip::sortedFactVarBufs( const CfgData& data )
+{
+  //Factory variables are kept after the built-in ones in CfgData, but in
+  //registration order. For output we sort them by name:
+  SmallVector<const VarBuf*,8> res;
+  for ( auto& e : data() )
+    if ( isFactVarId( e.metaData() ) )
+      res.push_back( &e );
+  std::sort( res.begin(), res.end(),
+             []( const VarBuf* a, const VarBuf* b )
+             { return ( varInfo(a->metaData()).nameSV()
+                        < varInfo(b->metaData()).nameSV() ); } );
+  return res;
+}
+
 void NC::Cfg::CfgManip::stream( const CfgData& data, std::ostream& os, const VarIdFilter& filter )
 {
   bool not_first = false;
-  for ( auto& e : data() ) {
+  auto streamVar = [&os,&filter,&not_first]( const VarBuf& e )
+  {
     auto varid = e.metaData();
     if ( filter != nullptr && !filter(varid) )
-      continue;
+      return;
     if ( not_first )
       os << ';';
     not_first = true;
     os << varName(varid);
     os << '=';
     varInfo(varid).stream( os , e );
-  }
+  };
+  for ( auto& e : data() )
+    if ( !isFactVarId( e.metaData() ) )
+      streamVar( e );
+  if ( hasFactVars( data ) )
+    for ( auto e : sortedFactVarBufs( data ) )
+      streamVar( *e );
 }
 
 NC::Cfg::VarIdFilter NC::Cfg::CfgManip::createFilter(const VarIdList& vl, FilterType fltype )
@@ -414,17 +456,43 @@ void NC::Cfg::CfgManip::streamJSON( const CfgData& data, std::ostream& os )
 {
   os << '[';
   unsigned i(0);
-  for ( auto& e : data() ) {
+  auto streamVar = [&os,&i]( const VarBuf& e )
+  {
     if ( i++ )
       os << ',';
-    auto varinfo = varInfo( e.metaData() );
+    auto& varinfo = varInfo( e.metaData() );
     os<<'[';
     ::NCrystal::streamJSON(os,varinfo.nameSV());
     os<<',';
     varinfo.streamAsJSON(os,e);
     os<<']';
-  }
+  };
+  for ( auto& e : data() )
+    if ( !isFactVarId( e.metaData() ) )
+      streamVar( e );
+  if ( hasFactVars( data ) )
+    for ( auto e : sortedFactVarBufs( data ) )
+      streamVar( *e );
   os << ']';
+}
+
+NC::Cfg::VarIdList NC::Cfg::CfgManip::factVarIds( const CfgData& data )
+{
+  VarIdList res;
+  for ( auto& e : data() )
+    if ( isFactVarId( e.metaData() ) )
+      res.push_back( e.metaData() );
+  return res;
+}
+
+NC::Optional<NC::StrView>
+NC::Cfg::CfgManip::getFactVarValue( const CfgData& data, VarId varid )
+{
+  nc_assert( isFactVarId( varid ) );
+  auto buf = searchBuf( data, varid );
+  if ( !buf )
+    return NullOpt;
+  return StrView( buf->data() );
 }
 
 
@@ -446,6 +514,22 @@ void NC::Cfg::CfgManip::streamJSONAll( const CfgData& data, std::ostream& os )
       varinfo.streamDefaultValueJSON( os );
     else
       os << "null";
+    os << ',' << ( buf ? "true" : "false" ) << ']';
+  }
+  for ( auto varid : FactCfg::detail::allVarIdsSortedByName() ) {
+    os << ",[";
+    ::NCrystal::streamJSON( os, varInfo( varid ).nameSV() );
+    os << ',';
+    auto buf = searchBuf( data, varid );
+    if ( buf ) {
+      varInfo( varid ).streamAsJSON( os, *buf );
+    } else {
+      auto& dv = FactCfg::detail::defaultValue( varid );
+      if ( dv.has_value() )
+        FactCfg::detail::streamValueJSON( varid, os, dv.value() );
+      else
+        os << "null";
+    }
     os << ',' << ( buf ? "true" : "false" ) << ']';
   }
   os << ']';

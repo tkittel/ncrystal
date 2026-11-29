@@ -93,7 +93,8 @@ namespace NCRYSTAL_NAMESPACE {
       //pari and vali), and calls setVarByStr(..) accordingly. Both methods
       //throw BadInput in case of syntax errors, unknown variable names, or
       //forbidden characters. Note that the applyStrCfg returns a list of any
-      //top level parameters encountered (it otherwise ignores them).
+      //top level parameters encountered (it otherwise ignores them). Factory
+      //variables must be registered first (see Cfg::varIdFromName).
       [[nodiscard]] static TopLvlVarList applyStrCfg( CfgData&, StrView );
 
       //Output stream support:
@@ -101,12 +102,19 @@ namespace NCRYSTAL_NAMESPACE {
       static void stream( const CfgData& cd, std::ostream& os ) { stream(cd, os, nullptr); }
 
       //Stream set variables as json list, e.g.: [ ["temp", 293.15], ["vdoslux", 3] ]
+      //(factory variables come last, sorted by name):
       static void streamJSON( const CfgData&, std::ostream& );
 
+      //Factory variables (cf. isFactVarId). Values are normalised strings:
+      [[nodiscard]] static bool hasFactVars( const CfgData& ) ncnoexceptndebug;
+      static Optional<StrView> getFactVarValue( const CfgData&, VarId );
+      static VarIdList factVarIds( const CfgData& );
+
       //Stream all variables as json list of [name, value, is_set] entries, in
-      //varlist order. Unset variables get their default value (null if they
-      //have no default), e.g.: [ ["absnfactory", "", false], ...,
-      //["vdoslux", 5, true] ]
+      //varlist order (then all registered factory variables, sorted by
+      //name). Unset variables get their default value (null if they have no
+      //default), e.g.:
+      //  [ ["absnfactory", "", false], ..., ["vdoslux", 5, true] ]
       static void streamJSONAll( const CfgData&, std::ostream& );
 
       //Miscellaneous:
@@ -259,6 +267,7 @@ namespace NCRYSTAL_NAMESPACE {
       static void detail_setVar( CfgData& data, VarId varid, TBufCreateFct& doCreate );
       static const VarBuf* searchBuf( const CfgData& data, VarId );
       static VarBuf* searchBuf( CfgData& data, VarId );
+      static SmallVector<const VarBuf*,8> sortedFactVarBufs( const CfgData& );
     };
 
     std::ostream& operator<<( std::ostream&, const CfgData& );
@@ -282,6 +291,13 @@ namespace NCRYSTAL_NAMESPACE {
     [[nodiscard]] inline constexpr bool CfgManip::empty( const CfgData& data ) noexcept
     {
       return data().empty();
+    }
+
+    [[nodiscard]] inline bool
+    CfgManip::hasFactVars( const CfgData& data ) ncnoexceptndebug
+    {
+      //Sorted by VarId, so factory variables are at the back:
+      return !data().empty() && isFactVarId( data().back().metaData() );
     }
 
     inline bool CfgManip::filterSelectsAny( const CfgData& data, VarIdFilter filter )

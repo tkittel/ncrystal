@@ -20,7 +20,9 @@
 
 #include "NCrystal/internal/cfgutils/NCCfgVars.hh"
 #include <iostream>
+#include <sstream>
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
 
@@ -53,6 +55,31 @@ namespace {
       }
       //nc_assert_always( enumval_p == 25 );
     }
+  }
+
+  void test_unit_divisions() {
+    //Scaled units must give the same value as the plain number (7meV must be
+    //exactly 7e-3, which 7*1e-3 is not):
+    for ( auto i : NC::ncrange( 1, 1000 ) ) {
+      const std::string si = std::to_string(i);
+      const std::string si_m3 = si + "e-3";
+      const std::string si_m9 = si + "e-9";
+      const double v_m3 = NC::str2dbl( si_m3 );
+      auto chk = [&si]( const char * unit, double expected )
+      {
+        const std::string s = si + unit;
+        auto p = NC::Cfg::units_energy::parse( s );
+        nc_assert_always( p.has_value() && p.value().first == expected );
+      };
+      chk( "meV", v_m3 );
+      chk( "neV", NC::str2dbl( si_m9 ) );
+      NC::Cfg::CfgData cd;
+      const std::string cfgstr = "density=" + si + "kgm3";
+      auto tl = NC::Cfg::CfgManip::applyStrCfg( cd, cfgstr );
+      nc_assert_always( tl.size() == 1 && tl.front().isDensity() );
+      nc_assert_always( tl.front().getDensity().value == v_m3 );
+    }
+    std::cout << "Unit divisions OK" << std::endl;
   }
 
   void test_parsing() {
@@ -301,7 +328,31 @@ namespace {
   }
 }
 
+namespace {
+  void test_documented_defaults() {
+    //The documented default values must survive cfg-string normalisation:
+    using NC::Cfg::CfgManip;
+    for ( const auto& var : NC::Cfg::varlist ) {
+      if ( !var.hasDefaultValue() )
+        continue;
+      std::ostringstream ss;
+      var.streamDefaultValue( ss );
+      const std::string cfgstr = std::string(var.name()) + "=" + ss.str();
+      auto l = NC::Cfg::CfgData();
+      auto toplvl = CfgManip::applyStrCfg( l, cfgstr );
+      nc_assert_always( toplvl.empty() );
+      std::ostringstream out;
+      out << l;
+      std::cout<<"documented default \""<<cfgstr<<"\" -> \""<<out.str()<<"\""
+               <<std::endl;
+      nc_assert_always( out.str() == cfgstr );
+    }
+  }
+}
+
 int main() {
+  test_documented_defaults();
+  test_unit_divisions();
   test_cfgdata();
   //  std::cout<<sizeof(B)<<std::endl;
   //  std::cout<<sizeof(NC::SmallVector<B,8,NC::SVMode::FASTACCESS>)<<std::endl;

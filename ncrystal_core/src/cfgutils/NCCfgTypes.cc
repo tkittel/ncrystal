@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
+#include "NCrystal/internal/utils/NCFMA.hh"
 
 namespace NC = NCrystal;
 
@@ -28,43 +29,56 @@ namespace NCRYSTAL_NAMESPACE {
     {
       sv = sv.trimmed();
       auto val = sv.toDbl();
-      if ( val.has_value() ) {
-        //converts cleanly (this includes e.g. "inf" etc.), so we simply
-        //assume there is no unit.
-        if ( sv.size() < ValDbl_ShortStrOrigRep::max_strlen )
-          return ParsedDblValue{ val.value(), StrView::make(""), { sv } };
-        else
-          return ParsedDblValue{ val.value(), StrView::make(""), { NullOpt } };
+      StrView sv_unit = StrView::make("");
+      if ( !val.has_value() ) {
+        //Go look for a unit, simply collecting all alpha chars (and
+        //underscores) from the end:
+        auto n = sv.size();
+        while ( n && ( isAlpha(sv[n-1]) || sv[n-1]=='_' ) )
+          --n;
+        val = sv.substr(0,n).trimmed().toDbl();
+        if ( !val.has_value() )
+          return NullOpt;
+        sv_unit = sv.substr(n);
       }
-      //Go look for a unit, simply collecting all alpha chars (and underscores)
-      //from the end. We also collect a version without internal whitespace
-      //(e.g. "1 cm" -> "1cm" in buf:
-      auto n = sv.size();
-      while ( n && ( isAlpha(sv[n-1]) || sv[n-1]=='_' ) )
-        --n;
-      auto sv_val = sv.substr(0,n).trimmed();
-      val = sv_val.toDbl();
-      if ( !val.has_value() )
-        return NullOpt;
-      auto sv_unit = sv.substr(n);
+      //The number is kept in its canonical spelling (e.g. "40.0 arcsec" ->
+      //"40arcsec"), if there is room:
+      const auto numstr = dbl2shortstr( val.value() );
+      const auto n = numstr.size() + sv_unit.size();
+      if ( n >= ValDbl_ShortStrOrigRep::max_strlen )
+        return ParsedDblValue{ val.value(), sv_unit, { NullOpt } };
+      char buf[ValDbl_ShortStrOrigRep::max_strlen];
+      std::memcpy( &buf[0], numstr.data(), numstr.size() );
+      std::memcpy( &buf[numstr.size()], sv_unit.data_begin(), sv_unit.size() );
+      return ParsedDblValue{ val.value(), sv_unit,
+                             ValDbl_ShortStrOrigRep( &buf[0], n ) };
+    }
 
-      auto n_val_plus_unit = sv_val.size() + sv_unit.size();
-      if ( n_val_plus_unit < ValDbl_ShortStrOrigRep::max_strlen ) {
-        //There is room to keep the original str rep in an
-        //ValDbl_ShortStrOrigRep:
-        char buf[ValDbl_ShortStrOrigRep::max_strlen];
-        std::memcpy( &buf[0], sv_val.data_begin(), sv_val.size() );
-        std::memcpy( &buf[sv_val.size()], sv_unit.data_begin(), sv_unit.size() );
-        buf[n_val_plus_unit] = '\0';
-        return ParsedDblValue{ val.value(), sv_unit,
-                               ValDbl_ShortStrOrigRep(&buf[0],n_val_plus_unit) };
-      } else {
-        return ParsedDblValue{ val.value(), sv_unit, {NullOpt} };
+    namespace {
+      //Celsius to kelvin, preferring the shortest of v and its two neighbouring
+      //doubles (to undo rounding in the conversion, e.g. -20C -> 253.15):
+      double celsiusToKelvin( double c )
+      {
+        const double v = c + 273.15;
+        const double vlo = std::nextafter( v, -kInfinity );
+        const double vhi = std::nextafter( v, kInfinity );
+        const auto n = dbl2shortstr( v ).size();
+        const auto nlo = dbl2shortstr( vlo ).size();
+        const auto nhi = dbl2shortstr( vhi ).size();
+        return ( nlo < n && nlo <= nhi ? vlo : ( nhi < n ? vhi : v ) );
       }
     }
   }
 }
 
+NC::ShortStrDbl NC::Cfg::valDblStrRep( double value,
+                                       const ValDbl_ShortStrOrigRep& unitrep )
+{
+  auto valstr = dbl2shortstr( value );
+  if ( unitrep.empty() || valstr.size() <= unitrep.size() )
+    return valstr;
+  return ShortStrDbl( unitrep.to_view() );
+}
 
 NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
 NC::Cfg::units_temperature::parse(StrView sv)
@@ -80,9 +94,11 @@ NC::Cfg::units_temperature::parse(StrView sv)
     if ( osv.endswith(uK) )
       p.origStrRep = ValDbl_ShortStrOrigRep( osv.substr(0,osv.size()-uK.size()) );
   } else if ( p.unit == StrView::make("C") ) {
-    p.value += 273.15;
+    //Always represented in kelvin:
+    p.value = celsiusToKelvin( p.value );
+    p.origStrRep = ValDbl_ShortStrOrigRep( NullOpt );
   } else if ( p.unit == StrView::make("F") ) {
-    p.value = (273.15-(32/1.8)) + (1/1.8)*p.value;
+    p.value = ncfma( 1/1.8, p.value, 273.15-(32/1.8) );
   } else {
     return NullOpt;
   }
@@ -172,6 +188,65 @@ NC::Cfg::units_angle::parse(StrView sv)
     return NullOpt;
   }
   return std::make_pair(p.value,p.origStrRep);
+}
+
+NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
+NC::Cfg::units_energy::parse(StrView sv)
+{
+  auto opt_p = unitSplit(sv);
+  if (!opt_p.has_value())
+    return NullOpt;
+  auto& p = opt_p.value();
+  constexpr auto ueV = StrView::make("eV");
+  if ( p.unit.empty() || p.unit == ueV ) {
+    //already in final unit, peel off any trailing "eV" on p.origStrRep.
+    auto osv = p.origStrRep.to_view().trimmed();
+    if ( osv.endswith(ueV) )
+      p.origStrRep = ValDbl_ShortStrOrigRep( osv.substr(0,osv.size()-ueV.size()) );
+  } else if ( p.unit == StrView::make("neV") ) {
+    p.value /= 1e9;
+  } else if ( p.unit == StrView::make("meV") ) {
+    p.value /= 1e3;
+  } else if ( p.unit == StrView::make("keV") ) {
+    p.value *= 1e3;
+  } else if ( p.unit == StrView::make("MeV") ) {
+    p.value *= 1e6;
+  } else if ( p.unit == StrView::make("GeV") ) {
+    p.value *= 1e9;
+  } else {
+    return NullOpt;
+  }
+  return std::make_pair(p.value,p.origStrRep);
+}
+
+void NC::Cfg::units_energy::listAvailableUnits(std::ostream& os)
+{
+  os << "eV [default], neV, meV, keV, MeV, GeV";
+}
+
+NC::Optional<bool> NC::Cfg::parseBool( StrView sv )
+{
+  if ( sv == StrView::make("true") || sv == StrView::make("1") )
+    return true;
+  if ( sv == StrView::make("false") || sv == StrView::make("0") )
+    return false;
+  return NullOpt;
+}
+
+NC::Optional<std::array<double,3>> NC::Cfg::parseThreeDoubles( StrView sv )
+{
+  std::array<double,3> res;
+  for ( auto idx : ncrange(3) ) {
+    auto i = sv.find(',');
+    if ( ( i == StrView::npos ) != ( idx == 2 ) )
+      return NullOpt;
+    auto v = sv.substr(0,i).trimmed().toDbl();
+    if ( !v.has_value() )
+      return NullOpt;
+    res[idx] = v.value();
+    sv = sv.substr( i < StrView::npos ? i+1 : StrView::npos );//skip comma
+  }
+  return res;
 }
 
 void NC::Cfg::standardInputStrSanityCheck( const char * parname, StrView strrep )

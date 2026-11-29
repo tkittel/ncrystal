@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cfgutils/NCCfgVars.hh"
+#include "NCFactCfgImpl.hh"
 
 namespace NC = NCrystal;
 
@@ -149,6 +150,12 @@ namespace NCRYSTAL_NAMESPACE {
 namespace NCRYSTAL_NAMESPACE {
   namespace Cfg {
     namespace{
+      std::string factVarGroupTitle( const FactCfg::detail::VarDocGroup& fg )
+      {
+        return ( "Parameters with prefix \"" + fg.prefix
+                 + ".\" (provided by " + fg.factoryDescr + ")" );
+      }
+
       using detail_printvargroupentry_t = std::pair<Optional<VarGroupId>,StrView>;
       using detail_printvargrouplist_t = std::array<detail_printvargroupentry_t,5>;
       const detail_printvargrouplist_t& detail_printvargrouplist()
@@ -164,7 +171,36 @@ namespace NCRYSTAL_NAMESPACE {
 
       void detail_dumpCfgVarListAsJSON(std::ostream& os)
       {
-        auto dumpGroup = [&os]( Optional<VarGroupId> optSelectedGroup, const StrView& groupTitle )
+        auto dumpVarJSON = [&os]( const VarInfo& var )
+        {
+          streamJSONDictEntry( os,"name",var.nameSV(),JSONDictPos::FIRST);
+          streamJSONDictEntry( os,"type",var.valueTypeDescr());
+          if ( var.hasUnits() ) {
+            std::ostringstream tmp;
+            var.streamUnitsDescr(tmp);
+            streamJSONDictEntry( os,"allowed_input_units",tmp.str());
+          } else {
+            streamJSONDictEntry( os,"allowed_input_units",json_null_t{});
+          }
+          if ( var.actualUnitName() != nullptr ) {
+            streamJSONDictEntry( os,"unit",var.actualUnitName() );
+          }
+          if ( var.hasDefaultValue() ) {
+            std::ostringstream tmp;
+            var.streamDefaultValue(tmp);
+            std::ostringstream tmpjson;
+            var.streamDefaultValueJSON(tmpjson);
+            os<<',';
+            streamJSON(os,"default_value");
+            os << ':' << tmpjson.str();
+            streamJSONDictEntry( os,"default_value_str",tmp.str());
+          } else {
+            streamJSONDictEntry( os,"default_value",json_null_t{});
+            streamJSONDictEntry( os,"default_value_str",json_null_t{});
+          }
+          streamJSONDictEntry( os,"description",var.description(),JSONDictPos::LAST);
+        };
+        auto dumpGroup = [&os,&dumpVarJSON]( Optional<VarGroupId> optSelectedGroup, const StrView& groupTitle )
         {
           streamJSONDictEntry( os,"group_description", groupTitle, JSONDictPos::FIRST );
           os << ',';
@@ -185,32 +221,7 @@ namespace NCRYSTAL_NAMESPACE {
               if ( var.groupId() != selectedGroup )
                 continue;
               addDivider();
-              streamJSONDictEntry( os,"name",var.nameSV(),JSONDictPos::FIRST);
-              streamJSONDictEntry( os,"type",var.valueTypeDescr());
-              if ( var.hasUnits() ) {
-                std::ostringstream tmp;
-                var.streamUnitsDescr(tmp);
-                streamJSONDictEntry( os,"allowed_input_units",tmp.str());
-              } else {
-                streamJSONDictEntry( os,"allowed_input_units",json_null_t{});
-              }
-              if ( var.actualUnitName() != nullptr ) {
-                streamJSONDictEntry( os,"unit",var.actualUnitName() );
-              }
-              if ( var.hasDefaultValue() ) {
-                std::ostringstream tmp;
-                var.streamDefaultValue(tmp);
-                std::ostringstream tmpjson;
-                var.streamDefaultValueJSON(tmpjson);
-                os<<',';
-                streamJSON(os,"default_value");
-                os << ':' << tmpjson.str();
-                streamJSONDictEntry( os,"default_value_str",tmp.str());
-              } else {
-                streamJSONDictEntry( os,"default_value",json_null_t{});
-                streamJSONDictEntry( os,"default_value_str",json_null_t{});
-              }
-              streamJSONDictEntry( os,"description",var.description(),JSONDictPos::LAST);
+              dumpVarJSON( var );
             }
             for ( auto& pv : getPseudoVars( selectedGroup ) ) {
               addDivider();
@@ -237,6 +248,20 @@ namespace NCRYSTAL_NAMESPACE {
           if ( i+1 != grs.size() )
             os << ',';
         }
+        for ( auto& fg : FactCfg::detail::docs() ) {
+          os << ',';
+          streamJSONDictEntry( os, "group_description",
+                               factVarGroupTitle(fg), JSONDictPos::FIRST );
+          os << ',';
+          streamJSON(os,"parameters");
+          os << ':' <<'[';
+          for ( auto i : ncrange(fg.vars.size()) ) {
+            if ( i )
+              os << ',';
+            dumpVarJSON( varInfo( fg.vars[i].varid ) );
+          }
+          os << "]}";
+        }
         os << ']';
       }
 
@@ -257,68 +282,66 @@ void NC::Cfg::dumpCfgVarList( std::ostream& os,
 
   StrView line_prefix(line_prefix_cstr);
 
-  auto dumpGroup = [&os,line_prefix,&shortMode]( Optional<VarGroupId> optSelectedGroup, const StrView& groupTitle )
+  auto wrap_prefix_descr = line_prefix.to_string();
+  constexpr auto description_title = StrView::make("    Description: ");
+  wrap_prefix_descr += "                 ";
+  WordWrapCfg wrapcfg;
+  wrapcfg.colwidth = 80 + line_prefix.size();
+  wrapcfg.prefix = wrap_prefix_descr;
+  wrapcfg.initial_offset = line_prefix.size() + description_title.size();
+  auto prVarNameAndType = [&line_prefix,&os] ( StrView name, StrView typedescr )
   {
-    auto wrap_prefix_descr = line_prefix.to_string();
-    constexpr auto description_title = StrView::make("    Description: ");
-    wrap_prefix_descr += "                 ";
-    WordWrapCfg wrapcfg;
-    wrapcfg.colwidth = 80 + line_prefix.size();
-    wrapcfg.prefix = wrap_prefix_descr;
-    wrapcfg.initial_offset = line_prefix.size() + description_title.size();
-    os << line_prefix << groupTitle << ":\n";
-    bool first = true;
-    auto prVarNameAndType = [&first,&line_prefix,&os] ( StrView name, StrView typedescr )
-    {
-      if ( first )
-        first = false;
-      if ( !first )
-        os << '\n';
-      os << line_prefix << "  "<<name<<":\n";
-      os << line_prefix << "    Type: "<<typedescr<< "\n";
-    };
-    auto prVarDescription = [&line_prefix,&os,&description_title,&wrapcfg] ( StrView descr )
-    {
-      os<<line_prefix<<description_title;
-      streamWrappedText(os,descr,wrapcfg );
-    };
+    os << '\n';
+    os << line_prefix << "  "<<name<<":\n";
+    os << line_prefix << "    Type: "<<typedescr<< "\n";
+  };
+  auto prVarDescription = [&line_prefix,&os,&description_title,&wrapcfg] ( StrView descr )
+  {
+    os<<line_prefix<<description_title;
+    streamWrappedText(os,descr,wrapcfg );
+  };
+  auto prVar = [&]( const VarInfo& var )
+  {
+    if ( shortMode ) {
+      os << line_prefix << "  "<<var.nameSV()<<"\n";
+      return;
+    }
+    prVarNameAndType(var.nameSV(),var.valueTypeDescr());
+    if ( var.hasUnits() ) {
+      os << line_prefix <<"    Allowed input units: ";
+      var.streamUnitsDescr(os);
+      os<<'\n';
+    }
 
+    if ( var.hasDefaultValue() ) {
+      os << line_prefix <<"    "<<"Default value: ";
+      static constexpr auto sv_string = StrView::make("string");
+      bool needs_quotation = ( sv_string == var.valueTypeDescr() );
+      if ( needs_quotation )
+        os << '"';
+      var.streamDefaultValue(os);
+      if ( needs_quotation )
+        os << '"';
+      if ( var.hasUnits() ) {
+        nc_assert(var.actualUnitName()!=nullptr);
+        os << " "<<var.actualUnitName();//space to make "infAa" look a bit less silly: "inf Aa"
+      }
+      os<<'\n';
+    } else {
+      os << line_prefix <<"    "<<"No default value.\n";
+    }
+    prVarDescription(var.description());
+  };
+
+  auto dumpGroup = [&]( Optional<VarGroupId> optSelectedGroup, const StrView& groupTitle )
+  {
+    os << line_prefix << groupTitle << ":\n";
     if ( optSelectedGroup.has_value() ) {
       auto selectedGroup = optSelectedGroup.value();
       auto varlist_span = Span<const VarInfo>(&varlist[0],&varlist[0]+(sizeof(varlist)/sizeof(varlist[0])));
-      for ( const auto& var : varlist_span ) {
-        if ( var.groupId() != selectedGroup )
-          continue;
-        if ( shortMode ) {
-          os << line_prefix << "  "<<var.nameSV()<<"\n";
-          continue;
-        }
-        prVarNameAndType(var.nameSV(),var.valueTypeDescr());
-        if ( var.hasUnits() ) {
-          os << line_prefix <<"    Allowed input units: ";
-          var.streamUnitsDescr(os);
-          os<<'\n';
-        }
-
-        if ( var.hasDefaultValue() ) {
-          os << line_prefix <<"    "<<"Default value: ";
-          static constexpr auto sv_string = StrView::make("string");
-          bool needs_quotation = ( sv_string == var.valueTypeDescr() );
-          if ( needs_quotation )
-            os << '"';
-          var.streamDefaultValue(os);
-          if ( needs_quotation )
-            os << '"';
-          if ( var.hasUnits() ) {
-            nc_assert(var.actualUnitName()!=nullptr);
-            os << " "<<var.actualUnitName();//space to make "infAa" look a bit less silly: "inf Aa"
-          }
-          os<<'\n';
-        } else {
-          os << line_prefix <<"    "<<"No default value.\n";
-        }
-        prVarDescription(var.description());
-      }
+      for ( const auto& var : varlist_span )
+        if ( var.groupId() == selectedGroup )
+          prVar( var );
       for ( auto& pv : getPseudoVars( selectedGroup ) ) {
         static constexpr auto sv_pseudovar = StrView::make("pseudo");
         if ( shortMode ) {
@@ -350,6 +373,14 @@ void NC::Cfg::dumpCfgVarList( std::ostream& os,
       os << line_prefix<<'\n';
   }
 
+  //Factory variables:
+  for ( auto& fg : FactCfg::detail::docs() ) {
+    if ( !shortMode )
+      os << line_prefix<<'\n';
+    os << line_prefix << factVarGroupTitle(fg) << ":\n";
+    for ( auto& v : fg.vars )
+      prVar( varInfo( v.varid ) );
+  }
 }
 
 NC::Optional<NC::Cfg::VarId> NC::Cfg::varIdFromName( StrView name )
@@ -360,6 +391,8 @@ NC::Optional<NC::Cfg::VarId> NC::Cfg::varIdFromName( StrView name )
                               [](const VarInfo& a, const StrView& b) -> bool { return a.nameSV() < b; } );
   if ( it != itE && it->nameSV() == name )
     return static_cast<VarId>(std::distance(itB,it));
+  if ( name.find('.') != StrView::npos )
+    return FactCfg::detail::varIdFromName( name );
   return NullOpt;
 }
 

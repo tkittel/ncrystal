@@ -59,6 +59,18 @@ namespace NCRYSTAL_NAMESPACE {
     NCRYSTAL_API shared_obj<const ProcImpl::Process> createScatter( const MatCfg& );
     NCRYSTAL_API shared_obj<const ProcImpl::Process> createAbsorption( const MatCfg& );
 
+    //The functions above throw BadInput if the MatCfg has cfg-variables
+    //("<prefix>.<name>") of an Info factory which did not take part in loading
+    //the material (variables of scatter and absorption factories are not
+    //checked like this). Factories creating objects from new MatCfg objects
+    //(rather than from modified or child requests) should use these variants
+    //instead, and leave the check to the outer call:
+    struct NoUnusedCheck_t {};
+    constexpr NoUnusedCheck_t NoUnusedCheck = NoUnusedCheck_t{};
+    NCRYSTAL_API shared_obj<const Info>              createInfo( const MatCfg&, NoUnusedCheck_t );
+    NCRYSTAL_API shared_obj<const ProcImpl::Process> createScatter( const MatCfg&, NoUnusedCheck_t );
+    NCRYSTAL_API shared_obj<const ProcImpl::Process> createAbsorption( const MatCfg&, NoUnusedCheck_t );
+
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
@@ -105,6 +117,16 @@ namespace NCRYSTAL_NAMESPACE {
       //only call this method after a previous call to query(..) indicated that
       //the production is possible - i.e. did not return Priority::Unable):
       virtual TProdRV produce( const key_type& ) const = 0;
+
+      //Optionally provide cfg-string variables "<prefix>.<name>" (see the
+      //helper classes in internal/cfgutils/NCFactCfg.hh). The prefix must be
+      //unique, and an empty prefix means no variables. Both are read once, when the factory is registered
+      //(not possible for TextData factories). Info factories with variables
+      //should return Info objects they created themselves (not objects
+      //shared with other materials), since the check for unused variables
+      //(see createInfo above) is based on which factory produced an object:
+      virtual std::string cfgVarPrefix() const { return {}; }
+      virtual FactCfg::VarDefList cfgVarDefs() const { return {}; }
 
       virtual ~Factory() = default;
     };

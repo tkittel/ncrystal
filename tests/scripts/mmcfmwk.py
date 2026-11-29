@@ -444,6 +444,13 @@ def test_results_compat():
     d1_2 = cp(d1)
     del d1_2['output']['tally']['mu']['breakdown']
     testrcc_bad(d1,d1_2)
+    #"allpars" entries present on only one side must be unset:
+    def with_extra_allpar( d, entry ):
+        d2 = cp(d)
+        d2['input']['material']['decoded']['allpars'].append( entry )
+        return d2
+    testrcc(d1,with_extra_allpar(d1,['cif.uisotemp',None,False]))
+    testrcc_bad(d1,with_extra_allpar(d1,['cif.uisotemp',300.0,True]))
 
 
     #math.nextafter only introduced in python 3.9:

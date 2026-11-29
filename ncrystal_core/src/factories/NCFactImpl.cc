@@ -37,6 +37,24 @@ namespace NC = NCrystal;
 namespace NCF = NCrystal::FactImpl;
 
 namespace NCRYSTAL_NAMESPACE {
+  namespace FactCfg {
+    namespace detail {
+      //Implemented in NCFactCfg.cc (cfgutils), declared only here:
+      void registerFactoryVars( Cfg::VarGroupId varGroup,
+                                std::string factName,
+                                std::string varPrefix,
+                                VarDefList varDefs );
+      using PrefixIdxList = SmallVector<std::uint16_t,4>;
+      void checkUnusedVars( Span<const Cfg::CfgData* const> cfgDatas,
+                            const std::function<PrefixIdxList(std::size_t)>&
+                            getUsed );
+      Optional<std::uint16_t> factVarPrefixIdx( const Cfg::CfgData&,
+                                                StrView prefix );
+    }
+  }
+}
+
+namespace NCRYSTAL_NAMESPACE {
 
   namespace FactImpl {
 
@@ -51,6 +69,42 @@ namespace NCRYSTAL_NAMESPACE {
       static_assert(Priority{17}.canServiceRequest()==true,"");
       static_assert(Priority{17}.needsExplicitRequest()==false,"");
       static_assert(Priority{17}.priority()==17,"");
+
+      //Records which Info objects were produced by factories using their
+      //cfg-variables (underlying unique ID, index of the cfg-variable prefix),
+      //for the check that all Info factory variables in a MatCfg were
+      //used. Only added when the request had such variables. Entries are tiny
+      //and never removed (unique IDs are never reused):
+      class FactVarStampDB final : private NoCopyMove {
+      public:
+        using Entry = std::pair<std::uint64_t,std::uint16_t>;
+        void add( std::uint64_t uid, std::uint16_t pidx )
+        {
+          const Entry entry{ uid, pidx };
+          NCRYSTAL_LOCK_GUARD(m_mtx);
+          auto it = std::lower_bound( m_v.begin(), m_v.end(), entry );
+          if ( it == m_v.end() || *it != entry )
+            m_v.insert( it, entry );
+        }
+        void collect( std::uint64_t uid,
+                      FactCfg::detail::PrefixIdxList& out )
+        {
+          NCRYSTAL_LOCK_GUARD(m_mtx);
+          auto it = std::lower_bound( m_v.begin(), m_v.end(),
+                                      Entry{ uid, 0 } );
+          for ( ; it != m_v.end() && it->first == uid; ++it )
+            out.push_back( it->second );
+        }
+      private:
+        std::mutex m_mtx;
+        std::vector<Entry> m_v;//sorted
+      };
+
+      FactVarStampDB& factVarStampDB()
+      {
+        static FactVarStampDB db;
+        return db;
+      }
 
       template<class FactDef>
       class FactDB final : public CachedFactoryBase<typename FactDef::key_type,
@@ -165,7 +219,9 @@ namespace NCRYSTAL_NAMESPACE {
                 if ( verbose )
                   NCRYSTAL_MSG("FactImpl selected factory [specific request] \""<<f->name()
                                <<"\" to create "<<FactDef::name()<<" based on key "<<key.toString());
-                return SearchResult{ f->produce(key.getUserFactoryKey()), f->name(), {} };
+                auto prod = f->produce(key.getUserFactoryKey());
+                stampProduced( *f, key, prod );
+                return SearchResult{ std::move(prod), f->name(), {} };
               }
             }
             FactDef::produceCustomNoSpecificFactAvail( key, requested.specificRequest() );
@@ -212,8 +268,26 @@ namespace NCRYSTAL_NAMESPACE {
           VectS shadowed;
           for ( auto i : ncrange( std::size_t(1), able.size() ) )
             shadowed.emplace_back( able[i].second->name() );
-          return SearchResult{ best->produce(key.getUserFactoryKey()), best->name(),
+          auto prod = best->produce(key.getUserFactoryKey());
+          stampProduced( *best, key, prod );
+          return SearchResult{ std::move(prod), best->name(),
                                std::move(shadowed) };
+        }
+
+        static void stampProduced( const FactoryClass& f,
+                                   const typename FactDef::key_type& key,
+                                   const typename FactDef::TProdRV& prod )
+        {
+          auto data = FactDef::stampCfgData( key );
+          if ( !data || !Cfg::CfgManip::hasFactVars( *data ) )
+            return;//usual case
+          const std::string prefix = f.cfgVarPrefix();
+          auto pidx = FactCfg::detail::factVarPrefixIdx( *data, prefix );
+          if ( !pidx.has_value() )
+            return;
+          auto uid = FactDef::stampUID( prod );
+          if ( uid.has_value() )
+            factVarStampDB().add( uid.value(), pidx.value() );
         }
 
       private:
@@ -254,6 +328,8 @@ namespace NCRYSTAL_NAMESPACE {
         {
           nc_assert_always(!!f);
           std::string newname(f->name());
+          auto prefix = f->cfgVarPrefix();
+          auto vardefs = f->cfgVarDefs();
           NCRYSTAL_LOCK_GUARD(m_dbmutex);//lock while accessing m_db
           bool inserted(false);
           for ( auto& f_existing : m_db ) {
@@ -261,6 +337,16 @@ namespace NCRYSTAL_NAMESPACE {
               NCRYSTAL_THROW2(BadInput,"Trying to add "<<FactDef::name()
                               <<" factory \""<<newname <<"\"but existing"
                               " factory with that name is already registered");
+            }
+          }
+          if ( !prefix.empty() || !vardefs.empty() ) {
+            if constexpr ( !FactDef::has_cfgvars ) {
+              NCRYSTAL_THROW2(BadInput,FactDef::name()<<" factory \""
+                              <<newname<<"\" can not provide cfg-variables");
+            } else {
+              FactCfg::detail::registerFactoryVars( FactDef::cfgVarGroup(),
+                                                    newname, std::move(prefix),
+                                                    std::move(vardefs) );
             }
           }
           if ( !inserted )
@@ -352,6 +438,9 @@ namespace NCRYSTAL_NAMESPACE {
         //Not used, just needs to be here:
         static shared_obj<const TProdRV> transformTProdRVToShPtr( TProdRV ) { return optional_shared_obj<const TProdRV>{nullptr}; }
         using TKeyThinner = CFB_Unthinned_t<key_type>;
+        static constexpr bool has_cfgvars = false;
+        static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
+        static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
       };
 
       struct FactDefInfo {
@@ -372,6 +461,16 @@ namespace NCRYSTAL_NAMESPACE {
         //produces shared objects directly:
         using TProdRV = shared_obj<const produced_type>;
         static TProdRV transformTProdRVToShPtr( TProdRV o ) { return o; }
+        static constexpr bool has_cfgvars = true;
+        static Cfg::VarGroupId cfgVarGroup() { return Cfg::VarGroupId::Info; }
+        static Optional<std::uint64_t> stampUID( const TProdRV& o )
+        {
+          return o->detail_getUnderlyingUniqueID().value;
+        }
+        static const Cfg::CfgData* stampCfgData( const key_type& key )
+        {
+          return &key.getUserFactoryKey().rawCfgData();
+        }
       };
 
       template<class TXXXRequest>
@@ -405,6 +504,12 @@ namespace NCRYSTAL_NAMESPACE {
         //produces shared objects directly:
         using TProdRV = shared_obj<const produced_type>;
         static TProdRV transformTProdRVToShPtr( TProdRV o ) { return o; }
+        static Cfg::VarGroupId cfgVarGroup() { return Cfg::VarGroupId::ScatterBase; }
+        static constexpr bool has_cfgvars = true;
+        //No unused check for process variables (processes are often flattened,
+        //merged or shared, so they can not be reliably traced to factories):
+        static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
+        static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
       };
 
       struct FactDefAbsorption {
@@ -428,6 +533,12 @@ namespace NCRYSTAL_NAMESPACE {
         //produces shared objects directly:
         using TProdRV = shared_obj<const produced_type>;
         static TProdRV transformTProdRVToShPtr( TProdRV o ) { return o; }
+        static Cfg::VarGroupId cfgVarGroup() { return Cfg::VarGroupId::Absorption; }
+        static constexpr bool has_cfgvars = true;
+        //No unused check for process variables (processes are often flattened,
+        //merged or shared, so they can not be reliably traced to factories):
+        static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
+        static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
       };
 
       //The actual global DB instances (avoid global statics and encapsulate in
@@ -529,7 +640,7 @@ namespace NCRYSTAL_NAMESPACE {
             nc_assert( cfg.isSinglePhase() );
             //Always get number density of phase like this, to handle density
             //overrides, phase-choices, etc.:
-            auto info = FactImpl::createInfo(cfg);
+            auto info = FactImpl::createInfo(cfg,NoUnusedCheck);
             const double numdens_contrib = volfrac * info->getNumberDensity().dbl();
             m_data.emplace_back( numdens_contrib,//<--will be normalised below
                                  TRequest{info} );
@@ -764,7 +875,7 @@ namespace NCRYSTAL_NAMESPACE {
             OptionalInfoPtr * tgt = &tmp_phases[iphase++];
             jobs.queue([tgt,&cfg_ph]()
             {
-              *tgt = FactImpl::createInfo(cfg_ph.second);
+              *tgt = FactImpl::createInfo(cfg_ph.second,NoUnusedCheck);
             });
           }
           jobs.waitAll();
@@ -830,7 +941,7 @@ NC::ProcImpl::ProcPtr NCF::createAbsorption( const AbsorptionRequest& cfg )
   return p->isNull() ? ProcImpl::getGlobalNullProcess(p->processType()) : ProcImpl::ProcPtr{p};
 }
 
-NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg )
+NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg, NoUnusedCheck_t )
 {
   ///////////////////////////////////////////////////////////////////////////////////////////////
   // First deal with phase-choices (before all other things, which is in line
@@ -841,7 +952,7 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg )
   // objects):
   MatCfg::PhaseChoices phaseChoices = cfg.getPhaseChoices();
   if ( !phaseChoices.empty() ) {
-    auto info = createInfo( cfg.cloneWithoutPhaseChoices() );
+    auto info = createInfo( cfg.cloneWithoutPhaseChoices(), NoUnusedCheck );
     //Recursively zoom in to specific chosen phase:
     for ( auto iphasechoice : phaseChoices ) {
       if ( ! info->isMultiPhase() || !( iphasechoice < info->getPhases().size() ) )
@@ -856,7 +967,7 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg )
 
   if ( cfg.hasDensityOverride() ) {
     using DType = DensityState::Type;
-    auto info_underlying = createInfo( cfg.cloneWithoutDensityState() );
+    auto info_underlying = createInfo( cfg.cloneWithoutDensityState(), NoUnusedCheck );
     auto ds = cfg.get_density();
     if ( info_underlying->isSinglePhase() ) {
       //Single phase => Simply override or scale the density:
@@ -909,14 +1020,14 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg )
   return InfoBuilder::recordCfgDataOnInfoObject( std::move(info), cfg.rawCfgData() );
 }
 
-NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg )
+NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg, NoUnusedCheck_t )
 {
   if ( cfg.hasDensityOverride() )
-    return createScatter( cfg.cloneWithoutDensityState() );//never matters for a process
+    return createScatter( cfg.cloneWithoutDensityState(), NoUnusedCheck );//never matters for a process
   MatCfg::PhaseChoices phaseChoices = cfg.getPhaseChoices();
   if ( !phaseChoices.empty() ) {
     //Let createInfo deal with phasechoices, and let us just transform it into a scatter request:
-    return FactImpl::create( ScatterRequest(createInfo(cfg)) );
+    return FactImpl::create( ScatterRequest(createInfo(cfg,NoUnusedCheck)) );
   }
   nc_assert_always( cfg.getPhaseChoices().empty() );
   nc_assert_always( !cfg.hasDensityOverride() );
@@ -927,21 +1038,94 @@ NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg )
            : createProcFromMPCfg<ProcessType::Scatter,ScatterRequest>(cfg_phases) );
 }
 
-NC::ProcImpl::ProcPtr NCF::createAbsorption( const MatCfg& cfg )
+NC::ProcImpl::ProcPtr NCF::createAbsorption( const MatCfg& cfg, NoUnusedCheck_t )
 {
   if ( cfg.hasDensityOverride() )
-    return createAbsorption( cfg.cloneWithoutDensityState() );//never matters for a process
+    return createAbsorption( cfg.cloneWithoutDensityState(), NoUnusedCheck );//never matters for a process
 
   MatCfg::PhaseChoices phaseChoices = cfg.getPhaseChoices();
   if ( !phaseChoices.empty() ) {
     //Let createInfo deal with phasechoices, and let us just transform it into a scatter request:
-    return FactImpl::create( AbsorptionRequest(createInfo(cfg) ));
+    return FactImpl::create( AbsorptionRequest(createInfo(cfg,NoUnusedCheck) ));
   }
   auto cfg_phases = cfg.phases();
   nc_assert_always( cfg_phases.size() != 1 );
   return ( cfg_phases.empty()
            ? create( AbsorptionRequest(cfg) )
            : createProcFromMPCfg<ProcessType::Absorption,AbsorptionRequest>(cfg_phases) );
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace FactImpl {
+    namespace {
+      void collectInfoStamps( const Info& info,
+                              FactCfg::detail::PrefixIdxList& out )
+      {
+        factVarStampDB().collect( info.detail_getUnderlyingUniqueID().value,
+                                  out );
+        if ( info.isMultiPhase() )
+          for ( auto& ph : info.getPhases() )
+            collectInfoStamps( *ph.second, out );
+      }
+
+      //Throw BadInput if cfg has Info factory variables whose factory did not
+      //take part in producing the Info object (provided on demand by getInfo)
+      //or, for variables specific to one phase, that phase (the phase Info
+      //objects are cached, since getInfo already created them):
+      void checkFactVarsUsed( const MatCfg& cfg,
+                              const std::function<InfoPtr()>& getInfo )
+      {
+        SmallVector<const Cfg::CfgData*,6> datas;
+        if ( cfg.isMultiPhase() ) {
+          bool any = false;
+          for ( auto& ph : cfg.phases() )
+            any = any || Cfg::CfgManip::hasFactVars( ph.second.rawCfgData() );
+          if ( !any )
+            return;//usual case
+          for ( auto& ph : cfg.phases() )
+            datas.push_back( &ph.second.rawCfgData() );
+        } else {
+          if ( !Cfg::CfgManip::hasFactVars( cfg.rawCfgData() ) )
+            return;//usual case
+          datas.push_back( &cfg.rawCfgData() );
+        }
+        auto getUsed = [&cfg,&getInfo]( std::size_t i )
+        {
+          FactCfg::detail::PrefixIdxList used;
+          if ( cfg.isMultiPhase() && i < cfg.phases().size() )
+            collectInfoStamps( *createInfo( cfg.phases().at(i).second,
+                                            NoUnusedCheck ), used );
+          else
+            collectInfoStamps( *getInfo(), used );
+          return used;
+        };
+        FactCfg::detail::checkUnusedVars( datas, getUsed );
+      }
+    }
+  }
+}
+
+NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg )
+{
+  auto info = createInfo( cfg, NoUnusedCheck );
+  checkFactVarsUsed( cfg, [&info](){ return info; } );
+  return info;
+}
+
+NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg )
+{
+  auto p = createScatter( cfg, NoUnusedCheck );
+  checkFactVarsUsed( cfg,
+                     [&cfg](){ return createInfo( cfg, NoUnusedCheck ); } );
+  return p;
+}
+
+NC::ProcImpl::ProcPtr NCF::createAbsorption( const MatCfg& cfg )
+{
+  auto p = createAbsorption( cfg, NoUnusedCheck );
+  checkFactVarsUsed( cfg,
+                     [&cfg](){ return createInfo( cfg, NoUnusedCheck ); } );
+  return p;
 }
 
 NC::ProcImpl::ProcPtr NCF::ScatterFactory::globalCreateScatter( const ScatterRequest& req ) const

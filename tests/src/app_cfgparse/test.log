@@ -1,3 +1,22 @@
+documented default "absnfactory=" -> "absnfactory="
+documented default "atomdb=" -> "atomdb="
+documented default "coh_elas=1" -> "coh_elas=1"
+documented default "dcutoff=0" -> "dcutoff=0"
+documented default "dcutoffup=inf" -> "dcutoffup=inf"
+documented default "dirtol=1e-4" -> "dirtol=1e-4"
+documented default "incoh_elas=1" -> "incoh_elas=1"
+documented default "inelas=auto" -> "inelas=auto"
+documented default "infofactory=" -> "infofactory="
+documented default "knllux=3" -> "knllux=3"
+documented default "lcmode=0" -> "lcmode=0"
+documented default "mosprec=0.001" -> "mosprec=0.001"
+documented default "sans=1" -> "sans=1"
+documented default "scatfactory=" -> "scatfactory="
+documented default "sccutoff=0.4" -> "sccutoff=0.4"
+documented default "strain=0" -> "strain=0"
+documented default "temp=-1" -> "temp=-1"
+documented default "vdoslux=3" -> "vdoslux=3"
+Unit divisions OK
 "vdoslux" -> 21 -> "vdoslux"
 "absnfactory" -> 0 -> "absnfactory"
 "atomdb" -> 1 -> "atomdb"
@@ -219,7 +238,7 @@ sccutoff  ->  18  ->  sccutoff
 
 ------> Parsing "temp=100.0F":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=100.0F
+  => cfgstr: temp=100F
   => .get_temp(): 310.928K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -235,7 +254,7 @@ sccutoff  ->  18  ->  sccutoff
 
 ------> Parsing "temp=30.0C":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=30.0C
+  => cfgstr: temp=303.15
   => .get_temp(): 303.15K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -243,7 +262,7 @@ sccutoff  ->  18  ->  sccutoff
 
 ------> Parsing "temp=-20.0C":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=-20.0C
+  => cfgstr: temp=253.15
   => .get_temp(): 253.15K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -349,10 +368,10 @@ sccutoff  ->  18  ->  sccutoff
 
 ------> Parsing "dcutoff=1e-3Aa":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: dcutoff=1e-3
+  => cfgstr: dcutoff=0.001
   => .get_temp(): -1K
   => .set_temp(500)
-  => cfgstr: dcutoff=1e-3;temp=500
+  => cfgstr: dcutoff=0.001;temp=500
   => .get_temp(): 500K
 
 ------> Parsing "dcutoff=1e5":
