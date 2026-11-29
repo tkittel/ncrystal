@@ -1037,7 +1037,7 @@ Got TextData(uid=37) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::He/1e6Pa"
+----> # Request: "gasmix::He/10bar"
 ----> #
 ----> # Resulting gas parameters:
 ----> #

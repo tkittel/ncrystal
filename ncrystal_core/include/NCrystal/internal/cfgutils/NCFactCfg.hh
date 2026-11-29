@@ -155,6 +155,15 @@ namespace NCRYSTAL_NAMESPACE {
       Temperature decode( StrView ) const;
     };
 
+    //Pressures (Pa, hPa, mbar, kPa, bar, atm):
+    class NCRYSTAL_API VarPressure final
+      : public detail::VarTyped<VarPressure,Pressure> {
+    public:
+      VarPressure( std::string prefix, std::string name, std::string descr,
+                   Optional<Pressure> defaultValue );
+      Pressure decode( StrView ) const;
+    };
+
     //Neutron energies (eV, neV, meV, keV, MeV, GeV):
     class NCRYSTAL_API VarEnergy final
       : public detail::VarTyped<VarEnergy,NeutronEnergy> {
