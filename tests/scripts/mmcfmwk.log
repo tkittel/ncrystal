@@ -803,6 +803,10 @@ Caught expected NCBadInput('Invalid data for constructing MMCTallyView')
 ==> Compat check ended in ERROR: >>incompatible histograms available for tally mu<<
 ==> Compat check ended ok (compatible)
 ==> Compat check ended ok (compatible)
+==> Compat check ended in ERROR: >>incompatible input values for "material/decoded/allpars"<<
+==> Compat check ended in ERROR: >>incompatible input values for "material/decoded/allpars"<<
+==> Compat check ended ok (compatible)
+==> Compat check ended ok (compatible)
 ==> Compat check ended in ERROR: >>incompatible histograms: mu/SINGLESCAT_ELAS<<
 ==> Compat check ended in ERROR: >>incompatible histograms: mu/SINGLESCAT_ELAS<<
 CALLING plt.subplots()
