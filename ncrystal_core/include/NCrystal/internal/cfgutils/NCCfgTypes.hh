@@ -798,6 +798,18 @@ namespace NCRYSTAL_NAMESPACE {
       static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
     };
 
+    struct units_pressure {
+      static constexpr auto actual_unit = "Pa";
+      static void listAvailableUnits(std::ostream&);
+      static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
+    };
+
+    struct units_density {
+      static constexpr auto actual_unit = "gcm3";
+      static void listAvailableUnits(std::ostream&);
+      static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
+    };
+
     struct units_purenumberonly {
       static constexpr const char* actual_unit = nullptr;
       static void listAvailableUnits(std::ostream&){}

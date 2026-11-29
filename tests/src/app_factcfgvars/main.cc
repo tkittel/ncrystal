@@ -68,6 +68,8 @@ namespace {
     NC::FactCfg::VarAngle m_ang{ "tinfo", "ang", "Some angle.", NC::NullOpt };
     NC::FactCfg::VarEnergy m_ekin{ "tinfo", "ekin", "Some energy.",
                                      NC::NeutronEnergy{0.025} };
+    NC::FactCfg::VarPressure m_pres{ "tinfo", "pres", "Some pressure.",
+                                     NC::Pressure::one_atm() };
     NC::FactCfg::VarVector m_dir{ "tinfo", "dir", "Some vector.",
                              NC::ThreeVector{ 0.0, 0.0, 1.0 } };
     NC::FactCfg::VarDbl m_frac{ "tinfo", "frac", "Some fraction.",
@@ -89,7 +91,7 @@ namespace {
     {
       return { m_utemp.def(), m_flag.def(), m_mode.def(), m_len.def(),
                m_n.def(), m_label.def(), m_ang.def(), m_ekin.def(),
-               m_dir.def(), m_frac.def(), m_code.def() };
+               m_dir.def(), m_frac.def(), m_code.def(), m_pres.def() };
     }
     Priority query( const NCF::InfoRequest& req ) const override
     {
@@ -110,6 +112,7 @@ namespace {
                 << " label=" << ( label.has_value() ? label.value() : "unset" )
                 << " ekin=" << m_ekin.get( req ).dbl()
                 << " dir=" << m_dir.get( req )
+                << " pres=" << m_pres.get( req ).dbl()
                 << "]" << std::endl;
       auto s = req.textData().rawDataCopy();
       s = s.substr( s.find('\n') + 1 );
@@ -313,7 +316,9 @@ namespace {
                       "tinfo.frac=0.25", "tinfo.frac=2.5e-1",
                       "tinfo.frac=1e-4", "tinfo.num=007", "tinfo.flag=true",
                       "tinfo.flag=0", "tinfo.mode=bb", "tinfo.label=abc",
-                      "tinfo.code=ab1" } ) {
+                      "tinfo.code=ab1", "tinfo.pres=1bar",
+                      "tinfo.pres=101325", "tinfo.pres=2atm",
+                      "tinfo.pres=10 kPa", "tinfo.pres=1e5Pa" } ) {
       const std::string n1 = norm( e );
       const std::string n2 = norm( n1 );
       std::cout << "\"" << e << "\" -> \"" << n1 << "\"" << std::endl;
@@ -433,6 +438,9 @@ namespace {
     bad( "fraction out of range", "tinfo.frac=1.5" );
     bad( "infinite length", "tinfo.len=inf" );
     bad( "infinite vector component", "tinfo.dir=1,0,inf" );
+    bad( "zero pressure", "tinfo.pres=0" );
+    bad( "negative pressure", "tinfo.pres=-1bar" );
+    bad( "too large pressure", "tinfo.pres=1e10bar" );
 
     //All variables in "allpars", with defaults or null:
     auto js = NC::MatCfg( "dummy.tinfo;tinfo.num=7" ).toJSONCfg();
