@@ -17,6 +17,10 @@ documented default "strain=0" -> "strain=0"
 documented default "temp=-1" -> "temp=-1"
 documented default "vdoslux=3" -> "vdoslux=3"
 Unit divisions OK
+"density=2 gcm3" -> 2gcm3
+"density=2000 kgm3" -> 2gcm3
+"density=0.5 x" -> 0.5x
+"density=0.05 perAa3" -> 0.05perAa3
 "vdoslux" -> 21 -> "vdoslux"
 "absnfactory" -> 0 -> "absnfactory"
 "atomdb" -> 1 -> "atomdb"

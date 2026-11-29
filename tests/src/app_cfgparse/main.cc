@@ -73,6 +73,24 @@ namespace {
       };
       chk( "meV", v_m3 );
       chk( "neV", NC::str2dbl( si_m9 ) );
+      auto chkp = [&si]( const char * unit, double expected )
+      {
+        const std::string s = si + unit;
+        auto p = NC::Cfg::units_pressure::parse( s );
+        nc_assert_always( p.has_value() && p.value().first == expected );
+      };
+      const double vi = static_cast<double>(i);
+      chkp( "Pa", vi );
+      chkp( "hPa", vi * 100.0 );
+      chkp( "mbar", vi * 100.0 );
+      chkp( "kPa", vi * 1000.0 );
+      chkp( "bar", vi * 1e5 );
+      chkp( "atm", vi * 101325.0 );
+      {
+        const std::string s = si + "kgm3";
+        auto p = NC::Cfg::units_density::parse( s );
+        nc_assert_always( p.has_value() && p.value().first == v_m3 );
+      }
       NC::Cfg::CfgData cd;
       const std::string cfgstr = "density=" + si + "kgm3";
       auto tl = NC::Cfg::CfgManip::applyStrCfg( cd, cfgstr );
@@ -80,6 +98,16 @@ namespace {
       nc_assert_always( tl.front().getDensity().value == v_m3 );
     }
     std::cout << "Unit divisions OK" << std::endl;
+    //Whitespace before the unit is allowed in all forms of density:
+    for ( auto s : { "density=2 gcm3", "density=2000 kgm3", "density=0.5 x",
+                     "density=0.05 perAa3" } ) {
+      NC::Cfg::CfgData cd;
+      const std::string cfgstr(s);
+      auto tl = NC::Cfg::CfgManip::applyStrCfg( cd, cfgstr );
+      nc_assert_always( tl.size() == 1 && tl.front().isDensity() );
+      std::cout << "\"" << s << "\" -> " << tl.front().getDensity()
+                << std::endl;
+    }
   }
 
   void test_parsing() {

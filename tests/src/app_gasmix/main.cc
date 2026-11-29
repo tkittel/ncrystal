@@ -110,6 +110,12 @@ void test_parse()
   testBad("1.0xCO2\t");
   testBad("1.0xCO2\n");
   test("1.0xCO2/10bar");
+  test("1.0xCO2/10 bar");
+  test("1.0xCO2/1e7Pa");
+  test("1.0xCO2/1e8Pa");
+  test("1.0xCO2/10hPa");
+  test("1.0xCO2/10kPa");
+  test("1.0xCO2/10mbar");
   testBad("1.0xCO2/1e20bar");
   testBad("1.0xCO2/0.0bar");
   testBad("1.0xCO2/-1.0bar");
@@ -128,6 +134,7 @@ void test_parse()
   testBad("1.0xCO2/1kgm3/2gcm3");
   testBad("1.0xCO2/1perAa3");
   test("1.0xCO2/1kgm3");
+  test("1.0xCO2/2000kgm3");
   testBad("1.0xCO2/0.0kgm3");
   testBad("1.0xCO2/1e20kgm3");
   test("1.0xCO2/0.0relhumidity");
@@ -141,6 +148,7 @@ void test_parse()
   test("1.0xCO2/300K");
   test("1.0xCO2/293.15K");
   test("1.0xCO2/20C");
+  test("1.0xCO2/68F");
   test("1.0xCO2/-270C");
   testBad("1.0xCO2/-270CK");
   test("1.0xCO2/0.001K");

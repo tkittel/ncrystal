@@ -538,14 +538,20 @@ namespace NCRYSTAL_NAMESPACE {
         return rangeDescr( f( vmin ), f( vmax ) );
       }
 
+      //Optional extra check of a parsed value (in the base unit), throwing
+      //via throwInvalidValue if it is not allowed:
+      using ExtraCheck = void(*)( const std::string& fn, const std::string& s,
+                                  double v );
+
       //Parse value (TUnits is Cfg::units_length etc., as for the built-in
       //variables), and check that it is finite and in range (in the base
-      //unit). Returns the value and its normalised string (same as for
-      //built-in variables):
+      //unit), and passes any extra check. Returns the value and its
+      //normalised string (same as for built-in variables):
       template<class TUnits>
       std::pair<double,std::string> parseUnits( const std::string& fn,
                                                 const std::string& s,
-                                                double vmin, double vmax )
+                                                double vmin, double vmax,
+                                                ExtraCheck extra = nullptr )
       {
         auto opt = TUnits::parse( StrView( s ).trimmed() );
         if ( !opt.has_value() || std::isnan( opt.value().first ) )
@@ -557,19 +563,22 @@ namespace NCRYSTAL_NAMESPACE {
         const char * unit = ( TUnits::actual_unit ? TUnits::actual_unit : "" );
         if ( !( v >= vmin && v <= vmax ) )
           throwInvalidValue( fn, s, rangeDescr( vmin, vmax, unit ) );
+        if ( extra )
+          extra( fn, s, v );
         return { v, Cfg::valDblStrRep( v, opt.value().second ).to_string() };
       }
 
       template<class TUnits>
       VarDef makeUnitsDef( const std::string& prefix, const std::string& name,
                            std::string&& descr, Optional<double> dflt,
-                           double vmin, double vmax )
+                           double vmin, double vmax,
+                           ExtraCheck extra = nullptr )
       {
         nc_assert_always( vmin <= vmax );
         auto fn = fullName( prefix, name );
-        auto norm = [fn,vmin,vmax]( const std::string& s )
+        auto norm = [fn,vmin,vmax,extra]( const std::string& s )
         {
-          return parseUnits<TUnits>( fn, s, vmin, vmax ).second;
+          return parseUnits<TUnits>( fn, s, vmin, vmax, extra ).second;
         };
         auto json = []( std::ostream& os, const std::string& s )
         {
@@ -875,6 +884,30 @@ NCFC::VarTemp::VarTemp( std::string prefix, std::string name,
 NC::Temperature NCFC::VarTemp::decode( StrView s ) const
 {
   return Temperature{ decodeUnits<Cfg::units_temperature>( s ) };
+}
+
+NCFC::VarPressure::VarPressure( std::string prefix, std::string name,
+                                std::string descr,
+                                Optional<Pressure> dflt )
+  : VarTyped( makeUnitsDef<Cfg::units_pressure>(
+                prefix, name, std::move(descr),
+                ( dflt.has_value()
+                  ? Optional<double>( dflt.value().dbl() ) : NullOpt ),
+                -kInfinity, kInfinity,
+                []( const std::string& fn, const std::string& s, double v )
+                {
+                  //Same limits as Pressure::validate():
+                  if ( !( v > 0.0 ) )
+                    throwInvalidValue( fn, s, "must be greater than 0" );
+                  if ( !( v < 1e15 ) )
+                    throwInvalidValue( fn, s, "must be less than 1e15Pa" );
+                } ) )
+{
+}
+
+NC::Pressure NCFC::VarPressure::decode( StrView s ) const
+{
+  return Pressure{ decodeUnits<Cfg::units_pressure>( s ) };
 }
 
 NCFC::VarEnergy::VarEnergy( std::string prefix, std::string name,

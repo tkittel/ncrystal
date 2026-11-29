@@ -104,6 +104,7 @@ def main():
     test(c,'1.0Aa pencil on 2.0mm')
     test(c,'1Aa on slab')
     test(c,'25meV on 2.0mm slab')
+    test(c,'100neV on 2.0mm slab')
     test(c,'25meV pencil on 2.0mm slab')
     test(c,'  25meV_pencil_on:2.0mm:::slab:::_')
     testbad(c,'1.8Aa on 0.5miles',
@@ -116,8 +117,13 @@ def main():
     testbad(c,'1eV on 1e-250Aa',
             'Could not determine suitable thickness from "1e-250Aa"'
             ' (thickness is invalid or out of range)')
-    testbad(c,'1eV2 on 1mm','Invalid energy specification in "1eV2".')
-    testbad(c,'1eV on 1mm2','Invalid thickness specification in "1mm2".')
+    testbad(c,'1eV2 on 1mm','Invalid energy unit on "1eV2". Possible units'
+            ' include Aa, meV, eV, kT (=kB*temperature), BT (=Bragg threshold'
+            ' in Aa, or 4Aa if not available).')
+    testbad(c,'1eV on 1mm2','invalid length: "1mm2". Must be a value followed'
+            ' by either the special unit "mfp" (mean-free-path between'
+            ' scatterings) or one of the standard length units: Aa, nm, mu,'
+            ' mm, cm, m')
     testbad(c,'1eV on 17',
             'Missing length unit on: "17". Accepts either the special unit'
             ' "mfp" (mean-free-path between scatterings) or one of the '

@@ -135,6 +135,13 @@ Caught expected NCBadInput('Forbidden character "\\x0-30" in MiniMC scenario str
     -> srccfg    = "constant;z=-0.001;ekin=0.025;n=1e6"
 
 >>> Testing
+  scenario = "100neV on 2.0mm slab"
+  cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
+
+    -> geomcfg   = "slab;dz=0.001"
+    -> srccfg    = "constant;z=-0.001;ekin=1e-7;n=1e6"
+
+>>> Testing
   scenario = "25meV pencil on 2.0mm slab"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
@@ -166,12 +173,12 @@ Caught expected NCBadInput('Could not determine suitable thickness from "1e-250A
 >>> Testing
   scenario = "1eV2 on 1mm"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
-Caught expected NCBadInput('Invalid energy specification in "1eV2".')
+Caught expected NCBadInput('Invalid energy unit on "1eV2". Possible units include Aa, meV, eV, kT (=kB*temperature), BT (=Bragg threshold in Aa, or 4Aa if not available).')
 
 >>> Testing
   scenario = "1eV on 1mm2"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
-Caught expected NCBadInput('Invalid thickness specification in "1mm2".')
+Caught expected NCBadInput('invalid length: "1mm2". Must be a value followed by either the special unit "mfp" (mean-free-path between scatterings) or one of the standard length units: Aa, nm, mu, mm, cm, m')
 
 >>> Testing
   scenario = "1eV on 17"
