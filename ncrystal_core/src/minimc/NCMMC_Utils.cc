@@ -361,17 +361,7 @@ NCMMCU::ScenarioDecoded NCMMCU::decodeScenario( const MatCfg& matcfg,
     neutron_wavelength = NeutronWavelength{ e_val };
     neutron_energy = neutron_wavelength.energy();
   } else {
-    if ( e_unit == "eV" ) {
-      neutron_energy = NeutronEnergy{ e_val };
-    } else if ( e_unit == "meV" ) {
-      neutron_energy = NeutronEnergy{ e_val / 1000.0 };
-    } else if ( e_unit == "keV" ) {
-      neutron_energy = NeutronEnergy{ e_val * 1e3 };
-    } else if ( e_unit == "MeV" ) {
-      neutron_energy = NeutronEnergy{ e_val * 1e6 };
-    } else if ( e_unit == "GeV" ) {
-      neutron_energy = NeutronEnergy{ e_val * 1e9 };
-    } else if ( e_unit == "kT" ) {
+    if ( e_unit == "kT" ) {
       if (!info)
         info = FactImpl::createInfo( matcfg );
       if (!info->hasTemperature())
@@ -392,12 +382,19 @@ NCMMCU::ScenarioDecoded NCMMCU::decodeScenario( const MatCfg& matcfg,
       neutron_wavelength = NeutronWavelength( round6(e_val * bt_Aa) );
       neutron_energy = neutron_wavelength.energy();
     } else {
-      NCRYSTAL_THROW2(BadInput,
-                      (e_unit.empty()?"Missing":"Invalid")
-                      <<" energy unit on \"" <<sv_energy<<"\"."
-                      << " Possible units include Aa, meV, eV,"
-                      " kT (=kB*temperature),"
-                      " BT (=Bragg threshold in Aa, or 4Aa if not available).");
+      //Standard energy units (eV, meV, ...), which must be given explicitly:
+      Optional<std::pair<double,Cfg::ValDbl_ShortStrOrigRep>> pe;
+      if ( !e_unit.empty() )
+        pe = Cfg::units_energy::parse( sv_energy );
+      if ( !pe.has_value() )
+        NCRYSTAL_THROW2(BadInput,
+                        (e_unit.empty()?"Missing":"Invalid")
+                        <<" energy unit on \"" <<sv_energy<<"\"."
+                        << " Possible units include Aa, meV, eV,"
+                        " kT (=kB*temperature),"
+                        " BT (=Bragg threshold in Aa, or 4Aa if not"
+                        " available).");
+      neutron_energy = NeutronEnergy{ pe.value().first };
     }
     neutron_wavelength = neutron_energy.wavelength();
   }

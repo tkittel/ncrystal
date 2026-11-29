@@ -23,6 +23,7 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/atomdb/NCAtomDBExtender.hh"
+#include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
 #include <sstream>
 namespace NC = NCrystal;
 namespace NCGM = NCrystal::GasMix;
@@ -41,44 +42,66 @@ namespace NCRYSTAL_NAMESPACE {
                         double scale_,
                         double offset_ = 0.0 ) : name(name_), scale(scale_), offset(offset_) {}
       };
-      static constexpr Unit pressure_units[6] = {
-        Unit{ "Pa",   1.0 },//Be aware: Element 91 has symbol "Pa", so we should check for chem. formulas before pressure!
-        Unit{ "mbar", 1.0e2 },
-        Unit{ "hPa",  1.0e2 },
-        Unit{ "kPa",  1.0e3 },
-        Unit{ "bar",  1.0e5 },
-        Unit{ "atm",  Pressure::one_atm_raw() }
-      };
-      static constexpr Unit density_units[2] = {
-        Unit{ "gcm3", 1.0 },
-        Unit{ "kgm3",  1.0e-3 }
-      };
       static constexpr Unit temperature_units[3] = {
         Unit{ "K", 1.0, 0.0 },
         Unit{ "C", 1.0, 273.15 },
         Unit{ "F", 5.0/9.0, (273.15-32.*5.0/9.0) }
       };
 
-      std::string toStringWithBestUnit( double value, Span<const Unit> units )
+      std::string fmtWithUnit( double value, const char * unit )
+      {
+        std::ostringstream ss;
+        ss << fmt( value ) << unit;
+        return ss.str();
+      }
+
+      //Shortest in any of the (unrelated) temperature units:
+      std::string fmtTemperature( double value )
       {
         std::string best;
-        for ( auto& unit : units ) {
-          std::ostringstream ss;
-          ss << fmt( (value-unit.offset) / unit.scale ) << unit.name;
-          std::string res = ss.str();
+        for ( auto& unit : temperature_units ) {
+          std::string res = fmtWithUnit( (value-unit.offset) / unit.scale,
+                                         unit.name );
           if ( best.empty() || best.size() > res.size() )
             best = res;
         }
         return best;
       }
-      class fmtFlexUnit {
-      private:
-        std::string m_res;
-      public:
-        fmtFlexUnit( double value, Span<const Unit> units ) : m_res( toStringWithBestUnit(value,units) ) {}
-        const std::string& result() const noexcept { return m_res; }
-      };
-      inline std::ostream& operator<<(std::ostream& os, const fmtFlexUnit& val) { return os << val.result(); }
+
+      //Largest of bar, kPa, hPa and Pa in which the value is at least 1, or
+      //atm if that is shorter:
+      std::string fmtPressure( double value )
+      {
+        std::string res
+          = ( value >= 1e5 ? fmtWithUnit( value / 1e5, "bar" )
+              : ( value >= 1e3 ? fmtWithUnit( value / 1e3, "kPa" )
+                  : ( value >= 1e2 ? fmtWithUnit( value / 1e2, "hPa" )
+                      : fmtWithUnit( value, "Pa" ) ) ) );
+        std::string res_atm = fmtWithUnit( value / Pressure::one_atm_raw(),
+                                           "atm" );
+        return res_atm.size() < res.size() ? res_atm : res;
+      }
+
+      //gcm3 if at least 1, otherwise kgm3:
+      std::string fmtDensity( double value )
+      {
+        return ( value >= 1.0 ? fmtWithUnit( value, "gcm3" )
+                 : fmtWithUnit( value * 1000.0, "kgm3" ) );
+      }
+
+      //Value in the base unit of TUnits (cf. NCCfgTypes.hh), if the entry is a
+      //number with an explicit unit of TUnits:
+      template<class TUnits>
+      Optional<double> parseWithUnit( StrView entry )
+      {
+        auto p = Cfg::unitSplit( entry );
+        if ( !p.has_value() || p.value().unit.empty() )
+          return NullOpt;
+        auto v = TUnits::parse( entry );
+        if ( !v.has_value() )
+          return NullOpt;
+        return v.value().first;
+      }
     }
   }
 }
@@ -107,16 +130,16 @@ std::string NCGM::requestToString( const GasMixRequest& gm )
   if ( gm.relativeHumidity > 0.0 )
     ss << '/' << fmt(gm.relativeHumidity) << "relhumidity";
   if ( !floateq(gm.temperature.dbl(),default_temperature.dbl(),1e-15,0.0) )
-    ss << '/' << fmtFlexUnit(gm.temperature.dbl(),temperature_units);
+    ss << '/' << fmtTemperature( gm.temperature.dbl() );
   nc_assert_always( !gm.targetPresDens.empty() );
   if ( gm.targetPresDens.has_value<Pressure>() ) {
     auto pressure = gm.targetPresDens.get<Pressure>();
     if ( !floateq(pressure.dbl(),default_pressure.dbl(),1e-15,0.0) )
-      ss << '/' << fmtFlexUnit(pressure.dbl(),pressure_units);
+      ss << '/' << fmtPressure( pressure.dbl() );
   } else {
     nc_assert( gm.targetPresDens.has_value<Density>() );
     auto density = gm.targetPresDens.get<Density>();
-    ss << '/' << fmtFlexUnit(density.dbl(),density_units);
+    ss << '/' << fmtDensity( density.dbl() );
   }
   for ( auto& e : gm.atomDBLines )
     ss << '/' << joinstr( e, "_" );
@@ -152,35 +175,29 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
     val.value() += unit.offset;
     return val;
   };
-  auto handlePressure = [&errmsgprefix,&pressure_req,&extractValue]( StrView entry ) -> bool
+  auto handlePressure = [&errmsgprefix,&pressure_req]( StrView entry ) -> bool
   {
-    for ( auto& pu : pressure_units ) {
-      auto v = extractValue(pu,entry);
-      if ( v.has_value() ) {
-        if ( !(v.value()>0.0) || !(v.value()<1e10) )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Pressure value out of bounds: "<<entry);
-        if ( pressure_req.has_value() )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple pressure entries are not allowed.");
-        pressure_req = Pressure{ v.value() };
-        return true;
-      }
-    }
-    return false;
+    auto v = parseWithUnit<Cfg::units_pressure>( entry );
+    if ( !v.has_value() )
+      return false;
+    if ( !(v.value()>0.0) || !(v.value()<1e10) )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Pressure value out of bounds: "<<entry);
+    if ( pressure_req.has_value() )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple pressure entries are not allowed.");
+    pressure_req = Pressure{ v.value() };
+    return true;
   };
-  auto handleDensity = [&errmsgprefix,&density_req,&extractValue]( StrView entry ) -> bool
+  auto handleDensity = [&errmsgprefix,&density_req]( StrView entry ) -> bool
   {
-    for ( auto& pu : density_units ) {
-      auto v = extractValue(pu,entry);
-      if ( v.has_value() ) {
-        if ( !(v.value()>0.0) || !(v.value()<1e10) )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Density value out of bounds: "<<entry);
-        if ( density_req.has_value() )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple density entries are not allowed.");
-        density_req = Density{ v.value() };
-        return true;
-      }
-    }
-    return false;
+    auto v = parseWithUnit<Cfg::units_density>( entry );
+    if ( !v.has_value() )
+      return false;
+    if ( !(v.value()>0.0) || !(v.value()<1e10) )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Density value out of bounds: "<<entry);
+    if ( density_req.has_value() )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple density entries are not allowed.");
+    density_req = Density{ v.value() };
+    return true;
   };
   auto handleRelHumidity = [&errmsgprefix,&rel_humidity,&extractValue]( StrView entry ) -> bool
   {
@@ -253,20 +270,17 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
     fracType = ft.value();
     return true;
   };
-  auto handleTemp = [&errmsgprefix,&temperature,&extractValue]( StrView entry ) -> bool
+  auto handleTemp = [&errmsgprefix,&temperature]( StrView entry ) -> bool
   {
-    for ( auto& tu : temperature_units ) {
-      auto v = extractValue(tu,entry);
-      if ( v.has_value() ) {
-        if ( !(v.value()>0.0) || !(v.value()<1e10) )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Temperature value out of bounds: "<<entry);
-        if ( temperature.has_value() )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple temperature entries are not allowed.");
-        temperature = Temperature{ v.value() };
-        return true;
-      }
-    }
-    return false;
+    auto v = parseWithUnit<Cfg::units_temperature>( entry );
+    if ( !v.has_value() )
+      return false;
+    if ( !(v.value()>0.0) || !(v.value()<1e10) )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Temperature value out of bounds: "<<entry);
+    if ( temperature.has_value() )
+      NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple temperature entries are not allowed.");
+    temperature = Temperature{ v.value() };
+    return true;
   };
   auto handleAtomDB = [&errmsgprefix,&atomdb_lines]( StrView e ) -> bool
   {
@@ -594,8 +608,8 @@ std::ostream& NCGM::operator<<( std::ostream& os, const GasMixResult& gm )
 {
   os << "GasMixResult{T="
      << gm.temperature
-     << ", P=" << fmtFlexUnit( gm.pressure.dbl(), pressure_units )
-     << ", Rho=" << fmtFlexUnit( gm.density.dbl(), density_units ) << ';';
+     << ", P=" << fmtPressure( gm.pressure.dbl() )
+     << ", Rho=" << fmtDensity( gm.density.dbl() ) << ';';
   bool first(true);
   for ( auto& e : gm.components ) {
     if (!first)

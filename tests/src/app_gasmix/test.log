@@ -34,8 +34,26 @@ Parsing (expects BadInput failure): >>>1.0xCO2
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Does not contain only simple ASCII characters :"1.0xCO2
 "<<<
 Parsing: >>>1.0xCO2/10bar<<<
-  \-> reencoded: >>>CO2/1e6Pa<<<
-  \-> gives: GasMixResult{T=293.15K, P=1e6Pa, Rho=18.056093515122416kgm3;1xCO2}
+  \-> reencoded: >>>CO2/10bar<<<
+  \-> gives: GasMixResult{T=293.15K, P=10bar, Rho=18.056093515122416kgm3;1xCO2}
+Parsing: >>>1.0xCO2/10 bar<<<
+  \-> reencoded: >>>CO2/10bar<<<
+  \-> gives: GasMixResult{T=293.15K, P=10bar, Rho=18.056093515122416kgm3;1xCO2}
+Parsing: >>>1.0xCO2/1e7Pa<<<
+  \-> reencoded: >>>CO2/100bar<<<
+  \-> gives: GasMixResult{T=293.15K, P=100bar, Rho=180.56093515122416kgm3;1xCO2}
+Parsing: >>>1.0xCO2/1e8Pa<<<
+  \-> reencoded: >>>CO2/1000bar<<<
+  \-> gives: GasMixResult{T=293.15K, P=1000bar, Rho=1.8056093515122416gcm3;1xCO2}
+Parsing: >>>1.0xCO2/10hPa<<<
+  \-> reencoded: >>>CO2/1kPa<<<
+  \-> gives: GasMixResult{T=293.15K, P=1kPa, Rho=0.018056093515122416kgm3;1xCO2}
+Parsing: >>>1.0xCO2/10kPa<<<
+  \-> reencoded: >>>CO2/10kPa<<<
+  \-> gives: GasMixResult{T=293.15K, P=10kPa, Rho=0.18056093515122415kgm3;1xCO2}
+Parsing: >>>1.0xCO2/10mbar<<<
+  \-> reencoded: >>>CO2/1kPa<<<
+  \-> gives: GasMixResult{T=293.15K, P=1kPa, Rho=0.018056093515122416kgm3;1xCO2}
 Parsing (expects BadInput failure): >>>1.0xCO2/1e20bar<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Pressure value out of bounds: 1e20bar<<<
 Parsing (expects BadInput failure): >>>1.0xCO2/0.0bar<<<
@@ -45,7 +63,7 @@ Parsing (expects BadInput failure): >>>1.0xCO2/-1.0bar<<<
 Parsing (expects BadInput failure): >>>1.0xCO2/1.0bar/1000Pa<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Multiple pressure entries are not allowed.<<<
 Parsing (expects BadInput failure): >>>1.0xCO2/10t-4bar<<<
-  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Could not parse value from: "10t-4bar"<<<
+  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Unrecognised syntax: "10t-4bar".<<<
 Parsing: >>>0.3xCO2+0.7xAr/2atm<<<
   \-> reencoded: >>>0.3xCO2+0.7xAr/2atm<<<
   \-> gives: GasMixResult{T=293.15K, P=2atm, Rho=3.422661106773726kgm3;0.3xCO2+0.7xAr}
@@ -57,7 +75,7 @@ Parsing: >>>air<<<
   \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.2041520979269056kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
 Parsing: >>>0.3xCO2+0.7xAr/0.02relhumidity<<<
   \-> reencoded: >>>0.3xCO2+0.7xAr/0.02relhumidity<<<
-  \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.7108861622015465kgm3;0.0004617460152298593xH2O+0.299861476195431xCO2+0.699676777789339xAr}
+  \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.7108861622015468kgm3;0.0004617460152298593xH2O+0.299861476195431xCO2+0.699676777789339xAr}
 Parsing (expects BadInput failure): >>>0.3xCO2+0.8xAr<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: fractions do not sum up to unity<<<
 Parsing: >>>0.3xCO2+0.7000000001xAr<<<
@@ -78,7 +96,10 @@ Parsing (expects BadInput failure): >>>1.0xCO2/1perAa3<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Unrecognised syntax: "1perAa3".<<<
 Parsing: >>>1.0xCO2/1kgm3<<<
   \-> reencoded: >>>CO2/1kgm3<<<
-  \-> gives: GasMixResult{T=293.15K, P=55382.96526668273Pa, Rho=1kgm3;1xCO2}
+  \-> gives: GasMixResult{T=293.15K, P=55.38296526668273kPa, Rho=1kgm3;1xCO2}
+Parsing: >>>1.0xCO2/2000kgm3<<<
+  \-> reencoded: >>>CO2/2gcm3<<<
+  \-> gives: GasMixResult{T=293.15K, P=1093.17474002828atm, Rho=2gcm3;1xCO2}
 Parsing (expects BadInput failure): >>>1.0xCO2/0.0kgm3<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Density value out of bounds: 0.0kgm3<<<
 Parsing (expects BadInput failure): >>>1.0xCO2/1e20kgm3<<<
@@ -104,18 +125,21 @@ Parsing (expects BadInput failure): >>>1.0xCO2/1kgm3/1.0xAr<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Multiple gas mixture formulas specified.<<<
 Parsing: >>>1.0xCO2/300K<<<
   \-> reencoded: >>>CO2/300K<<<
-  \-> gives: GasMixResult{T=300K, P=1atm, Rho=1.7877593231643603kgm3;1xCO2}
+  \-> gives: GasMixResult{T=300K, P=1atm, Rho=1.7877593231643605kgm3;1xCO2}
 Parsing: >>>1.0xCO2/293.15K<<<
   \-> reencoded: >>>CO2<<<
   \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.8295336754197786kgm3;1xCO2}
 Parsing: >>>1.0xCO2/20C<<<
   \-> reencoded: >>>CO2<<<
   \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.8295336754197786kgm3;1xCO2}
+Parsing: >>>1.0xCO2/68F<<<
+  \-> reencoded: >>>CO2<<<
+  \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.8295336754197786kgm3;1xCO2}
 Parsing: >>>1.0xCO2/-270C<<<
   \-> reencoded: >>>CO2/-270C<<<
-  \-> gives: GasMixResult{T=3.15K, P=1atm, Rho=170.26279268232128kgm3;1xCO2}
+  \-> gives: GasMixResult{T=3.15K, P=1atm, Rho=170.2627926823213kgm3;1xCO2}
 Parsing (expects BadInput failure): >>>1.0xCO2/-270CK<<<
-  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Could not parse value from: "-270CK"<<<
+  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Unrecognised syntax: "-270CK".<<<
 Parsing: >>>1.0xCO2/0.001K<<<
   \-> reencoded: >>>CO2/0.001K<<<
   \-> gives: GasMixResult{T=0.001K, P=1atm, Rho=536.3277969493081gcm3;1xCO2}
@@ -125,7 +149,7 @@ Parsing (expects BadInput failure): >>>1.0xCO2/1e20K<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Temperature value out of bounds: 1e20K<<<
 Parsing: >>>1.0xCO2/1000000C<<<
   \-> reencoded: >>>CO2/1e6C<<<
-  \-> gives: GasMixResult{T=1.00027e+06K, P=1atm, Rho=5.361813390165558e-7gcm3;1xCO2}
+  \-> gives: GasMixResult{T=1.00027e+06K, P=1atm, Rho=0.0005361813390165558kgm3;1xCO2}
 Parsing (expects BadInput failure): >>>1.0xCO2/wuhu<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Unrecognised syntax: "wuhu".<<<
 Parsing (expects BadInput failure): >>>1.0xCO2/270C/10K<<<
@@ -150,13 +174,13 @@ Parsing (expects BadInput failure): >>>1kgm3<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Missing gas mixture formula specification: "1kgm3".<<<
 Parsing: >>>1.0xHe/1kgm3<<<
   \-> reencoded: >>>He/1kgm3<<<
-  \-> gives: GasMixResult{T=293.15K, P=608950.0758081839Pa, Rho=1kgm3;1xHe}
+  \-> gives: GasMixResult{T=293.15K, P=6.089500758081838bar, Rho=1kgm3;1xHe}
 Parsing: >>>//1.0xHe/1kgm3<<<
   \-> reencoded: >>>He/1kgm3<<<
-  \-> gives: GasMixResult{T=293.15K, P=608950.0758081839Pa, Rho=1kgm3;1xHe}
+  \-> gives: GasMixResult{T=293.15K, P=6.089500758081838bar, Rho=1kgm3;1xHe}
 Parsing: >>>air/1kgm3<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/1kgm3<<<
-  \-> gives: GasMixResult{T=293.15K, P=84146.34677333813Pa, Rho=1kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
+  \-> gives: GasMixResult{T=293.15K, P=84.14634677333812kPa, Rho=1kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
 Parsing: >>>air/2atm<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/2atm<<<
   \-> gives: GasMixResult{T=293.15K, P=2atm, Rho=2.408304195853811kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
@@ -176,8 +200,8 @@ Parsing: >>>1.0xCO2+0.xAr<<<
   \-> reencoded: >>>CO2<<<
   \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.8295336754197786kgm3;1xCO2}
 Parsing: >>>1.0xCO2/10bar<<<
-  \-> reencoded: >>>CO2/1e6Pa<<<
-  \-> gives: GasMixResult{T=293.15K, P=1e6Pa, Rho=18.056093515122416kgm3;1xCO2}
+  \-> reencoded: >>>CO2/10bar<<<
+  \-> gives: GasMixResult{T=293.15K, P=10bar, Rho=18.056093515122416kgm3;1xCO2}
 Parsing: >>>1.0xCO2/2atm<<<
   \-> reencoded: >>>CO2/2atm<<<
   \-> gives: GasMixResult{T=293.15K, P=2atm, Rho=3.6590673508395573kgm3;1xCO2}
@@ -395,7 +419,7 @@ Testing: >>>air/0.8relhumidity/80C<<<
        | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.5xHe+0.5xAr<<<
   \-> reencoded: >>>0.5xHe+0.5xAr<<<
-  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.9135325116548448kgm3;0.5xHe+0.5xAr}
+  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.913532511654845kgm3;0.5xHe+0.5xAr}
   \-> flat composition: 0.5*He+0.5*Ar
   \-> atomdb: 
        | He : He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00747barn mass=4.0026u Z=2) <<STANDARD-ELEM-DATA>>
@@ -409,7 +433,7 @@ Testing: >>>0.5xHe+0.5xAr/massfractions<<<
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.5xAr+0.5xHe<<<
   \-> reencoded: >>>0.5xAr+0.5xHe<<<
-  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.9135325116548448kgm3;0.5xHe+0.5xAr}
+  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.913532511654845kgm3;0.5xHe+0.5xAr}
   \-> flat composition: 0.5*He+0.5*Ar
   \-> atomdb: 
        | He : He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00747barn mass=4.0026u Z=2) <<STANDARD-ELEM-DATA>>
@@ -423,21 +447,21 @@ Testing: >>>0.5xAr+0.5xHe/massfractions<<<
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.4xAr+0.5xHe+0.1xAr<<<
   \-> reencoded: >>>0.4xAr+0.5xHe+0.1xAr<<<
-  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.9135325116548448kgm3;0.5xHe+0.5xAr}
+  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.913532511654845kgm3;0.5xHe+0.5xAr}
   \-> flat composition: 0.5*He+0.5*Ar
   \-> atomdb: 
        | He : He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00747barn mass=4.0026u Z=2) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.4xHe+0.5xAr+0.1xHe<<<
   \-> reencoded: >>>0.4xHe+0.5xAr+0.1xHe<<<
-  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.9135325116548448kgm3;0.5xHe+0.5xAr}
+  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.913532511654845kgm3;0.5xHe+0.5xAr}
   \-> flat composition: 0.5*He+0.5*Ar
   \-> atomdb: 
        | He : He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00747barn mass=4.0026u Z=2) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.2xCO2+0.8xAr<<<
   \-> reencoded: >>>0.2xCO2+0.8xAr<<<
-  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.694444393096447kgm3;0.2xCO2+0.8xAr}
+  \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.6944443930964472kgm3;0.2xCO2+0.8xAr}
   \-> flat composition: 0.14285714285714285*C+0.2857142857142857*O+0.5714285714285714*Ar
   \-> atomdb: 
        | C : C(cohSL=6.646fm cohXS=5.55048barn incXS=0.001barn absXS=0.0035barn mass=12.011u Z=6) <<STANDARD-ELEM-DATA>>
