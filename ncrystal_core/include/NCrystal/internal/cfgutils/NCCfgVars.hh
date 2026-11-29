@@ -628,12 +628,25 @@ namespace NCRYSTAL_NAMESPACE {
     };
 
     constexpr VarId constexpr_varIdFromName( const char * );
-    constexpr VarGroupId varGroup( VarId ) noexcept;
-    constexpr const char * varName( VarId ) noexcept;
-    constexpr const VarInfo& varInfo( VarId ) noexcept;
-    Optional<VarId> varIdFromName( StrView name );
+    constexpr VarGroupId varGroup( VarId ) ncnoexceptndebug;
+    constexpr const char * varName( VarId ) ncnoexceptndebug;
+    constexpr const VarInfo& varInfo( VarId ) ncnoexceptndebug;
+    //Factory variables are only known once their factories are registered
+    //(callers must ensure plugins are loaded, cfgutils does not):
+    Optional<VarId> varIdFromName( StrView name );//also factory variables
+
+
+    //Factory cfg-variables ("<prefix>.<name>", see NCFactCfg.hh) get VarId
+    //values from factVarIdOffset and up, so they always come after the
+    //built-in ones in CfgData objects:
+    constexpr std::uint32_t factVarIdOffset = 0x10000;
+    constexpr bool isFactVarId( VarId ) noexcept;
+    namespace detail {
+      const VarInfo& factVarInfo( VarId ) ncnoexceptndebug;//in NCFactCfg.cc
+    }
 
     enum class CfgVarListMode { TXT_SHORT, TXT_FULL, JSON };
+    //Includes factory variables of registered factories (see varIdFromName):
     void dumpCfgVarList( std::ostream&,
                          CfgVarListMode,
                          const char * line_prefix = "" );
@@ -653,18 +666,25 @@ namespace NCRYSTAL_NAMESPACE {
       return static_cast<VarId>(constexpr_varName2Idx(name));
     }
 
-    inline constexpr VarGroupId varGroup( VarId varid ) noexcept
+    inline constexpr bool isFactVarId( VarId varid ) noexcept
     {
-      return varlist[enumAsInt(varid)].groupId();
+      return enumAsInt(varid) >= factVarIdOffset;
     }
 
-    inline constexpr const char * varName( VarId varid ) noexcept
-    {
-      return varlist[enumAsInt(varid)].name();
+    inline constexpr const VarInfo& varInfo( VarId varid ) ncnoexceptndebug {
+      return ( isFactVarId(varid)
+               ? detail::factVarInfo(varid)
+               : varlist[enumAsInt(varid)] );
     }
 
-    inline constexpr const VarInfo& varInfo( VarId varid ) noexcept {
-      return varlist[enumAsInt(varid)];
+    inline constexpr VarGroupId varGroup( VarId varid ) ncnoexceptndebug
+    {
+      return varInfo(varid).groupId();
+    }
+
+    inline constexpr const char * varName( VarId varid ) ncnoexceptndebug
+    {
+      return varInfo(varid).name();
     }
 
     inline bool FactNameRequest::excludes( StrView fn ) const noexcept

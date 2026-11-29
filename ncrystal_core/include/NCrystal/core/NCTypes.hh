@@ -603,6 +603,24 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr const detail::VarBufVector& operator()() const noexcept { return m_data; }
       constexpr detail::VarBufVector& operator()() noexcept { return m_data; }
     };
+
+  }
+
+  namespace FactCfg {
+
+    //Definition of a cfg-string variable provided by a factory, available in
+    //cfg-strings as "<prefix>.<name>". The contents are internal, and objects
+    //are created with the helper classes in NCFactCfg.hh:
+    namespace detail { struct VarDefData; }
+    class VarDefAccess;
+    class NCRYSTAL_API VarDef {
+    private:
+      friend class VarDefAccess;
+      VarDef( shared_obj<const detail::VarDefData> d ) noexcept
+        : m_data( std::move(d) ) {}
+      shared_obj<const detail::VarDefData> m_data;
+    };
+    using VarDefList = std::vector<VarDef>;
   }
 }
 

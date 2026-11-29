@@ -23,6 +23,7 @@
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/interfaces/NCSCOrientation.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/plugins/NCPluginMgmt.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include <sstream>
 namespace NC = NCrystal;
@@ -30,6 +31,14 @@ namespace NC = NCrystal;
 namespace NCRYSTAL_NAMESPACE {
   namespace {
     using Cfg::CfgManip;
+
+    //Factory variables are only known once their factories (possibly from
+    //plugins) are registered, which cfgutils does not ensure:
+    Cfg::TopLvlVarList parseCfgStr( Cfg::CfgData& data, StrView str )
+    {
+      Plugins::ensurePluginsLoaded();
+      return CfgManip::applyStrCfg( data, str );
+    }
 
     using DensityState = DensityState;
     Optional<DensityState> accumulateDensityState( const Optional<DensityState>& current, const DensityState& ds ) {
@@ -249,7 +258,7 @@ public:
     //Parse common cfg (top lvl vars stay at top level, the rest will be applied
     //to individual phases below):
     Cfg::CfgData common_cfgdata;
-    res_mp.toplvlvars = CfgManip::applyStrCfg( common_cfgdata, commoncfgstr );
+    res_mp.toplvlvars = parseCfgStr( common_cfgdata, commoncfgstr );
 
     ///////////////////////////////////////////////////////////////
     //Individual phase components:
@@ -578,7 +587,7 @@ bool NC::MatCfg::isTrivial() const
 void NC::MatCfg::applyStrCfg( const std::string& str )
 {
   Cfg::CfgData cfgData;
-  auto toplvlpars = CfgManip::applyStrCfg(cfgData,str);
+  auto toplvlpars = parseCfgStr(cfgData,str);
   apply(cfgData);
   Impl2::apply(toplvlpars,m_impl2);
 }
@@ -847,7 +856,7 @@ NC::MatCfg::MatCfg( constructor_args&& args )
     //Now look for embedded cfg str:
     std::string embedded_cfgstr = trim2(Impl::extractEmbeddedCfgStr(m_impl->m_dataSourceName,textData));
     if ( !embedded_cfgstr.empty() ) {
-      auto embedded_toplvlvars = CfgManip::applyStrCfg(mod->m_cfgdata, embedded_cfgstr );
+      auto embedded_toplvlvars = parseCfgStr(mod->m_cfgdata, embedded_cfgstr );
       Impl2::apply(embedded_toplvlvars,m_impl2,&mod2);
       //It is not allowed to have any variables with a commulative (as opposed
       //to overriding) effect in the embedded_cfgstr. Because if there would be
@@ -866,7 +875,7 @@ NC::MatCfg::MatCfg( constructor_args&& args )
     }
 
     //Parse and apply cfg str:
-    auto toplvlvars = CfgManip::applyStrCfg( mod->m_cfgdata, spcfg.paramstr );
+    auto toplvlvars = parseCfgStr( mod->m_cfgdata, spcfg.paramstr );
     Impl2::apply(toplvlvars,m_impl2,&mod2);
   }
 }
@@ -1153,6 +1162,7 @@ std::string NC::MatCfg::toJSONCfg() const
     os << ",\"pars\":";
     CfgManip::streamJSON( m_impl->m_cfgdata, os );
     os << ",\"allpars\":";
+    Plugins::ensurePluginsLoaded();//all factory variables
     CfgManip::streamJSONAll( m_impl->m_cfgdata, os );
   } else {
     //multiphase
@@ -1281,6 +1291,7 @@ void NC::MatCfg::genDoc( std::ostream& os, GenDocMode gdm )
   auto cfgdumpmode = ( gdm==GenDocMode::TXT_SHORT ? Cfg::CfgVarListMode::TXT_SHORT
                        : ( gdm==GenDocMode::TXT_FULL ? Cfg::CfgVarListMode::TXT_FULL
                            : Cfg::CfgVarListMode::JSON ) );
+  Plugins::ensurePluginsLoaded();//factory variables might come from plugins
   Cfg::dumpCfgVarList( os, cfgdumpmode );
 }
 
