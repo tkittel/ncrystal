@@ -32,10 +32,15 @@ namespace NCRYSTAL_NAMESPACE {
       StrView sv_unit = StrView::make("");
       if ( !val.has_value() ) {
         //Go look for a unit, simply collecting all alpha chars (and
-        //underscores) from the end:
+        //underscores) from the end, after any final digits (as in "gcm3"):
         auto n = sv.size();
+        while ( n && sv[n-1] >= '0' && sv[n-1] <= '9' )
+          --n;
+        const auto n_alpha_end = n;
         while ( n && ( isAlpha(sv[n-1]) || sv[n-1]=='_' ) )
           --n;
+        if ( n == n_alpha_end )
+          return NullOpt;//no unit
         val = sv.substr(0,n).trimmed().toDbl();
         if ( !val.has_value() )
           return NullOpt;
@@ -217,6 +222,64 @@ NC::Cfg::units_energy::parse(StrView sv)
     return NullOpt;
   }
   return std::make_pair(p.value,p.origStrRep);
+}
+
+NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
+NC::Cfg::units_pressure::parse(StrView sv)
+{
+  auto opt_p = unitSplit(sv);
+  if (!opt_p.has_value())
+    return NullOpt;
+  auto& p = opt_p.value();
+  constexpr auto uPa = StrView::make("Pa");
+  if ( p.unit.empty() || p.unit == uPa ) {
+    //already in final unit, peel off any trailing "Pa" on p.origStrRep.
+    auto osv = p.origStrRep.to_view().trimmed();
+    if ( osv.endswith(uPa) )
+      p.origStrRep = ValDbl_ShortStrOrigRep( osv.substr(0,osv.size()-uPa.size()) );
+  } else if ( p.unit == StrView::make("hPa") || p.unit == StrView::make("mbar") ) {
+    p.value *= 100.0;
+  } else if ( p.unit == StrView::make("kPa") ) {
+    p.value *= 1000.0;
+  } else if ( p.unit == StrView::make("bar") ) {
+    p.value *= 1e5;
+  } else if ( p.unit == StrView::make("atm") ) {
+    p.value *= Pressure::one_atm_raw();
+  } else {
+    return NullOpt;
+  }
+  return std::make_pair(p.value,p.origStrRep);
+}
+
+void NC::Cfg::units_pressure::listAvailableUnits(std::ostream& os)
+{
+  os << "Pa [default], hPa, mbar, kPa, bar, atm";
+}
+
+NC::Optional<std::pair<double,NC::Cfg::ValDbl_ShortStrOrigRep>>
+NC::Cfg::units_density::parse(StrView sv)
+{
+  auto opt_p = unitSplit(sv);
+  if (!opt_p.has_value())
+    return NullOpt;
+  auto& p = opt_p.value();
+  constexpr auto ugcm3 = StrView::make("gcm3");
+  if ( p.unit.empty() || p.unit == ugcm3 ) {
+    //already in final unit, peel off any trailing "gcm3" on p.origStrRep.
+    auto osv = p.origStrRep.to_view().trimmed();
+    if ( osv.endswith(ugcm3) )
+      p.origStrRep = ValDbl_ShortStrOrigRep( osv.substr(0,osv.size()-ugcm3.size()) );
+  } else if ( p.unit == StrView::make("kgm3") ) {
+    p.value /= 1000.0;
+  } else {
+    return NullOpt;
+  }
+  return std::make_pair(p.value,p.origStrRep);
+}
+
+void NC::Cfg::units_density::listAvailableUnits(std::ostream& os)
+{
+  os << "gcm3 [default], kgm3";
 }
 
 void NC::Cfg::units_energy::listAvailableUnits(std::ostream& os)

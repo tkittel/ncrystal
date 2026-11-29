@@ -29,6 +29,21 @@ To be curated into the CHANGELOG at release time.
 * Values in units like `meV`, `neV` and `kgm3` are now exact (`7meV` is exactly
   `7e-3 eV`). The same for meV energies, thicknesses and km output in minimc.
 
+## Units
+
+* New pressure units (Pa, hPa, mbar, kPa, bar, atm) for cfg-string variables,
+  with a `FactCfg::VarPressure` helper for factory variables (values must be
+  greater than 0 and less than 1e15 Pa).
+* Gas mixtures (`gasmix::`) parse pressures, temperatures and densities with the
+  same code as cfg-strings. This fixes `hPa` and `kPa` (which did not work) and
+  makes `kgm3` exact. Re-encoded gas mixtures use bar, kPa, hPa or Pa (the
+  largest unit in which the value is at least 1) or atm if shorter, so
+  `CO2/10bar` stays `CO2/10bar`, and densities in gcm3 if at least 1, otherwise
+  in kgm3.
+* The `density` cfg-string parameter accepts whitespace before the unit, like
+  other parameters (e.g. `density=2 gcm3`).
+* MiniMC energies accept the same units as cfg-strings (now also `neV`).
+
 ## Plugins
 
 * The use of the `ncrystal-pluginmanager` command can now also be disabled at

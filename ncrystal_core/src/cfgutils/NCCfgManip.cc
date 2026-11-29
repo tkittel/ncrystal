@@ -215,20 +215,22 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
     if ( par_str == sv_density ) {
       Optional<double> val;
       Optional<DensityState::Type> dt;
+      //Whitespace is allowed before the unit, as for other variables:
       if ( val_str.endswith( StrView::make("x") ) ) {
-        val = val_str.substr(0,val_str.size()-1).toDbl();
+        val = val_str.substr(0,val_str.size()-1).trimmed().toDbl();
         dt = DensityState::Type::SCALEFACTOR;
-      } else if ( val_str.endswith( StrView::make("gcm3") ) ) {
-        val = val_str.substr(0,val_str.size()-4).toDbl();
-        dt = DensityState::Type::DENSITY;
-      } else if ( val_str.endswith( StrView::make("kgm3") ) ) {
-        val = val_str.substr(0,val_str.size()-4).toDbl();
-        if ( val.has_value() )
-          val.value() /= 1000.0;
-        dt = DensityState::Type::DENSITY;
       } else if ( val_str.endswith( StrView::make("perAa3") ) ) {
-        val = val_str.substr(0,val_str.size()-6).toDbl();
+        val = val_str.substr(0,val_str.size()-6).trimmed().toDbl();
         dt = DensityState::Type::NUMBERDENSITY;
+      } else {
+        auto p = unitSplit( val_str );
+        Optional<std::pair<double,ValDbl_ShortStrOrigRep>> v;
+        if ( p.has_value() && !p.value().unit.empty() )
+          v = units_density::parse( val_str );
+        if ( v.has_value() ) {
+          val = v.value().first;
+          dt = DensityState::Type::DENSITY;
+        }
       }
       if ( !val.has_value() || !dt.has_value() )
         NCRYSTAL_THROW2(BadInput,"Bad value syntax in \"density\" parameter: \""<<val_str
