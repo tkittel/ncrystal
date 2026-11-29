@@ -956,7 +956,8 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
       //top_request:
       MatCfg cfg(infile_cfgstr);
       cfg.apply(top_request_cfgdata);
-      return FactImpl::createInfo(cfg);
+      //Unused factory variables are checked by the outer createInfo call:
+      return FactImpl::createInfo(cfg,FactImpl::NoUnusedCheck);
     };
 
     //Figure out fraction of the primary phase and the cfg vars of the top

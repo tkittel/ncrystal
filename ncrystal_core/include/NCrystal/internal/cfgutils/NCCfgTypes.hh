@@ -70,7 +70,19 @@ namespace NCRYSTAL_NAMESPACE {
     };
     Optional<ParsedDblValue> unitSplit(StrView sv);
 
+    //String representation of a parsed value, given the value in the base
+    //unit and the canonical spelling in the unit of the input (empty if none,
+    //cf. ParsedDblValue::origStrRep): the shorter of the two, preferring the
+    //bare number in the base unit:
+    ShortStrDbl valDblStrRep( double value, const ValDbl_ShortStrOrigRep& );
+    static_assert( ValDbl_ShortStrOrigRep::bufsize <= ShortStrDbl::bufsize,
+                   "" );
+
     void standardInputStrSanityCheck( const char * parname, StrView strrep );
+
+    //Shared by built-in and factory cfg-variables (NullOpt on syntax errors):
+    Optional<bool> parseBool( StrView );//"true", "1", "false" or "0"
+    Optional<std::array<double,3>> parseThreeDoubles( StrView );//"x,y,z"
 
     template <class Derived, class TValueType>
     class ValBase {
@@ -247,14 +259,9 @@ namespace NCRYSTAL_NAMESPACE {
           NCRYSTAL_THROW2(BadInput,"Syntax error - invalid value \""
                           <<orig_str<<"\" provided for parameter \""<<Derived::name<<"\"");
         double value = opt_val.value().first;
-        const auto& orig_str_cleaned = opt_val.value().second;
         value = Derived::value_validate( sanitiseDblValue( value, Derived::name ) );
-        auto valstr = dbl2shortstr( value );
-        return detail_set_val_with_str( varid,
-                                        value,
-                                        ( ( orig_str_cleaned.empty() || valstr.size() <= orig_str_cleaned.size() )
-                                          ? valstr.to_view()
-                                          : orig_str_cleaned.to_view() ) );
+        auto strrep = valDblStrRep( value, opt_val.value().second );
+        return detail_set_val_with_str( varid, value, strrep.to_view() );
       }
     };
 
@@ -314,21 +321,12 @@ namespace NCRYSTAL_NAMESPACE {
 
       static VarBuf from_str( VarId varid, StrView sv_in ) {
         standardInputStrSanityCheck(Derived::name,sv_in);
-        Vector v(no_init);
-        auto sv = sv_in;
-        for ( auto idx : ncrange(3) ) {
-          auto i = sv.find(',');
-          Optional<double> opt_dblval;
-          if ( ( i == StrView::npos ) == ( idx == 2 ) ) {
-            opt_dblval = sv.substr(0,i).trimmed().toDbl();
-          }
-          if ( !opt_dblval.has_value() )
-            NCRYSTAL_THROW2(BadInput,"Syntax error - invalid value \""
-                            <<sv_in<<"\" provided for parameter \""<<Derived::name<<"\"");
-          v[idx] = opt_dblval.value();
-          sv = sv.substr( i < StrView::npos ? i+1 : StrView::npos );//+1 to skip past comma
-        }
-        return set_val( varid, v );
+        auto a = parseThreeDoubles( sv_in );
+        if ( !a.has_value() )
+          NCRYSTAL_THROW2(BadInput,"Syntax error - invalid value \""
+                          <<sv_in<<"\" provided for parameter \""<<Derived::name<<"\"");
+        return set_val( varid, Vector( a.value()[0], a.value()[1],
+                                       a.value()[2] ) );
       }
 
       static void extraChecks( const Vector& ) {}
@@ -601,14 +599,11 @@ namespace NCRYSTAL_NAMESPACE {
 
       static VarBuf from_str( VarId varid, StrView sv ) {
         standardInputStrSanityCheck(Derived::name,sv);
-        if ( sv == StrView::make("true") || sv == StrView::make("1") ) {
-          return set_val( varid, true );
-        } else if ( sv == StrView::make("false") || sv == StrView::make("0") ) {
-          return set_val( varid, false );
-        } else {
+        auto v = parseBool( sv );
+        if ( !v.has_value() )
           NCRYSTAL_THROW2(BadInput,"Could not convert \""<<sv
                           <<"\" to boolean value (should be \"true\", \"1\", \"false\" or \"0\")");
-        }
+        return set_val( varid, v.value() );
       }
     };
 
@@ -672,7 +667,8 @@ namespace NCRYSTAL_NAMESPACE {
     class VarInfo final {
     public:
 
-      using StreamFct = void (*)( std::ostream& );
+      //Gets the VarInfo object itself, to identify the variable when needed:
+      using StreamFct = void (*)( std::ostream&, const VarInfo& );
 
       constexpr VarInfo( VarFromStrFct fs,
                          StreamVarFct sv,
@@ -710,10 +706,10 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr const StrView& nameSV() const noexcept { return m_name; }
       constexpr const char * description() const noexcept { return m_description; }
       constexpr bool hasDefaultValue() const noexcept { return m_sdf != nullptr; }
-      void streamDefaultValue( std::ostream& os ) const { nc_assert(m_sdf); m_sdf(os); }
-      void streamDefaultValueJSON( std::ostream& os ) const { nc_assert(m_sdfjson); m_sdfjson(os); }
+      void streamDefaultValue( std::ostream& os ) const { nc_assert(m_sdf); m_sdf(os,*this); }
+      void streamDefaultValueJSON( std::ostream& os ) const { nc_assert(m_sdfjson); m_sdfjson(os,*this); }
       constexpr bool hasUnits() const noexcept { return m_suf != nullptr; }
-      void streamUnitsDescr( std::ostream& os ) const { nc_assert(m_suf); m_suf(os); }
+      void streamUnitsDescr( std::ostream& os ) const { nc_assert(m_suf); m_suf(os,*this); }
       const char * actualUnitName() const { return m_aun; }
       const char * valueTypeDescr() const { return m_vtd; }
 
@@ -735,9 +731,28 @@ namespace NCRYSTAL_NAMESPACE {
       BufToJSONFct m_jsonfct;
     };
 
+    namespace detail {
+      template<class TVarDef>
+      struct VarInfoStreamFcts {
+        static void dflt( std::ostream& os, const VarInfo& )
+        {
+          TVarDef::stream_default_value( os );
+        }
+        static void dfltJSON( std::ostream& os, const VarInfo& )
+        {
+          TVarDef::stream_default_value_json( os );
+        }
+        static void units( std::ostream& os, const VarInfo& )
+        {
+          TVarDef::units::listAvailableUnits( os );
+        }
+      };
+    }
+
     template<class TVarDef>
     inline constexpr VarInfo make_varinfo()
     {
+      using SF = detail::VarInfoStreamFcts<TVarDef>;
       static_assert( constexpr_strlen(TVarDef::name) >= 3,"" );
       static_assert( constexpr_strlen(TVarDef::name) <= 17,"" );//"absorptionfactory" is 17
       return VarInfo( TVarDef::from_str,
@@ -746,9 +761,12 @@ namespace NCRYSTAL_NAMESPACE {
                       TVarDef::group,
                       TVarDef::name,
                       TVarDef::description,
-                      (TVarDef::has_default_value() ? TVarDef::stream_default_value : nullptr),
-                      (TVarDef::has_default_value() ? TVarDef::stream_default_value_json : nullptr),
-                      ( TVarDef::units::actual_unit!=nullptr ? TVarDef::units::listAvailableUnits : VarInfo::StreamFct(nullptr) ),
+                      ( TVarDef::has_default_value()
+                        ? &SF::dflt : VarInfo::StreamFct(nullptr) ),
+                      ( TVarDef::has_default_value()
+                        ? &SF::dfltJSON : VarInfo::StreamFct(nullptr) ),
+                      ( TVarDef::units::actual_unit != nullptr
+                        ? &SF::units : VarInfo::StreamFct(nullptr) ),
                       TVarDef::units::actual_unit,
                       TVarDef::value_type_descr,
                       TVarDef::asJSONObject );
@@ -770,6 +788,12 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct units_angle {
       static constexpr auto actual_unit = "rad";
+      static void listAvailableUnits(std::ostream&);
+      static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
+    };
+
+    struct units_energy {
+      static constexpr auto actual_unit = "eV";
       static void listAvailableUnits(std::ostream&);
       static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
     };
