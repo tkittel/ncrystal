@@ -21,7 +21,9 @@ step-function in energy (or wavelength), and all scatterings are isotropic and
 elastic. The plugin is activated for NCMAT files which have a
 @CUSTOM_DUMMYPLUGIN section with two numbers (the cross section below the
 wavelength theshold in barn, and the wavelength threshold in angstrom). The
-primary files to modify are:
+cfg-string variable `dummyplugin.cutoffshape` (`hard` or `smooth`) shows how a
+plugin can provide its own cfg-string variables (see `src/NCPluginFactory.hh`).
+The primary files to modify are:
 
   * `src/NCPhysicsModel.cc`: This is where the actual physics model is
     implemented.

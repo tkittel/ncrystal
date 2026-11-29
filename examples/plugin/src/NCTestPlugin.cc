@@ -96,6 +96,31 @@ void NCP::customPluginTest()
     nc_assert_always( NC::floateq( expected_xs, xs.dbl() ) );
   }
 
+  //The smooth cutoff (selected with a cfg-string variable of our factory)
+  //gives half of sigma at the cutoff:
+  {
+    auto scat_smooth = NC::createScatter(
+      NC::MatCfg::createFromRawData( std::string(testdata),
+                                     ";comp=incoh_elas;"
+                                     + pluginNameLowerCase()
+                                     + ".cutoffshape=smooth" ) );
+    auto wl = NC::NeutronWavelength( custom_incohelas_wl_threshold );
+    auto xs = scat_smooth.crossSectionIsotropic( wl );
+    NCPLUGIN_MSG( "smooth cutoff xs @ "<<wl<<" : "<<xs);
+    nc_assert_always( NC::floateq( 0.5 * custom_incohelas_sigma, xs.dbl() ) );
+  }
+
+  //Invalid values are rejected:
+  bool caught = false;
+  try {
+    NC::MatCfg::createFromRawData( std::string(testdata),
+                                   ";" + pluginNameLowerCase()
+                                   + ".cutoffshape=round" );
+  } catch ( NC::Error::BadInput& ) {
+    caught = true;
+  }
+  nc_assert_always( caught );
+
   //Also test the data file provided in the data/ subdirectory of our plugin:
   auto scat_somefile
     = NC::createScatter( "plugins::DummyPlugin/somefile.ncmat;comp=incoh_elas");

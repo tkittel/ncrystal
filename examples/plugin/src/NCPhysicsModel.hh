@@ -42,17 +42,20 @@ namespace NCPluginNamespace {
     //case of syntax errors in the @CUSTOM_ section data):
 
     static bool isApplicable( const NC::Info& );
-    static PhysicsModel createFromInfo( const NC::Info& );//will raise BadInput
-                                                          //in case of syntax
-                                                          //errors
+    static PhysicsModel createFromInfo( const NC::Info&,
+                                        bool smooth_cutoff );//will raise
+                                                             //BadInput in case
+                                                             //of syntax errors
 
     //The dummy model we are implementing is completely nonsense from a physics
     //point of view, and provides a constant sigma for wavelengths below a
-    //certain cutoff value. Scatterings are isotropic and elastic.
+    //certain cutoff value. The cutoff is either hard (a step function) or
+    //smooth (a logistic step, giving sigma/2 at the cutoff). Scatterings are
+    //isotropic and elastic.
 
-    //Constructor gets constant cross section value, and the neutron wavelength
-    //cutoff:
-    PhysicsModel( double sigma, double lambda_cutoff );
+    //Constructor gets constant cross section value, the neutron wavelength
+    //cutoff, and the shape of the cutoff:
+    PhysicsModel( double sigma, double lambda_cutoff, bool smooth_cutoff );
 
     //Provide cross sections for a given neutron:
     double calcCrossSection( double neutron_ekin ) const;
@@ -66,6 +69,8 @@ namespace NCPluginNamespace {
     //Data members:
     double m_sigma;
     double m_cutoffekin;
+    double m_cutoffwl;
+    bool m_smooth;
   };
 
 }

@@ -25,6 +25,7 @@
 #include "NCrystal/NCPluginBoilerplate.hh"//Common stuff (includes NCrystal
                                           //public API headers, sets up
                                           //namespaces and aliases)
+#include "NCrystal/internal/cfgutils/NCFactCfg.hh"//helpers for cfg-variables
 
 namespace NCPluginNamespace {
 
@@ -35,8 +36,27 @@ namespace NCPluginNamespace {
   public:
     const char * name() const noexcept override;
 
+    //Cfg-string variables provided by the factory (see below):
+    std::string cfgVarPrefix() const override;
+    NC::FactCfg::VarDefList cfgVarDefs() const override;
+
     NC::Priority query( const NC::FactImpl::ScatterRequest& ) const override;
     NC::ProcImpl::ProcPtr produce( const NC::FactImpl::ScatterRequest& ) const override;
+
+  private:
+    //Cfg-string variables are for settings chosen per use of a material rather
+    //than properties of the material itself (e.g. sample properties or model
+    //options). This one is used like:
+    //
+    //   "somefile.ncmat;dummyplugin.cutoffshape=smooth"
+    //
+    //The prefix (here the lower-cased plugin name) must match
+    //[a-z][a-z0-9_]{2,15}. More variables are added the same way, e.g. with
+    //VarDbl, VarLength or VarTemp (see NCrystal/internal/cfgutils/NCFactCfg.hh):
+    NC::FactCfg::VarChoice m_cutoffshape{
+      pluginNameLowerCase(), "cutoffshape",
+      "Shape of the wavelength cutoff of the model (hard or smooth).",
+      { "hard", "smooth" }, std::string("hard") };
   };
 }
 

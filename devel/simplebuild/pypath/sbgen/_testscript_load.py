@@ -28,6 +28,23 @@ def pkg_libname( pkgname ):
     libname = f'libPKG__{pkgname}'
     return libname + platform_so_ending()
 
+def test_cfgvars( NC ):
+    #Parsing cfg-strings must load plugins, so this comes before anything else
+    #loading them:
+    from NCrystalDev.cfgstr import decodeCfg, generateCfgStrDoc
+    cfg = 'stdlib::Al_sg225.ncmat;dummyplugin.cutoffshape=smooth'
+    d = decodeCfg( cfg )
+    assert ['dummyplugin.cutoffshape','smooth',True] in d['allpars']
+    assert 'dummyplugin.cutoffshape' in generateCfgStrDoc('txt_short')
+    try:
+        decodeCfg( 'stdlib::Al_sg225.ncmat;dummyplugin.foo=1' )
+    except NC.NCBadInput as e:
+        print(f'Unknown plugin variable rejected: {e}')
+        assert 'are: cutoffshape' in str(e)
+    else:
+        raise SystemExit('Unknown plugin variable not rejected')
+    print('Verified cfg-variable of DummyPlugin.')
+
 def main():
     import os
     pl = os.environ['SBLD_LIB_DIR']+'/'+pkg_libname('NCTestPlugin')
@@ -46,6 +63,7 @@ def main():
         if k.startswith('NCRYSTAL'):
             print(k,v)
     import NCrystalDev as NC
+    test_cfgvars(NC)
     pls = [e for e in NC.browsePlugins() if e[0]=='DummyPlugin']
     if not pls:
         raise SystemExit('Could not load DummyPlugin as expected')

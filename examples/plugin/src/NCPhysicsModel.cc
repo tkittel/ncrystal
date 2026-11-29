@@ -31,7 +31,8 @@ bool NCP::PhysicsModel::isApplicable( const NC::Info& info )
   return info.countCustomSections(pluginNameUpperCase()) > 0;
 }
 
-NCP::PhysicsModel NCP::PhysicsModel::createFromInfo( const NC::Info& info )
+NCP::PhysicsModel NCP::PhysicsModel::createFromInfo( const NC::Info& info,
+                                                     bool smooth_cutoff )
 {
   //Parse the content of our custom section. In case of syntax errors, we should
   //raise BadInput exceptions, to make sure users gets understandable error
@@ -67,12 +68,15 @@ NCP::PhysicsModel NCP::PhysicsModel::createFromInfo( const NC::Info& info )
                      " positive floating point values)" );
 
   //Parsing done! Create and return our model:
-  return PhysicsModel(sigma,lambda_cutoff);
+  return PhysicsModel(sigma,lambda_cutoff,smooth_cutoff);
 }
 
-NCP::PhysicsModel::PhysicsModel( double sigma, double lambda_cutoff )
+NCP::PhysicsModel::PhysicsModel( double sigma, double lambda_cutoff,
+                                 bool smooth_cutoff )
   : m_sigma(sigma),
-    m_cutoffekin(NC::wl2ekin(lambda_cutoff))
+    m_cutoffekin(NC::wl2ekin(lambda_cutoff)),
+    m_cutoffwl(lambda_cutoff),
+    m_smooth(smooth_cutoff)
 {
   nc_assert( m_sigma > 0.0 );
   nc_assert( m_cutoffekin > 0.0);
@@ -80,9 +84,15 @@ NCP::PhysicsModel::PhysicsModel( double sigma, double lambda_cutoff )
 
 double NCP::PhysicsModel::calcCrossSection( double neutron_ekin ) const
 {
-  if ( neutron_ekin > m_cutoffekin )
-    return m_sigma;
-  return 0.0;
+  if ( !m_smooth )
+    return neutron_ekin > m_cutoffekin ? m_sigma : 0.0;
+  //Logistic step with a width of 10% of the cutoff wavelength (and avoiding
+  //floating point overflows):
+  if ( !( m_cutoffwl > 0.0 ) )
+    return 0.0;
+  const double x = ( ( NC::ekin2wl(neutron_ekin) - m_cutoffwl )
+                     / ( 0.1 * m_cutoffwl ) );
+  return x > 500.0 ? 0.0 : m_sigma / ( 1.0 + std::exp( x ) );
 }
 
 NCP::PhysicsModel::ScatEvent
@@ -91,7 +101,7 @@ NCP::PhysicsModel::sampleScatteringEvent( NC::RNG& rng,
 {
   ScatEvent result;
 
-  if ( ! (neutron_ekin > m_cutoffekin) ) {
+  if ( ! ( calcCrossSection( neutron_ekin ) > 0.0 ) ) {
     //Special case: We are asked to sample a scattering event for a neutron
     //energy where we have zero cross section! Although in a real simulation we
     //would usually not expect this to happen, users with custom code might
