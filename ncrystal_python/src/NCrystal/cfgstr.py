@@ -82,8 +82,8 @@ def decodecfg_vdoslux( material, cfg_params = None ):
         return set().union( *( get(ph) for _,ph in d['phases'] ) )
     vals = get( decodeCfg( material, cfg_params ) )
     if len(vals) != 1:
-        from .exceptions import NCCalcError
-        raise NCCalcError( 'Could not determine unique value of parameter'
-                           ' "vdoslux" on multiphase material (different'
-                           ' values found in different phases).' )
+        from .exceptions import NCBadInput
+        raise NCBadInput( 'Could not determine unique value of parameter'
+                          ' "vdoslux" on multiphase material (different'
+                          ' values found in different phases).' )
     return int( vals.pop() )
