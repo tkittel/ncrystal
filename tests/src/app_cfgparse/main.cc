@@ -217,6 +217,18 @@ namespace {
     doTest("temp=-400F");
     doTestBad("dcutoff=inf");
     doTestBad("dcutoff=+inf");
+    doTest("dcutoffup=inf");
+    doTest("dcutoffup=+inf");
+    doTest("dcutoffup= inf ");
+    doTestBad("dcutoffup=-inf");
+    doTestBad("dcutoffup=INF");
+    doTestBad("dcutoffup=Inf");
+    doTestBad("dcutoffup=+Inf");
+    doTestBad("dcutoffup=infinity");
+    doTestBad("dcutoffup=Infinity");
+    doTestBad("dcutoffup=inf m");
+    doTestBad("dcutoffup=infAa");
+    doTestBad("dcutoffup=info");
 
     doTest("dcutoff=0");
     doTest("dcutoff=-1");//backwards compat
