@@ -1,0 +1,269 @@
+==== Invalid definitions:
+prefix too short -> BadInput: Invalid cfg-variables provided by Info factory "badfact0": invalid prefix "ab" (must match [a-z][a-z0-9_]{2,15}).
+prefix too long -> BadInput: Invalid cfg-variables provided by Info factory "badfact1": invalid prefix "abcdefghijklmnopq" (must match [a-z][a-z0-9_]{2,15}).
+prefix with uppercase -> BadInput: Invalid cfg-variables provided by Info factory "badfact2": invalid prefix "aBc" (must match [a-z][a-z0-9_]{2,15}).
+prefix starting with digit -> BadInput: Invalid cfg-variables provided by Info factory "badfact3": invalid prefix "1abc" (must match [a-z][a-z0-9_]{2,15}).
+prefix already used -> BadInput: Invalid cfg-variables provided by Info factory "badfact4": the prefix "tinfo" is already in use by Info factory "testinfofact".
+variables without prefix -> BadInput: Invalid cfg-variables provided by Info factory "badfact5": invalid prefix "" (must match [a-z][a-z0-9_]{2,15}).
+variable with other prefix -> BadInput: Invalid cfg-variables provided by Info factory "badfact6": variable "othr.abc" does not have the prefix "badp".
+invalid variable name -> BadInput: Invalid cfg-variables provided by Info factory "badfact7": invalid variable name "a.b" (must match [a-z][a-z0-9_]{2,15}).
+duplicate variable names -> BadInput: Invalid cfg-variables provided by Info factory "badfact8": duplicate variable names.
+missing description -> BadInput: Invalid cfg-variables provided by Info factory "badfact9": variable "abc" lacks a description.
+default out of range -> LogicError: Invalid default value for parameter "badp.abc": Invalid value "20" provided for parameter "badp.abc" (must be in the range 1 .. 10)
+default below lower limit -> LogicError: Invalid default value for parameter "badp.abc": Invalid value "-1" provided for parameter "badp.abc" (must be at least 0)
+default above upper limit -> LogicError: Invalid default value for parameter "badp.abc": Invalid value "20" provided for parameter "badp.abc" (must be at most 10Aa)
+infinite default -> LogicError: Invalid default value for parameter "badp.abc": Invalid value "inf" provided for parameter "badp.abc" (must be finite)
+non-idempotent normaliser -> LogicError: Normalisation of parameter "badw.abc" is not idempotent ("a" -> "ax" -> "axx").
+normaliser adding whitespace -> LogicError: Normalised value of parameter "badw.abc" has surrounding whitespace.
+registered badp.abc after failed attempts
+normaliser adding whitespace (parsing) -> LogicError: Normalised value of parameter "badw.abc" has surrounding whitespace.
+normaliser adding forbidden character -> LogicError: Normalised value of parameter "badq.abc" has forbidden "\"" character.
+TextData factory with variables -> BadInput: TextData factory "testtdfact" can not provide cfg-variables
+==== Documentation:
+Parameters with prefix "badp." (provided by Info factory "badfact10"):
+
+  badp.abc:
+    Type: string
+    No default value.
+    Description: Descr.
+
+Parameters with prefix "badq." (provided by Info factory "badfact12"):
+
+  badq.abc:
+    Type: string
+    No default value.
+    Description: Descr.
+
+Parameters with prefix "badw." (provided by Info factory "badfact11"):
+
+  badw.abc:
+    Type: string
+    No default value.
+    Description: Descr.
+
+Parameters with prefix "tabs." (provided by Absorption factory "testabsfact"):
+
+  tabs.factor:
+    Type: floating point number
+    Default value: 3
+    Description: Some factor.
+
+Parameters with prefix "tinfo." (provided by Info factory "testinfofact"):
+
+  tinfo.ang:
+    Type: floating point number
+    Allowed input units: rad [default], deg, arcmin, arcsec
+    No default value.
+    Description: Some angle.
+
+  tinfo.code:
+    Type: string
+    No default value.
+    Description: Some upper-case code.
+
+  tinfo.dir:
+    Type: vector (3D)
+    Default value: 0,0,1
+    Description: Some vector.
+
+  tinfo.ekin:
+    Type: floating point number
+    Allowed input units: eV [default], neV, meV, keV, MeV, GeV
+    Default value: 0.025 eV
+    Description: Some energy.
+
+  tinfo.flag:
+    Type: boolean
+    Default value: 0
+    Description: Some flag.
+
+  tinfo.frac:
+    Type: floating point number
+    Default value: 0.5
+    Description: Some fraction.
+
+  tinfo.label:
+    Type: string
+    No default value.
+    Description: Some label.
+
+  tinfo.len:
+    Type: floating point number
+    Allowed input units: Aa [default], nm, mu, mm, cm, m
+    Default value: 1 Aa
+    Description: Some length.
+
+  tinfo.mode:
+    Type: string (one of: aa, bb)
+    Default value: aa
+    Description: Some mode.
+
+  tinfo.num:
+    Type: integer
+    Default value: 3
+    Description: Some integer.
+
+  tinfo.utemp:
+    Type: floating point number
+    Allowed input units: K [default], C, F
+    No default value.
+    Description: Some temperature (if not set: from the data).
+
+Parameters with prefix "tscat." (provided by Scatter factory "testscatfact"):
+
+  tscat.scale:
+    Type: floating point number
+    Default value: 2
+    Description: Scale factor.
+JSON: {"group_description":"Parameters with prefix \"tinfo.\" (provided by Info factory \"testinfofact\")","parameters":[{"name":"tinfo.ang","type":"floating point number","allowed_input_units":"rad [default], deg, arcmin, arcsec","unit":"rad","default_value":null,"...
+==== Documented defaults:
+"tabs.factor=3" -> "tabs.factor=3"
+"tinfo.dir=0,0,1" -> "tinfo.dir=0,0,1"
+"tinfo.ekin=0.025" -> "tinfo.ekin=0.025"
+"tinfo.flag=0" -> "tinfo.flag=0"
+"tinfo.frac=0.5" -> "tinfo.frac=0.5"
+"tinfo.len=1" -> "tinfo.len=1"
+"tinfo.mode=aa" -> "tinfo.mode=aa"
+"tinfo.num=3" -> "tinfo.num=3"
+"tscat.scale=2" -> "tscat.scale=2"
+==== Idempotence:
+"tinfo.len=1.80Aa" -> "tinfo.len=1.8"
+"tinfo.len=1nm" -> "tinfo.len=10"
+"tinfo.len=1e5Aa" -> "tinfo.len=1e5"
+"tinfo.len=0.00012mm" -> "tinfo.len=1200"
+"tinfo.len=1e-4" -> "tinfo.len=1e-4"
+"tinfo.len=10 nm" -> "tinfo.len=100"
+"tinfo.len=1234567.5Aa" -> "tinfo.len=1234567.5"
+"tinfo.len=0" -> "tinfo.len=0"
+"tinfo.utemp=20C" -> "tinfo.utemp=293.15"
+"tinfo.utemp=293.15K" -> "tinfo.utemp=293.15"
+"tinfo.utemp=100F" -> "tinfo.utemp=100F"
+"tinfo.utemp=-40C" -> "tinfo.utemp=233.15"
+"tinfo.utemp=1e3K" -> "tinfo.utemp=1000"
+"tinfo.ang=90deg" -> "tinfo.ang=90deg"
+"tinfo.ang=1.5" -> "tinfo.ang=1.5"
+"tinfo.ang=30arcmin" -> "tinfo.ang=30arcmin"
+"tinfo.ekin=7meV" -> "tinfo.ekin=7meV"
+"tinfo.ekin=25.30meV" -> "tinfo.ekin=0.0253"
+"tinfo.ekin=1e-3" -> "tinfo.ekin=0.001"
+"tinfo.ekin=2keV" -> "tinfo.ekin=2000"
+"tinfo.ekin=100neV" -> "tinfo.ekin=1e-7"
+"tinfo.dir=1,0,-2500" -> "tinfo.dir=1,0,-2500"
+"tinfo.dir=1e5,2.50,0.000" -> "tinfo.dir=1e5,2.5,0"
+"tinfo.frac=0.25" -> "tinfo.frac=0.25"
+"tinfo.frac=2.5e-1" -> "tinfo.frac=0.25"
+"tinfo.frac=1e-4" -> "tinfo.frac=1e-4"
+"tinfo.num=007" -> "tinfo.num=7"
+"tinfo.flag=true" -> "tinfo.flag=1"
+"tinfo.flag=0" -> "tinfo.flag=0"
+"tinfo.mode=bb" -> "tinfo.mode=bb"
+"tinfo.label=abc" -> "tinfo.label=abc"
+"tinfo.code=ab1" -> "tinfo.code=AB1"
+==== Parsing and normalisation:
+"Al_sg225.ncmat;temp=20C"
+  -> "Al_sg225.ncmat;temp=293.15"
+  -> JSON "pars":[["temp",293.15]]
+"dummy.tinfo;tinfo.utemp=20C;tinfo.len=5nm;tinfo.num= 7 ;tinfo.flag=true;tinfo.mode=bb;tinfo.label= hello there ;temp=100K"
+  -> "dummy.tinfo;temp=100;tinfo.flag=1;tinfo.label=hello there;tinfo.len=50;tinfo.mode=bb;tinfo.num=7;tinfo.utemp=293.15"
+  -> JSON "pars":[["temp",100.0],["tinfo.flag",true],["tinfo.label","hello there"],["tinfo.len",50.0],["tinfo.mode","bb"],["tinfo.num",7],["tinfo.utemp",293.15]]
+"dummy.tinfo;tinfo.utemp=-20C;tinfo.len=1e5;tinfo.flag=0;tscat.scale=1e-3"
+  -> "dummy.tinfo;tinfo.flag=0;tinfo.len=1e5;tinfo.utemp=253.15;tscat.scale=0.001"
+  -> JSON "pars":[["tinfo.flag",false],["tinfo.len",1e5],["tinfo.utemp",253.15],["tscat.scale",0.001]]
+"dummy.tinfo;tinfo.utemp=293.15;tinfo.len=0.1m;tinfo.ang=90deg;tinfo.ekin=2000 eV;tinfo.dir= 1, 0 ,-2.5e3;tinfo.frac=0.25;tinfo.code= ab1 "
+  -> "dummy.tinfo;tinfo.ang=90deg;tinfo.code=AB1;tinfo.dir=1,0,-2500;tinfo.ekin=2000;tinfo.frac=0.25;tinfo.len=1e9;tinfo.utemp=293.15"
+  -> JSON "pars":[["tinfo.ang",1.5707963267948966],["tinfo.code","AB1"],["tinfo.dir",[1.0,0.0,-2500.0]],["tinfo.ekin",2000.0],["tinfo.frac",0.25],["tinfo.len",1e9],["tinfo.utemp",293.15]]
+"dummy.tinfo;tinfo.utemp=300K;tinfo.len=10nm;tinfo.ang=1.5rad;tinfo.ekin=25meV;tinfo.dir=0,0,0"
+  -> "dummy.tinfo;tinfo.ang=1.5;tinfo.dir=0,0,0;tinfo.ekin=0.025;tinfo.len=100;tinfo.utemp=300"
+  -> JSON "pars":[["tinfo.ang",1.5],["tinfo.dir",[0.0,0.0,0.0]],["tinfo.ekin",0.025],["tinfo.len",100.0],["tinfo.utemp",300.0]]
+"dummy.tinfo;tinfo.ekin=2.5e-8;tinfo.len=-0"
+  -> "dummy.tinfo;tinfo.ekin=2.5e-8;tinfo.len=0"
+  -> JSON "pars":[["tinfo.ekin",2.5e-8],["tinfo.len",0.0]]
+"dummy.tinfo;tinfo.ekin=1e6eV;tinfo.ang=0.5deg"
+  -> "dummy.tinfo;tinfo.ang=0.5deg;tinfo.ekin=1e6"
+  -> JSON "pars":[["tinfo.ang",0.008726646259971648],["tinfo.ekin",1e6]]
+"phases<0.5*dummy.tinfo;tinfo.num=2&0.5*Al_sg225.ncmat>;tinfo.flag=1"
+  -> "phases<0.5*dummy.tinfo;tinfo.num=2&0.5*Al_sg225.ncmat>;tinfo.flag=1"
+  -> JSON "pars":[["tinfo.flag",true],["tinfo.num",2]]
+unknown variable -> BadInput: Syntax error in parameter string: unknown parameter "tinfo.foo" (parameters with the prefix "tinfo" are: ang, code, dir, ekin, flag, frac, label, len, mode, num, utemp).
+unknown prefix -> BadInput: Syntax error in parameter string: unknown parameter "zzz.foo" (no factory provides parameters with the prefix "zzz").
+bad temperature -> BadInput: Invalid value "-1" provided for parameter "tinfo.utemp" (must be in the range 0.001K .. 1e6K)
+bad temperature unit -> BadInput: Invalid value "1Aa" provided for parameter "tinfo.utemp"
+bad bool -> BadInput: Invalid value "yes" provided for parameter "tinfo.flag" (should be "true", "1", "false" or "0")
+bad choice -> BadInput: Invalid value "cc" provided for parameter "tinfo.mode" (must be one of: aa, bb)
+length out of range -> BadInput: Invalid value "-1nm" provided for parameter "tinfo.len" (must be at least 0)
+int out of range -> BadInput: Invalid value "11" provided for parameter "tinfo.num" (must be in the range 1 .. 10)
+int not int -> BadInput: Invalid value "1.5" provided for parameter "tinfo.num"
+bad energy unit -> BadInput: Invalid value "2K" provided for parameter "tinfo.ekin"
+wavelength as energy -> BadInput: Invalid value "1.8Aa" provided for parameter "tinfo.ekin"
+negative energy -> BadInput: Invalid value "-1meV" provided for parameter "tinfo.ekin" (must be at least 0)
+bad vector -> BadInput: Invalid value "1,2" provided for parameter "tinfo.dir" (must be three numbers like "1,0,2.5")
+fraction out of range -> BadInput: Invalid value "1.5" provided for parameter "tinfo.frac" (must be in the range 0 .. 1)
+infinite length -> BadInput: Invalid value "inf" provided for parameter "tinfo.len" (must be finite)
+infinite vector component -> BadInput: Invalid value "1,0,inf" provided for parameter "tinfo.dir" (must be finite)
+allpars: [...,["tinfo.ang",null,false],["tinfo.code",null,false],["tinfo.dir",[0.0,0.0,1.0],false],["tinfo.ekin",0.025,false],["tinfo.flag",false,false],["tinfo.frac",0.5,false],["tinfo.label",null,false],["tinfo.len",1.0,false],["tinfo.mode","aa",false],["tinfo.num",7,true],["tinfo.utemp",null,false],["tscat.scale",2.0,false]]
+==== Creation, caching and the unused check:
+createInfo("dummy.tinfo;tinfo.utemp=300K")
+    [testinfofact produce: utemp=300 flag=0 mode=aa len=1 num=3 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+createInfo("dummy.tinfo;tinfo.utemp=300")
+  -> OK (density 2.69865g/cm3)
+createInfo("dummy.tinfo")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=3 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+createInfo("dummy.tinfo;tinfo.utemp=26.85C")
+  -> OK (density 2.69865g/cm3)
+createInfo("dummy.tinfo;density=2x;tinfo.num=4")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=4 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 5.39729g/cm3)
+createInfo("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=5")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=5 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+createInfo("phases<0.5*dummy.tinfo;tinfo.num=6&0.5*Al_sg225.ncmat>")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=6 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+createInfo("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=0")
+  -> OK (density 2.69865g/cm3)
+other phase chosen ("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=1") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+other factory ("Al_sg225.ncmat;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+factory excluded (no other can load the data) ("dummy.tinfo;tinfo.num=4;infofactory=!testinfofact") -> BadInput: Could not find factory to service Info creation request for "dummy.tinfo;infofactory=!testinfofact;tinfo.num=4" (5 factories considered)
+multiphase without user ("phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+createInfo("phases<0.5*dummy.tinfo;tinfo.num=4&0.5*dummy.tinfo;tinfo.num=7>")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=7 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+phase without user ("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat;tinfo.num=4>") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the phase.
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=3 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+phase without user ("phases<0.5*dummy.tinfo;tinfo.num=3&0.5*Al_sg225.ncmat;tinfo.num=4>") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the phase.
+createInfo("Al_sg225.ncmat;tinfo.num=4",NoUnusedCheck) -> OK
+createInfo("Al_sg225.ncmat;tscat.scale=3")
+  -> OK (density 2.69865g/cm3)
+NC::createInfo -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+createInfo("withother.ncmat;tinfo.num=8")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=8 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (density 2.69865g/cm3)
+OTHERPHASES without user ("withotheral.ncmat;tinfo.num=8") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+createScatter("Al_sg225.ncmat;scatfactory=testscatfact;tscat.scale=3")
+    [testscatfact produce: scale=3]
+  -> OK (xs(1.8Aa) = 4.3451 barn)
+createScatter("Al_sg225.ncmat;scatfactory=testscatfact")
+    [testscatfact produce: scale=2]
+  -> OK (xs(1.8Aa) = 2.89673 barn)
+createScatter("Al_sg225.ncmat")
+  -> OK (xs(1.8Aa) = 1.44837 barn)
+createScatter("phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;scatfactory=testscatfact;tscat.scale=4")
+    [testscatfact produce: scale=4]
+    [testscatfact produce: scale=4]
+  -> OK (xs(1.8Aa) = 19.2148 barn)
+createScatter("Al_sg225.ncmat;tscat.scale=3")
+  -> OK (xs(1.8Aa) = 1.44837 barn)
+createAbsorption("Al_sg225.ncmat;tscat.scale=3") -> OK
+createScatter("dummy.tinfo;tinfo.num=9")
+    [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=9 label=unset ekin=0.025 dir={ 0, 0, 1 }]
+  -> OK (xs(1.8Aa) = 1.44837 barn)
+info var in createScatter -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+info var in createAbsorption -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
+    [testabsfact produce: factor=3]
+createAbsorption("Al_sg225.ncmat;absnfactory=testabsfact") -> OK
+    [testabsfact produce: factor=2]
+createAbsorption("Al_sg225.ncmat;absnfactory=testabsfact;tabs.factor=2") -> OK
+info var read from ScatterRequest -> LogicError: Factory cfg-variable "tinfo.num" can not be read from a ScatterRequest
+unregistered variable -> LogicError: Factory cfg-variable "tinfo.unreg" is not registered (missing in cfgVarDefs()?)
