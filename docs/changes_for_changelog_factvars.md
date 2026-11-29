@@ -44,6 +44,12 @@ To be curated into the CHANGELOG at release time.
   other parameters (e.g. `density=2 gcm3`).
 * MiniMC energies accept the same units as cfg-strings (now also `neV`).
 
+## Infinite values
+
+* Infinite values in cfg-strings (e.g. `dcutoffup=inf`) must be written as
+  `inf`, `+inf` or `-inf`, without a unit. Other spellings like `INF`,
+  `Infinity` or `inf Aa` are rejected, with a hint.
+
 ## Plugins
 
 * The use of the `ncrystal-pluginmanager` command can now also be disabled at
