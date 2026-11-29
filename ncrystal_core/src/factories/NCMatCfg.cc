@@ -194,7 +194,7 @@ public:
       return m_cfgdata;
     auto cfgptr = tryReadVar(varid);
     if (!cfgptr)
-      NCRYSTAL_THROW2(CalcError,"Could not determine unique value of parameter \""<<Cfg::varName(varid)
+      NCRYSTAL_THROW2(BadInput,"Could not determine unique value of parameter \""<<Cfg::varName(varid)
                       <<"\" on multiphase MatCfg object (different values found in different phases).");
     return *cfgptr;
   }
