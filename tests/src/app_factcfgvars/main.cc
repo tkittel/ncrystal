@@ -437,6 +437,8 @@ namespace {
     bad( "bad vector", "tinfo.dir=1,2" );
     bad( "fraction out of range", "tinfo.frac=1.5" );
     bad( "infinite length", "tinfo.len=inf" );
+    bad( "infinity spelled Infinity", "tinfo.len=Infinity" );
+    bad( "infinity with unit", "tinfo.len=inf Aa" );
     bad( "infinite vector component", "tinfo.dir=1,0,inf" );
     bad( "zero pressure", "tinfo.pres=0" );
     bad( "negative pressure", "tinfo.pres=-1bar" );

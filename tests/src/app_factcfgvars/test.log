@@ -211,6 +211,8 @@ negative energy -> BadInput: Invalid value "-1meV" provided for parameter "tinfo
 bad vector -> BadInput: Invalid value "1,2" provided for parameter "tinfo.dir" (must be three numbers like "1,0,2.5")
 fraction out of range -> BadInput: Invalid value "1.5" provided for parameter "tinfo.frac" (must be in the range 0 .. 1)
 infinite length -> BadInput: Invalid value "inf" provided for parameter "tinfo.len" (must be finite)
+infinity spelled Infinity -> BadInput: Invalid value "Infinity" provided for parameter "tinfo.len" (write infinite values as inf, +inf or -inf, without a unit)
+infinity with unit -> BadInput: Invalid value "inf Aa" provided for parameter "tinfo.len" (write infinite values as inf, +inf or -inf, without a unit)
 infinite vector component -> BadInput: Invalid value "1,0,inf" provided for parameter "tinfo.dir" (must be finite)
 zero pressure -> BadInput: Invalid value "0" provided for parameter "tinfo.pres" (must be greater than 0)
 negative pressure -> BadInput: Invalid value "-1bar" provided for parameter "tinfo.pres" (must be greater than 0)

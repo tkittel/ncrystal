@@ -284,10 +284,10 @@ sccutoff  ->  18  ->  sccutoff
   => Got expected ERROR: NC::BadInput: Out of range temperature value -5K provided for parameter "temp" (valid temperatures must be in the range 0.001K .. 1e+06K)
 
 ------> Parsing "temp=-infC":
-  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "-infC" provided for parameter "temp"
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "-infC" provided for parameter "temp" (write infinite values as inf, +inf or -inf, without a unit)
 
 ------> Parsing "temp=infC":
-  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "infC" provided for parameter "temp"
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "infC" provided for parameter "temp" (write infinite values as inf, +inf or -inf, without a unit)
 
 ------> Parsing "temp=inf":
   => Got expected ERROR: NC::BadInput: Out of range temperature value infK provided for parameter "temp" (valid temperatures must be in the range 0.001K .. 1e+06K)
@@ -317,6 +317,57 @@ sccutoff  ->  18  ->  sccutoff
 
 ------> Parsing "dcutoff=+inf":
   => Got expected ERROR: NC::BadInput: dcutoff must be 0 (for automatic selection), or in range [1e-3,1e5] (Aa)
+
+------> Parsing "dcutoffup=inf":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoffup=inf
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoffup=inf;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "dcutoffup=+inf":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoffup=inf
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoffup=inf;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "dcutoffup= inf ":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoffup=inf
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoffup=inf;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "dcutoffup=-inf":
+  => Got expected ERROR: NC::BadInput: dcutoffup must be >=0.0
+
+------> Parsing "dcutoffup=INF":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "INF" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=Inf":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "Inf" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=+Inf":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "+Inf" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=infinity":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "infinity" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=Infinity":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "Infinity" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=inf m":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "inf m" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=infAa":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "infAa" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
+
+------> Parsing "dcutoffup=info":
+  => Got expected ERROR: NC::BadInput: Syntax error - invalid value "info" provided for parameter "dcutoffup" (write infinite values as inf, +inf or -inf, without a unit)
 
 ------> Parsing "dcutoff=0":
   => Parsed 1 entries (+0 toplvl entries)

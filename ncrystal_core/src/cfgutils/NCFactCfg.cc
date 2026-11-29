@@ -554,8 +554,10 @@ namespace NCRYSTAL_NAMESPACE {
                                                 ExtraCheck extra = nullptr )
       {
         auto opt = TUnits::parse( StrView( s ).trimmed() );
-        if ( !opt.has_value() || std::isnan( opt.value().first ) )
-          throwInvalidValue( fn, s );
+        if ( !opt.has_value() || std::isnan( opt.value().first ) ) {
+          auto hint = Cfg::infSpellingHint( s );
+          throwInvalidValue( fn, s, hint ? hint : "" );
+        }
         const double v = ( opt.value().first == 0.0
                            ? 0.0 : opt.value().first );
         if ( !std::isfinite( v ) )
