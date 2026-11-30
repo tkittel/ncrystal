@@ -175,26 +175,8 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-NC::OrientDir NCF::ScatterRequest::get_dir1() const
-{
-  return requireDir( CfgManip::get_dir1(rawCfgData()), "dir1" );
-}
-
-NC::OrientDir NCF::ScatterRequest::get_dir2() const
-{
-  const auto dir2 = CfgManip::get_dir2( rawCfgData() );
-  if ( dir2.has_value() && !( dir2.value().lab == LabAxis{ 0.0, 0.0, 0.0 } ) )
-    return dir2.value();
-  //Arbitrary or left out:
-  if ( !dir2.has_value() && !isSingleCrystal() )
-    NCRYSTAL_THROW(BadInput,"Parameter dir2 is not set");
-  return CfgManip::getOrientationBeforeRot( rawCfgData(),
-                                            requireLattice( info() ) ).dir2;
-}
-
 double NCF::ScatterRequest::get_mosprec() const { return CfgManip::get_mosprec(rawCfgData()); }
 double NCF::ScatterRequest::get_sccutoff() const { return CfgManip::get_sccutoff(rawCfgData()); }
-double NCF::ScatterRequest::get_dirtol() const { return CfgManip::get_dirtol(rawCfgData()); }
 std::int_least32_t NCF::ScatterRequest::get_lcmode() const { return CfgManip::get_lcmode(rawCfgData()); }
 
 bool NCF::ScatterRequest::isSingleCrystal() const
@@ -220,7 +202,9 @@ NC::LCAxis NCF::ScatterRequest::get_lcaxis() const
     return { a.v[0], a.v[1], a.v[2] };
   const auto lattice = requireLattice( info() );
   if ( a.form == Form::Primary )
-    return crysDirToCartesian( get_dir1().crystal, lattice ).as<LCAxis>();
+    return crysDirToCartesian( requireDir( CfgManip::get_dir1( rawCfgData() ),
+                                           "dir1" ).crystal,
+                               lattice ).as<LCAxis>();
   if ( a.form != Form::Lab )
     return crysDirToCartesian( { Cfg::lcAxisBasis( a.form ), a.v },
                                lattice ).as<LCAxis>();

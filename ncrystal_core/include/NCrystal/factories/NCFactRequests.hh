@@ -97,11 +97,8 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Parameters (advanced: single crystal, ucn, ...):
       MosaicityFWHM get_mos() const;
-      OrientDir get_dir1() const;
-      OrientDir get_dir2() const;//resolved if arbitrary or left out (rot not applied)
       double get_mosprec() const;
       double get_sccutoff() const;
-      double get_dirtol() const;
       LCAxis get_lcaxis() const;//always as vector in the crystal frame
       std::int_least32_t get_lcmode() const;
 
