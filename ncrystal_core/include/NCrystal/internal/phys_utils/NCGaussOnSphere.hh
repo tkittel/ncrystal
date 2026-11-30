@@ -59,11 +59,7 @@ namespace NCRYSTAL_NAMESPACE {
     //approximations used: When and how to carry out full numerical integration
     //rather than using the approximation formulas, and the number of points in
     //lookup tables. Values can be in the range [1e-7,0.1], with 1e-3 or 1e-4
-    //being a sensible default which still provides rather high precision. As a
-    //special case for developers, setting the precision parameter to a value in
-    //[1,10000] will disable the full numerical integration in circle integrals
-    //and will cause lookup tables to contain int(prec+0.5) points (but at least
-    //20).
+    //being a sensible default which still provides rather high precision.
     //
     //If running with the NCRYSTAL_DEBUG_GAUSSONSPHERE environment variable set,
     //the GaussOnSphere destructor will print out various statistics of interest

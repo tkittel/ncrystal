@@ -168,12 +168,9 @@ void NC::GaussOnSphere::set(double sigma, double trunc_angle, double prec ) {
   nc_assert_always(sigma>0);
   nc_assert_always(trunc_angle>0);
   nc_assert_always(trunc_angle<kPiHalf);
-  if ( ! (valueInInterval(0.9999e-7,0.10000001,prec) || valueInInterval(1.0,10000.0,prec)) )
-    NCRYSTAL_THROW(BadInput,"prec must either be in the range [1e-7,1e-1] or in the range [1,10000].");
-  if (prec<=1)
-    prec = ncclamp(prec,1e-7,0.1);
-  else
-    prec = ncclamp(prec,1.0,10000.0);
+  if ( !valueInInterval(0.9999e-7,0.10000001,prec) )
+    NCRYSTAL_THROW(BadInput,"prec must be in the range [1e-7,1e-1].");
+  prec = ncclamp(prec,1e-7,0.1);
 
   if (m_truncangle==trunc_angle&&m_sigma==sigma&&m_prec == prec)
     return;
@@ -205,7 +202,7 @@ void NC::GaussOnSphere::set(double sigma, double trunc_angle, double prec ) {
   //analyse prec and trunc_angle parameters to establish some overall settings:
   nc_assert(prec>0);
   m_cf_s4 = 0.75 * sigma * sigma * sigma * sigma;
-  if (prec<1.0) {
+  {
     m_cf_lim = 3.0 * prec * sigma * sigma;
     double circleint_approx_maxangle = gos_cosexpansionradius(prec*0.5);//0.5 is safety
     nc_assert_always(circleint_approx_maxangle<kPiHalf);
@@ -227,14 +224,6 @@ void NC::GaussOnSphere::set(double sigma, double trunc_angle, double prec ) {
     }
     m_numint_accuracy = ncclamp(prec * 0.1,1e-7,1e-4);
     nlt = std::max<unsigned>(40,std::min<unsigned>(10000,unsigned(10.0/std::sqrt(prec)+0.5)));
-  } else {
-    nc_assert_always(prec>=1.0);
-    //prec>1: always use approximation formula, use prec pts for lookup tables (but at least 20)
-    nlt = std::max<unsigned>(20,unsigned(prec+0.5));
-    m_numint_accuracy = 1e-4;//won't actually be used
-    m_circleint_k1 = 0.0;
-    m_circleint_k2 = kInfinity;
-    m_cf_lim = kInfinity;
   }
   nc_assert_always(nlt>=20&&nlt<=10000);
   //Settings for Gauss-Legendre integration of circles. Use segments of at
@@ -670,11 +659,9 @@ bool NC::GaussOnSphere::genPointOnCircle( RNG& rng, double cg, double sg, double
 double NC::GaussOnSphere::estimateNTruncFromPrec( double prec, double minval, double maxval )
 {
   nc_assert(minval>0&&maxval>minval&&prec>=0.0);
-  //special cases: reference mode always selects ntrunc=maxval, approx mode always ntrunc=minval
+  //special case: reference mode always selects ntrunc=maxval
   if (prec==0)
     return maxval;
-  if (prec>=1.0)
-    return minval;
   nc_assert_always(prec>0.0&&prec<1.0);
 #if 0
   //Volume within a radius of N*sigma from the center of a 1D Gaussian in the
