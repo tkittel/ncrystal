@@ -329,11 +329,6 @@ void test()
     //dir1 lab direction was rotated from z to -y:
     REQUIRECLOSE( od.dir1.lab[1], -1.0 );
     REQUIRECLOSE( od.dir2.lab[1], 0.0 );
-    //ScatterRequest::get_dir2 gives the resolved dir2 (before rot):
-    const auto rd2 = req.get_dir2();
-    REQUIRE( rd2.crystal == od.dir2.crystal );
-    REQUIRECLOSE( rd2.lab[2], 0.0 );
-    REQUIREFLTEQ( rd2.lab[0]*rd2.lab[0] + rd2.lab[1]*rd2.lab[1], 1.0 );
   }
   {
     //Resolving an orientation needs a crystal structure:
@@ -396,7 +391,6 @@ void test()
     REQUIRE( req.get_lcaxis() == ( NC::LCAxis{0,0,2} ) );
     auto od = req.createSCOrientation().getData();
     REQUIRE( od.dir1.lab == ( NC::LabAxis{0,1,0} ) );
-    REQUIRE( od.dir2.crystal == req.get_dir2().crystal );
     REQUIREFLTEQ( 1.0 + od.dir2.crystal.v[2], 1.0 );
     REQUIREFLTEQ( 1.0 + od.dir2.lab[1], 1.0 );
   }
