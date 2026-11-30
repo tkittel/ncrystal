@@ -85,8 +85,9 @@ NC::ScatterOutcome NC::LCBraggRef::sampleScatter(CachePtr& cp, RNG& rng, Neutron
   //Scatter!
   auto ndir = phirot.rotateVectorAroundAxis( indir, m_lcaxis, lccross, lcdot ).as<NeutronDirection>();
   auto scatoutcome = m_sc->sampleScatter( cp, rng, ekin, ndir );
+  constexpr bool reverse = true;
   auto outdir = phirot.rotateVectorAroundAxis( scatoutcome.direction.as<Vector>(),
-                                               m_lcaxis, true/*reverse*/).as<NeutronDirection>();
+                                               m_lcaxis, reverse ).as<NeutronDirection>();
   return { ekin, outdir };
 }
 
@@ -166,7 +167,8 @@ NC::ScatterOutcome NC::LCBraggRndmRot::sampleScatter(CachePtr&cp, RNG& rng, Neut
   //Scatter!
   auto ndir = phirot.rotateVectorAroundAxis( indir, m_lcaxis).as<NeutronDirection>();
   auto scatoutcome = m_sc->sampleScatter(cache.sc_cacheptr,rng,ekin,ndir);
+  constexpr bool reverse = true;
   auto outdir = phirot.rotateVectorAroundAxis( scatoutcome.direction.as<Vector>(), m_lcaxis,
-                                               true/*reverse*/).as<NeutronDirection>();
+                                               reverse ).as<NeutronDirection>();
   return { ekin, outdir };
 }
