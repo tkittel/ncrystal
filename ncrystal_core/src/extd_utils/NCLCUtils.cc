@@ -516,9 +516,10 @@ namespace NCRYSTAL_NAMESPACE {
       while ( !( ncabs(res-prev) <= m_acc*ncabs(res) ) ) {
         if ( !std::isfinite( res ) )
           return res;//infinite integrand (e.g. wl=2d), do not refine
-        if ( n >= 65536 )
-          NCRYSTAL_THROW(CalcError,"Integration of layered crystal cross"
-                         " section over crystallite rotations did not converge.");
+        if ( n >= 65536 ) {
+          checkUnconverged( res, prev );
+          break;
+        }
         //Add the mid-points of all intervals:
         sum += evalFuncManySum( n, a + 0.5*h, h );
         h *= 0.5;
@@ -536,6 +537,27 @@ namespace NCRYSTAL_NAMESPACE {
     }
 
   private:
+    //Called when the interval limit is reached before res and prev agree to
+    //the requested accuracy. Convergence can be as slow as h^1.5, so at the
+    //smallest mosprec values the relative difference can then still be a bit
+    //above it (up to ~2e-6 was seen at mosprec=1e-7). Up to max(acc,1e-5)
+    //this is accepted silently, up to max(acc,1e-3) with a warning, and
+    //anything worse is an error:
+    void checkUnconverged( double res, double prev ) const
+    {
+      const double rd = ncabs( res - prev ) / ncabs( res );
+      if ( !( rd <= ncmax( m_acc, 1e-3 ) ) )
+        NCRYSTAL_THROW2(CalcError,"Integration of layered crystal cross"
+                        " section over crystallite rotations did not converge"
+                        " (relative difference "<<rd<<").");
+      if ( rd > ncmax( m_acc, 1e-5 ) ) {
+        static Msg::WarnFirstTime s_warn;
+        s_warn("Integration of layered crystal cross section over crystallite"
+               " rotations did not fully reach the requested precision"
+               " (mosprec). Only reported once.");
+      }
+    }
+
     //Evaluates the n values in batches (which is faster), passing the values
     //and size of each batch to the provided function.
     template<class TFunc>
