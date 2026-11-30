@@ -138,7 +138,7 @@ namespace NCRYSTAL_NAMESPACE {
     void operator=(const GaussOnSphere&) = delete;
 
   private:
-    double circleIntegralSlow( double cacg, double sasg, double ca, double sa ) const;
+    double circleIntegralSlow( double cg, double sg, double ca, double sa ) const;
     double closedFormF( double cosdelta0 ) const;
     double m_cta = -1.0;
     double m_circleint_k1 = -1.0;
