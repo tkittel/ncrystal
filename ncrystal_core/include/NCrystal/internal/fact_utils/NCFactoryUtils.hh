@@ -285,7 +285,29 @@ namespace NCRYSTAL_NAMESPACE {
                    <<" (thread_"<<thread_details::currentThreadIDForPrint()<<")"
                    << " : Creating (from scratch) object for key " << keystr);
 
-    ShPtr res = actualCreate(key);
+    ShPtr res;
+    {
+      //Undo the nwork increment above if actualCreate throws (otherwise
+      //repeated failures for the same key would eventually be reported as a
+      //cyclic dependency). The entry might be gone after a cleanup() call:
+      struct NWorkUndo {
+        CachedFactoryBase& fact;
+        const TKey& key;
+        Optional<thinned_key_type>& thinned_key;
+        bool armed = true;
+        ~NWorkUndo()
+        {
+          if ( !armed )
+            return;
+          NCRYSTAL_LOCK_GUARD(fact.m_mutex);
+          auto& ce = TKT::cacheMapLookup( fact.m_cache, key, thinned_key );
+          if ( ce.nwork > 0 )
+            --ce.nwork;
+        }
+      } undo{ *this, key, thinned_key };
+      res = actualCreate(key);
+      undo.armed = false;
+    }
 
     {
       //reaquire lock, and populate result (or discard if another thread beat us
