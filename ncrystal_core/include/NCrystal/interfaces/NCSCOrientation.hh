@@ -53,7 +53,7 @@ namespace NCRYSTAL_NAMESPACE {
     //Complete when both primary and secondary directions have been set:
     bool isComplete() const;
 
-    //Access state of complete object (throws LogicError if not isComplete()):
+    //Access state of complete object (throws BadInput if not isComplete()):
     struct Data {
       OrientDir dir1, dir2;
       double dirtol;
@@ -105,7 +105,7 @@ namespace NCRYSTAL_NAMESPACE {
   inline SCOrientation::Data SCOrientation::getData() const
   {
     if (!isComplete())
-      NCRYSTAL_THROW(LogicError,"Incomplete SCOrientation object - must set both primary and secondary directions.");
+      NCRYSTAL_THROW(BadInput,"Incomplete SCOrientation object - must set both primary and secondary directions.");
     return { m_dir1data.value(), m_dir2data.value().first, m_dir2data.value().second };
   }
 
