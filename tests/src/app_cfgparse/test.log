@@ -429,6 +429,78 @@ sccutoff  ->  18  ->  sccutoff
   => cfgstr: dcutoff=0.001;temp=500
   => .get_temp(): 500K
 
+------> Parsing "dcutoff=0.0400nm":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoff=0.4
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoff=0.4;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "dcutoff= 1.50 Aa ":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoff=1.5
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoff=1.5;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "dcutoff=1.0e-1nm":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: dcutoff=1
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: dcutoff=1;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "temp=293.150K":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: temp=293.15
+  => .get_temp(): 293.15K
+  => .set_temp(500)
+  => cfgstr: temp=500
+  => .get_temp(): 500K
+
+------> Parsing "temp=+20.0 C":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: temp=293.15
+  => .get_temp(): 293.15K
+  => .set_temp(500)
+  => cfgstr: temp=500
+  => .get_temp(): 500K
+
+------> Parsing "mos=30.000deg":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: mos=30deg
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: mos=30deg;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "mos=1e-3deg":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: mos=0.001deg
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: mos=0.001deg;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "mos=0.50 arcmin":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: mos=0.5arcmin
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: mos=0.5arcmin;temp=500
+  => .get_temp(): 500K
+
+------> Parsing "mos=1.0000000000000000001deg":
+  => Parsed 1 entries (+0 toplvl entries)
+  => cfgstr: mos=1deg
+  => .get_temp(): -1K
+  => .set_temp(500)
+  => cfgstr: mos=1deg;temp=500
+  => .get_temp(): 500K
+
 ------> Parsing "dcutoff=1e5":
   => Parsed 1 entries (+0 toplvl entries)
   => cfgstr: dcutoff=1e5
