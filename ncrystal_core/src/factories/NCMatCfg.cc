@@ -21,7 +21,6 @@
 
 #include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
-#include "NCrystal/interfaces/NCSCOrientation.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
 #include "NCrystal/plugins/NCPluginMgmt.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
@@ -527,24 +526,6 @@ void NC::MatCfg::set_lcaxis( const LCAxisState& a )
 NC::Optional<NC::LCAxisState> NC::MatCfg::get_lcaxis() const
 {
   return CfgManip::get_lcaxis( m_impl->readVar(Cfg::VarId::lcaxis) );
-}
-
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    void doSetSCOrient( Cfg::CfgData& data, const SCOrientation::Data& orient )
-    {
-      CfgManip::set_dir1( data, orient.dir1 );
-      CfgManip::set_dir2( data, orient.dir2 );
-      CfgManip::set_dirtol( data, orient.dirtol );
-    }
-  }
-}
-
-void NC::MatCfg::setOrientation( const SCOrientation& sco )
-{
-  if (!sco.isComplete())
-    NCRYSTAL_THROW(BadInput,"setOrientation called with incomplete SCOrientation object");
-  m_impl.modify()->setVar( sco.getData(), &doSetSCOrient );
 }
 
 void NC::MatCfg::apply( const Cfg::CfgData& cfgData )

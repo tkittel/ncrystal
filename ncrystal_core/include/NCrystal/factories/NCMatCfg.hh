@@ -228,7 +228,6 @@ namespace NCRYSTAL_NAMESPACE {
     void set_rot( const std::pair<LabAxis,double>& );
     void set_dir1( const OrientDir& );
     void set_dir2( const OrientDir& );
-    void setOrientation( const SCOrientation& );//sets dir1+dir2+dirtol (not rot)
 
     ///////////////////////////////////////////////////////////////////////////////////
     //As explained above, MatCfg objects optionally retain a "density state",
