@@ -40,6 +40,8 @@ namespace {
     {
       int N = key.first;
       int M = key.second;
+      if ( N < 0 )
+        NCRYSTAL_THROW(BadInput,"negative N");
       std::cout<<"    ....(actualCreate invoked for N="<<N<<" M="<<M<<")"<<std::endl;
       std::vector<int> v;
       v.reserve(N);
@@ -130,6 +132,20 @@ int main()
     std::cout<<"(cleanup functions registering cleanup functions: OK)"
              <<std::endl;
   }
+
+  //Repeated failures for the same key must keep giving the real error (and
+  //not eventually be reported as a cyclic dependency):
+  for ( int i = 0; i < 60; ++i ) {
+    bool ok = false;
+    try {
+      s_funkyfact.create( std::make_pair( -1, 0 ) );
+    } catch ( NC::Error::BadInput& e ) {
+      ok = ( std::string(e.what()) == "negative N" );
+    }
+    nc_assert_always( ok );
+  }
+  std::cout<<"(60 failing requests for the same key gave the real error)"
+           <<std::endl;
 
   //MT stuff:
 
