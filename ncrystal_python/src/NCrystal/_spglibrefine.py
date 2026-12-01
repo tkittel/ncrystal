@@ -455,3 +455,185 @@ def _refine_sites( cellsg, sites, tols ):
     return { 'cellsg': newcell, 'sgsymb_hm': d['sgsymb_hm'],
              'warnings': d['warnings'], 'msgs': d['msgs'],
              'allpos': allpos, 'types': types, 'sites': res }
+
+################################################################################
+#The structure refinement function registered as "spglib" (cf.
+#NCStructRefiner.hh). Structures are dicts with the same fields as
+#RefinableStructure: 'setting' (setting index or None), 'cell' (dict with a,
+#b, c, alpha, beta, gamma), 'atoms' (dicts with 'label', 'composition_idx',
+#'occupancy' and 'uiso') and 'positions' (dicts with 'atom_idx', 'xyz' and
+#'uij'). The refined structure in addition has 'source_atoms' in its atoms,
+#and a list of 'warnings'.
+
+_option_defaults = { 'tol': None, 'tol_symprec': None, 'tol_uij': None,
+                     'tol_occu': None, 'permissive': False, 'quiet': False }
+
+def _parse_options( options ):
+    #Options string like "tol_uij=1e-3;permissive=1" as a dict:
+    res = dict( _option_defaults )
+    for e in options.split( ';' ):
+        if not e.strip():
+            continue
+        k, sep, v = ( x.strip() for x in e.partition( '=' ) )
+        if not sep or k not in res:
+            raise _nc_core.NCBadInput( 'Invalid spglib refinement option:'
+                                       f' "{e}"' )
+        try:
+            if k in ( 'permissive', 'quiet' ):
+                if v not in ( '0', '1' ):
+                    raise ValueError()
+                res[k] = ( v == '1' )
+            else:
+                res[k] = float( v )
+        except ValueError as exc:
+            raise _nc_core.NCBadInput( 'Invalid value of spglib refinement'
+                                       f' option: "{e}"' ) from exc
+    return res
+
+def _settingidx_from_spglib( cellsg, positions, types, symprec ):
+    #Setting index of the structure according to spglib (via its Hall symbol):
+    from .misc import evaluate_query
+    ds = _spglib_call( 'get_symmetry_dataset',
+                       ( _cellparams_to_spglib_lattice( cellsg ), positions,
+                         types ), symprec = symprec )
+    hall = ds.hall if hasattr( ds, 'hall' ) else ds['hall']
+    settings = evaluate_query( [ 'sgsym', 'fromhall', 'RAWDATA', hall ] )
+    if not settings:
+        raise _nc_core.NCBadInput( 'Unknown Hall symbol from spglib:'
+                                   f' "{hall}"' )
+    return evaluate_query( [ 'sgsym', 'info', 'strict',
+                             settings[0] ] )['settingidx']
+
+def refine_structure( structure, options ):
+    from ._common import infomsg
+    from ._sgsymimpl import _resolve_tolerances, _uij_keys
+    opts = _parse_options( options )
+    tols = _resolve_tolerances( opts['tol'], tol_symprec = opts['tol_symprec'],
+                                tol_uij = opts['tol_uij'],
+                                tol_occu = opts['tol_occu'] )
+    atoms, positions = structure['atoms'], structure['positions']
+    sites = []
+    for p in positions:
+        a = atoms[ p['atom_idx'] ]
+        sites.append( SymSite( key = a['composition_idx'], pos = p['xyz'],
+                               occu = a['occupancy'], uiso = a['uiso'],
+                               ustd = ( dict( zip( _uij_keys, p['uij'] ) )
+                                        if p['uij'] else None ),
+                               tag = p['atom_idx'] ) )
+    r = _refine_sites( structure['cell'], sites, tols )
+    if not opts['quiet']:
+        for m in r['msgs']:
+            infomsg( m )
+    warnings = list( r['warnings'] )
+    #One atom per type (of input sites considered equivalent), in order of
+    #first appearance:
+    types = r['types']
+    type2atom, res_atoms = {}, []
+    for i, t in enumerate( types ):
+        if t not in type2atom:
+            type2atom[t] = len( res_atoms )
+            a = atoms[ sites[i].tag ]
+            res_atoms.append( { 'label': a['label'],
+                                'composition_idx': a['composition_idx'],
+                                'occupancy': a['occupancy'], 'uiso': a['uiso'],
+                                'source_atoms': [] } )
+        src = res_atoms[ type2atom[t] ]['source_atoms']
+        if sites[i].tag not in src:
+            src.append( sites[i].tag )
+    res_positions = [ { 'atom_idx': type2atom[ types[i] ], 'xyz': x,
+                        'uij': None } for i, x in r['allpos'] ]
+    #Tensors are kept at the refined positions of the orbit representatives:
+    has_uij = any( p['uij'] for p in positions )
+    dropped = []
+    if r['sites'] is None:
+        if has_uij:
+            dropped = sorted( { atoms[ s.tag ]['label'] for s in sites
+                                if s.ustd } )
+    else:
+        for e in r['sites']:
+            if e['aniso_dropped']:
+                dropped += [ atoms[ sites[i].tag ]['label']
+                             for i in e['members'] ]
+            if not e['aniso']:
+                continue
+            iatom = type2atom[ types[ e['index'] ] ]
+            for p in res_positions:
+                if p['atom_idx'] == iatom and p['xyz'] == e['pos']:
+                    p['uij'] = tuple( e['aniso'][k] for k in _uij_keys )
+                    break
+    if dropped:
+        lbls = ', '.join( f'"{x}"' for x in sorted( set( dropped ) ) )
+        msg = ( f'The anisotropic displacements of the sites {lbls} could not'
+                ' be kept by the structure refinement with spglib, since'
+                ' those of symmetry equivalent sites are not symmetry images'
+                ' of each other, or the change of basis could not be followed' )
+        if not opts['permissive']:
+            raise _nc_core.NCBadInput( msg + ' (try permissive mode to'
+                                       ' discard them)' )
+        warnings.append( msg + ' (discarded due to permissive mode)' )
+    newcell = r['cellsg']
+    setting = _settingidx_from_spglib( newcell,
+                                       [ x for _, x in r['allpos'] ],
+                                       [ types[i] for i, _ in r['allpos'] ],
+                                       tols['symprec'] )
+    return { 'setting': setting,
+             'cell': { k: newcell[k] for k in ( 'a', 'b', 'c', 'alpha',
+                                                'beta', 'gamma' ) },
+             'atoms': res_atoms, 'positions': res_positions,
+             'warnings': warnings }
+
+_cellkeys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
+
+def _structure_from_values( values, labels ):
+    #Structure dict from its encoding as flat array (cf.
+    #encodeRefinableStructure in NCStructRefiner.hh):
+    it = iter( values )
+    def nxt():
+        return float( next( it ) )
+    def opt( v ):
+        return None if math.isnan( v ) else v
+    setting = int( nxt() ) or None
+    cell = { k: nxt() for k in _cellkeys }
+    atoms = []
+    for i in range( int( nxt() ) ):
+        atoms.append( { 'label': labels[i], 'composition_idx': int( nxt() ),
+                        'occupancy': nxt(), 'uiso': opt( nxt() ) } )
+    positions = []
+    for _ in range( int( nxt() ) ):
+        iatom = int( nxt() )
+        xyz = ( nxt(), nxt(), nxt() )
+        uij = tuple( nxt() for _ in range( 6 ) )
+        positions.append( { 'atom_idx': iatom, 'xyz': xyz,
+                            'uij': None if math.isnan( uij[0] ) else uij } )
+    return { 'setting': setting, 'cell': cell, 'atoms': atoms,
+             'positions': positions }
+
+def _values_from_refined( res ):
+    #Encoding of a refined structure as flat array (cf.
+    #decodeRefinementResult in NCStructRefiner.hh):
+    nan = float( 'nan' )
+    v = [ res['setting'] or 0 ] + [ res['cell'][k] for k in _cellkeys ]
+    v.append( len( res['atoms'] ) )
+    for a in res['atoms']:
+        v += [ a['composition_idx'], a['occupancy'],
+               nan if a['uiso'] is None else a['uiso'] ]
+    v.append( len( res['positions'] ) )
+    for p in res['positions']:
+        v += [ p['atom_idx'] ] + list( p['xyz'] )
+        v += list( p['uij'] ) if p['uij'] else [ nan ] * 6
+    for a in res['atoms']:
+        v += [ len( a['source_atoms'] ) ] + list( a['source_atoms'] )
+    return v
+
+def _refiner_fct( values, options, labels ):
+    res = refine_structure( _structure_from_values( values, labels ), options )
+    return _values_from_refined( res ), res['warnings']
+
+def register():
+    #Register the refiner as "spglib" (if not already done):
+    if not _registered:
+        from ._chooks import _get_raw_cfcts
+        _get_raw_cfcts()['register_structrefiner']( 'spglib', _refiner_fct )
+        _registered.append( True )
+
+_registered = []

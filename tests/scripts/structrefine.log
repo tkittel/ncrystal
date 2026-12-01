@@ -1,0 +1,58 @@
+Al (fcc in P1):
+  setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
+  4 positions, with uij at 0
+Two labels of the same composition (merged):
+  setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  atom Al1 (composition 0, occupancy 1.0, uiso 0.01) from [0, 1]
+  4 positions, with uij at 0
+Two labels with different occupancies (not merged):
+  setting 123, cell [2.8637824638055176, 2.8637824638055176, 4.05, 90.0, 90.0, 90.0]
+  atom Al1 (composition 0, occupancy 1.0, uiso None) from [0]
+  atom Al2 (composition 0, occupancy 0.5, uiso None) from [1]
+  2 positions, with uij at 0
+  warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
+Tensors (isotropic, so symmetry images of each other):
+  setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
+  4 positions, with uij at 1
+Tensors of a pair related by inversion:
+  setting 2, cell [4.0, 5.0, 6.0, 90.0, 90.0, 90.0]
+  atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
+  2 positions, with uij at 1
+Tensors which are not symmetry images of each other:
+strict -> NCBadInput: The anisotropic displacements of the sites "X1" could not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
+  setting 2, cell [4.0, 5.0, 6.0, 90.0, 90.0, 90.0]
+  atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
+  2 positions, with uij at 0
+  warning: The anisotropic displacements of the sites "X1" could not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (discarded due to permissive mode)
+options "foo=1" -> NCBadInput: Invalid spglib refinement option: "foo=1"
+options "quiet=2" -> NCBadInput: Invalid value of spglib refinement option: "quiet=2"
+options "tol_uij=abc" -> NCBadInput: Invalid value of spglib refinement option: "tol_uij=abc"
+options "quiet" -> NCBadInput: Invalid spglib refinement option: "quiet"
+Identity refiner (input with setting index 221):
+  setting 46:abc, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  atom A (composition 0, occupancy 1.0, uiso 0.01) from [0]
+  atom B(2) (composition 1, occupancy 0.5, uiso None) from [1]
+  2 positions, with uij at 1
+  warning: first warning
+  warning: second warning
+  refiner saw: [('some options', ['A', 'B(2)'])]
+refiner raising NCBadInput -> NCBadInput: bad input
+refiner raising NCCalcError -> NCCalcError: calc error
+refiner raising NCLogicError -> NCLogicError: logic error
+refiner raising AssertionError -> NCLogicError: assertion
+refiner raising MemoryError -> NCException: out of memory (std::bad_alloc)
+refiner raising ValueError -> NCCalcError: value error
+refiner raising KeyboardInterrupt -> NCCalcError: KeyboardInterrupt
+refiner output too short -> NCBadInput: Invalid structure data (too short)
+refiner output too long -> NCBadInput: Invalid structure data (invalid index or count: 30)
+refiner output nan cell -> NCBadInput: Invalid structure data (non-finite value)
+refiner output bad setting -> NCBadInput: Invalid structure data (invalid setting)
+refiner output bad atom index -> NCBadInput: Invalid structure data (invalid index or count: 1)
+refiner output incomplete uij -> NCBadInput: Invalid structure data (incomplete uij)
+refiner output atom without source -> NCBadInput: Invalid structure data (atom without source atoms)
+refiner output bad source atom -> NCBadInput: Invalid structure data (invalid index or count: 5)
+unknown refiner -> NCBadInput: No structure refiner named "test_unknown" is available
+bad input structure -> NCBadInput: Invalid structure data (too short)
+label count mismatch -> NCBadInput: Invalid structure data (number of labels differs from number of atoms)
