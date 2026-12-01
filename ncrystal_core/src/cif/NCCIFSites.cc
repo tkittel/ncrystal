@@ -358,7 +358,8 @@ namespace NCRYSTAL_NAMESPACE {
           StableSum occsum;
           for ( auto j : group ) {
             a.labels.push_back( sites[j].label );
-            a.composition.emplace_back( sites[j].occupancy, sites[j].marker );
+            a.composition.names.push_back( sites[j].marker );
+            a.composition.fractions.push_back( sites[j].occupancy );
             occsum.add( sites[j].occupancy );
           }
           double occupancy = occsum.sum();
@@ -366,8 +367,8 @@ namespace NCRYSTAL_NAMESPACE {
             occupancy = 1.0;//numerical noise
           nc_assert( occupancy > 0.0 );
           if ( occupancy != 1.0 ) {
-            for ( auto& c : a.composition )
-              c.first /= occupancy;
+            for ( auto& f : a.composition.fractions )
+              f /= occupancy;
             if ( occupancy > 1.0 + 1e-6 ) {
               std::string m = ( sitesRef( b, gsites ) + " are at the same"
                                 " positions with a total occupancy above 1 ("
@@ -380,7 +381,9 @@ namespace NCRYSTAL_NAMESPACE {
             }
             occupancy = ncmin( 1.0, occupancy );
           }
-          std::sort( a.composition.begin(), a.composition.end() );
+          //Normalised, so equal compositions compare equal (e.g. two Fe
+          //sites at the same positions give a single Fe entry):
+          a.composition = normaliseAtomComposition( a.composition );
           a.occupancy = occupancy;
           a.uiso = s1.finalUiso;
           a.uij = s1.finalUij;

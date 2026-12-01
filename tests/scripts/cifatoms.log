@@ -1,9 +1,9 @@
 isotopes:
-   ('D1',) ((1.0, 'H2'),) occupancy 1.0 positions 1
-   ('T1',) ((1.0, 'H3'),) occupancy 1.0 positions 1
+   ('D1',) ((1.0, 'D'),) occupancy 1.0 positions 1
    ('O1',) ((1.0, 'O'),) occupancy 1.0 positions 1
+   ('T1',) ((1.0, 'T'),) occupancy 1.0 positions 1
 tritium type symbol:
-   ('H1', 'H2') ((1.0, 'H3'),) occupancy 1.0 positions 2
+   ('H1', 'H2') ((1.0, 'T'),) occupancy 1.0 positions 2
 element from label:
    ('CaM1',) ((1.0, 'Ca'),) occupancy 1.0 positions 1
    ('Cl(1)',) ((1.0, 'Cl'),) occupancy 1.0 positions 1
@@ -21,7 +21,7 @@ atom count "?":
    ('Na1',) ((1.0, 'Na'),) occupancy 1.0 positions 1
 wrong atom count: rejected: The unit cell has 2 atoms in space group setting 1, but the CIF data in "raw CIF data" (data_test) states 3 (_atom_type_number_in_cell), so the space group or its setting is probably wrong
 mixed site:
-   ('Al1', 'Cr1') ((0.25, 'Cr'), (0.75, 'Al')) occupancy 1.0 positions 1
+   ('Al1', 'Cr1') ((0.75, 'Al'), (0.25, 'Cr')) occupancy 1.0 positions 1
    ('O1',) ((1.0, 'O'),) occupancy 1.0 positions 1
 @CELL
   cubic 4
@@ -45,4 +45,10 @@ mixed site:
   type vdosdebye
   debye_temp 300
 atoms per cell after remap: 2.0
+same element at the same positions (refine=False):
+   ('Fe1', 'Fe2', 'Fe3') ((1.0, 'Fe'),) occupancy 1.0 positions 2
+  @CELL | cubic 4 | @SPACEGROUP | 229 | @ATOMSITES | Fe 0 0 0 | @DYNINFO | # WARNING: Using fallback Debye temperature value! | element Fe | fraction 1 | type vdosdebye | debye_temp 300
+same element at the same positions (refine=True):
+   ('Fe1', 'Fe2', 'Fe3') ((1.0, 'Fe'),) occupancy 1.0 positions 2
+  @CELL | cubic 4 | @SPACEGROUP | 229 | @ATOMSITES | Fe 0 0 0 | @DYNINFO | # WARNING: Using fallback Debye temperature value! | element Fe | fraction 1 | type vdosdebye | debye_temp 300
 undecodable formula with remap: ['X1 is 0.75 Al 0.25 Fe']

@@ -1381,7 +1381,7 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
-OUT>#   Note: With custom remappings: H2 -> H
+OUT>#   Note: With custom remappings: D -> H
 OUT>#
 OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
 OUT>#                   verified!  In particular the @DYNINFO sections might need
@@ -1443,7 +1443,7 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
-OUT>#   Note: With custom remappings: H2 -> 0.6 H 0.4 D
+OUT>#   Note: With custom remappings: D -> 0.6 H 0.4 D
 OUT>#
 OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
 OUT>#                   verified!  In particular the @DYNINFO sections might need

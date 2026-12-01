@@ -250,7 +250,7 @@ cs0305.cif:
 cs0306.cif:
   default error: NCBadInput: CIF site "F3WA" in "cs0306.cif" (data_cs0306, line 59) is a split site: 2 of its symmetry-equivalent positions are 0.37 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "F3WA" in "cs0306.cif" (data_cs0306, line 59) is a split site: 2 of its symmetry-equivalent positions are 0.37 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
-  permissive: SG-13 (13:b1), 23 sites, 19 atoms, 14 with uij
+  permissive: SG-13 (13:b1), 23 sites, 18 atoms, 14 with uij
 cs0310.cif:
   default error: NCBadInput: CIF site "N1" in "cs0310.cif" (data_cs0310, line 47) has Uiso=0.132 which differs from the Ueq=0.134667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "N1" in "cs0310.cif" (data_cs0310, line 47) has Uiso=0.132 which differs from the Ueq=0.134667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)

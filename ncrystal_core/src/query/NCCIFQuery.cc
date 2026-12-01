@@ -216,11 +216,11 @@ namespace NCRYSTAL_NAMESPACE {
         os << "{\"labels\":";
         streamJSON( os, a.labels );
         os << ",\"composition\":[";
-        for ( auto i : ncrange( a.composition.size() ) ) {
+        for ( auto i : ncrange( a.composition.names.size() ) ) {
           os << ( i ? ",[" : "[" );
-          streamJSON( os, a.composition[i].first );
+          streamJSON( os, a.composition.fractions[i] );
           os << ',';
-          streamJSON( os, a.composition[i].second );
+          streamJSON( os, a.composition.names[i] );
           os << ']';
         }
         os << "],\"occupancy\":";

@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/cif/NCCIFItems.hh"
 #include "NCrystal/internal/phys_utils/NCUijUtils.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -32,8 +33,7 @@ namespace NCRYSTAL_NAMESPACE {
     //positive occupancy) at the same positions, merged into a composition:
     struct CIFAtom {
       std::vector<std::string> labels;//of the merged sites, in data order
-      //Fraction of each element (or isotope, e.g. "Al" or "H2"), sorted:
-      std::vector<std::pair<double,std::string>> composition;
+      AtomComposition composition;//normalised
       double occupancy;//total, at most 1
       //Isotropic displacement (Aa^2), and the anisotropic one (Ustd, at the
       //first position, rescaled to have uiso as Ueq), absent if not given:

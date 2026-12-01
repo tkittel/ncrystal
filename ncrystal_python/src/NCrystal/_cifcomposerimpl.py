@@ -97,7 +97,8 @@ def _fmt_warnings_for_comments( warnings, descrtxt, nwmax ):
     return ll
 
 def _stdatomname( name ):
-    return {'D':'H2','T':'H3'}.get(name,name)
+    #(as in the normalised compositions from C++, cf. normaliseAtomComposition):
+    return {'H2':'D','H3':'T'}.get(name,name)
 
 def _apply_remap( src_atoms, remap ):
     #Atoms with the element remapping (list of (element, composition) as for

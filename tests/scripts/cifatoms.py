@@ -24,7 +24,8 @@
 # NEEDS: spglib
 
 # Tests of the atoms of loaded CIF data: isotopes (D, T), elements deduced from
-# labels, mixed sites and their remapping, and the stated atom counts.
+# labels, mixed sites and their remapping, sites of the same element at the same
+# positions, and the stated atom counts.
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
@@ -53,13 +54,13 @@ def main():
                                              'O1 O 0.25 0.25 0.25 1' ] ),
                                       quiet = True, refine_with_spglib = False ) )
     comps = sorted( a['composition'][0][1] for a in lc.atoms )
-    assert comps == [ 'H2', 'H3', 'O' ], comps
+    assert comps == [ 'D', 'O', 'T' ], comps
     #Tritium from the type symbol alone (gemmi does not know it), with charge:
     lc = show( 'tritium type symbol', CIFLoader( cif( [ 'H1 T 0 0 0 1',
                                                         'H2 T+ 0.5 0.5 0.5 1' ] ),
                                                  quiet = True,
                                                  refine_with_spglib = False ) )
-    assert [ a['composition'] for a in lc.atoms ] == [ ( ( 1.0, 'H3' ), ) ]
+    assert [ a['composition'] for a in lc.atoms ] == [ ( ( 1.0, 'T' ), ) ]
     #Element deduced from the label when the type symbol is missing, checked
     #against the formula (one warning per file):
     sites = [ 'CaM1 . 0 0 0 1', 'OA1 . 0.5 0.5 0.5 1', 'Cl(1) . 0.5 0 0 1' ]
@@ -119,6 +120,18 @@ def main():
     info = NC.directLoad( txt ).info
     assert abs( sum( ai.averageNumberOfAtoms for ai in info.atominfos ) - 2.0 ) < 1e-12
     print( 'atoms per cell after remap:', sum( ai.averageNumberOfAtoms for ai in info.atominfos ) )
+    #Two Fe sites at the same positions are one Fe atom, so with another Fe
+    #atom (same uiso) it is bcc Fe (229, one site), not CsCl type (221):
+    fe = [ 'Fe1 Fe 0 0 0 0.6', 'Fe2 Fe 0 0 0 0.4', 'Fe3 Fe 0.5 0.5 0.5 1' ]
+    for refine in ( False, True ):
+        lc = show( f'same element at the same positions (refine={refine})',
+                   CIFLoader( cif( fe ), quiet = True,
+                              refine_with_spglib = refine ) )
+        txt = lc.create_ncmat_composer( quiet = True,
+                                        fallback_debye_temp = 300 ).create_ncmat()
+        print( '  ' + ' | '.join( ln.strip() for ln in txt.splitlines()
+                                  if ln.strip() and not ln.startswith( '#' )
+                                  and not ln.startswith( 'NCMAT' ) ) )
     #Remap with a stated formula which can not be decoded (not checked):
     lc = CIFLoader( cif( [ 'Al1 Al 0 0 0 0.75', 'Cr1 Cr 0 0 0 0.25' ],
                          "_chemical_formula_sum 'Xq7 Zz'\n" ), quiet = True )

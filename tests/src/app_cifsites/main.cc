@@ -82,8 +82,9 @@ namespace {
         for ( auto& l : a.labels )
           std::cout << ( &l == &a.labels.front() ? "" : "+" ) << l;
         std::cout << ":";
-        for ( auto& c : a.composition )
-          std::cout << ' ' << NC::fmt( c.first ) << ' ' << c.second;
+        for ( auto i : NC::ncrange( a.composition.names.size() ) )
+          std::cout << ' ' << NC::fmt( a.composition.fractions[i] ) << ' '
+                    << a.composition.names[i];
         std::cout << ", occupancy " << NC::fmt( a.occupancy )
                   << ", " << a.positions.size() << " positions (first "
                   << NC::fmt( a.positions.front().x() ) << ' '
