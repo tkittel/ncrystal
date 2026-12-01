@@ -1,0 +1,117 @@
+#ifndef NCrystal_CIFLoad_hh
+#define NCrystal_CIFLoad_hh
+
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+#include "NCrystal/internal/cif/NCCIFItems.hh"
+#include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
+#include "NCrystal/internal/phys_utils/NCUijUtils.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
+
+namespace NCRYSTAL_NAMESPACE {
+
+  namespace CIF {
+
+    /////////////////////////////////////////////////////////////////
+    // Crystals as a minimal description from which NCMAT text can //
+    // be written: cell, space group setting and atom roles with   //
+    // their sites and displacements, plus metadata, notices and   //
+    // warnings for comments.                                      //
+    /////////////////////////////////////////////////////////////////
+
+    //An atom role of the crystal (one NCMAT label), with its sites (one per
+    //orbit of the space group):
+    struct AtomRole final : private MoveOnly {
+      struct Site final : private MoveOnly {
+        Vector position;//fractional coordinates
+        unsigned multiplicity = 0;//number of positions of the orbit
+        Optional<UijUtils::Uij> uij;//Ustd
+        VectS sourceLabels;//e.g. labels of CIF sites (for messages)
+      };
+      struct Displacement final {
+        double uiso = 0.0;//Aa^2 (a.k.a. msd)
+        Temperature temperature;//at which uiso was measured
+      };
+      AtomComposition composition;//normalised
+      double occupancy = 1.0;
+      Optional<Displacement> displacement;
+      std::vector<Site> sites;
+    };
+
+    //Metadata of the source as (key,value) pairs with unique keys. Known keys
+    //are name (of the data, e.g. a file name), cod_id, mp_id, pub_title,
+    //pub_authors, pub_journal, pub_year, pub_doi, cif_creation_method,
+    //cif_creation_date and cif_authors:
+    using SourceMetaData = SmallVector<std::pair<std::string,std::string>,8>;
+
+    struct CrystalSpec final : private MoveOnly {
+      SpaceGroup setting = SpaceGroup( SpaceGroupSettingIdx{ 1 } );//(P1)
+      CellParameters cell;
+      std::vector<AtomRole> roles;//in a fixed, reproducible order
+      SourceMetaData sourceMetaData;
+      VectS notices;//e.g. the CIF field the uiso temperature was taken from
+      VectS warnings;//from loading
+    };
+
+    ////////////////////////////////////////
+    // Loading of crystals from CIF data. //
+    ////////////////////////////////////////
+
+    struct CIFLoadCfg final : private MoveOnly {
+      CIFPermissive permissive = CIFPermissive::NO;
+      //Override the space group setting of the CIF data with this one
+      //(unless empty):
+      std::string overrideSpacegroup;
+      //Refine the structure with this registered structure refiner, as
+      //"<name>" or "<name>:<options>" (unless empty):
+      std::string refiner;
+      //Tolerances of positions (Aa), and of displacements and occupancies
+      //(relative), for symmetry and equivalence checks:
+      double tolSymprec = 0.01;
+      double tolUij = 1e-3;
+      double tolOccu = 1e-3;
+      //Give equivalent sites (same composition, occupancy and displacements
+      //within the tolerances) a common atom role in NCMAT:
+      bool allowMerge = true;
+      //Replace elements or isotopes (first) by compositions (second):
+      std::vector<std::pair<std::string,AtomComposition>> remap;
+      //Override the temperature at which the uiso values were measured,
+      //which is otherwise taken from the CIF data:
+      Optional<Temperature> overrideUisoTemperature;
+      //Database id of the data source, e.g. "codid::9008460" or "mpid::87"
+      //(or empty):
+      std::string requestedDatabaseId;
+    };
+
+    //The crystal of CIF data: read (cf. getAtoms), refined if requested,
+    //remapped and grouped into atom roles. Warnings are added to the result,
+    //unless they are errors (BadInput) in strict mode:
+    CrystalSpec loadCrystal( const Document&, const CIFLoadCfg& );
+
+    //Metadata of CIF data, as in CrystalSpec::sourceMetaData:
+    SourceMetaData getSourceMetaData( const Document&, const StructProvItems&,
+                                      StrView requestedDatabaseId,
+                                      const CIFWarnFct& );
+
+  }
+}
+
+#endif

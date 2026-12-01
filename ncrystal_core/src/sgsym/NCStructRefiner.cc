@@ -102,6 +102,15 @@ NC::Optional<NC::StructureRefinerFct> NC::getStructureRefiner( StrView name )
   return it->second;
 }
 
+NC::StructureRefinerFct NC::getStructureRefinerOrThrow( StrView name )
+{
+  auto fct = getStructureRefiner( name );
+  if ( !fct.has_value() )
+    NCRYSTAL_THROW2(BadInput,"No structure refiner named \""<<name
+                    <<"\" is available");
+  return std::move( fct.value() );
+}
+
 NC::VectD NC::encodeRefinableStructure( const RefinableStructure& s )
 {
   constexpr double nan = std::numeric_limits<double>::quiet_NaN();

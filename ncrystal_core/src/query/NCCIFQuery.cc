@@ -23,7 +23,7 @@
 #include "NCrystal/internal/cif/NCCIFItems.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFSites.hh"
-#include "NCrystal/internal/cif/NCCIFDescribe.hh"
+#include "NCrystal/internal/cif/NCCIFLoad.hh"
 #include "NCrystal/internal/cif/NCCIFTemperature.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
@@ -32,6 +32,88 @@ namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
+
+    //Description lines of source metadata (titles, authors with journal and
+    //year, DOI, CIF creation, and the COD or MP entry, with multi-line values
+    //split into lines), for the "structure" query:
+    VectS describeSourceMetaData( const CIF::SourceMetaData& md )
+    {
+      auto get = [&md]( const char * key ) -> std::string
+      {
+        for ( auto& e : md )
+          if ( e.first == key )
+            return e.second;
+        return {};
+      };
+      auto names = []( const std::string& s )
+      {
+        VectS res;
+        for ( auto& e : StrView( s ).split<8,StrView::SplitKeepEmpty::No>( ';' ) )
+          res.push_back( e.trimmed().to_string() );
+        return res;
+      };
+      VectS ll;
+      const auto title = get( "pub_title" );
+      const VectS authors = names( get( "pub_authors" ) );
+      const auto journal = get( "pub_journal" );
+      const auto year = get( "pub_year" );
+      const auto doi = get( "pub_doi" );
+      std::string a;
+      if ( authors.size() == 1 )
+        a = authors.front();
+      else if ( authors.size() == 2 )
+        a = authors.front() + " and " + authors.back();
+      else if ( !authors.empty() )
+        a = authors.front() + ", et al.";
+      if ( !title.empty() )
+        ll.push_back( "\"" + title + "\"" );
+      if ( !journal.empty() && !year.empty() && a.empty() )
+        a = "<unknown authors>";
+      const std::string jy = ( !journal.empty() && !year.empty()
+                               ? journal + ", " + year
+                               : ( !journal.empty() ? journal : year ) );
+      if ( !a.empty() )
+        ll.push_back( !jy.empty() ? a + " [" + jy + "]"
+                      : ( authors.size() == 1 ? "Author: " : "Authors: " ) + a );
+      if ( !doi.empty() )
+        ll.push_back( "DOI: https://dx.doi.org/" + doi );
+      const auto method = get( "cif_creation_method" );
+      const auto date = get( "cif_creation_date" );
+      std::string auditAuthors;
+      for ( auto& e : names( get( "cif_authors" ) ) )
+        auditAuthors += ( auditAuthors.empty() ? "" : ", " ) + e;
+      if ( !method.empty() )
+        ll.push_back( "CIF creation method: " + method );
+      if ( !date.empty() )
+        ll.push_back( "CIF creation date: " + date );
+      if ( !auditAuthors.empty() )
+        ll.push_back( "CIF created by: " + auditAuthors );
+      const auto cod = get( "cod_id" );
+      if ( !cod.empty() ) {
+        ll.push_back( "Crystallography Open Database entry " + cod );
+        ll.push_back( "https://www.crystallography.net/cod/" + cod + ".html" );
+      }
+      const auto mp = get( "mp_id" );
+      if ( !mp.empty() ) {
+        ll.push_back( "The Materials Project" );
+        ll.push_back( "https://www.materialsproject.org/materials/mp-" + mp );
+      }
+      VectS res;
+      for ( auto& l : ll ) {
+        std::size_t b = 0;
+        while ( true ) {
+          const auto e = l.find_first_of( "\r\n", b );
+          res.push_back(
+            StrView( l ).substr( b, e == std::string::npos ? std::string::npos
+                                 : e - b ).rtrimmed().to_string() );
+          if ( e == std::string::npos )
+            break;
+          b = e + ( ( l[e] == '\r' && e + 1 < l.size() && l[e+1] == '\n' )
+                    ? 2 : 1 );
+        }
+      }
+      return res;
+    }
     namespace NCC = CIF;
 
     //A value as [text,line], or null for "?" and ".":
@@ -552,9 +634,22 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
                                           ? tolSymprec.value() : 0.01 ) ),
                                     warnfct );
     const auto& atoms = res.atoms;
-    const auto descr = NCC::getDescription( r.structureItems,
-                                            r.provenanceItems, reqCod, reqMP,
-                                            warnfct );
+    const std::string reqId = ( reqCod ? "codid::" + std::to_string( reqCod )
+                                : ( reqMP ? "mpid::" + std::to_string( reqMP )
+                                    : std::string() ) );
+    const auto md = NCC::getSourceMetaData( doc, r, reqId, warnfct );
+    std::string formula;
+    {
+      auto& fs = r.structureItems.formulaSum;
+      if ( fs.has_value() && !NCC::isNull( fs.value() ) )
+        formula = fs.value().text.to_string();
+      auto& pv = r.provenanceItems;
+      if ( formula.empty() && pv.has_value()
+           && pv.value().codOriginalFormulaSum.has_value()
+           && !NCC::isNull( pv.value().codOriginalFormulaSum.value() ) )
+        formula = ( pv.value().codOriginalFormulaSum.value()
+                    .text.trimmed().to_string() );
+    }
     if ( res.setting != setting )
       cell = NCC::snapCell( doc, r.structureItems, res.setting ).cell;
     const auto b = r.structureItems.block( doc );
@@ -592,18 +687,21 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     os << ",\"atoms\":";
     streamAtoms( os, atoms );
     os << ",\"description\":{\"lines\":";
-    streamJSON( os, descr.lines );
-    auto idJSON = [&os]( const char * name, std::uint64_t id ) {
+    streamJSON( os, describeSourceMetaData( md ) );
+    auto idJSON = [&os,&md]( const char * name ) {
       os << ",\"" << name << "\":";
-      if ( id )
-        os << id;
-      else
-        os << "null";
+      for ( auto& e : md ) {
+        if ( e.first == name ) {
+          os << e.second;
+          return;
+        }
+      }
+      os << "null";
     };
-    idJSON( "cod_id", descr.codID );
-    idJSON( "mp_id", descr.mpID );
+    idJSON( "cod_id" );
+    idJSON( "mp_id" );
     os << ",\"formula\":";
-    streamJSON( os, descr.formula );
+    streamJSON( os, formula );
     os << '}';
     os << ",\"warnings\":";
     streamJSON( os, warnings );

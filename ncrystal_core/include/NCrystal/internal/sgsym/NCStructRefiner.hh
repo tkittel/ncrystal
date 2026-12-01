@@ -72,6 +72,9 @@ namespace NCRYSTAL_NAMESPACE {
   void registerStructureRefiner( std::string name, StructureRefinerFct );
   Optional<StructureRefinerFct> getStructureRefiner( StrView name );
 
+  //Like getStructureRefiner, but throws BadInput if not available:
+  StructureRefinerFct getStructureRefinerOrThrow( StrView name );
+
   //Encoding of structures as flat arrays of numbers, used to pass them to and
   //from refiners in other languages:
   //

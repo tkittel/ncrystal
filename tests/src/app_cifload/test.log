@@ -1,0 +1,111 @@
+bcc Fe (two sites at the same positions):
+  setting 229, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1), which is used
+bcc Fe without merging (sg 229 found, one orbit):
+  setting 229, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1), which is used
+bcc Fe without merging or symmetry search (P1):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Fe1 Fe2
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Fe3
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+CsCl (sg 221 found):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+CsCl with Cs remapped:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 0.75 Rb 0.25 K, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: With custom remappings: Cs -> 0.75 Rb 0.25 K
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+CsCl, uiso temperature from the CIF data:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 100K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 100K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were assumed to be associated with a temperature of 100K, based on the _diffrn_ambient_temperature CIF field ("100(2)").
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+CsCl, no uiso temperature in the CIF data:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 293K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 293K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+  warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+CsCl, no uiso temperature in the CIF data (permissive):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 293K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 293K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+  warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+mixed Al/Cr site:
+  setting 221, cell 4 4 4 90 90 90
+  role 0.75 Al 0.25 Cr, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Al1 Cr1
+  role 1 O, occupancy 0.9, uiso 0.01 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from O1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn_ambient_temperature CIF field ("100(2)").
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
+CsCl refined by a test refiner:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "221"
+cell misfitting P 6/m m m, refined (to P 6/m m m):
+  setting 191, cell 4 4 4 90 90 121
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0 0 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "191"
+  warning: The unit cell parameters do not exactly fit the space group of the CIF data (191), so the structure was refined to exactly consistent cell parameters
+cell misfitting P 6/m m m, refined (to another space group):
+  BadInput: The unit cell parameters are not compatible with the space group of the CIF data (191), and refining the structure gives space group 221. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+unknown refiner:
+  BadInput: No structure refiner named "unknown" is available
+cell misfitting P 6/m m m without refinement:
+  BadInput: Unit cell not compatible with the space group of the CIF data: Lattice angle gamma must be 120 degrees for this space group (got 121)
+P1 structure:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.2 0.3 (multiplicity 1) from A1
+    site 0.4 0.15 0.7 (multiplicity 1) from A2
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!

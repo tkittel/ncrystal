@@ -586,16 +586,13 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs != 6 || !isRaw(1) || !isRaw(3) )
       invalid( "correct usage: [\"sgsym\",\"refine\",NAME,\"RAWDATA\","
                "OPTIONS,\"RAWDATA\",LABELS,HEXVALUES]" );
-    auto fct = getStructureRefiner( arg(0) );
-    if ( !fct.has_value() )
-      NCRYSTAL_THROW2(BadInput,"No structure refiner named \""<<arg(0)
-                      <<"\" is available");
+    auto fct = getStructureRefinerOrThrow( arg(0) );
     VectS labels;
     for ( auto& e : arg(4).split() )
       labels.push_back( e.to_string() );
     const VectD values = QueryImpl::decodeHexDoubles( arg(5) );
     const auto input = decodeRefinableStructure( values, labels );
-    const auto res = fct.value()( input, arg(2).to_string() );
+    const auto res = fct( input, arg(2).to_string() );
     const auto& st = res.structure;
     auto streamVals = [&os]( const double* v, std::size_t n ) {
       os << '[';
