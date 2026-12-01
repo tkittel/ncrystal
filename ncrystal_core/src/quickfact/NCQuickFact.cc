@@ -41,7 +41,8 @@ namespace NCRYSTAL_NAMESPACE {
                                     QuickType qtype,
                                     const std::string& request )
     {
-      constexpr static int ncmat_version = 7;//deliberately v7 (not latest_version): sufficient for the emitted data
+      constexpr static unsigned ncmat_version
+        = supported_ncmat_format_version_max;
 
       //accepted units and their NCMAT version (NB: Put kgcm3 before gcm3 since kgcm3 ends with gcm3):
       std::array<PairSS,3> density_units
