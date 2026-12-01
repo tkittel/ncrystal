@@ -28,12 +28,15 @@ namespace test{
     std::cout<<"Adding data: \""<< data<<"\""<<std::endl;
     db.addData(data);
   }
-  void addBadData(NC::AtomDBExtender&db, const std::string& data)
+  void addBadData(NC::AtomDBExtender&db, const std::string& data,
+                  unsigned format_version
+                  = NC::supported_ncmat_format_version_max)
   {
-    std::cout<<"Trying to add invalid data: \""<< data<<"\""<<std::endl;
+    std::cout<<"Trying to add invalid data: \""<< data<<"\" (NCMAT v"
+             <<format_version<<")"<<std::endl;
     bool gotexpectederr(false);
     try {
-      db.addData(data);
+      db.addData(data,format_version);
     } catch ( NC::Error::BadInput &e) {
       std::cout<<"    -> Exception caught: NC::"<<e.getTypeName()<< ": "<<e.what() << std::endl;
       gotexpectederr=true;
@@ -119,6 +122,17 @@ int main (){
     test::lookup(db,"Al");
     test::lookup(db,"Cr");
     test::addData(db,"Al is 0.99 Al 0.01 Cr");
+    std::cout<<"------------------ Test generic labels:"<<std::endl;
+    test::addData(db,"X is Cr");
+    test::addData(db,"X99 is 0.5 Al 0.5 Cr");
+    test::addData(db,"X100 is Al");
+    test::addData(db,"X9999 is 0.5 Al 0.5 Cr");
+    test::addBadData(db,"X10000 is Al");
+    test::addBadData(db,"X0100 is Al");
+    test::addBadData(db,"X100 is Al",7);
+    test::addBadData(db,"Al is 0.5 X100 0.5 Cr",7);
+    test::addBadData(db,"Al is 0.5 Q 0.5 Cr",7);
+    test::addBadData(db,"Al is 0.5 Q 0.5 Cr");
     test::lookup(db,"Al");
     test::addData(db,"Al is 0.5 Al 0.5 Cr");
     test::lookup(db,"Al");
