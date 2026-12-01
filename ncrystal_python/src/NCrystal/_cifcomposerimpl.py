@@ -199,7 +199,7 @@ def _add_sites( ncmat_impl, src, src_atoms, *, warnfct ):
     ncmat_impl.set_atomsites( sites )
 
 def _add_description_comments( ncmat, src, *, top_comments, remap_str ):
-    #Comments describing the origin of the data, and a notice:
+    #Comments describing the origin of the data:
     if top_comments is not None:
         ncmat.add_comments(top_comments)
 
@@ -229,12 +229,6 @@ def _add_description_comments( ncmat, src, *, top_comments, remap_str ):
 
         ncmat.add_comments(['  '+e for e in _thedescr])
         ncmat.add_comments([''])
-
-    ncmat.add_comments('IMPORTANT NOTICE: This is a mostly automatic conversion which has not been',add_empty_line_divider=True)
-    ncmat.add_comments('                  verified!  In particular the @DYNINFO sections might need')
-    ncmat.add_comments('                  post-editing. Before distributing this file to other people,')
-    ncmat.add_comments('                  please review this, amend the comments here to document,')
-    ncmat.add_comments('                  anything done, and remove this notice.')
 
 def _formula_to_dict( f ):
     #A formula (string, list of (element,count), or dict) as a dict (element ->
@@ -362,9 +356,10 @@ def _impl_create_ncmat_composer_internal( cifloader, *, uiso_temperature,
     _add_sites( ncmat_impl, src, src_atoms, warnfct = warnfct )
     _add_description_comments( ncmat, src, top_comments = top_comments,
                                remap_str = remap_str )
-    if uiso_comment:
+    if uiso_comment and not is_warning:
+        #(warnings about the temperature are emitted as warnings anyway):
         import textwrap
-        pref = 'WARNING: ' if is_warning else 'NOTICE: '
+        pref = 'NOTICE: '
         ncmat.add_comments( textwrap.wrap( uiso_comment, width = 78,
                                            initial_indent = pref,
                                            subsequent_indent = ' '*len(pref) ),

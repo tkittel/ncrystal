@@ -197,12 +197,6 @@ OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have no
@@ -364,12 +358,6 @@ OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have no
@@ -442,12 +430,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -522,12 +504,6 @@ OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have no
@@ -601,16 +577,6 @@ OUT>#   Laligant, Y, et al. [Journal of Solid State Chemistry, 1989]
 OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -699,12 +665,6 @@ OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were explicitly chosen to be associated with a temperature of 50K.
 OUT>#
@@ -788,16 +748,6 @@ OUT>#   Laligant, Y, et al. [Journal of Solid State Chemistry, 1989]
 OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -886,12 +836,6 @@ OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were explicitly chosen to be associated with a temperature of 50K.
 OUT>#
@@ -969,12 +913,6 @@ OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
@@ -1008,12 +946,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
@@ -1049,12 +981,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
@@ -1101,12 +1027,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1244,12 +1164,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   Anonymous CIF data
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
@@ -1286,12 +1200,6 @@ OUT>#   Anonymous CIF data
 OUT>#
 OUT>#   Note: With custom remappings: Al -> 0.99 Al 0.01 Cr
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
@@ -1326,16 +1234,6 @@ OUT>#
 OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1382,16 +1280,6 @@ OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
 OUT>#   Note: With custom remappings: D -> H
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1445,16 +1333,6 @@ OUT>#   CIF file: dummy_D.cif
 OUT>#
 OUT>#   Note: With custom remappings: D -> 0.6 H 0.4 D
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (msd)
@@ -1495,12 +1373,6 @@ NCMAT v8
 # Structure converted (with NCrystal.cifutils module) from:
 #
 #   Anonymous CIF data
-#
-# IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-#                   verified!  In particular the @DYNINFO sections might need
-#                   post-editing. Before distributing this file to other people,
-#                   please review this, amend the comments here to document,
-#                   anything done, and remove this notice.
 #
 # WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 #
@@ -1563,12 +1435,6 @@ OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
@@ -1614,12 +1480,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1695,12 +1555,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1778,12 +1632,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1873,12 +1721,6 @@ OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif"
@@ -1923,12 +1765,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1977,12 +1813,6 @@ OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Overriding spacegroup to "F d d d:2" due to explicit
@@ -2027,12 +1857,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   CIF file: mp_55_unrefined_conventional.cif
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT># NOTICE: crystal structure was verified to be self-consistent.
@@ -2066,12 +1890,6 @@ OUT>#
 OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   CIF file: mp_55_unrefined_primitive.cif
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
