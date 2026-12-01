@@ -88,7 +88,7 @@ Caught expected RuntimeError('File already exists (use --force to overwrite): tm
 NCrystal: Wrote: tmp_test_file.json
 ===========================================
 Contents of tmp_test_file.json: ========================================
-["version", "util", "mmc", "sab", "vdos", "isomacroxstable", "matcfg", "sgsym", "cif", "test"]
+["version", "util", "mmc", "sab", "vdos", "isomacroxstable", "matcfg", "sgsym", "cif", "ncmat", "test"]
 ============= CLI >>foo<< ====================
 Caught expected NCBadInput('Invalid JSON query key: "foo"')
 ============= CLI >>list<< ====================
@@ -101,6 +101,7 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'matcfg',
  'sgsym',
  'cif',
+ 'ncmat',
  'test']
 ===========================================
 ============= CLI >>mmc list<< ====================

@@ -1,0 +1,53 @@
+['atomcomposition', 'labels', 'elementfractions']
+atomcomposition 'Al': {'name': None, 'names': ['Al'], 'fractions': [1.0]}
+atomcomposition '0.2 Al 0.8 Cr': {'name': None, 'names': ['Cr', 'Al'], 'fractions': [0.8, 0.2]}
+atomcomposition 'X is 0.2 Al 0.8 Cr': {'name': 'X', 'names': ['Cr', 'Al'], 'fractions': [0.8, 0.2]}
+atomcomposition '0.5 H2 0.5 D': {'name': None, 'names': ['D'], 'fractions': [1.0]}
+atomcomposition '0.25 Al .25 Cr 0.5 Al': {'name': None, 'names': ['Al', 'Cr'], 'fractions': [0.75, 0.25]}
+labels ['Al']: {'labels': ['Al'], 'atomdb_lines': []}
+labels ['Al', 'O', 'Al']: {'labels': ['X1', 'O', 'X2'], 'atomdb_lines': ['X1 is Al', 'X2 is Al']}
+labels ['0.2 Al 0.8 Cr', 'Al']: {'labels': ['X1', 'Al'], 'atomdb_lines': ['X1 is 0.8 Cr 0.2 Al']}
+labels ['0.3333333333333333 Al 0.6666666666666666 Cr']: {'labels': ['X1'], 'atomdb_lines': ['X1 is 0.66666666666667 Cr 0.33333333333333 Al']}
+labels ['0.3333333333333333 Al 0.6666666666666666 Cr']: {'labels': ['X1'], 'atomdb_lines': ['X1 is 0.6667 Cr 0.3333 Al']}
+elementfractions [2, 1] [1.0, 1.0]:
+  {'occupancy_text': '', 'fraction_text': '2/3', 'fraction': 0.6666666666666666}
+  {'occupancy_text': '', 'fraction_text': '1/3', 'fraction': 0.3333333333333333}
+elementfractions [1, 1] [0.9, 1.0]:
+  {'occupancy_text': '9/10', 'fraction_text': '9/19', 'fraction': 0.47368421052631576}
+  {'occupancy_text': '', 'fraction_text': '10/19', 'fraction': 0.5263157894736842}
+elementfractions [1, 2, 3] [0.7, 0.123, 1.0]:
+  {'occupancy_text': '7/10', 'fraction_text': '.17739483020781', 'fraction': 0.17739483020780536}
+  {'occupancy_text': '.123', 'fraction_text': '.062341611758743', 'fraction': 0.06234161175874303}
+  {'occupancy_text': '', 'fraction_text': '.76026355803345', 'fraction': 0.7602635580334517}
+elementfractions [1, 1000] [1.0, 1.0]:
+  {'occupancy_text': '', 'fraction_text': '.000999000999001', 'fraction': 0.000999000999000999}
+  {'occupancy_text': '', 'fraction_text': '.999000999001', 'fraction': 0.999000999000999}
+elementfractions [1, 1] [0.1234567891, 1.0]:
+  {'occupancy_text': '.1234568', 'fraction_text': '.1098901', 'fraction': 0.10989011771525171}
+  {'occupancy_text': '', 'fraction_text': '.8901099', 'fraction': 0.8901098822847483}
+error for ['ncmat', 'list', 'x']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","list","x"] (no arguments should come after: ["ncmat","list"])')
+error for ['ncmat', 'foo']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","foo"] (unknown key)')
+error for ['ncmat', 'atomcomposition', 'Al']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","atomcomposition","Al"] (correct usage: ["ncmat","atomcomposition","RAWDATA",TEXT])')
+error for ['ncmat', 'atomcomposition', 'RAWDATA', 'Al5']:
+Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al5"')
+error for ['ncmat', 'atomcomposition', 'RAWDATA', 'Al013']:
+Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al013"')
+error for ['ncmat', 'atomcomposition', 'RAWDATA', '0_5 Al 0.5 Cr']:
+Caught expected NCBadInput('Invalid composition syntax: invalid fraction specification "0_5"')
+error for ['ncmat', 'atomcomposition', 'RAWDATA', '0.5 Al 0.4 Cr']:
+Caught expected NCBadInput('Invalid composition: fractions do not sum to 1')
+error for ['ncmat', 'labels', '1e-13']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","labels","1e-13"] (correct usage: ["ncmat","labels",RTOL,ROLE1,ROLE2,...])')
+error for ['ncmat', 'labels', '1e-2', 'Al']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","labels","1e-2","Al"] (RTOL must be in [0,1e-3])')
+error for ['ncmat', 'labels', '1e-13', 'X is Al']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","labels","1e-13","X is Al"] (roles must be given without names)')
+error for ['ncmat', 'elementfractions', '1e-13', '000000000000f03f', '000000000000f03f000000000000f03f']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-13","000000000000f03f","000000000000f03f000000000000f03f"] (HEXCOUNTS and HEXOCCUPANCIES must have the same length)')
+error for ['ncmat', 'elementfractions', '1e-13', '000000000000f83f', '000000000000f03f']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-13","000000000000f83f","000000000000f03f"] (counts must be positive integers (at most 2^53))')
+error for ['ncmat', 'elementfractions', '1e-13', '000000000000f03f', '0000000000000000']:
+Caught expected NCBadInput('Invalid site occupancy: 0')
