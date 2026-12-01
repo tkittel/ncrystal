@@ -761,7 +761,8 @@ class NCMATComposerImpl:
         ops = evaluate_query( [ 'sgsym', 'info', 'strict',
                                 _sgspec_for_sites( cellsg ) ] )['ops']
         expanded = _nc_sgsymimpl._expand_sites( ops, cellsg, sites )
-        r = _nc_sgsymimpl._refine_sites( cellsg, expanded, tols )
+        from ._spglibrefine import _refine_sites
+        r = _refine_sites( cellsg, expanded, tols )
         if not quiet:
             for m in r['msgs']:
                 _nc_common.infomsg(m)
@@ -848,7 +849,8 @@ class NCMATComposerImpl:
                                       ' .refine_crystal_structure()) before it is'
                                       ' possible to verify a crystal structure')
         spglib_cell, spglib_idx2lbl = self.as_spglib_cell()
-        d =  _nc_sgsymimpl._spglib_refine_cell( spglib_cell, symprec = symprec ) if spglib_cell else None
+        from ._spglibrefine import _spglib_refine_cell
+        d =  _spglib_refine_cell( spglib_cell, symprec = symprec ) if spglib_cell else None
         if not d:
             raise _nc_core.NCBadInput(f'Failed to {"refine" if mode_refine else "verify"} crystal structure with spglib.')
         assert len(d)==9
