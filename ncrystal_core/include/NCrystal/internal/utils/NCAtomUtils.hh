@@ -60,6 +60,10 @@ namespace NCRYSTAL_NAMESPACE {
     unsigned Z() const;
     unsigned A() const;
 
+    //Name, with "D" and "T" for "H2" and "H3" (e.g. "Al", "B10", "D" or
+    //"X5"), or an empty string if isInvalid():
+    std::string prettyName() const;
+
     constexpr bool operator==( const AtomSymbol& ) const noexcept;
     constexpr bool operator<( const AtomSymbol& ) const noexcept;
 
@@ -84,6 +88,10 @@ namespace NCRYSTAL_NAMESPACE {
 
   void validateAtomDBLine(const VectS& words,
                           unsigned ncmat_version = supported_ncmat_format_version_max);
+
+  ///////////////////////////////
+  // Decode chemical formulas. //
+  ///////////////////////////////
 
   //Helper function which can be used to decode chemical formulas like "He",
   //"SiO2", "Al2O3", etc. Will return a list of fractions and associated decoded
@@ -110,6 +118,29 @@ namespace NCRYSTAL_NAMESPACE {
 
   //Order entries in standard form (merge duplicates and sort by the Hill System):
   DecodedChemForm normaliseSimpleChemicalFormula(const DecodedChemForm&);
+
+  ////////////////////////////
+  // Compositions of atoms. //
+  ////////////////////////////
+
+  //Natural elements or isotopes with fractions (e.g. 0.2 Al and 0.8 Cr).
+  //Normalised compositions have names from AtomSymbol::prettyName(), no
+  //duplicate names, fractions summing to 1, and entries sorted by decreasing
+  //fraction (then name).
+
+  struct AtomComposition final {
+    SmallVector_IC<std::string,2> names;//e.g. "Al" or "B10"
+    SmallVector_IC<double,2> fractions;//same length as names
+    bool operator==( const AtomComposition& o ) const
+    {
+      return names == o.names && fractions == o.fractions;
+    }
+    bool operator!=( const AtomComposition& o ) const { return !(*this==o); }
+  };
+
+  //Normalised composition. Throws BadInput on invalid names or fractions (each
+  //must be in (0,1], and their sum within 1e-5 of 1):
+  AtomComposition normaliseAtomComposition( const AtomComposition& );
 }
 
 

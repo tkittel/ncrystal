@@ -2081,7 +2081,10 @@ def determine_labels_and_atomdb( _self_params, *, fractions ):
 
 #Default relative tolerances (scalar_rtol, vector_rtol) of the number format
 #(cf. NCMATComposer.set_number_format). The scalar one gives 14 significant
-#digits, so rounding noise from calculations does not reach the data:
+#digits, so rounding noise from calculations does not reach the data.
+#
+#NB: The values in the next line must be kept in sync with defaultScalarRTol
+#and defaultVectorRTol in NCrystal/internal/cif/NCNCMATUtils.hh:
 _default_number_format = ( 1e-13, 1e-6 )
 
 def _occupancy_texts( occumap, rtol ):

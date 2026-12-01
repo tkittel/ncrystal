@@ -389,3 +389,66 @@ NC::DecodedChemForm NC::normaliseSimpleChemicalFormula( const DecodedChemForm& i
   return res;
 }
 
+std::string NC::AtomSymbol::prettyName() const
+{
+  if ( isCustomMarker() )
+    return m_a == 1 ? std::string("X") : "X" + std::to_string( m_a - 1 );
+  if ( m_z == 1 && ( m_a == 2 || m_a == 3 ) )
+    return m_a == 2 ? "D" : "T";
+  const auto& nme = elementZToName( m_z );
+  return m_a ? nme + std::to_string( m_a ) : nme;
+}
+
+NC::AtomComposition NC::normaliseAtomComposition( const AtomComposition& in )
+{
+  AtomComposition c = in;
+  if ( c.names.empty() )
+    NCRYSTAL_THROW(BadInput,"Invalid composition (no entries)");
+  nc_assert_always( c.names.size() == c.fractions.size() );
+  StableSum fractot;
+  for ( auto i : ncrange( c.names.size() ) ) {
+    const double fr = c.fractions[i];
+    if ( !( fr > 0.0 && fr <= 1.0 ) )
+      NCRYSTAL_THROW2(BadInput,"Invalid composition: fraction "
+                      <<fmt( fr )<<" is not in (0,1]");
+    auto& nme = c.names[i];
+    bool ok = !nme.empty();
+    for ( char ch : nme )
+      ok = ok && isAlphaNumeric( ch );//(also rejects non-ASCII characters)
+    Optional<AtomSymbol> a;
+    if ( ok )
+      a.emplace( nme );
+    if ( !ok || !( a.value().isElement() || a.value().isIsotope() ) )
+      NCRYSTAL_THROW2(BadInput,"Invalid composition: invalid element or"
+                      " isotope identifier \""<<nme<<"\"");
+    nme = a.value().prettyName();
+    fractot.add( fr );
+  }
+  const double tot = fractot.sum();
+  if ( !( ncabs( tot - 1.0 ) <= 1e-5 ) )
+    NCRYSTAL_THROW(BadInput,"Invalid composition: fractions do not sum to 1");
+
+  //Merge by name, rescale to sum to 1, and sort by decreasing fraction (then
+  //name):
+  SmallVector<std::pair<double,std::string>,4> sorted;
+  for ( auto i : ncrange( c.names.size() ) ) {
+    const auto& nme = c.names[i];
+    bool seen = false;
+    for ( auto j : ncrange( i ) )
+      seen = seen || c.names[j] == nme;
+    if ( seen )
+      continue;
+    StableSum f;
+    for ( auto j : ncrange( i, c.names.size() ) )
+      if ( c.names[j] == nme )
+        f.add( c.fractions[j] );
+    sorted.emplace_back( -( f.sum() / tot ), nme );
+  }
+  std::sort( sorted.begin(), sorted.end() );
+  AtomComposition res;
+  for ( auto& e : sorted ) {
+    res.names.push_back( std::move( e.second ) );
+    res.fractions.push_back( -e.first );
+  }
+  return res;
+}
