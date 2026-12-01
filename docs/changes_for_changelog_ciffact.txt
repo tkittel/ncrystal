@@ -1,0 +1,9 @@
+Input for the CHANGELOG from the tk_ciffact branch (C++ CIF loading, structure
+refinement), in the same spirit as changes_for_changelog.txt (to be curated
+into the real CHANGELOG at release time, after which this file is dropped).
+
+### NCMAT v8 generic labels
+
+     * NCMAT v8: the generic labels of the @ATOMDB section go up to X9999
+       (was X99), so NCMATComposer can write materials with up to 10000
+       different mixtures.
