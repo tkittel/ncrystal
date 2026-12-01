@@ -53,9 +53,10 @@ namespace NCRYSTAL_NAMESPACE {
   };
 
   struct RefinementResult final : private MoveOnly {
-    //The refined structure, in which uij is only given for positions where
-    //the refiner could keep it (e.g. a single position per orbit), and the
-    //atom labels are those of their first source atoms:
+    //The refined structure, in which the first position of each orbit is its
+    //representative, uij is only given for positions where the refiner could
+    //keep it (e.g. the representatives), and the atom labels are those of
+    //their first source atoms:
     RefinableStructure structure;
     std::vector<std::vector<unsigned>> sourceAtoms;//per atom: the input atoms
     VectS warnings;

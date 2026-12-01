@@ -112,6 +112,22 @@ def test_spglib():
                                              pos ) )
     show( refine( 'spglib', 'quiet=1;permissive=1', ortho,
                   [ ( 'X1', 0, 1.0, None ) ], pos ) )
+    print( 'Representatives first (where the tensors are kept):' )
+    r = refine( 'spglib', 'quiet=1', ortho, [ ( 'X1', 0, 1.0, None ) ],
+                [ ( 0, 0.1, 0.2, 0.3, ua ), ( 0, 0.9, 0.8, 0.7, ua ) ] )
+    print( '  uij at positions', [ i for i, p in enumerate( r['positions'] )
+                                   if p['uij'] ] )
+    #Verification, with setting indices 523 (225) and 529 (229) for fcc Al:
+    print( 'Verify:' )
+    show( refine( 'spglib', 'verify=1', cubic, [ ( 'Al', 0, 1.0, None ) ],
+                  [ ( 0, ) + p + ( None, ) for p in fcc ], setting = 523 ) )
+    expect_error( 'verify with wrong space group',
+                  lambda : refine( 'spglib', 'verify=1', cubic,
+                                   [ ( 'Al', 0, 1.0, None ) ],
+                                   [ ( 0, ) + p + ( None, ) for p in fcc ],
+                                   setting = 529 ) )
+    expect_error( 'verify without space group',
+                  lambda : refine_one_atom( 'spglib', 'verify=1' ) )
     for o in ( 'foo=1', 'quiet=2', 'tol_uij=abc', 'quiet' ):
         expect_error( f'options "{o}"',
                       lambda o = o : refine_one_atom( 'spglib', o ) )

@@ -21,11 +21,19 @@ Tensors of a pair related by inversion:
   atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
   2 positions, with uij at 1
 Tensors which are not symmetry images of each other:
-strict -> NCBadInput: The anisotropic displacements of the sites "X1" could not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
+strict -> NCBadInput: The anisotropic displacements of the sites "X1" can not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
   setting 2, cell [4.0, 5.0, 6.0, 90.0, 90.0, 90.0]
   atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
   2 positions, with uij at 0
-  warning: The anisotropic displacements of the sites "X1" could not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (discarded due to permissive mode)
+  warning: The anisotropic displacements of the sites "X1" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
+Representatives first (where the tensors are kept):
+  uij at positions [0]
+Verify:
+  setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
+  4 positions, with uij at 0
+verify with wrong space group -> NCBadInput: Failed to verify crystal structure with spglib. Expected SG-229, got SG-225 (Fm-3m).
+verify without space group -> NCBadInput: Must provide a space group to verify a crystal structure
 options "foo=1" -> NCBadInput: Invalid spglib refinement option: "foo=1"
 options "quiet=2" -> NCBadInput: Invalid value of spglib refinement option: "quiet=2"
 options "tol_uij=abc" -> NCBadInput: Invalid value of spglib refinement option: "tol_uij=abc"

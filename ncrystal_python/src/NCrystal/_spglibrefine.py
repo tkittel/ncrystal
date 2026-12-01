@@ -466,7 +466,8 @@ def _refine_sites( cellsg, sites, tols ):
 #and a list of 'warnings'.
 
 _option_defaults = { 'tol': None, 'tol_symprec': None, 'tol_uij': None,
-                     'tol_occu': None, 'permissive': False, 'quiet': False }
+                     'tol_occu': None, 'permissive': False, 'quiet': False,
+                     'verify': False }
 
 def _parse_options( options ):
     #Options string like "tol_uij=1e-3;permissive=1" as a dict:
@@ -479,7 +480,7 @@ def _parse_options( options ):
             raise _nc_core.NCBadInput( 'Invalid spglib refinement option:'
                                        f' "{e}"' )
         try:
-            if k in ( 'permissive', 'quiet' ):
+            if k in ( 'permissive', 'quiet', 'verify' ):
                 if v not in ( '0', '1' ):
                     raise ValueError()
                 res[k] = ( v == '1' )
@@ -512,6 +513,8 @@ def refine_structure( structure, options ):
                                 tol_uij = opts['tol_uij'],
                                 tol_occu = opts['tol_occu'] )
     atoms, positions = structure['atoms'], structure['positions']
+    if opts['verify']:
+        return _verify_structure( structure, tols )
     sites = []
     for p in positions:
         a = atoms[ p['atom_idx'] ]
@@ -542,7 +545,7 @@ def refine_structure( structure, options ):
             src.append( sites[i].tag )
     res_positions = [ { 'atom_idx': type2atom[ types[i] ], 'xyz': x,
                         'uij': None } for i, x in r['allpos'] ]
-    #Tensors are kept at the refined positions of the orbit representatives:
+    #The representative of each orbit is put first, with any tensor:
     has_uij = any( p['uij'] for p in positions )
     dropped = []
     if r['sites'] is None:
@@ -550,37 +553,92 @@ def refine_structure( structure, options ):
             dropped = sorted( { atoms[ s.tag ]['label'] for s in sites
                                 if s.ustd } )
     else:
+        reps = []
         for e in r['sites']:
             if e['aniso_dropped']:
                 dropped += [ atoms[ sites[i].tag ]['label']
                              for i in e['members'] ]
-            if not e['aniso']:
-                continue
             iatom = type2atom[ types[ e['index'] ] ]
-            for p in res_positions:
-                if p['atom_idx'] == iatom and p['xyz'] == e['pos']:
-                    p['uij'] = tuple( e['aniso'][k] for k in _uij_keys )
-                    break
+            irep = next( i for i, p in enumerate( res_positions )
+                         if p['atom_idx'] == iatom and p['xyz'] == e['pos'] )
+            if e['aniso']:
+                res_positions[irep]['uij'] = tuple( e['aniso'][k]
+                                                    for k in _uij_keys )
+            reps.append( irep )
+        repset = set( reps )
+        res_positions = ( [ res_positions[i] for i in reps ]
+                          + [ p for i, p in enumerate( res_positions )
+                              if i not in repset ] )
     if dropped:
         lbls = ', '.join( f'"{x}"' for x in sorted( set( dropped ) ) )
-        msg = ( f'The anisotropic displacements of the sites {lbls} could not'
-                ' be kept by the structure refinement with spglib, since'
-                ' those of symmetry equivalent sites are not symmetry images'
-                ' of each other, or the change of basis could not be followed' )
+        reason = ( ' by the structure refinement with spglib, since those of'
+                   ' symmetry equivalent sites are not symmetry images of each'
+                   ' other, or the change of basis could not be followed' )
         if not opts['permissive']:
-            raise _nc_core.NCBadInput( msg + ' (try permissive mode to'
+            raise _nc_core.NCBadInput( 'The anisotropic displacements of the'
+                                       f' sites {lbls} can not be kept'
+                                       + reason + ' (try permissive mode to'
                                        ' discard them)' )
-        warnings.append( msg + ' (discarded due to permissive mode)' )
+        warnings.append( f'The anisotropic displacements of the sites {lbls}'
+                         ' were discarded' + reason )
     newcell = r['cellsg']
     setting = _settingidx_from_spglib( newcell,
-                                       [ x for _, x in r['allpos'] ],
-                                       [ types[i] for i, _ in r['allpos'] ],
+                                       [ p['xyz'] for p in res_positions ],
+                                       [ p['atom_idx'] for p in res_positions ],
                                        tols['symprec'] )
     return { 'setting': setting,
              'cell': { k: newcell[k] for k in ( 'a', 'b', 'c', 'alpha',
                                                 'beta', 'gamma' ) },
              'atoms': res_atoms, 'positions': res_positions,
              'warnings': warnings }
+
+def _sgnumber_of_settingidx( idx ):
+    #Space group number of a setting index (the settings are indexed in table
+    #order, i.e. ordered by number):
+    from .misc import evaluate_query
+    if not _settings_per_number:
+        _settings_per_number.extend(
+            evaluate_query( [ 'sgsym', 'fromnumber', str( n ) ] )
+            for n in range( 1, 231 ) )
+    first = 1
+    for n, settings in enumerate( _settings_per_number, start = 1 ):
+        if idx < first + len( settings ):
+            s = settings[ idx - first ]
+            assert evaluate_query( [ 'sgsym', 'info', 'strict', s ]
+                                   )['settingidx'] == idx
+            return n
+        first += len( settings )
+    raise _nc_core.NCBadInput( f'Invalid space group setting index: {idx}' )
+
+_settings_per_number = []
+
+def _verify_structure( structure, tols ):
+    #Verify that spglib finds the space group number of the input setting, and
+    #no significant corrections. Returns the input unchanged:
+    if not structure['setting']:
+        raise _nc_core.NCBadInput( 'Must provide a space group to verify a'
+                                   ' crystal structure' )
+    sgnumber = _sgnumber_of_settingidx( structure['setting'] )
+    atoms = structure['atoms']
+    spglib_cell = ( _cellparams_to_spglib_lattice( structure['cell'] ),
+                    [ p['xyz'] for p in structure['positions'] ],
+                    [ p['atom_idx'] for p in structure['positions'] ] )
+    d = _spglib_refine_cell( spglib_cell, symprec = tols['symprec'] )
+    if sgnumber != d['sgno']:
+        raise _nc_core.NCBadInput( 'Failed to verify crystal structure with'
+                                   f' spglib. Expected SG-{sgnumber}, got'
+                                   f' SG-{d["sgno"]} ({d["sgsymb_hm"]}).' )
+    #Triclinic: any basis is valid (spglib would standardise to a reduced
+    #cell), and detecting the space group is sufficient. Otherwise
+    #differences (in a common basis) must be small:
+    if sgnumber not in ( 1, 2 ) and ( d['reldiff'] is None
+                                      or d['reldiff'] > 0.01 ):
+        raise _nc_core.NCBadInput( 'Failed to verify crystal structure with'
+                                   ' spglib.' )
+    return { 'setting': structure['setting'], 'cell': structure['cell'],
+             'atoms': [ dict( a, source_atoms = [ i ] )
+                        for i, a in enumerate( atoms ) ],
+             'positions': structure['positions'], 'warnings': [] }
 
 _cellkeys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
 

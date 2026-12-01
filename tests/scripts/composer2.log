@@ -345,7 +345,7 @@ P1 primitive cell: 6 sites
 Bragg reflections identical to direct C2/c: 1857 families
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
-NCrystal WARNING: Anisotropic displacements (uij) dropped for Si, since tensors of equivalent sites are not symmetry images of each other
+NCrystal WARNING: The anisotropic displacements of the sites "Si" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
 @CELL
   lengths 9.7 8.9 5.3
   angles 90 105.6 90
