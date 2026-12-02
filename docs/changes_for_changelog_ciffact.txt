@@ -51,3 +51,12 @@ into the real CHANGELOG at release time, after which this file is dropped).
        can not match one to one by element (they were silently skipped or
        given shared dynamics). The new strict=True turns these into errors,
        and also rejects unused entries of the source.
+
+### Text of NCMAT data from NCMATComposer
+
+     * @ATOMSITES and @ATOMPOSITIONS lines are sorted naturally by label (X2
+       before X10).
+     * NCMAT from CIF data numbers its X labels in the order of the atoms'
+       roles, says "Structure converted with NCrystal from:", and wraps its
+       notices like its warnings (never at hyphens).
+     * The header spells "orthorhombic" correctly.
