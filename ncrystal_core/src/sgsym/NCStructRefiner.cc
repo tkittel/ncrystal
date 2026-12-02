@@ -40,27 +40,33 @@ namespace NCRYSTAL_NAMESPACE {
     class Reader final {
     public:
       Reader( Span<const double> data ) : m_data(data) {}
-      double dbl()
+      double finite()
       {
         if ( m_i >= m_data.size() )
           NCRYSTAL_THROW(BadInput,"Invalid structure data (too short)");
-        return m_data[m_i++];
-      }
-      double finite()
-      {
-        double v = dbl();
+        const double v = m_data[m_i++];
         if ( !std::isfinite( v ) )
           NCRYSTAL_THROW(BadInput,"Invalid structure data (non-finite value)");
         return v;
       }
       unsigned index( std::size_t n )
       {
-        double v = dbl();
+        const double v = finite();
         if ( !( v >= 0.0 && v < static_cast<double>( n ) )
              || v != std::floor( v ) )
           NCRYSTAL_THROW2(BadInput,"Invalid structure data (invalid index or"
                           " count: "<<v<<")");
         return static_cast<unsigned>( v );
+      }
+      Optional<std::array<double,6>> uij()
+      {
+        std::array<double,6> u;
+        bool any = false;
+        for ( auto& e : u ) {
+          e = finite();
+          any = any || e != 0.0;
+        }
+        return any ? Optional<std::array<double,6>>( u ) : NullOpt;
       }
       bool atEnd() const { return m_i == m_data.size(); }
     private:
@@ -68,14 +74,148 @@ namespace NCRYSTAL_NAMESPACE {
       std::size_t m_i = 0;
     };
 
-    //Max number of atoms or positions (to keep counts sane):
+    //Max number of atoms, positions or sites (to keep counts sane):
     constexpr std::size_t maxEntries = 10000000;
 
-    void checkLabel( const std::string& lbl )
+    void pushUij( VectD& v, const Optional<std::array<double,6>>& uij )
     {
-      if ( lbl.empty() || lbl.find_first_of(" \t\n\r\v\f\a") != lbl.npos )
-        NCRYSTAL_THROW2(BadInput,"Invalid atom label for structure"
-                        " refinement: \""<<lbl<<"\"");
+      for ( auto i : ncrange( 6 ) )
+        v.push_back( uij.has_value() ? uij.value()[i] : 0.0 );
+    }
+
+    CellParameters readCell( Reader& r )
+    {
+      CellParameters c;
+      for ( double* x : { &c.a, &c.b, &c.c, &c.alpha, &c.beta, &c.gamma } )
+        *x = r.finite();
+      return c;
+    }
+
+    SpaceGroupSettingIdx readSetting( Reader& r )
+    {
+      const double v = r.finite();
+      if ( !( v >= 1.0 && v <= 530.0 ) || v != std::floor( v ) )
+        NCRYSTAL_THROW(BadInput,"Invalid structure data (invalid setting)");
+      return SpaceGroupSettingIdx{ static_cast<std::uint16_t>( v ) };
+    }
+
+    bool validCell( const CellParameters& c )
+    {
+      for ( auto x : { c.a, c.b, c.c } )
+        if ( !( std::isfinite( x ) && x > 0.0 ) )
+          return false;
+      for ( auto x : { c.alpha, c.beta, c.gamma } )
+        if ( !( std::isfinite( x ) && x > 0.0 && x < 180.0 ) )
+          return false;
+      return true;
+    }
+
+    bool finiteVector( const Vector& v )
+    {
+      return ( std::isfinite( v[0] ) && std::isfinite( v[1] )
+               && std::isfinite( v[2] ) );
+    }
+
+    bool finiteUij( const Optional<std::array<double,6>>& u )
+    {
+      if ( !u.has_value() )
+        return true;
+      for ( auto x : u.value() )
+        if ( !std::isfinite( x ) )
+          return false;
+      return true;
+    }
+
+    //Throws BadInput if the input structure is invalid:
+    void checkInput( const RefinableStructure& s )
+    {
+      auto bad = []( const char * what )
+      {
+        NCRYSTAL_THROW2(BadInput,"Invalid structure for refinement ("
+                        <<what<<")");
+      };
+      if ( !validCell( s.cell ) )
+        bad( "cell parameters" );
+      if ( s.atoms.empty() )
+        bad( "no atoms" );
+      for ( auto& a : s.atoms ) {
+        if ( a.label.empty() )
+          bad( "empty label" );
+        for ( char ch : a.label )
+          if ( std::isspace( static_cast<unsigned char>( ch ) ) )
+            bad( "label with whitespace" );
+        if ( !( a.occupancy > 0.0 && a.occupancy <= 1.0 ) )
+          bad( "occupancy" );
+        if ( a.uiso.has_value() && !( std::isfinite( a.uiso.value() )
+                                      && a.uiso.value() > 0.0 ) )
+          bad( "uiso" );
+      }
+      std::vector<bool> used( s.atoms.size(), false );
+      for ( auto& p : s.positions ) {
+        if ( p.atom_idx >= s.atoms.size() )
+          bad( "atom index" );
+        if ( !finiteVector( p.xyz ) || !finiteUij( p.uij ) )
+          bad( "non-finite position or uij" );
+        used[p.atom_idx] = true;
+      }
+      for ( bool u : used )
+        if ( !u )
+          bad( "atom without positions" );
+    }
+
+    //Throws BadInput if the output of a refiner is invalid for its input:
+    void checkOutput( StrView name, const RefinableStructure& in,
+                      const RefinementResult& res )
+    {
+      auto bad = [name]( const std::string& what )
+      {
+        NCRYSTAL_THROW2(BadInput,"Structure refiner \""<<name<<"\" returned"
+                        " an invalid structure ("<<what<<")");
+      };
+      if ( !validCell( res.cell ) )
+        bad( "cell parameters" );
+      if ( res.sites.empty() )
+        bad( "no sites" );
+      const auto& sym = SGSymmetry::get( SpaceGroup( res.setting ) );
+      const auto tol = SGSiteTolerances::lenient();
+      std::vector<bool> used( in.atoms.size(), false );
+      for ( auto& site : res.sites ) {
+        if ( !finiteVector( site.position ) || !finiteUij( site.uij ) )
+          bad( "non-finite position or uij" );
+        if ( site.sourceAtoms.empty() )
+          bad( "site without source atoms" );
+        for ( auto i : site.sourceAtoms ) {
+          if ( i >= in.atoms.size() )
+            bad( "source atom index" );
+          if ( vectAt( in.atoms, i ).tag
+               != vectAt( in.atoms, site.sourceAtoms.front() ).tag )
+            bad( "source atoms with different tags" );
+          used[i] = true;
+        }
+        const auto m = siteMultiplicity( sym, res.cell, site.position, tol );
+        if ( site.multiplicity != m )
+          bad( "multiplicity " + std::to_string( site.multiplicity )
+               + " of a site with multiplicity " + std::to_string( m ) );
+      }
+      for ( bool u : used )
+        if ( !u )
+          bad( "input atom missing" );
+#ifndef NDEBUG
+      //No two sites in the same orbit (occupancy 0: no split site check):
+      for ( auto i : ncrange( res.sites.size() ) ) {
+        const auto orbit = expandSiteToOrbit( sym, res.cell,
+                                              res.sites[i].position, 0.0,
+                                              tol );
+        for ( auto j : ncrange( i + 1, res.sites.size() ) )
+          for ( auto& p : orbit.positions ) {
+            Vector d = res.sites[j].position - p;
+            for ( auto k : ncrange( 3 ) )
+              d[k] -= std::round( d[k] );
+            nc_assert_always( !( ncabs( d[0] ) < 1e-6 && ncabs( d[1] ) < 1e-6
+                                 && ncabs( d[2] ) < 1e-6 ) );
+          }
+      }
+#endif
     }
   }
 }
@@ -102,18 +242,25 @@ NC::Optional<NC::StructureRefinerFct> NC::getStructureRefiner( StrView name )
   return it->second;
 }
 
-NC::StructureRefinerFct NC::getStructureRefinerOrThrow( StrView name )
+NC::RefinementResult NC::invokeStructureRefiner( StrView refiner,
+                                                 const RefinableStructure& in )
 {
+  const auto icolon = refiner.find( ':' );
+  const auto name = refiner.substr( 0, icolon );
+  const auto options = ( icolon == StrView::npos ? std::string()
+                         : refiner.substr( icolon + 1 ).to_string() );
   auto fct = getStructureRefiner( name );
   if ( !fct.has_value() )
     NCRYSTAL_THROW2(BadInput,"No structure refiner named \""<<name
                     <<"\" is available");
-  return std::move( fct.value() );
+  checkInput( in );
+  auto res = fct.value()( in, options );
+  checkOutput( name, in, res );
+  return res;
 }
 
 NC::VectD NC::encodeRefinableStructure( const RefinableStructure& s )
 {
-  constexpr double nan = std::numeric_limits<double>::quiet_NaN();
   VectD res;
   res.reserve( 9 + 3 * s.atoms.size() + 10 * s.positions.size() );
   res.push_back( s.setting.has_value() ? s.setting.value().get() : 0.0 );
@@ -122,115 +269,78 @@ NC::VectD NC::encodeRefinableStructure( const RefinableStructure& s )
     res.push_back( v );
   res.push_back( static_cast<double>( s.atoms.size() ) );
   for ( auto& a : s.atoms ) {
-    res.push_back( a.composition_idx );
+    res.push_back( a.tag );
     res.push_back( a.occupancy );
-    res.push_back( a.uiso.has_value() ? a.uiso.value() : nan );
+    res.push_back( a.uiso.has_value() ? a.uiso.value() : 0.0 );
   }
   res.push_back( static_cast<double>( s.positions.size() ) );
   for ( auto& p : s.positions ) {
     res.push_back( p.atom_idx );
     for ( auto v : p.xyz )
       res.push_back( v );
-    for ( auto i : ncrange( 6 ) )
-      res.push_back( p.uij.has_value() ? p.uij.value()[i] : nan );
+    pushUij( res, p.uij );
   }
   return res;
-}
-
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    RefinableStructure readStructure( Reader& r, const VectS& labels )
-    {
-      RefinableStructure s;
-      const double sett = r.dbl();
-      if ( sett != 0.0 ) {
-        if ( !( sett >= 1.0 && sett <= 530.0 ) || sett != std::floor( sett ) )
-          NCRYSTAL_THROW(BadInput,"Invalid structure data (invalid setting)");
-        s.setting = SpaceGroupSettingIdx{
-          static_cast<std::uint16_t>( sett ) };
-      }
-      s.cell.a = r.finite();
-      s.cell.b = r.finite();
-      s.cell.c = r.finite();
-      s.cell.alpha = r.finite();
-      s.cell.beta = r.finite();
-      s.cell.gamma = r.finite();
-      const auto natoms = r.index( maxEntries );
-      if ( !labels.empty() && labels.size() != natoms )
-        NCRYSTAL_THROW(BadInput,"Invalid structure data (number of labels"
-                       " differs from number of atoms)");
-      s.atoms.reserve( natoms );
-      for ( auto i : ncrange( natoms ) ) {
-        RefinableStructure::Atom a;
-        if ( !labels.empty() ) {
-          a.label = vectAt( labels, i );
-          checkLabel( a.label );
-        }
-        a.composition_idx = r.index( maxEntries );
-        a.occupancy = r.finite();
-        const double u = r.dbl();
-        if ( !std::isnan( u ) ) {
-          if ( !std::isfinite( u ) )
-            NCRYSTAL_THROW(BadInput,"Invalid structure data (uiso)");
-          a.uiso = u;
-        }
-        s.atoms.push_back( std::move( a ) );
-      }
-      const auto npos = r.index( maxEntries );
-      s.positions.reserve( npos );
-      while ( s.positions.size() < npos ) {
-        RefinableStructure::Position p;
-        p.atom_idx = r.index( natoms );
-        p.xyz = Vector{ r.finite(), r.finite(), r.finite() };
-        std::array<double,6> u;
-        unsigned nnan = 0;
-        for ( auto& e : u ) {
-          e = r.dbl();
-          if ( std::isnan( e ) )
-            ++nnan;
-          else if ( !std::isfinite( e ) )
-            NCRYSTAL_THROW(BadInput,"Invalid structure data (uij)");
-        }
-        if ( nnan != 0 && nnan != 6 )
-          NCRYSTAL_THROW(BadInput,"Invalid structure data (incomplete uij)");
-        if ( nnan == 0 )
-          p.uij = u;
-        s.positions.push_back( p );
-      }
-      return s;
-    }
-  }
 }
 
 NC::RefinableStructure NC::decodeRefinableStructure( Span<const double> data,
                                                      const VectS& labels )
 {
   Reader r( data );
-  auto s = readStructure( r, labels );
+  RefinableStructure s;
+  if ( !data.empty() && data[0] == 0.0 )
+    r.finite();//(no setting)
+  else
+    s.setting = readSetting( r );
+  s.cell = readCell( r );
+  const auto natoms = r.index( maxEntries );
+  if ( labels.size() != natoms )
+    NCRYSTAL_THROW(BadInput,"Invalid structure data (number of labels"
+                   " differs from number of atoms)");
+  s.atoms.reserve( natoms );
+  for ( auto i : ncrange( natoms ) ) {
+    RefinableStructure::Atom a;
+    a.label = vectAt( labels, i );
+    a.tag = r.index( maxEntries );
+    a.occupancy = r.finite();
+    const double u = r.finite();
+    if ( u != 0.0 )
+      a.uiso = u;
+    s.atoms.push_back( std::move( a ) );
+  }
+  const auto npos = r.index( maxEntries );
+  s.positions.reserve( npos );
+  while ( s.positions.size() < npos ) {
+    RefinableStructure::Position p;
+    p.atom_idx = r.index( natoms );
+    p.xyz = Vector{ r.finite(), r.finite(), r.finite() };
+    p.uij = r.uij();
+    s.positions.push_back( p );
+  }
   if ( !r.atEnd() )
     NCRYSTAL_THROW(BadInput,"Invalid structure data (too long)");
   return s;
 }
 
 NC::RefinementResult NC::decodeRefinementResult( Span<const double> data,
-                                                 const RefinableStructure& in,
                                                  VectS warnings )
 {
   Reader r( data );
   RefinementResult res;
-  res.structure = readStructure( r, {} );
-  res.sourceAtoms.reserve( res.structure.atoms.size() );
-  for ( auto& a : res.structure.atoms ) {
-    const auto n = r.index( in.atoms.size() + 1 );
-    if ( n == 0 )
-      NCRYSTAL_THROW(BadInput,"Invalid structure data (atom without source"
-                     " atoms)");
-    std::vector<unsigned> src;
-    src.reserve( n );
-    while ( src.size() < n )
-      src.push_back( r.index( in.atoms.size() ) );
-    a.label = vectAt( in.atoms, src.front() ).label;
-    res.sourceAtoms.push_back( std::move( src ) );
+  res.setting = readSetting( r );
+  res.cell = readCell( r );
+  const auto nsites = r.index( maxEntries );
+  res.sites.reserve( nsites );
+  while ( res.sites.size() < nsites ) {
+    RefinementResult::Site site;
+    site.position = Vector{ r.finite(), r.finite(), r.finite() };
+    site.multiplicity = r.index( maxEntries );
+    site.uij = r.uij();
+    const auto nsrc = r.index( maxEntries );
+    site.sourceAtoms.reserve( nsrc );
+    while ( site.sourceAtoms.size() < nsrc )
+      site.sourceAtoms.push_back( r.index( maxEntries ) );
+    res.sites.push_back( std::move( site ) );
   }
   if ( !r.atEnd() )
     NCRYSTAL_THROW(BadInput,"Invalid structure data (too long)");

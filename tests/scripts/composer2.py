@@ -77,9 +77,8 @@ def main():
 
 
 def test_verify_origin_and_triclinic():
-    #verify_crystal_structure must not reject valid structures just because
-    #spglib standardises with a different origin (arbitrary for P1 and polar
-    #space groups) or to a different (reduced) triclinic basis:
+    #verify_crystal_structure accepts valid structures in any basis and
+    #origin allowed by their space group (e.g. triclinic ones):
     print('\n\n  ================> verify_crystal_structure\n\n')
     def verify( cell, atoms, sg ):
         c = NC.NCMATComposer()
@@ -105,18 +104,18 @@ def test_verify_origin_and_triclinic():
     verify( (p,p,p,60,60,60), [('Ni',0.0424,0.8626,0.7802),
                                ('Al',0.0126,0.2354,0.7916)], 1 )
     fcc = [('Al',0,0,0),('Al',0,.5,.5),('Al',.5,0,.5),('Al',.5,.5,0)]
-    #An fcc structure shifted off the standard origin: spglib verifies it
-    #(it finds the symmetry for any origin), but NCrystal requires the
-    #standard origin of the setting, so the data can not be created:
+    #An fcc structure shifted off the standard origin of the setting is
+    #rejected (refine_crystal_structure would move it there):
     c = NC.NCMATComposer()
     c.set_cellsg( a=4.05, b=4.05, c=4.05, alpha=90, beta=90, gamma=90,
                   spacegroup = 225 )
     c.set_atompos( [ (e,(x+.123)%1,(y+.456)%1,(z+.789)%1) for e,x,y,z in fcc ] )
     c.allow_fallback_dyninfo()
-    c.verify_crystal_structure( quiet = True )
+    with ensure_error( NC.NCBadInput ):
+        c.verify_crystal_structure( quiet = True )
     with ensure_error( NC.NCBadInput ):
         c.create_ncmat()
-    print('Origin-shifted fcc verified by spglib but rejected at creation')
+    print('Origin-shifted fcc rejected by verification and at creation')
     #Non-standard settings are accepted when they are settings of ITVB (the
     #data is then written with the setting declared, here: permuted
     #orthorhombic axes, and monoclinic with another unique axis), and rejected

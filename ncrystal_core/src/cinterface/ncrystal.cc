@@ -2841,6 +2841,9 @@ namespace NCRYSTAL_NAMESPACE {
         indata.insert( indata.begin(), static_cast<double>( indata.size() ) );
         std::string str = options;
         for ( auto& a : in.atoms ) {
+          if ( a.label.find('\a') != a.label.npos )
+            NCRYSTAL_THROW(BadInput,"Invalid atom label for structure"
+                           " refinement");
           str += '\a';
           str += a.label;
         }
@@ -2864,7 +2867,7 @@ namespace NCRYSTAL_NAMESPACE {
             warnings.push_back( w.to_string() );
         return decodeRefinementResult( Span<const double>( outdata + 1,
                                                            outdata + 1 + n ),
-                                       in, std::move( warnings ) );
+                                       std::move( warnings ) );
       };
     }
   }

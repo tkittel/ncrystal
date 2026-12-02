@@ -38,29 +38,27 @@ nan = float( 'nan' )
 
 def encode( cell, atoms, positions, setting = 0 ):
     #Flat encoding (cf. encodeRefinableStructure) and labels, with atoms as
-    #(label, composition_idx, occupancy, uiso) and positions as (atom_idx, x,
-    #y, z, uij):
+    #(label, tag, occupancy, uiso) and positions as (atom_idx, x, y, z, uij):
     v = [ setting ] + list( cell ) + [ len( atoms ) ]
-    for _, ci, occu, uiso in atoms:
-        v += [ ci, occu, nan if uiso is None else uiso ]
+    for _, tag, occu, uiso in atoms:
+        v += [ tag, occu, uiso or 0.0 ]
     v.append( len( positions ) )
     for ia, x, y, z, uij in positions:
-        v += [ ia, x, y, z ] + ( list( uij ) if uij else [ nan ] * 6 )
-    return v, ' '.join( a[0] for a in atoms )
+        v += [ ia, x, y, z ] + ( list( uij ) if uij else [ 0.0 ] * 6 )
+    return v, '@'.join( a[0] for a in atoms )
 
 def refine( name, options, cell, atoms, positions, setting = 0 ):
     v, labels = encode( cell, atoms, positions, setting )
-    return evaluate_query( [ 'sgsym', 'refine', name, 'RAWDATA', options,
+    return evaluate_query( [ 'sgsym', 'refine',
+                             f'{name}:{options}' if options else name,
                              'RAWDATA', labels, _hexdoubles( v ) ] )
 
 def show( r ):
     print( f'  setting {r["setting"]}, cell {r["cell"]}' )
-    for a in r['atoms']:
-        print( f'  atom {a["label"]} (composition {a["composition_idx"]},'
-               f' occupancy {a["occupancy"]}, uiso {a["uiso"]}) from'
-               f' {a["source_atoms"]}' )
-    print( f'  {len(r["positions"])} positions, with uij at'
-           f' {sum( 1 for p in r["positions"] if p["uij"] )}' )
+    for s in r['sites']:
+        print( f'  site {s["position"]} (multiplicity {s["multiplicity"]},'
+               f' {"with" if s["uij"] else "no"} uij) from'
+               f' {s["source_atoms"]}' )
     for w in r['warnings']:
         print( f'  warning: {w}' )
 
@@ -112,11 +110,6 @@ def test_spglib():
                                              pos ) )
     show( refine( 'spglib', 'quiet=1;permissive=1', ortho,
                   [ ( 'X1', 0, 1.0, None ) ], pos ) )
-    print( 'Representatives first (where the tensors are kept):' )
-    r = refine( 'spglib', 'quiet=1', ortho, [ ( 'X1', 0, 1.0, None ) ],
-                [ ( 0, 0.1, 0.2, 0.3, ua ), ( 0, 0.9, 0.8, 0.7, ua ) ] )
-    print( '  uij at positions', [ i for i, p in enumerate( r['positions'] )
-                                   if p['uij'] ] )
     #GaI in P1 (from tests/data/cifsynth/cs0521.cif), which is Cm (8) within
     #symprec, but Imm2 (44) once idealised in Cm:
     print( 'Symmetry revealed by idealising the positions:' )
@@ -130,17 +123,6 @@ def test_spglib():
                   ( 4.4562, 4.4562, 10.9039, 90, 90, 120 ),
                   [ ( 'Ga', 0, 1.0, None ), ( 'I', 1, 1.0, None ) ],
                   [ p + ( None, ) for p in gai ] ) )
-    #Verification, with setting indices 523 (225) and 529 (229) for fcc Al:
-    print( 'Verify:' )
-    show( refine( 'spglib', 'verify=1', cubic, [ ( 'Al', 0, 1.0, None ) ],
-                  [ ( 0, ) + p + ( None, ) for p in fcc ], setting = 523 ) )
-    expect_error( 'verify with wrong space group',
-                  lambda : refine( 'spglib', 'verify=1', cubic,
-                                   [ ( 'Al', 0, 1.0, None ) ],
-                                   [ ( 0, ) + p + ( None, ) for p in fcc ],
-                                   setting = 529 ) )
-    expect_error( 'verify without space group',
-                  lambda : refine_one_atom( 'spglib', 'verify=1' ) )
     for o in ( 'foo=1', 'quiet=2', 'tol_uij=abc', 'quiet' ):
         expect_error( f'options "{o}"',
                       lambda o = o : refine_one_atom( 'spglib', o ) )
@@ -149,18 +131,25 @@ def test_infrastructure():
     register_fct = _get_raw_cfcts()['register_structrefiner']
     seen = []
     def identity( values, options, labels ):
-        #Returns the input, with each atom being its own source:
+        #Returns each atom as one site (its first position, with the number of
+        #positions as multiplicity), in the input setting:
         seen.append( ( options, labels ) )
         natoms = int( values[7] )
-        return ( list( values )
-                 + [ x for i in range( natoms ) for x in ( 1, i ) ],
-                 [ 'first warning', 'second\x07warning' ] )
+        apos = values[ 8 + 3 * natoms + 1 : ]
+        res = list( values[:8] )
+        for i in range( natoms ):
+            ps = [ apos[ 10 * j : 10 * j + 10 ]
+                   for j in range( len( apos ) // 10 )
+                   if int( apos[ 10 * j ] ) == i ]
+            res += list( ps[0][1:4] ) + [ len( ps ) ] + list( ps[0][4:] )
+            res += [ 1, i ]
+        return res, [ 'first warning', 'second\x07warning' ]
     register_fct( 'test_identity', identity )
-    print( 'Identity refiner (input with setting index 221):' )
+    print( 'Identity refiner (input with setting index 517, i.e. 221):' )
     show( refine( 'test_identity', 'some options', cubic,
                   [ ( 'A', 0, 1.0, 0.01 ), ( 'B(2)', 1, 0.5, None ) ],
                   [ ( 0, 0, 0, 0, ( 0.01, 0.02, 0.03, 0.001, 0, 0 ) ),
-                    ( 1, 0.5, 0.5, 0.5, None ) ], setting = 221 ) )
+                    ( 1, 0.5, 0.5, 0.5, None ) ], setting = 517 ) )
     print( f'  refiner saw: {seen}' )
     for name, exc in ( ( 'badinput', NCBadInput( 'bad input' ) ),
                        ( 'calcerror', NCCalcError( 'calc error' ) ),
@@ -175,35 +164,61 @@ def test_infrastructure():
         expect_error( f'refiner raising {type(exc).__name__}',
                       lambda name = name : refine_one_atom( f'test_{name}',
                                                             '' ) )
-    for descr, out in ( ( 'too short', [ 0, 1, 1 ] ),
-                        ( 'too long', list( range( 100 ) ) ),
-                        ( 'nan cell', [ 0, nan ] + [ 1 ] * 5 + [ 0, 0 ] ),
-                        ( 'bad setting', [ 531 ] + [ 1 ] * 6 + [ 0, 0 ] ),
-                        ( 'bad atom index', [ 0 ] + [ 1 ] * 6
-                          + [ 1, 0, 1, nan, 1, 1, 0, 0, 0 ] + [ nan ] * 6
-                          + [ 1, 0 ] ),
-                        ( 'incomplete uij', [ 0 ] + [ 1 ] * 6
-                          + [ 1, 0, 1, nan, 1, 0, 0, 0, 0, 0.1 ] + [ nan ] * 5
-                          + [ 1, 0 ] ),
-                        ( 'atom without source', [ 0 ] + [ 1 ] * 6
-                          + [ 1, 0, 1, nan, 0, 0 ] ),
-                        ( 'bad source atom', [ 0 ] + [ 1 ] * 6
-                          + [ 1, 0, 1, nan, 0, 1, 5 ] ) ):
+    #Outputs for the input of refine_one_atom (valid: P1, with one site of
+    #multiplicity 1 from atom 0):
+    cell = list( cubic )
+    def out( setting = 1, cellv = cell, sites = None ):
+        if sites is None:
+            sites = [ [ 0, 0, 0, 1 ] + [ 0 ] * 6 + [ 1, 0 ] ]
+        return ( [ setting ] + cellv + [ len( sites ) ]
+                 + [ x for s in sites for x in s ] )
+    for descr, o in ( ( 'too short', [ 1, 1, 1 ] ),
+                      ( 'too long', out() + [ 0 ] ),
+                      ( 'nan cell', out( cellv = [ nan ] + cell[1:] ) ),
+                      ( 'invalid cell', out( cellv = cell[:3]
+                                             + [ 180, 90, 90 ] ) ),
+                      ( 'no setting', out( setting = 0 ) ),
+                      ( 'bad setting', out( setting = 531 ) ),
+                      ( 'no sites', out( sites = [] ) ),
+                      ( 'wrong multiplicity',
+                        out( sites = [ [ 0, 0, 0, 2 ] + [ 0 ] * 6
+                                       + [ 1, 0 ] ] ) ),
+                      ( 'site without source',
+                        out( sites = [ [ 0, 0, 0, 1 ] + [ 0 ] * 6
+                                       + [ 0 ] ] ) ),
+                      ( 'bad source atom',
+                        out( sites = [ [ 0, 0, 0, 1 ] + [ 0 ] * 6
+                                       + [ 1, 5 ] ] ) ) ):
         register_fct( 'test_badoutput',
-                      lambda v, o, lbls, out = out : ( out, [] ) )
+                      lambda v, opt, lbls, o = o : ( o, [] ) )
         expect_error( f'refiner output {descr}',
                       lambda : refine_one_atom( 'test_badoutput', '' ) )
     expect_error( 'unknown refiner',
                   lambda : refine( 'test_unknown', '', cubic,
-                                   [ ( 'A', 0, 1.0, None ) ], [] ) )
+                                   [ ( 'A', 0, 1.0, None ) ],
+                                   [ ( 0, 0, 0, 0, None ) ] ) )
     expect_error( 'bad input structure',
-                  lambda : evaluate_query( [ 'sgsym', 'refine', 'test_identity',
-                                             'RAWDATA', '', 'RAWDATA', 'A',
+                  lambda : evaluate_query( [ 'sgsym', 'refine',
+                                             'test_identity', 'RAWDATA', 'A',
                                              _hexdoubles( [ 0, 1 ] ) ] ) )
+    v, _ = encode( cubic, [ ( 'A', 0, 1.0, None ), ( 'B', 1, 1.0, None ) ],
+                   [ ( 0, 0, 0, 0, None ), ( 1, 0.5, 0.5, 0.5, None ) ] )
     expect_error( 'label count mismatch',
-                  lambda : refine( 'test_identity', '', cubic,
-                                   [ ( 'A', 0, 1.0, None ),
-                                     ( '', 0, 1.0, None ) ], [] ) )
+                  lambda : evaluate_query( [ 'sgsym', 'refine',
+                                             'test_identity', 'RAWDATA', 'A',
+                                             _hexdoubles( v ) ] ) )
+    for descr, atoms, positions in (
+            ( 'label with whitespace', [ ( 'A B', 0, 1.0, None ) ],
+              [ ( 0, 0, 0, 0, None ) ] ),
+            ( 'occupancy above 1', [ ( 'A', 0, 1.5, None ) ],
+              [ ( 0, 0, 0, 0, None ) ] ),
+            ( 'atom without positions', [ ( 'A', 0, 1.0, None ),
+                                          ( 'B', 1, 1.0, None ) ],
+              [ ( 0, 0, 0, 0, None ) ] ) ):
+        expect_error( f'input {descr}',
+                      lambda atoms = atoms, positions = positions :
+                      refine( 'test_identity', '', cubic, atoms,
+                              positions ) )
 
 test_spglib()
 test_infrastructure()

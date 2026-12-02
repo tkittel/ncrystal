@@ -34,16 +34,17 @@
 
 namespace NCRYSTAL_NAMESPACE {
 
+  //Input: all positions in the cell (refiners like spglib need them all):
   struct RefinableStructure final : private MoveOnly {
     struct Atom {
-      std::string label;//without whitespace
-      unsigned composition_idx;
-      double occupancy;
+      std::string label;//non-empty, no whitespace (for messages)
+      unsigned tag = 0;//atoms may only be merged if their tags are equal
+      double occupancy = 1.0;
       Optional<double> uiso;
     };
     struct Position {
-      unsigned atom_idx;//index into the atoms vector
-      Vector xyz;
+      unsigned atom_idx = 0;//index into the atoms vector
+      Vector xyz = { 0.0, 0.0, 0.0 };
       Optional<std::array<double,6>> uij;//Ustd (U11,U22,U33,U12,U13,U23)
     };
     CellParameters cell;
@@ -52,13 +53,18 @@ namespace NCRYSTAL_NAMESPACE {
     std::vector<Position> positions;
   };
 
+  //Output: one site per orbit, in the refined cell and setting:
   struct RefinementResult final : private MoveOnly {
-    //The refined structure, in which the first position of each orbit is its
-    //representative, uij is only given for positions where the refiner could
-    //keep it (e.g. the representatives), and the atom labels are those of
-    //their first source atoms:
-    RefinableStructure structure;
-    std::vector<std::vector<unsigned>> sourceAtoms;//per atom: the input atoms
+    struct Site {
+      Vector position = { 0.0, 0.0, 0.0 };//representative of the orbit
+      unsigned multiplicity = 0;//number of positions in the orbit
+      Optional<std::array<double,6>> uij;//Ustd at position, if kept
+      std::vector<unsigned> sourceAtoms;//input atoms, the first giving
+                                        //composition, occupancy and uiso
+    };
+    SpaceGroupSettingIdx setting = SpaceGroupSettingIdx{1};
+    CellParameters cell;
+    std::vector<Site> sites;
     VectS warnings;
   };
 
@@ -68,29 +74,34 @@ namespace NCRYSTAL_NAMESPACE {
     = std::function<RefinementResult( const RefinableStructure&,
                                       const std::string& options )>;
 
-  //Register refiner under a name (an empty function removes it):
+  //Register refiner under a name, replacing any existing one of that name (an
+  //empty function removes it):
   void registerStructureRefiner( std::string name, StructureRefinerFct );
   Optional<StructureRefinerFct> getStructureRefiner( StrView name );
 
-  //Like getStructureRefiner, but throws BadInput if not available:
-  StructureRefinerFct getStructureRefinerOrThrow( StrView name );
+  //Refines the structure with the refiner "<name>" or "<name>:<options>",
+  //checking input and output, including the multiplicities (throws BadInput
+  //if invalid or if no such refiner is available):
+  RefinementResult invokeStructureRefiner( StrView refiner,
+                                           const RefinableStructure& );
 
-  //Encoding of structures as flat arrays of numbers, used to pass them to and
-  //from refiners in other languages:
+  //Encodings as flat arrays of numbers, used to pass structures to and from
+  //refiners in other languages, with uiso and uij encoded as 0 if absent:
   //
-  //  [setting (0: none), a, b, c, alpha, beta, gamma,
-  //   natoms, natoms x (composition_idx, occupancy, uiso),
-  //   npos, npos x (atom_idx, x, y, z, u11, u22, u33, u12, u13, u23)]
+  //  input:  [setting (0: none), a, b, c, alpha, beta, gamma,
+  //           natoms, natoms x (tag, occupancy, uiso),
+  //           npos, npos x (atom_idx, x, y, z, u11, u22, u33, u12, u13, u23)]
+  //  output: [setting, a, b, c, alpha, beta, gamma,
+  //           nsites, nsites x (x, y, z, multiplicity,
+  //                             u11, u22, u33, u12, u13, u23,
+  //                             nsrc, nsrc x source atom index)]
   //
-  //with NaN for missing uiso and uij values (all six for the latter). The
-  //output of a refiner additionally has, for each of its atoms, the number of
-  //source atoms followed by their indices. Labels are passed separately. The
-  //decoding functions throw BadInput if the data is invalid:
+  //Labels are passed separately. Decoding throws BadInput if the data is
+  //malformed:
   VectD encodeRefinableStructure( const RefinableStructure& );
   RefinableStructure decodeRefinableStructure( Span<const double>,
                                                const VectS& labels );
   RefinementResult decodeRefinementResult( Span<const double>,
-                                           const RefinableStructure& input,
                                            VectS warnings );
 
 }

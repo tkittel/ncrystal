@@ -739,8 +739,7 @@ class NCMATComposerImpl:
         if atompos and atompos.get('uij') and self.__params.get('cellsg'):
             self.__refine_sites_with_uij( tols, quiet )
         else:
-            self._impl_refine( mode_refine = True, tols = tols,
-                               quiet = quiet )
+            self._impl_refine( tols = tols, quiet = quiet )
 
     def __refine_sites_with_uij( self, tols, quiet ):
         #Refine sites with anisotropic displacements: all positions are
@@ -768,89 +767,49 @@ class NCMATComposerImpl:
         for w in res['warnings']:
             warnfct(w)
         newcell = res['cellsg']
-        respos = [ ( res['atoms'][p['atom_idx']]['label'], ) + tuple( p['xyz'] )
-                   for p in res['positions'] ]
-        allpos = sorted( respos )
-        new_atompos = { 'pos': None, 'sites': None,
+        #Tensors are dropped for all sites of labels where some were dropped
+        #(uij must be given for all or none):
+        res_sites = [ ( ( lbl, ) + tuple( s['position'] ), s['uij'] )
+                      for lbl, s in zip( res['site_labels'], res['sites'] ) ]
+        bad = { e[0] for e, u in res_sites if not u }
+        ll = sorted( ( e, ( tuple( u ) if u and e[0] not in bad else None ) )
+                     for e, u in res_sites )
+        new_atompos = { 'pos': None, 'sites': [ e for e, _ in ll ],
                         'occumap': copy.deepcopy( occumap ) }
-        res_sites, setting = None, None
-        if any( p['uij'] for p in res['positions'] ):
-            #The representative of each orbit comes first in the refined
-            #positions:
-            sgspec = _nc_sgsymimpl._sgspec( newcell['spacegroup'],
-                                            newcell['alpha'] )
-            q = evaluate_query( [ 'sgsym', 'sites', 'relaxed', sgspec,
-                                  'strict', 'RAWDATA',
-                                  _nc_sgsymimpl._cellarg( newcell ) ]
-                                + [ 'RAWDATA', '@'.join(
-                                    f'{lbl},{x!r},{y!r},{z!r},'
-                                    f'{float( occumap.get( lbl, 1.0 ) )!r}'
-                                    for lbl, x, y, z in allpos ) ] )
-            from collections import Counter
-            nreps = len( q['sites'] )
-            if ( Counter( s['label'] for s in q['sites'] )
-                 != Counter( e[0] for e in respos[:nreps] ) ):
-                warnfct( 'Anisotropic displacements (uij) dropped'
-                                 ' since the refined sites could not be'
-                                 ' matched' )
-            else:
-                res_sites = [ ( e, p['uij'] ) for e, p in
-                              zip( respos[:nreps], res['positions'] ) ]
-                setting = q['spacegroup_setting']
-        if res_sites is None:
-            new_atompos['pos'] = allpos
-            del new_atompos['sites']
-        else:
-            #Tensors are dropped for all sites of labels where some were
-            #dropped (uij must be given for all or none):
-            bad = { e[0] for e, u in res_sites if not u }
-            ll = sorted( ( e, ( tuple( u ) if u and e[0] not in bad
-                                else None ) ) for e, u in res_sites )
-            new_atompos['sites'] = [ e for e, _ in ll ]
-            if any( u for _, u in ll ):
-                new_atompos['uij'] = [ u for _, u in ll ]
+        if any( u for _, u in ll ):
+            new_atompos['uij'] = [ u for _, u in ll ]
+        setting = res['setting']
         self.__dirty()
         self.__params['cellsg'] = newcell
         self.__params['cellsg']['spacegroup_setting'] = (
             _parse_sgsetting( setting )[1] if setting else None )
         self.__params['atompos'] = new_atompos
 
-    def verify_crystal_structure( self, quiet, tol = None, tol_symprec = None ):
-        tols = _nc_sgsymimpl._resolve_tolerances( tol,
-                                                  tol_symprec = tol_symprec )
-        self._impl_refine( mode_refine = False, tols = tols, quiet = quiet )
-
-    def _impl_refine( self, *, mode_refine, tols, quiet ):
+    def __crystal( self ):
+        #(cellsg, atompos), or None if not crystalline:
         cellsg = self.__params.get('cellsg',None)
         atompos = self.__atompos()
         if not cellsg and not atompos:
-            return#do nothing if not crystal
+            return None
         if int(bool(cellsg))+int(bool(atompos)) == 1:
             raise _nc_core.NCBadInput('Must set both unit cell parameters and atom'
                                       ' positions before trying to refine or verify a crystal structure')
-        assert cellsg and atompos
-        sgnumber = cellsg.get('spacegroup',None)
-        if sgnumber is None and not mode_refine:
-            raise _nc_core.NCBadInput('Must provide a space group number (or invoke'
-                                      ' .refine_crystal_structure()) before it is'
-                                      ' possible to verify a crystal structure')
+        return cellsg, atompos
+
+    def verify_crystal_structure( self ):
+        c = self.__crystal()
+        if c:
+            self.__verify_structure( *c )
+
+    def _impl_refine( self, *, tols, quiet ):
+        c = self.__crystal()
+        if not c:
+            return
+        cellsg, atompos = c
         positions = [ ( lbl, ( x, y, z ), None )
                       for lbl, x, y, z in sorted( atompos.get('pos') or [] ) ]
         if not positions:
-            raise _nc_core.NCBadInput(f'Failed to {"refine" if mode_refine else "verify"} crystal structure with spglib.')
-        if not mode_refine:
-            from .misc import evaluate_query
-            #(only the number matters here, so a bare number may select its
-            #default setting):
-            setting = evaluate_query( [ 'sgsym', 'info', 'relaxed',
-                                        _sgspec_for_sites( cellsg ) ] )
-            _refine_with_spglib( cellsg, atompos.get('occumap',{}), positions,
-                                 tols = tols, quiet = True,
-                                 setting = setting['settingidx'],
-                                 verify = True )
-            #(the setting does not have to be spglib's standard one: NCrystal
-            #determines and verifies it when the data is loaded)
-            return
+            raise _nc_core.NCBadInput('Failed to refine crystal structure with spglib.')
         assert not atompos.get('uij')
         res = _refine_with_spglib( cellsg, atompos.get('occumap',{}),
                                    positions, tols = tols, quiet = quiet )
@@ -858,10 +817,23 @@ class NCMATComposerImpl:
             for w in res['warnings']:
                 _nc_common.warn(w)
         new_cellsg = res['cellsg']#NB: no spacegroup_setting here!
-        ll = sorted( ( res['atoms'][p['atom_idx']]['label'], )
+        #All positions of the refined sites:
+        from .misc import evaluate_query
+        occumap = atompos.get('occumap',{})
+        q = evaluate_query( [ 'sgsym', 'positions', 'strict', res['setting'],
+                              'lenient', 'RAWDATA',
+                              _nc_sgsymimpl._cellarg( new_cellsg ),
+                              'RAWDATA', '@'.join(
+                                  f'{lbl},{x!r},{y!r},{z!r},'
+                                  f'{float( occumap.get( lbl, 1.0 ) )!r}'
+                                  for lbl, ( x, y, z )
+                                  in zip( res['site_labels'],
+                                          ( s['position']
+                                            for s in res['sites'] ) ) ) ] )
+        ll = sorted( ( s['label'], )
                      + tuple( _nc_sgsymimpl._remap_fract_pos( v )
-                              for v in p['xyz'] )
-                     for p in res['positions'] )
+                              for v in p )
+                     for s in q['sites'] for p in s['positions'] )
         new_atompos = { k: copy.deepcopy(v)
                         for k,v in atompos.items()
                         if k not in ('pos','sites','uij') }
@@ -1488,12 +1460,10 @@ class NCMATComposerImpl:
             comments += [ ( f'WARNING: Fallback (dummy) Debye temperature {_}'
                             f' used for {_n} atom{"s" if _n>1 else ""}!' ), '' ]
 
-        if ( did_verify_xtal_struct or is_crystal ) and comments and comments[-1]:
-            comments.append('')
-        if did_verify_xtal_struct:
-            comments += ['NOTICE: crystal structure was verified to be self-consistent.']
-        elif is_crystal:
-            comments += ['WARNING: crystal structure was not verified automatically with spglib.']
+        if is_crystal and not did_verify_xtal_struct:
+            if comments and comments[-1]:
+                comments.append('')
+            comments += ['WARNING: crystal structure was not verified.']
 
 
         #determine chemical formula
@@ -1828,13 +1798,12 @@ def _sites_of_positions( cellsg, atompos ):
                                     for lbl,x,y,z in atompos['pos'] ) ]
     return evaluate_query( query )
 
-def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet,
-                         setting = None, verify = False ):
-    #Refine (or verify) a structure with the "spglib" structure refiner, via
+def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet ):
+    #Refine a structure with the "spglib" structure refiner, via
     #the ["sgsym","refine",...] query: one atom per label (with occupancies
     #from occumap), and positions as (label,(x,y,z),uij or None). Returns the
     #query result, with the cell as dict (incl. the space group number) in
-    #'cellsg':
+    #'cellsg', and the label of each site in 'site_labels':
     from . import _spglibrefine
     from ._fmt import _hexdoubles
     from .misc import evaluate_query
@@ -1842,23 +1811,24 @@ def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet,
     keys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
     labels = sorted( { lbl for lbl, _, _ in positions } )
     lbl2idx = { lbl: i for i, lbl in enumerate( labels ) }
-    nan = float( 'nan' )
-    v = [ setting or 0 ] + [ cellsg[k] for k in keys ] + [ len( labels ) ]
+    v = [ 0 ] + [ cellsg[k] for k in keys ] + [ len( labels ) ]
     for i, lbl in enumerate( labels ):
-        v += [ i, float( occumap.get( lbl, 1.0 ) ), nan ]
+        v += [ i, float( occumap.get( lbl, 1.0 ) ), 0.0 ]
     v.append( len( positions ) )
     for lbl, xyz, uij in positions:
         v += [ lbl2idx[lbl] ] + list( xyz ) + ( list( uij ) if uij
-                                                 else [ nan ] * 6 )
+                                                 else [ 0.0 ] * 6 )
     options = ';'.join( [ f'tol_symprec={tols["symprec"]!r}',
                           f'tol_uij={tols["uij"]!r}',
                           f'tol_occu={tols["occu"]!r}', 'permissive=1',
-                          f'quiet={int(bool(quiet))}',
-                          f'verify={int(bool(verify))}' ] )
-    res = evaluate_query( [ 'sgsym', 'refine', 'spglib', 'RAWDATA', options,
-                            'RAWDATA', ' '.join( labels ), _hexdoubles( v ) ] )
+                          f'quiet={int(bool(quiet))}' ] )
+    res = evaluate_query( [ 'sgsym', 'refine', f'spglib:{options}',
+                            'RAWDATA', '@'.join( labels ),
+                            _hexdoubles( v ) ] )
     res['cellsg'] = dict( zip( keys, res['cell'] ) )
     res['cellsg']['spacegroup'] = int( res['setting'].split( ':' )[0] )
+    res['site_labels'] = [ labels[ s['source_atoms'][0] ]
+                           for s in res['sites'] ]
     return res
 
 def _sgspec_for_sites( cellsg ):

@@ -170,6 +170,31 @@ void run()
   }
   std::cout << "General positions OK in all 530 settings" << std::endl;
 
+  //siteMultiplicity agrees with expandSiteToOrbit, for general and special
+  //positions in all settings:
+  {
+    std::size_t n = 0;
+    const double vals[] = { 0.0, 0.25, 0.1 };
+    for ( std::uint16_t hn = 1; hn <= 530; ++hn ) {
+      const NC::SpaceGroup sg{ NC::SpaceGroupSettingIdx{ hn } };
+      const auto& sym = NC::SGSymmetry::get( sg );
+      const auto cell = testCell( sym );
+      const auto tol = NC::SGSiteTolerances::strict();
+      for ( double x : vals )
+        for ( double y : vals )
+          for ( double z : vals ) {
+            const NC::Vector site( x, y, z );
+            const auto orbit = NC::expandSiteToOrbit( sym, cell, site, 1.0,
+                                                      tol );
+            REQUIRE( NC::siteMultiplicity( sym, cell, site, tol )
+                     == orbit.positions.size() );
+            ++n;
+          }
+    }
+    std::cout << "siteMultiplicity agrees with expandSiteToOrbit for " << n
+              << " sites" << std::endl;
+  }
+
   std::cout << "Special positions:" << std::endl;
   show( "225", NC::Vector( 0.0, 0.0, 0.0 ), 4 );
   show( "225", NC::Vector( 0.25, 0.25, 0.25 ), 8 );

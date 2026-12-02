@@ -153,22 +153,30 @@ int main()
     test( "mixed Al/Cr site", cifData( mixed, temp ), defaultCfg() );
   }
   {
-    //Refinement with a test refiner (returning its input, in the setting
-    //given as its options), and errors:
+    //Refinement with a test refiner (returning each input atom as one site,
+    //in the setting given as its options), and errors:
     NC::registerStructureRefiner(
       "test_identity",
       []( const NC::RefinableStructure& s, const std::string& options )
       {
         NC::RefinementResult r;
-        r.structure.cell = s.cell;
+        r.cell = s.cell;
         const NC::SpaceGroup sg( options, NC::SpaceGroupParseMode::Strict );
-        r.structure.setting = sg.settingIdx();
+        r.setting = sg.settingIdx();
         for ( auto i : NC::ncrange( s.atoms.size() ) ) {
-          r.structure.atoms.push_back( s.atoms[i] );
-          r.sourceAtoms.push_back( { static_cast<unsigned>( i ) } );
+          NC::RefinementResult::Site site;
+          for ( auto& p : s.positions ) {
+            if ( p.atom_idx != i )
+              continue;
+            if ( !site.multiplicity ) {
+              site.position = p.xyz;
+              site.uij = p.uij;
+            }
+            ++site.multiplicity;
+          }
+          site.sourceAtoms.push_back( static_cast<unsigned>( i ) );
+          r.sites.push_back( std::move( site ) );
         }
-        for ( auto& p : s.positions )
-          r.structure.positions.push_back( p );
         r.warnings.push_back( "options \"" + options + "\"" );
         return r;
       } );
@@ -183,8 +191,12 @@ int main()
     cfg.refiner = "test_identity:191";
     test( "cell misfitting P 6/m m m, refined (to P 6/m m m)",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
-    cfg.refiner = "test_identity:221";
+    cfg.refiner = "test_identity:123";
     test( "cell misfitting P 6/m m m, refined (to another space group)",
+          cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
+    //((0,0,1/2) has multiplicity 3 in Pm-3m, not 1):
+    cfg.refiner = "test_identity:221";
+    test( "refiner output with a wrong multiplicity",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
     cfg.refiner = "unknown";
     test( "unknown refiner", cifData( cscl ), cfg );

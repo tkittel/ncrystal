@@ -363,20 +363,15 @@ class NCMATComposer:
 
     def verify_crystal_structure( self, *, quiet = False, tol = None,
                                   tol_symprec = None, symprec = None ):
-        """Attempt to verify the crystal structure (does nothing if not a
-        crystalline material). This requires a spacegroup number to be
-        available, and uses spglib to verify that the crystal structure (unit
-        cell and atom positions) is consistent with that spacegroup
-        number. Raises an exception in case the structure could not be verified,
-        otherwise does nothing.
+        """Verify the crystal structure as create_ncmat() does (does nothing
+        if not a crystalline material), raising an exception if it is not
+        consistent with its space group.
 
-        The position tolerance is tol_symprec (in Aa), which unless given
-        scales with the overall tolerance tol, being 0.01Aa for the default
-        tol. The symprec parameter is an obsolete alias of tol_symprec.
+        The quiet, tol, tol_symprec and symprec parameters are obsolete and
+        ignored.
         """
-        return self.__impl.verify_crystal_structure(
-            quiet = quiet, tol = tol,
-            tol_symprec = _symprec_alias( symprec, tol_symprec ) )
+        _symprec_alias( symprec, tol_symprec )#(still rejects both)
+        return self.__impl.verify_crystal_structure()
 
     def set_density( self, value, unit = 'g/cm3' ):
         """
@@ -826,8 +821,7 @@ class NCMATComposer:
         up before verification (but be vigilant and double-check that the
         refinement did not simply hide some fundamental flaw of the input data).
         A higher symmetry which needs another cell (e.g. a supercell) is only
-        detected by .verify_crystal_structure() and .refine_crystal_structure()
-        (which use spglib).
+        detected by .refine_crystal_structure() (which uses spglib).
         """
         return self.__impl.create_ncmat( cfg_params = cfg_params,
                                          meta_data = meta_data,

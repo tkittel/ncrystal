@@ -14,8 +14,6 @@ NCMAT v8
 #
 # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 #
-# NOTICE: crystal structure was verified to be self-consistent.
-#
 @CELL
   cubic 4.05
 @SPACEGROUP
@@ -113,8 +111,6 @@ NCMAT v8
 #
 # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 #
-# NOTICE: crystal structure was verified to be self-consistent.
-#
 @CELL
   cubic 4.05
 @SPACEGROUP
@@ -142,8 +138,6 @@ NCMAT v8
 # Al (cubic, SG-221)
 #
 # Atoms per unit cell: 4xAl
-#
-# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   cubic 4.05
@@ -177,8 +171,6 @@ NCMAT v8
 # Al (cubic, SG-225)
 #
 # Atoms per unit cell: 4xAl
-#
-# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   cubic 4.04958
@@ -277,11 +269,12 @@ AbsOOV(sigma_2200=0.231barn)
 
 
 Caught expected NCBadInput('Atom positions are not consistent with space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
-Origin-shifted fcc verified by spglib but rejected at creation
+Caught expected NCBadInput('Atom positions are not consistent with space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
+Origin-shifted fcc rejected by verification and at creation
 Permuted SG-19 written as: 19 2
 Valid structures verified OK
-Caught expected NCBadInput('Failed to verify crystal structure with spglib. Expected SG-2, got SG-1 (P1).')
-Caught expected NCBadInput('Failed to verify crystal structure with spglib. Expected SG-229, got SG-225 (Fm-3m).')
+Caught expected NCBadInput('Atom positions are not consistent with space group 2 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
+Caught expected NCBadInput('Atom positions are not consistent with space group 229 (largest deviation of a symmetry image from an atom of the same type: 0.5 in fractional coordinates)')
 Monoclinic with a non-b unique axis written as @SPACEGROUP 4:a, 3 sites
 Tetragonal with the 4-fold axis along a rejected
 

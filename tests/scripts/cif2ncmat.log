@@ -205,8 +205,6 @@ OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 15 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
 OUT>  angles 103.426 95.217 90.055
@@ -366,8 +364,6 @@ OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
 OUT>  angles 103.426 95.217 90.055
@@ -438,8 +434,6 @@ OUT>#                     _atom_site_type_symbol, so their elements were taken f
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -512,8 +506,6 @@ OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
 OUT>  angles 103.426 95.217 90.055
@@ -584,8 +576,6 @@ OUT>#   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (ms
 OUT>#                     values are assumed to be associated with a fallback
 OUT>#                     temperature of 293K. Specify the temperature explicitly,
 OUT>#                     as this is likely wrong.
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -667,8 +657,6 @@ OUT>#   https://www.crystallography.net/cod/1000257.html
 OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were explicitly chosen to be associated with a temperature of 50K.
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -756,8 +744,6 @@ OUT>#                     values are assumed to be associated with a fallback
 OUT>#                     temperature of 293K. Specify the temperature explicitly,
 OUT>#                     as this is likely wrong.
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
 OUT>  angles 90 90 90
@@ -839,8 +825,6 @@ OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were explicitly chosen to be associated with a temperature of 50K.
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
 OUT>  angles 90 90 90
@@ -915,8 +899,6 @@ OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
 OUT>  angles 90 90 90
@@ -949,8 +931,6 @@ OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
 OUT>  angles 90 90 90
@@ -981,8 +961,6 @@ OUT># Structure converted (with NCrystal.cifutils module) from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1033,8 +1011,6 @@ OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have no
 OUT>#                     _atom_site_type_symbol, so their elements were taken from
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1166,8 +1142,6 @@ OUT>#   Anonymous CIF data
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  cubic 4.036354272
 OUT>@SPACEGROUP
@@ -1201,8 +1175,6 @@ OUT>#
 OUT>#   Note: With custom remappings: Al -> 0.99 Al 0.01 Cr
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4.036354272
@@ -1241,8 +1213,6 @@ OUT>#   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (ms
 OUT>#                     values are assumed to be associated with a fallback
 OUT>#                     temperature of 293K. Specify the temperature explicitly,
 OUT>#                     as this is likely wrong.
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4
@@ -1287,8 +1257,6 @@ OUT>#   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (ms
 OUT>#                     values are assumed to be associated with a fallback
 OUT>#                     temperature of 293K. Specify the temperature explicitly,
 OUT>#                     as this is likely wrong.
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4
@@ -1340,8 +1308,6 @@ OUT>#                     values are assumed to be associated with a fallback
 OUT>#                     temperature of 293K. Specify the temperature explicitly,
 OUT>#                     as this is likely wrong.
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  cubic 4
 OUT>@SPACEGROUP
@@ -1375,8 +1341,6 @@ NCMAT v8
 #   Anonymous CIF data
 #
 # WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
-#
-# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   lengths 7.0653 7.3202 7.9258
@@ -1435,8 +1399,6 @@ OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
 OUT>  angles 90 90 90
@@ -1488,8 +1450,6 @@ OUT>#                     _atom_site_type_symbol, so their elements were taken f
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1563,8 +1523,6 @@ OUT>#                     _atom_site_type_symbol, so their elements were taken f
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1640,8 +1598,6 @@ OUT>#                     _atom_site_type_symbol, so their elements were taken f
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1729,8 +1685,6 @@ OUT>#                     elements were taken from their labels (S from S1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
 OUT>  angles 90 90 90
@@ -1775,8 +1729,6 @@ OUT>#                     (data_global) have no _atom_site_type_symbol, so their
 OUT>#                     elements were taken from their labels (S from S1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
@@ -1823,8 +1775,6 @@ OUT>#                     elements were taken from their labels (S from S1)
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
 OUT>  angles 90 90 90
@@ -1859,8 +1809,6 @@ OUT>#   CIF file: mp_55_unrefined_conventional.cif
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
-OUT>#
 OUT>@CELL
 OUT>  lengths 4.05837882 !! 3.32151998
 OUT>  angles 90 90 90
@@ -1892,8 +1840,6 @@ OUT>#
 OUT>#   CIF file: mp_55_unrefined_primitive.cif
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
-OUT>#
-OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788225477 !! 3.3215199810531

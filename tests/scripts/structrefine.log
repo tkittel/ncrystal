@@ -1,54 +1,38 @@
 Al (fcc in P1):
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
-  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
-  4 positions, with uij at 0
+  site [0.0, 0.0, 0.0] (multiplicity 4, no uij) from [0]
 Two labels of the same composition (merged):
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
-  atom Al1 (composition 0, occupancy 1.0, uiso 0.01) from [0, 1]
-  4 positions, with uij at 0
+  site [0.0, 0.0, 0.0] (multiplicity 4, no uij) from [0, 1]
 Two labels with different occupancies (not merged):
   setting 123, cell [2.8637824638055176, 2.8637824638055176, 4.05, 90.0, 90.0, 90.0]
-  atom Al1 (composition 0, occupancy 1.0, uiso None) from [0]
-  atom Al2 (composition 0, occupancy 0.5, uiso None) from [1]
-  2 positions, with uij at 0
+  site [0.0, 0.0, 0.0] (multiplicity 1, no uij) from [0]
+  site [0.5, 0.5, 0.5] (multiplicity 1, no uij) from [1]
   warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
 Tensors (isotropic, so symmetry images of each other):
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
-  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
-  4 positions, with uij at 1
+  site [0.0, 0.0, 0.0] (multiplicity 4, with uij) from [0]
 Tensors of a pair related by inversion:
   setting 2, cell [4.0, 5.0, 6.0, 90.0, 90.0, 90.0]
-  atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
-  2 positions, with uij at 1
+  site [0.1, 0.2, 0.3] (multiplicity 2, with uij) from [0]
 Tensors which are not symmetry images of each other:
 strict -> NCBadInput: The anisotropic displacements of the sites "X1" can not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
   setting 2, cell [4.0, 5.0, 6.0, 90.0, 90.0, 90.0]
-  atom X1 (composition 0, occupancy 1.0, uiso None) from [0]
-  2 positions, with uij at 0
+  site [0.1, 0.2, 0.3] (multiplicity 2, no uij) from [0]
   warning: The anisotropic displacements of the sites "X1" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
-Representatives first (where the tensors are kept):
-  uij at positions [0]
 Symmetry revealed by idealising the positions:
   setting 44:abc, cell [4.453066241117212, 4.456199999999999, 6.299802964202751, 90.0, 90.0, 90.0]
-  atom Ga (composition 0, occupancy 1.0, uiso None) from [0]
-  atom I (composition 1, occupancy 1.0, uiso None) from [1]
-  4 positions, with uij at 0
+  site [0.0, 0.0, 0.3071999999999999] (multiplicity 2, no uij) from [0]
+  site [0.0, 0.5, 0.5563] (multiplicity 2, no uij) from [1]
   warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
-Verify:
-  setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
-  atom Al (composition 0, occupancy 1.0, uiso None) from [0]
-  4 positions, with uij at 0
-verify with wrong space group -> NCBadInput: Failed to verify crystal structure with spglib. Expected SG-229, got SG-225 (Fm-3m).
-verify without space group -> NCBadInput: Must provide a space group to verify a crystal structure
 options "foo=1" -> NCBadInput: Invalid spglib refinement option: "foo=1"
 options "quiet=2" -> NCBadInput: Invalid value of spglib refinement option: "quiet=2"
 options "tol_uij=abc" -> NCBadInput: Invalid value of spglib refinement option: "tol_uij=abc"
 options "quiet" -> NCBadInput: Invalid spglib refinement option: "quiet"
-Identity refiner (input with setting index 221):
-  setting 46:abc, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
-  atom A (composition 0, occupancy 1.0, uiso 0.01) from [0]
-  atom B(2) (composition 1, occupancy 0.5, uiso None) from [1]
-  2 positions, with uij at 1
+Identity refiner (input with setting index 517, i.e. 221):
+  setting 221, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
+  site [0.0, 0.0, 0.0] (multiplicity 1, with uij) from [0]
+  site [0.5, 0.5, 0.5] (multiplicity 1, no uij) from [1]
   warning: first warning
   warning: second warning
   refiner saw: [('some options', ['A', 'B(2)'])]
@@ -60,13 +44,18 @@ refiner raising MemoryError -> NCException: out of memory (std::bad_alloc)
 refiner raising ValueError -> NCCalcError: value error
 refiner raising KeyboardInterrupt -> NCCalcError: KeyboardInterrupt
 refiner output too short -> NCBadInput: Invalid structure data (too short)
-refiner output too long -> NCBadInput: Invalid structure data (invalid index or count: 30)
+refiner output too long -> NCBadInput: Invalid structure data (too long)
 refiner output nan cell -> NCBadInput: Invalid structure data (non-finite value)
+refiner output invalid cell -> NCBadInput: Structure refiner "test_badoutput" returned an invalid structure (cell parameters)
+refiner output no setting -> NCBadInput: Invalid structure data (invalid setting)
 refiner output bad setting -> NCBadInput: Invalid structure data (invalid setting)
-refiner output bad atom index -> NCBadInput: Invalid structure data (invalid index or count: 1)
-refiner output incomplete uij -> NCBadInput: Invalid structure data (incomplete uij)
-refiner output atom without source -> NCBadInput: Invalid structure data (atom without source atoms)
-refiner output bad source atom -> NCBadInput: Invalid structure data (invalid index or count: 5)
+refiner output no sites -> NCBadInput: Structure refiner "test_badoutput" returned an invalid structure (no sites)
+refiner output wrong multiplicity -> NCBadInput: Structure refiner "test_badoutput" returned an invalid structure (multiplicity 2 of a site with multiplicity 1)
+refiner output site without source -> NCBadInput: Structure refiner "test_badoutput" returned an invalid structure (site without source atoms)
+refiner output bad source atom -> NCBadInput: Structure refiner "test_badoutput" returned an invalid structure (source atom index)
 unknown refiner -> NCBadInput: No structure refiner named "test_unknown" is available
 bad input structure -> NCBadInput: Invalid structure data (too short)
 label count mismatch -> NCBadInput: Invalid structure data (number of labels differs from number of atoms)
+input label with whitespace -> NCBadInput: Invalid structure for refinement (label with whitespace)
+input occupancy above 1 -> NCBadInput: Invalid structure for refinement (occupancy)
+input atom without positions -> NCBadInput: Invalid structure for refinement (atom without positions)

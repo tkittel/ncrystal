@@ -96,7 +96,9 @@ cell misfitting P 6/m m m, refined (to P 6/m m m):
   warning: options "191"
   warning: The unit cell parameters do not exactly fit the space group of the CIF data (191), so the structure was refined to exactly consistent cell parameters
 cell misfitting P 6/m m m, refined (to another space group):
-  BadInput: The unit cell parameters are not compatible with the space group of the CIF data (191), and refining the structure gives space group 221. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+  BadInput: The unit cell parameters are not compatible with the space group of the CIF data (191), and refining the structure gives space group 123. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+refiner output with a wrong multiplicity:
+  BadInput: Structure refiner "test_identity" returned an invalid structure (multiplicity 1 of a site with multiplicity 3)
 unknown refiner:
   BadInput: No structure refiner named "unknown" is available
 cell misfitting P 6/m m m without refinement:

@@ -102,13 +102,12 @@ namespace NCRYSTAL_NAMESPACE {
         return x == 1.0 ? 0.0 : x;
       }
 
-      //A site with all positions of its orbit, before grouping into roles:
+      //A site, before grouping into roles:
       struct LoadedSite final : private MoveOnly {
         AtomComposition composition;
         double occupancy = 1.0;
         Optional<double> uiso;
         AtomRole::Site site;
-        std::vector<Vector> positions;
       };
 
       //Sites of the atoms of getAtoms, unrefined:
@@ -129,7 +128,6 @@ namespace NCRYSTAL_NAMESPACE {
           s.site.sourceLabels.erase( std::unique( s.site.sourceLabels.begin(),
                                                   s.site.sourceLabels.end() ),
                                      s.site.sourceLabels.end() );
-          s.positions = a.positions;
           res.push_back( std::move( s ) );
         }
         return res;
@@ -150,14 +148,10 @@ namespace NCRYSTAL_NAMESPACE {
                            bool cellMisfit,
                            const CIFWarnFct& warnfct )
       {
-        const auto icolon = refiner.find(':');
-        const std::string name = refiner.substr( 0, icolon );
-        const std::string options = ( icolon == refiner.npos ? std::string()
-                                      : refiner.substr( icolon + 1 ) );
-        auto fct = getStructureRefinerOrThrow( name );
         RefinableStructure in;
         in.cell = cell;
         in.setting = setting.settingIdx();
+        //(atoms may only be merged if their compositions are equal):
         std::vector<const AtomComposition*> compositions;
         for ( auto& a : atoms ) {
           RefinableStructure::Atom ra;
@@ -169,7 +163,7 @@ namespace NCRYSTAL_NAMESPACE {
             ++ic;
           if ( ic == compositions.size() )
             compositions.push_back( &a.composition );
-          ra.composition_idx = ic;
+          ra.tag = ic;
           ra.occupancy = a.occupancy;
           ra.uiso = a.uiso;
           const auto iatom = static_cast<unsigned>( in.atoms.size() );
@@ -183,15 +177,11 @@ namespace NCRYSTAL_NAMESPACE {
             in.positions.push_back( p );
           }
         }
-        auto r = fct( in, options );
+        auto r = invokeStructureRefiner( refiner, in );
         for ( auto& w : r.warnings )
           warnfct( w );
-        const auto& st = r.structure;
-        if ( !st.setting.has_value() )
-          NCRYSTAL_THROW2( BadInput, "Structure refiner \""<<name<<"\" did not"
-                           " provide a space group setting" );
         Refined res;
-        res.setting = SpaceGroup( st.setting.value() );
+        res.setting = SpaceGroup( r.setting );
         if ( cellMisfit ) {
           const auto sgno = setting.number();
           if ( res.setting.value().number() != sgno )
@@ -207,45 +197,25 @@ namespace NCRYSTAL_NAMESPACE {
                    + "), so the structure was refined to exactly consistent"
                    " cell parameters" );
         }
-        res.cell = st.cell;
-        const auto& sym = SGSymmetry::get( res.setting.value() );
-        for ( auto ia : ncrange( st.atoms.size() ) ) {
-          const auto& a = st.atoms[ia];
-          std::vector<const RefinableStructure::Position*> pp;
-          for ( auto& p : st.positions )
-            if ( p.atom_idx == ia )
-              pp.push_back( &p );
-          std::vector<Vector> xyz;
-          for ( auto p : pp )
-            xyz.push_back( p->xyz );
-          VectS labels;
-          for ( auto isrc : vectAt( r.sourceAtoms, ia ) )
+        res.cell = r.cell;
+        for ( auto& rs : r.sites ) {
+          const auto& src = vectAt( atoms, rs.sourceAtoms.front() );
+          LoadedSite s;
+          s.composition = src.composition;
+          s.occupancy = src.occupancy;
+          s.uiso = src.uiso;
+          s.site.position = Vector{ remapFract( rs.position[0] ),
+                                    remapFract( rs.position[1] ),
+                                    remapFract( rs.position[2] ) };
+          s.site.multiplicity = rs.multiplicity;
+          s.site.uij = rs.uij;
+          for ( auto isrc : rs.sourceAtoms )
             for ( auto& l : vectAt( atoms, isrc ).labels )
-              labels.push_back( l );
-          std::sort( labels.begin(), labels.end() );
-          labels.erase( std::unique( labels.begin(), labels.end() ),
-                        labels.end() );
-          const auto& srcatoms = vectAt( r.sourceAtoms, ia );
-          const auto& src = vectAt( atoms, srcatoms.front() );
-          const auto orbits
-            = groupPositionsIntoOrbits( sym, res.cell, xyz, a.occupancy,
-                                        SGSiteTolerances::lenient() );
-          for ( auto& orbit : orbits ) {
-            LoadedSite s;
-            s.composition = src.composition;
-            s.occupancy = a.occupancy;
-            s.uiso = a.uiso;
-            const auto& rep = *vectAt( pp, orbit.front() );
-            s.site.position = Vector{ remapFract( rep.xyz[0] ),
-                                      remapFract( rep.xyz[1] ),
-                                      remapFract( rep.xyz[2] ) };
-            s.site.multiplicity = static_cast<unsigned>( orbit.size() );
-            s.site.uij = rep.uij;
-            s.site.sourceLabels = labels;
-            for ( auto i : orbit )
-              s.positions.push_back( vectAt( xyz, i ) );
-            res.sites.push_back( std::move( s ) );
-          }
+              s.site.sourceLabels.push_back( l );
+          auto& sl = s.site.sourceLabels;
+          std::sort( sl.begin(), sl.end() );
+          sl.erase( std::unique( sl.begin(), sl.end() ), sl.end() );
+          res.sites.push_back( std::move( s ) );
         }
         return res;
       }
@@ -282,7 +252,8 @@ namespace NCRYSTAL_NAMESPACE {
             groups.push_back( { i } );
         }
         //Sort key: composition (as ascending (fraction,name) pairs), number of
-        //positions, uiso (-1 if none), CIF labels and positions (sorted):
+        //positions, uiso (-1 if none), CIF labels and representative positions
+        //(sorted):
         struct Key {
           std::vector<std::pair<double,std::string>> compos;
           std::size_t npos;
@@ -305,17 +276,19 @@ namespace NCRYSTAL_NAMESPACE {
                                    s0.composition.names[i] );
           std::sort( k.compos.begin(), k.compos.end() );
           k.uiso = s0.uiso.has_value() ? s0.uiso.value() : -1.0;
+          k.npos = 0;
           for ( auto i : g ) {
-            for ( auto& l : sites[i].site.sourceLabels )
+            const auto& site = sites[i].site;
+            for ( auto& l : site.sourceLabels )
               k.labels.push_back( l );
-            for ( auto& p : sites[i].positions )
-              k.positions.push_back( { p[0], p[1], p[2] } );
+            const auto& p = site.position;
+            k.positions.push_back( { p[0], p[1], p[2] } );
+            k.npos += site.multiplicity;
           }
           std::sort( k.labels.begin(), k.labels.end() );
           k.labels.erase( std::unique( k.labels.begin(), k.labels.end() ),
                           k.labels.end() );
           std::sort( k.positions.begin(), k.positions.end() );
-          k.npos = k.positions.size();
           keys.emplace_back( std::move( k ), ig );
         }
         std::stable_sort( keys.begin(), keys.end(),
