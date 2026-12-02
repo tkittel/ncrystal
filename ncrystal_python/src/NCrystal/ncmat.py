@@ -365,7 +365,8 @@ class NCMATComposer:
                                   tol_symprec = None, symprec = None ):
         """Verify the crystal structure as create_ncmat() does (does nothing
         if not a crystalline material), raising an exception if it is not
-        consistent with its space group.
+        consistent with its space group, and warning about a higher symmetry
+        (cf. .allow_lower_symmetry()).
 
         The quiet, tol, tol_symprec and symprec parameters are obsolete and
         ignored.
@@ -394,6 +395,13 @@ class NCMATComposer:
 
         """
         return self.__impl.set_fraction( label = label, value = value )
+
+    def allow_lower_symmetry( self ):
+        """Do not warn if the crystal structure also has a higher symmetry (in
+        the same coordinates) than its declared space group, for instance
+        when deliberately composing materials in P1.
+        """
+        return self.__impl.allow_lower_symmetry()
 
     def allow_fallback_dyninfo( self, debye_temp = 300.0 ):
         """For crystalline materials only, allow a fall-back modelling of any
@@ -802,7 +810,7 @@ class NCMATComposer:
 
     def create_ncmat( self, cfg_params = None, *,
                       meta_data = False,
-                      verify_crystal_structure = True ):
+                      verify_crystal_structure = None ):
         """Creates and returns NCMAT data based on the material settings
         provided so far. Any cfg_params provided here will be embedded into the
         NCMAT data itself, using the NCRYSTALMATCFG[..] syntax.
@@ -812,20 +820,27 @@ class NCMATComposer:
         a high-level meta-data concerning the material (like chemical
         composition, spacegroup, etc.).
 
-        Unless verify_crystal_structure=False (not recommended!) any crystalline
-        material will have its structure verified (without spglib): the cell
-        parameters and positions must have the symmetry of the space group, and
-        not a higher symmetry in the same coordinates, otherwise an exception
-        is raised. Depending on the scenario, it might be possible to prevent
-        this by calling .refine_crystal_structure(), which will hopefully fix it
-        up before verification (but be vigilant and double-check that the
-        refinement did not simply hide some fundamental flaw of the input data).
-        A higher symmetry which needs another cell (e.g. a supercell) is only
-        detected by .refine_crystal_structure() (which uses spglib).
+        The structure of any crystalline material is verified (without
+        spglib): it must have a space group, and the cell parameters and
+        positions must have its symmetry, otherwise an exception is raised. Calling
+        .refine_crystal_structure() might fix this (but be vigilant and
+        double-check that the refinement did not simply hide some fundamental
+        flaw of the input data). If the structure also has a higher symmetry in
+        the same coordinates, a warning is emitted, unless
+        .allow_lower_symmetry() was called. A higher symmetry which needs
+        another cell (e.g. a supercell) is only detected by
+        .refine_crystal_structure() (which uses spglib).
+
+        The verify_crystal_structure parameter is obsolete and ignored.
         """
+        if verify_crystal_structure is not None:
+            from ._common import warn_deprecated
+            warn_deprecated( 'The verify_crystal_structure parameter of'
+                             ' NCMATComposer.create_ncmat is obsolete and'
+                             ' ignored (crystal structures are always'
+                             ' verified).' )
         return self.__impl.create_ncmat( cfg_params = cfg_params,
-                                         meta_data = meta_data,
-                                         verify_crystal_structure = verify_crystal_structure )
+                                         meta_data = meta_data )
 
 
     def set_plotlabel( self, lbl ):
