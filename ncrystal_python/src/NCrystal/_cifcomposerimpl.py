@@ -106,11 +106,16 @@ def _decode_remap( remap ):
         res[ _stdatomname( elemiso ) ] = compos
     return res
 
+def _role_label( idx, nroles ):
+    #Composer label of a role, zero-padded so that sorting the labels as text
+    #keeps the order of the roles:
+    return f'cif_species_{idx:0{len( str( nroles - 1 ) )}}'
+
 def _add_compositions_and_dyninfo( ncmat, roles, *, skip_dyninfo ):
-    #Labels cif_species_<index> with the compositions of the roles, and their
+    #Labels _role_label(index) with the compositions of the roles, and their
     #msd values from Uiso (at their uiso temperatures):
     for idx, r in enumerate( roles ):
-        lbl = f'cif_species_{idx}'
+        lbl = _role_label( idx, len( roles ) )
         ncmat.set_composition( lbl, [ (fr,e) for fr,e in r['composition'] ] )
         if not skip_dyninfo and r['uiso'] is not None:
             assert r['uiso']>0.0
@@ -124,7 +129,7 @@ def _add_sites( ncmat_impl, q, *, warnfct ):
     for idx, r in enumerate( q['roles'] ):
         has_uij = { s['uij'] is not None for s in r['sites'] }
         for s in r['sites']:
-            e = ( f'cif_species_{idx}', ) + tuple( s['position'] )
+            e = ( _role_label( idx, len( q['roles'] ) ), ) + tuple( s['position'] )
             e += ( r['occupancy'], ) if r['occupancy'] != 1.0 else ()
             if has_uij == { True }:
                 e += ( tuple( s['uij'] ), )
