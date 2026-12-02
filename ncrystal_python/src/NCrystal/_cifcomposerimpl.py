@@ -154,8 +154,7 @@ def _add_description_comments( ncmat, src, *, top_comments, remap_str ):
         else:
             _extracted_description = ['Anonymous CIF data']
     if _extracted_description:
-        ncmat.add_comments([('Structure converted (with NCrystal'
-                             '.cifutils module) from:'),''])
+        ncmat.add_comments(['Structure converted with NCrystal from:',''])
 
         _thedescr = list( _extracted_description )#(do not modify the loader)
         if remap_str:

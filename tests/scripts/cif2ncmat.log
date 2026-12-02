@@ -188,7 +188,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -347,7 +347,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -418,7 +418,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -489,7 +489,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -559,7 +559,7 @@ OUT># F7FeNa2Ni (orthorombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Ordered Magnetic Frustration VII. Na~2~ Ni Fe F~7~: Reexamination of
 OUT>#   Its Crystal Structure in the True Space Group after Corrections from
@@ -644,7 +644,7 @@ OUT># F7FeNa2Ni (orthorombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Ordered Magnetic Frustration VII. Na~2~ Ni Fe F~7~: Reexamination of
 OUT>#   Its Crystal Structure in the True Space Group after Corrections from
@@ -726,7 +726,7 @@ OUT># F7FeNa2Ni (orthorombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Ordered Magnetic Frustration VII. Na~2~ Ni Fe F~7~: Reexamination of
 OUT>#   Its Crystal Structure in the True Space Group after Corrections from
@@ -811,7 +811,7 @@ OUT># F7FeNa2Ni (orthorombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Ordered Magnetic Frustration VII. Na~2~ Ni Fe F~7~: Reexamination of
 OUT>#   Its Crystal Structure in the True Space Group after Corrections from
@@ -892,7 +892,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
@@ -924,7 +924,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
@@ -957,7 +957,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
@@ -997,7 +997,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -1136,7 +1136,7 @@ OUT># Al (cubic, SG-225)
 OUT>#
 OUT># Atoms per unit cell: 4xAl
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   Anonymous CIF data
 OUT>#
@@ -1168,7 +1168,7 @@ OUT># Al99Cr (cubic, SG-225)
 OUT>#
 OUT># Atoms per unit cell: 3.96xAl+0.04xCr
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   Anonymous CIF data
 OUT>#
@@ -1203,7 +1203,7 @@ OUT># C3D2 (cubic, SG-221)
 OUT>#
 OUT># Atoms per unit cell: 3xC+2xD
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
@@ -1245,7 +1245,7 @@ OUT># C3H2 (cubic, SG-221)
 OUT>#
 OUT># Atoms per unit cell: 3xC+2xH
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
@@ -1295,7 +1295,7 @@ OUT># C15D4H6 (cubic, SG-221)
 OUT>#
 OUT># Atoms per unit cell: 3xC+0.8xD+1.2xH
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   CIF file: dummy_D.cif
 OUT>#
@@ -1336,7 +1336,7 @@ NCMAT v8
 #
 # Atoms per unit cell: 6xCa+18xO+6xSi
 #
-# Structure converted (with NCrystal.cifutils module) from:
+# Structure converted with NCrystal from:
 #
 #   Anonymous CIF data
 #
@@ -1394,7 +1394,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
@@ -1434,7 +1434,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -1507,7 +1507,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -1582,7 +1582,7 @@ OUT># CaO3Si (triclinic, SG-2)
 OUT>#
 OUT># Atoms per unit cell: 6xCa+18xO+6xSi
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Polysynthetically-twinned structures of enstatite and wollastonite
 OUT>#    Sample: WO1T"
@@ -1672,7 +1672,7 @@ OUT># S (orthorombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
@@ -1715,7 +1715,7 @@ OUT># S (orthorombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
@@ -1760,7 +1760,7 @@ OUT># S (orthorombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
@@ -1803,7 +1803,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   CIF file: mp_55_unrefined_conventional.cif
 OUT>#
@@ -1835,7 +1835,7 @@ OUT># Sn (tetragonal, SG-139)
 OUT>#
 OUT># Atoms per unit cell: 2xSn
 OUT>#
-OUT># Structure converted (with NCrystal.cifutils module) from:
+OUT># Structure converted with NCrystal from:
 OUT>#
 OUT>#   CIF file: mp_55_unrefined_primitive.cif
 OUT>#
