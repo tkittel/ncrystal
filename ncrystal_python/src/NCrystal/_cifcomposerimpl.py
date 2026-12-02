@@ -324,9 +324,12 @@ def _impl_create_ncmat_composer_internal( cifloader, *, skip_dyninfo,
     import textwrap
     pref = 'NOTICE: '
     for n in notices:
+        #(wrapped as the warnings, cf. _fmt_warnings_for_comments):
         ncmat.add_comments( textwrap.wrap( n, width = 78,
                                            initial_indent = pref,
-                                           subsequent_indent = ' '*len(pref) ),
+                                           subsequent_indent = ' '*len(pref),
+                                           break_long_words = False,
+                                           break_on_hyphens = False ),
                             add_empty_line_divider = True )
     expected_formula = cifloader.raw_cif_chemformula
     if expected_formula and not no_formula_check:
