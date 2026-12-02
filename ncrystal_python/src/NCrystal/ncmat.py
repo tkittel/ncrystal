@@ -548,7 +548,8 @@ class NCMATComposer:
                                                     comment = comment,
                                                     fraction = fraction )
 
-    def transfer_dyninfo_objects( self, source, mapping = None, allow_none = False ):
+    def transfer_dyninfo_objects( self, source, mapping = None,
+                                  allow_none = False, strict = False ):
         """Set dyninfo from source. Source can be a list of
         NCrystal.DynamicInfo, a single NCrystal.DynamicInfo info object, or any
         sort of material source like an Info object, a cfg-str, NCMAT data, etc.
@@ -558,8 +559,11 @@ class NCMATComposer:
         objects (example: {"H":"H","mylbl":"Al","O16":"O"}). If a mapping is NOT
         provided, an automatic mapping will be attempted based on element Z
         values between source entries and labels already registered in the
-        composer (in this case it must be possible to determine the composition
-        of all labels). Any excess entries in the source will be ignored.
+        composer. Labels which are not a single element, or whose element has
+        no or several entries in the source, are not mapped, and several labels
+        can get the same source entry. Each such case gives a warning, or with
+        strict=True an NCBadInput error, as do unused source entries (strict
+        requires a one-to-one match by element).
 
         An NCBadInput error will be raised if no dynamic information is actually
         transferred, unless allow_none=True is provided.
@@ -567,7 +571,8 @@ class NCMATComposer:
         """
         return self.__impl.transfer_dyninfo_objects( source = source,
                                                      mapping = mapping,
-                                                     allow_none = allow_none )
+                                                     allow_none = allow_none,
+                                                     strict = strict )
 
     def set_state_of_matter( self, state_of_matter ):
         """Explicitly specify the state of matter, which must be a string with
