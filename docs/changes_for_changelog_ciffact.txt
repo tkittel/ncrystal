@@ -44,3 +44,10 @@ into the real CHANGELOG at release time, after which this file is dropped).
        data come when it is loaded.
      * The CIFLoader.atoms and CIFLoader.raw_cif_textdata properties are
        removed (cf. CIFLoader.sites and CIFSource.load_data()).
+
+### NCMATComposer.transfer_dyninfo_objects
+
+     * Without a mapping, transfer_dyninfo_objects now warns about labels it
+       can not match one to one by element (they were silently skipped or
+       given shared dynamics). The new strict=True turns these into errors,
+       and also rejects unused entries of the source.
