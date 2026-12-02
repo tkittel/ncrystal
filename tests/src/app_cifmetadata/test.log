@@ -48,7 +48,11 @@ requested MP id, with an embedded COD id:
 requested COD id differing from the embedded one:
    name: "test.cif"
    cod_id: "7654321"
-   warning: Embedded CODID 1234567 is different than requested 7654321!
+   warning: The CIF data has COD id 1234567, but 7654321 was requested.
+requested MP id differing from the embedded one:
+   name: "test.cif"
+   mp_id: "66"
+   warning: The CIF data has Materials Project id mp-55, but mp-66 was requested.
 requested id without provenance items:
    name: "test.cif"
    cod_id: "1000001"

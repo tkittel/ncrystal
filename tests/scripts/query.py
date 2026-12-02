@@ -606,7 +606,7 @@ _atom_site_fract_z 0
                         'RAWDATA', 'q.cif', 'RAWDATA', cif ] )
         print( 'description with', opts, ':', r2['description'],
                r2['metadata'], r2['formula'],
-               [ w for w in r2['warnings'] if 'Embedded' in w ] )
+               [ w for w in r2['warnings'] if 'was requested' in w ] )
     for dbid in ( 'codid::x', 'foo::1' ):
         with ensure_error( NCBadInput ):
             ncquery( [ 'cif', 'crystal', 'permissive', 'RAWDATA',

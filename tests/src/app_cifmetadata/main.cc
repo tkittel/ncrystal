@@ -91,6 +91,8 @@ int main()
         "_cod_database_code 1234567\n", "mpid::66" );
   test( "requested COD id differing from the embedded one",
         "_cod_database_code 1234567\n", "codid::7654321" );
+  test( "requested MP id differing from the embedded one",
+        "_[local]_ncrystal_mp_database_code mp-55\n", "mpid::66" );
   test( "requested id without provenance items", "", "codid::1000001" );
   test( "invalid requested ids", "", "codid::12x" );
   test( "invalid requested ids", "", "foo::12" );

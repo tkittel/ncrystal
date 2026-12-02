@@ -404,11 +404,12 @@ NCC::SourceMetaData NCC::getSourceMetaData( const Document& doc,
       mpEmbedded = idOf( StrView( mp ).substr( 3 ) );
   }
   if ( codEmbedded && reqCod && codEmbedded != reqCod )
-    warnfct( "Embedded CODID " + std::to_string( codEmbedded ) + " is"
-             " different than requested " + std::to_string( reqCod ) + "!" );
+    warnfct( "The CIF data has COD id " + std::to_string( codEmbedded )
+             + ", but " + std::to_string( reqCod ) + " was requested." );
   if ( mpEmbedded && reqMP && mpEmbedded != reqMP )
-    warnfct( "Embedded MPID " + std::to_string( mpEmbedded ) + " is"
-             " different than requested " + std::to_string( reqMP ) + "!" );
+    warnfct( "The CIF data has Materials Project id mp-"
+             + std::to_string( mpEmbedded ) + ", but mp-"
+             + std::to_string( reqMP ) + " was requested." );
   const auto cod = reqCod ? reqCod : codEmbedded;
   const auto mpid = reqMP ? reqMP : mpEmbedded;
 
