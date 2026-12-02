@@ -7,3 +7,10 @@ into the real CHANGELOG at release time, after which this file is dropped).
      * NCMAT v8: the generic labels of the @ATOMDB section go up to X9999
        (was X99), so NCMATComposer can write materials with up to 10000
        different mixtures.
+
+### Space group found by spglib refinement
+
+     * Structure refinement with spglib (e.g. in ncrystal_cif2ncmat and
+       NCMATComposer.refine_crystal_structure) reports the space group of the
+       refined structure. It could report a lower one, when idealising the
+       positions revealed more symmetry.
