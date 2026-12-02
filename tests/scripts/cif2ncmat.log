@@ -177,9 +177,9 @@ OC3 0.27350 0.51260 0.09310
 ============= CLI >>codid::9005777 --nomerge<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -336,9 +336,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -407,9 +407,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777 --uisotemp=50<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -478,9 +478,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777 --debyetemp=50<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -986,9 +986,9 @@ OUT>     .0462663 .0247447 .0118274 .00659815 .00298692 0
 ============= CLI >>codid::9005777 --dynamics stdlib::CaSiO3_sg2_Wollastonite.ncmat<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1423,9 +1423,9 @@ OUT>     .0462663 .0247447 .0118274 .00659815 .00298692 0
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u::4.1491fm 0.004b 0.171b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1496,9 +1496,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u 0fm 0b 0b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1571,9 +1571,9 @@ Caught expected ArgumentError('invalid --atomdata syntax in "Si 28.09 0fm 0b 0b"
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u 0fm 0b 0b' --atomdata 'Ca 128.09u 0fm 0b 0b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1662,8 +1662,8 @@ UNITTEST: Would invoke nc_cifutils.produce_validation_plots with pdf_target= bla
 ============================================================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif<< ====================
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
@@ -1704,9 +1704,9 @@ OUT>  debye_temp 300
 ==========================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif --spacegroup 'F d d d:1'<< ====================
 NCrystal: Parsing CIF data
+NCrystal: Self-consistency of structure was verified by spglib
 NCrystal WARNING: Overriding spacegroup to "F d d d:1" due to explicit request
 NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
-NCrystal: Self-consistency of structure was verified by spglib
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
@@ -1749,9 +1749,9 @@ OUT>  debye_temp 300
 ===================================================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif --spacegroup 'F d d d:2'<< ====================
 NCrystal: Parsing CIF data
+NCrystal: Self-consistency of structure was verified by spglib
 NCrystal WARNING: Overriding spacegroup to "F d d d:2" due to explicit request
 NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
-NCrystal: Self-consistency of structure was verified by spglib
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8

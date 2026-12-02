@@ -40,7 +40,7 @@ from . import _common as _nc_common
 from . import _sgsymimpl as _nc_sgsymimpl
 from . import core as _nc_core
 from ._cifcomposerimpl import _impl_create_ncmat_composer
-from ._cifloadimpl import load_cif_data
+from ._cifloadimpl import crystal_query, load_options, loader_fields
 from ._cifsrcimpl import _cod_get_cifdata, _mp_get_cifdata
 
 
@@ -240,10 +240,8 @@ class CIFLoader:
     is only useful if one knows at which temperature it was obtained. By default
     this is taken from the _diffrn_ambient_temperature (or else
     _cell_measurement_temperature) field of the CIF data, and is otherwise
-    assumed to be 293K (with a warning). When using the .create_ncmat(..) or
-    .create_ncmat_composer(..) methods of the CIFLoader object, the
-    uiso_temperature parameter can be used to specify the temperature
-    explicitly instead.
+    assumed to be 293K (with a warning). The uiso_temperature parameter of the
+    CIFLoader can be used to specify the temperature explicitly instead.
 
     TODO: Add link here to online tutorial once it is ready.
 
@@ -253,7 +251,7 @@ class CIFLoader:
                   refine_with_spglib = True, merge_equiv = True,
                   override_spacegroup = None, *, tol = None,
                   tol_symprec = None, tol_uij = None, tol_occu = None,
-                  permissive = False ):
+                  permissive = False, uiso_temperature = None ):
         """Initialise from cifsrc which can either be a CIFSource object, or any
         sort of data which can be used to initialise a CIFSource object (cf. the
         CIFSource class documentation)
@@ -305,6 +303,12 @@ class CIFLoader:
         the information needed can be recovered (e.g. by discarding
         anisotropic displacements). Use this with care.
 
+        Any Uiso/biso values of the CIF data are associated with the
+        temperature uiso_temperature (kelvin) if given, and otherwise with the
+        temperature fields of the CIF data, or with 293K (with a warning).
+        Inconsistent or invalid temperature fields in the CIF data are errors,
+        unless permissive=True.
+
         Finally, the mp_apikey can be used to specify an API key in case the
         cifsrc is an entry for the materialsproject.org. To avoid having to
         specify the key here, one can instead provide the key in the environment
@@ -318,27 +322,38 @@ class CIFLoader:
         if not isinstance( cifsrc, CIFSource ):
             cifsrc = CIFSource( cifsrc )
         cifdata = cifsrc.load_data( quiet = quiet, mp_apikey = mp_apikey )
-        load = load_cif_data( cifsrc, cifdata, quiet = quiet,
-                              refine_with_spglib = refine_with_spglib,
-                              merge_equiv = merge_equiv,
-                              override_spacegroup = override_spacegroup,
-                              tols = tols, permissive = permissive,
-                              warnfct = warnfct )
-        assert len(load)==12
-        self.__cifsrc = load['cifsrc']
+        if not quiet:
+            _nc_common.infomsg("Parsing CIF data")
+        if not refine_with_spglib:
+            warnfct('Structure refinement and verification with spglib was'
+                    ' disabled due to explicit request.')
+        def opts( q ):
+            o = load_options( refine_with_spglib = refine_with_spglib,
+                              merge_equiv = merge_equiv, tols = tols,
+                              permissive = permissive, quiet = q,
+                              override_spacegroup = override_spacegroup )
+            if uiso_temperature is not None:
+                o.append( f'uiso_temperature={float(uiso_temperature)!r}' )
+            return o
+        q = crystal_query( cifsrc, cifdata, permissive = permissive,
+                           options = opts( quiet ) )
+        for w in q['warnings']:
+            warnfct( w )
+        load = loader_fields( q )
+        self.__cifsrc = cifsrc
         self.__actual_codid = load['actual_codid']
         self.__actual_mpid = load['actual_mpid']
         self.__cif_chemformula = load['cif_chemformula']
-        self.__cifdata = load['cifdata']
         self.__cellsg = load['cellsg']
-        self.__atoms = load['atoms']
         self.__sites = load['sites']
-        self._site2atom = load['site2atom']
-        self._sgsetting = load['sgsetting']
+        self._sgsetting = q['setting']
         self.__cifdescr = load['cifdescr']
-        self._cif_temperatures = load['cif_temperatures']
-        self._permissive = permissive
         self.__warnlist = tuple( warnings )
+        #For create_ncmat_composer:
+        self._crystal = q
+        self._cifdata = cifdata
+        self._permissive = permissive
+        self._composer_query_options = tuple( opts( True ) )
 
     @property
     def cifsrc( self ):
@@ -361,37 +376,10 @@ class CIFLoader:
         return self.__actual_mpid
 
     @property
-    def raw_cif_textdata( self ):
-        """The raw CIF input data, as a string."""
-        return self.__cifdata
-
-    @property
     def raw_cif_chemformula( self ):
         """The chemical formula encoded in the CIF data (usually in the
         _chemical_formula_sum field) as a string."""
         return self.__cif_chemformula
-
-    @property
-    def atoms( self ):
-        """A tuple of all atoms in the crystal structure, including positions in
-        the unit cell. The format of each atom is essentially a dictionary
-        similar to:
-               {'cif_labels': ('Al',),
-                'composition': ((1.0, 'Al'),),
-                'equivalent_positions': ((0.0, 0.0, 0.0),
-                                         (0.0, 0.5, 0.5),
-                                         (0.5, 0.0, 0.5),
-                                         (0.5, 0.5, 0.0)),
-                'occupancy': 1.0,
-                'uiso': None}
-
-        Here 'uiso' (Uiso) provides information about isotropic displacements
-        (or the Ueq of anisotropic ones), and occupancy is the site
-        occupancy. The 'cif_labels' are the corresponding labels in the CIF
-        data, and the 'composition' + 'equivalent_positions' should be
-        self-explanatory. Each atom corresponds to one or more of the .sites.
-        """
-        return self.__atoms
 
     @property
     def sites( self ):
@@ -409,8 +397,9 @@ class CIFLoader:
 
         Here 'aniso' is either None or the anisotropic displacement tensor in
         the CIF convention (relative to the normalised reciprocal axes) of the
-        final unit cell, 'uiso' its Ueq or the Uiso value of the CIF data, and
-        the 'cif_labels' those of the CIF sites corresponding to the site.
+        final unit cell, 'uiso' its Ueq or the Uiso value of the CIF data
+        (equal for all sites given the same NCMAT label), and the
+        'cif_labels' those of the CIF sites corresponding to the site.
         """
         return self.__sites
 
@@ -453,7 +442,6 @@ class CIFLoader:
         return c.create_ncmat()
 
     def create_ncmat_composer( self, *,
-                               uiso_temperature = None,
                                skip_dyninfo = False,
                                top_comments = None,
                                fallback_debye_temp = 300.0,
@@ -463,13 +451,8 @@ class CIFLoader:
         """Setup and return an NCMATComposer object, based on the currently held
         crystal parameters.
 
-        Any Uiso/biso values found in the CIF data are used, and the most
-        important thing to be aware of is the temperature at which these are
-        valid. It can be provided with the uiso_temperature parameter (kelvin),
-        and is otherwise taken from the temperature fields of the CIF data, or
-        is assumed to be 293K (with a warning). Inconsistent or invalid
-        temperature fields in the CIF data are errors, unless the CIFLoader was
-        created in permissive mode.
+        Any Uiso/biso values found in the CIF data are used, at the
+        temperature given by the uiso_temperature parameter of the CIFLoader.
 
         If quiet=True, no informative messages will be emitted.
 
@@ -496,7 +479,6 @@ class CIFLoader:
         setting of a spacegroup was used.
         """
         return _impl_create_ncmat_composer( self,
-                                            uiso_temperature = uiso_temperature,
                                             skip_dyninfo = skip_dyninfo,
                                             top_comments = top_comments,
                                             fallback_debye_temp = fallback_debye_temp,
@@ -580,8 +562,8 @@ def produce_validation_plot( data_or_file, verbose_lbls = True, line_width_scale
 
     def lookupAndProduce( cifsrc, *,dynamics, remap):
         cifloader = CIFLoader( cifsrc, quiet = quiet )
-        ncmat = cifloader.create_ncmat_composer( uiso_temperature = None,#dynamics provided separately here
-                                                 remap = remap,
+        #(dynamics provided separately here):
+        ncmat = cifloader.create_ncmat_composer( remap = remap,
                                                  skip_dyninfo = True )
         ncmat.transfer_dyninfo_objects( dynamics )
         return ncmat.create_ncmat()

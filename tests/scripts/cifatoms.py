@@ -43,9 +43,9 @@ def cif( sites, extra = '' ):
 
 def show( descr, lc ):
     print( f'{descr}:' )
-    for a in lc.atoms:
-        print( '  ', a['cif_labels'], a['composition'], 'occupancy',
-               a['occupancy'], 'positions', len( a['equivalent_positions'] ) )
+    for s in lc.sites:
+        print( '  ', s['cif_labels'], s['composition'], 'occupancy',
+               s['occupancy'], 'multiplicity', s['multiplicity'] )
     return lc
 
 def main():
@@ -53,21 +53,21 @@ def main():
                                              'T1 T 0.5 0.5 0.5 1',
                                              'O1 O 0.25 0.25 0.25 1' ] ),
                                       quiet = True, refine_with_spglib = False ) )
-    comps = sorted( a['composition'][0][1] for a in lc.atoms )
+    comps = sorted( a['composition'][0][1] for a in lc.sites )
     assert comps == [ 'D', 'O', 'T' ], comps
     #Tritium from the type symbol alone (gemmi does not know it), with charge:
     lc = show( 'tritium type symbol', CIFLoader( cif( [ 'H1 T 0 0 0 1',
                                                         'H2 T+ 0.5 0.5 0.5 1' ] ),
                                                  quiet = True,
                                                  refine_with_spglib = False ) )
-    assert [ a['composition'] for a in lc.atoms ] == [ ( ( 1.0, 'T' ), ) ]
+    assert [ a['composition'] for a in lc.sites ] == [ ( ( 1.0, 'T' ), ) ]
     #Element deduced from the label when the type symbol is missing, checked
     #against the formula (one warning per file):
     sites = [ 'CaM1 . 0 0 0 1', 'OA1 . 0.5 0.5 0.5 1', 'Cl(1) . 0.5 0 0 1' ]
     lc = show( 'element from label', CIFLoader(
         cif( sites, "_chemical_formula_sum 'C Ca Cl O'\n" ),
         quiet = True, refine_with_spglib = False ) )
-    assert sorted( a['composition'][0][1] for a in lc.atoms ) == [ 'Ca', 'Cl', 'O' ]
+    assert sorted( a['composition'][0][1] for a in lc.sites ) == [ 'Ca', 'Cl', 'O' ]
     for w, _ in lc.warnings:
         if '_atom_site_type_symbol' in w:
             print( 'warning:', w )
@@ -80,7 +80,7 @@ def main():
     lc = show( 'element from label (no formula)', CIFLoader(
         cif( [ 'Al . 0 0 0 1', 'O(1) . 0.5 0.5 0.5 1' ] ),
         quiet = True, refine_with_spglib = False ) )
-    assert sorted( a['composition'][0][1] for a in lc.atoms ) == [ 'Al', 'O' ]
+    assert sorted( a['composition'][0][1] for a in lc.sites ) == [ 'Al', 'O' ]
     for extra, why in ( ( '', 'no formula' ),
                         ( "_chemical_formula_sum 'Ca O'\n", 'not in formula' ) ):
         try:

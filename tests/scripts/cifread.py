@@ -195,9 +195,9 @@ def main():
            "_atom_site_U_iso_or_equiv\nAl1 Al 0 0 0 0.01\n"
            "Al2 Al 0 0.5 0.5 0.01\nAl3 Al 0.5 0 0.5 0.01\n"
            "Al4 Al 0.5 0.5 0 0.01\n" )
-    lc = CIFLoader( p1, quiet = True, refine_with_spglib = False )
-    info = NC.directLoad( lc.create_ncmat( uiso_temperature = 300,
-                                           quiet = True ) ).info
+    lc = CIFLoader( p1, quiet = True, refine_with_spglib = False,
+                    uiso_temperature = 300 )
+    info = NC.directLoad( lc.create_ncmat( quiet = True ) ).info
     print( 'P1 data with Fm-3m symmetry, without spglib: space group',
            lc.cellsg['spacegroup']['number'], len( lc.sites ), 'site(s),',
            info.structure_info['spacegroup'] )

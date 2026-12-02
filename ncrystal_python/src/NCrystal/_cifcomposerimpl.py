@@ -34,11 +34,9 @@ from . import _ncmatimpl as _nc_ncmatimpl
 from . import core as _nc_core
 from . import ncmat as _nc_ncmat
 from ._cifsrcimpl import _codid2url, _mpid2url
-from ._sgsymimpl import _uij_keys
 
 
 def _impl_create_ncmat_composer( cifloader, *,
-                                 uiso_temperature,
                                  skip_dyninfo,
                                  top_comments,
                                  fallback_debye_temp,
@@ -47,7 +45,6 @@ def _impl_create_ncmat_composer( cifloader, *,
                                  no_formula_check ):
     warnings, warnfct = _nc_common._recording_warnfct( quiet )
     composer = _impl_create_ncmat_composer_internal( cifloader = cifloader,
-                                                     uiso_temperature = uiso_temperature,
                                                      skip_dyninfo = skip_dyninfo,
                                                      top_comments = top_comments,
                                                      remap = remap,
@@ -100,102 +97,48 @@ def _stdatomname( name ):
     #(as in the normalised compositions from C++, cf. normaliseAtomComposition):
     return {'H2':'D','H3':'T'}.get(name,name)
 
-def _apply_remap( src_atoms, remap ):
-    #Atoms with the element remapping (list of (element, composition) as for
-    #NCMATComposer.set_composition) applied to their compositions. Returns the
-    #atoms, the decoded remapping (element -> composition) and a description.
-    remap_decoded = {}
+def _decode_remap( remap ):
+    #The element remapping (list of (element, composition) as for
+    #NCMATComposer.set_composition) as a dict (element -> composition):
+    res = {}
     for elemiso, compos in (remap or []):
         elemiso, compos = _nc_ncmatimpl._decode_composition(elemiso,compos)
-        elemiso = _stdatomname( elemiso )
-        remap_decoded[ elemiso ] = compos
-    remap = remap_decoded
-    if not remap:
-        return src_atoms, remap, ''
-    new_src_atoms = []
-    for atom in src_atoms:
-        if not any( e in remap for fr,e in atom['composition'] ):
-            new_src_atoms.append( atom )
-            continue
-        newcompos = []
-        for fr,e in atom['composition']:
-            remap_compos = remap.get(e,None)
-            if remap_compos is None:
-                newcompos.append( (fr,e) )
-            else:
-                for remap_fr, remap_elem in remap_compos:
-                    newcompos.append( ( fr*remap_fr, remap_elem ) )
-        d = { k: v for k,v in atom.items() if k!='composition' }
-        d['composition'] = newcompos
-        new_src_atoms.append( d )
-    #For the description:
-    remap_strs = []
-    for elemiso, compos in sorted(remap.items()):
-        compos_str = compos[0][1] if len(compos)==1 else ' '.join( f'{_f:g} {_n}' for _f,_n in compos)
-        remap_strs.append(f'{elemiso} -> {compos_str}')
-    return tuple( new_src_atoms ), remap, ', '.join(remap_strs)
+        res[ _stdatomname( elemiso ) ] = compos
+    return res
 
-#Allowed temperatures of Uiso values (kelvin), and the fallback when the CIF
-#data specifies none:
-def _uiso_temperature( cifloader, chosen, *, warnfct ):
-    #The temperature (kelvin) associated with the Uiso values, with the header
-    #comment (string) and whether this comment is a warning (cf.
-    #resolveUisoTemperature in NCCIFTemperature.hh):
-    from ._cifreadimpl import cif_temperature_fields as fields
-    from .misc import evaluate_query
-    raw = cifloader._cif_temperatures
-    args = []
-    for f in fields:
-        v = raw.get( f )
-        args += [ 'none' ] if v is None else [ 'RAWDATA', v ]
-    q = evaluate_query( [ 'cif', 'uisotemperature',
-                          'permissive' if cifloader._permissive else 'strict',
-                          'none' if chosen is None else repr( float( chosen ) ),
-                          *args ] )
-    for w in q['warnings']:
-        warnfct( w )
-    return q['temperature'], q['comment'], q['is_warning']
-
-def _add_compositions_and_dyninfo( ncmat, src_atoms, *, skip_dyninfo,
-                                   uiso_temperature ):
-    #Labels cif_species_<index> with the compositions of the atoms, and their
-    #msd values from Uiso (at uiso_temperature):
-    for idx, a in enumerate( src_atoms ):
+def _add_compositions_and_dyninfo( ncmat, roles, *, skip_dyninfo ):
+    #Labels cif_species_<index> with the compositions of the roles, and their
+    #msd values from Uiso (at their uiso temperatures):
+    for idx, r in enumerate( roles ):
         lbl = f'cif_species_{idx}'
-        compos = [ (fr,e) for fr,e in a['composition'] ]
-        ncmat.set_composition( lbl, compos )
-        if not skip_dyninfo:
-            uiso = a.get('uiso',None)
-            if uiso is not None:
-                assert uiso>0.0
-                ncmat.set_dyninfo_msd( lbl, msd=uiso, temperature=uiso_temperature )
+        ncmat.set_composition( lbl, [ (fr,e) for fr,e in r['composition'] ] )
+        if not skip_dyninfo and r['uiso'] is not None:
+            assert r['uiso']>0.0
+            ncmat.set_dyninfo_msd( lbl, msd=r['uiso'],
+                                   temperature=r['uiso_temperature'] )
 
-def _add_sites( ncmat_impl, src, src_atoms, *, warnfct ):
-    #The cell and the sites (uij must be given for all or none of the sites of
-    #a label):
-    site2atom = src._site2atom
-    lbl_has_uij = {}
-    for s, iatom in zip( src.sites, site2atom ):
-        lbl_has_uij.setdefault( iatom, set() ).add( s['aniso'] is not None )
+def _add_sites( ncmat_impl, q, *, warnfct ):
+    #The cell and the sites of the crystal query result q (uij must be given
+    #for all or none of the sites of a label):
     sites = []
-    for s, iatom in zip( src.sites, site2atom ):
-        e = ( f'cif_species_{iatom}', ) + tuple( s['position'] )
-        occu = src_atoms[iatom].get('occupancy',1.0)
-        e += ( occu, ) if occu != 1.0 else ()
-        if s['aniso'] and lbl_has_uij[iatom] == { True }:
-            e += ( tuple( s['aniso'][k] for k in _uij_keys ), )
-        sites.append( e )
-    for iatom, has in sorted( lbl_has_uij.items() ):
-        if len( has ) > 1:
+    for idx, r in enumerate( q['roles'] ):
+        has_uij = { s['uij'] is not None for s in r['sites'] }
+        for s in r['sites']:
+            e = ( f'cif_species_{idx}', ) + tuple( s['position'] )
+            e += ( r['occupancy'], ) if r['occupancy'] != 1.0 else ()
+            if has_uij == { True }:
+                e += ( tuple( s['uij'] ), )
+            sites.append( e )
+        if len( has_uij ) > 1:
+            lbls = sorted( { lbl for s in r['sites']
+                             for lbl in s['source_labels'] } )
             warnfct( 'Anisotropic displacements ignored for CIF sites'
-                             f' {", ".join( src_atoms[iatom]["cif_labels"] )},'
-                             ' since they are not available for all sites'
-                             ' with the same NCMAT label' )
-
-    st = src.cellsg
+                     f' {", ".join( lbls )}, since they are not available for'
+                     ' all sites with the same NCMAT label' )
+    st = q['cell']
     ncmat_impl.set_cellsg( a=st['a'], b=st['b'], c=st['c'],
                            alpha=st['alpha'], beta=st['beta'],
-                           gamma=st['gamma'], spacegroup=src._sgsetting )
+                           gamma=st['gamma'], spacegroup=q['setting'] )
     ncmat_impl.set_atomsites( sites )
 
 def _add_description_comments( ncmat, src, *, top_comments, remap_str ):
@@ -300,14 +243,15 @@ def _formulas_incompatible( formula1, formula2 ):
             return True
     return False
 
-def _check_formula( src_atoms, expected_formula, remap ):
-    #Check the formula of the atoms against the one of the CIF data (with the
-    #remapping applied to it, cf. _apply_remap):
-    def _extract_atomcount( atom ):
-        occu, npos = atom['occupancy'], len(atom['equivalent_positions'])
+def _check_formula( roles, expected_formula, remap ):
+    #Check the formula of the roles against the one of the CIF data (with the
+    #remapping, cf. _decode_remap, applied to it):
+    def _extract_atomcount( role ):
+        occu = role['occupancy']
+        npos = sum( s['multiplicity'] for s in role['sites'] )
         return npos * ( int(occu) if occu == int(occu) else float(occu) )
     total_composition = []
-    for a in src_atoms:
+    for a in roles:
         atomcount = _extract_atomcount( a )
         for elemfrac, eleminfo in a['composition']:
             total_composition.append( ( eleminfo, elemfrac * atomcount ) )
@@ -337,36 +281,52 @@ def _check_formula( src_atoms, expected_formula, remap ):
             s += f' remapped to "{_}"'
         raise _nc_core.NCBadInput(f'Formula encoded in CIF data ({s}) is not compatible with formula of loaded structure ("{formula}")')
 
-def _impl_create_ncmat_composer_internal( cifloader, *, uiso_temperature,
-                                          skip_dyninfo, top_comments, remap,
+def _impl_create_ncmat_composer_internal( cifloader, *, skip_dyninfo,
+                                          top_comments, remap,
                                           no_formula_check, warnfct ):
+    from ._cifloadimpl import crystal_query
     src = cifloader
-    src_atoms, remap, remap_str = _apply_remap( src.atoms, remap )
-    #DYNINFO analysis can only be done now, where we know the skip_dyninfo and
-    #uiso_temperature values:
+    remap = _decode_remap( remap )
+    q = src._crystal
+    if remap:
+        #(loaded again with the remapping, cf. CIFLoadCfg):
+        opts = list( src._composer_query_options )
+        for elemiso, compos in sorted( remap.items() ):
+            c = ' '.join( f'{float(fr)!r} {n}' for fr, n in compos )
+            opts.append( f'remap={elemiso} is {c}' )
+        nprev = len( q['warnings'] )
+        q = crystal_query( src.cifsrc, src._cifdata,
+                           permissive = src._permissive, options = opts )
+        #(warnings not already emitted by the CIFLoader):
+        for w in q['warnings'][nprev:]:
+            warnfct( w )
+    remap_prefix = 'With custom remappings: '
+    remap_str = ''
+    notices = []
+    for n in q['notices']:
+        if n.startswith( remap_prefix ):
+            remap_str = n[len(remap_prefix):]
+        elif not skip_dyninfo:
+            notices.append( n )
+
     ncmat_impl = _nc_ncmatimpl.NCMATComposerImpl( data = None, fmt = None,
                                                   quiet = False )
     ncmat = _nc_ncmat.NCMATComposer( ncmat_impl )
-    uiso_comment = None
-    if not skip_dyninfo and any( a.get('uiso') is not None for a in src_atoms ):
-        uiso_temperature, uiso_comment, is_warning = _uiso_temperature(
-            cifloader, uiso_temperature, warnfct = warnfct )
-    _add_compositions_and_dyninfo( ncmat, src_atoms, skip_dyninfo = skip_dyninfo,
-                                   uiso_temperature = uiso_temperature )
-    _add_sites( ncmat_impl, src, src_atoms, warnfct = warnfct )
+    _add_compositions_and_dyninfo( ncmat, q['roles'],
+                                   skip_dyninfo = skip_dyninfo )
+    _add_sites( ncmat_impl, q, warnfct = warnfct )
     _add_description_comments( ncmat, src, top_comments = top_comments,
                                remap_str = remap_str )
-    if uiso_comment and not is_warning:
-        #(warnings about the temperature are emitted as warnings anyway):
-        import textwrap
-        pref = 'NOTICE: '
-        ncmat.add_comments( textwrap.wrap( uiso_comment, width = 78,
+    import textwrap
+    pref = 'NOTICE: '
+    for n in notices:
+        ncmat.add_comments( textwrap.wrap( n, width = 78,
                                            initial_indent = pref,
                                            subsequent_indent = ' '*len(pref) ),
                             add_empty_line_divider = True )
     expected_formula = cifloader.raw_cif_chemformula
     if expected_formula and not no_formula_check:
-        _check_formula( src_atoms, expected_formula, remap )
+        _check_formula( q['roles'], expected_formula, remap )
     return ncmat
 
 def _suggest_filename( ncmat_metadata, cifloader ):

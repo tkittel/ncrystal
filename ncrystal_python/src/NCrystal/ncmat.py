@@ -117,8 +117,8 @@ class NCMATComposer:
         out by instantiating a CIFLoader instance (from the NCrystal.cifutils
         module), and calling it's .create_ncmat_composer() method. Any provided
         arguments will be passsed along to the call to .create_ncmat_composer(),
-        except for the override_spacegroup argument which is used when the
-        CIFLoader is instantiated.
+        except for the override_spacegroup and uiso_temperature arguments which
+        are used when the CIFLoader is instantiated.
 
         For advanced work, it might be better to use the CIFLoader class
         directly.

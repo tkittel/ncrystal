@@ -93,8 +93,8 @@ def main():
         print( 'Rejected:', e )
     else:
         raise SystemExit('Uiso/Ueq mismatch not rejected')
-    loader = CIFLoader( cif, permissive = True )
-    composer = loader.create_ncmat_composer( uiso_temperature = 300 )
+    loader = CIFLoader( cif, permissive = True, uiso_temperature = 300 )
+    composer = loader.create_ncmat_composer()
     txt = composer.create_ncmat()
     i = txt.index('@ATOMSITES')
     print( txt[i:txt.index('@',i+1)], end = '' )

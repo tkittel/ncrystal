@@ -74,7 +74,7 @@ def expand( setting, cell, asym ):
     return res
 
 def load( txt, **kw ):
-    return CIFLoader( txt, quiet = True, **kw )
+    return CIFLoader( txt, quiet = True, uiso_temperature = 300, **kw )
 
 def expect_error( descr, txt, **kw ):
     try:
@@ -85,8 +85,7 @@ def expect_error( descr, txt, **kw ):
         raise SystemExit( f'{descr}: not rejected' )
 
 def bragg( lc ):
-    info = lc.create_ncmat_composer( uiso_temperature = 300,
-                                     quiet = True ).load( 'dcutoff=0.5' ).info
+    info = lc.create_ncmat_composer( quiet = True ).load( 'dcutoff=0.5' ).info
     return sorted( ( round( h.d, 9 ), round( h.f2 * h.mult, 6 ) )
                    for h in info.hklObjects() )
 
@@ -98,17 +97,17 @@ def same_bragg( b1, b2 ):
 
 def show( name, lc ):
     print( f'== {name}: sg={lc.cellsg["spacegroup"]["number"]}'
-           f' natoms={len(lc.atoms)}' )
+           f' nsites={len(lc.sites)}' )
     for s in lc.sites:
         u = s['aniso']
         us = ( ' aniso=' + ' '.join( f'{u[k]:.6g}' for k in keys )
                if u else '' )
         print( f'   {",".join(s["cif_labels"]):24} mult={s["multiplicity"]}'
                f' occu={s["occupancy"]:g} uiso={s["uiso"]:.6g}{us}' )
-    for a in lc.atoms:
-        assert set( a.keys() ) == { 'cif_labels', 'composition',
-                                    'equivalent_positions', 'occupancy',
-                                    'uiso' }
+    for s in lc.sites:
+        assert set( s.keys() ) == { 'cif_labels', 'composition', 'occupancy',
+                                    'position', 'multiplicity', 'uiso',
+                                    'aniso' }
 
 rutile = { 'a': 4.594, 'b': 4.594, 'c': 2.959,
            'alpha': 90.0, 'beta': 90.0, 'gamma': 90.0 }

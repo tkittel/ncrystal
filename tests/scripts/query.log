@@ -188,7 +188,7 @@ ueq in cell 5.0(1),5.4(2),6.0(1),90,95.0(3),90 : [0.0118932, 5.35699e-05]
 ueq in cell 5.0(1),5.4(2),6.0(1),90.0(1),95.0(3),90 : [0.0118932, 5.41477e-05]
 
 >>> Sending query: ['cif', 'list']
-['numbers', 'elements', 'structure', 'uisotemperature']
+['numbers', 'elements', 'structure', 'uisotemperature', 'crystal']
 
 >>> Sending query: ['cif', 'numbers', 'RAWDATA', '0.0283@2344@1.234e-2(6)@3400e-6@-0.000@0@0.000(2)@?@.@1,5@1.2(3)e-4@1e999']
 [[0.0283, 5e-05],

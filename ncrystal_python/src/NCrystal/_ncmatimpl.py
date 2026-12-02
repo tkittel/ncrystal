@@ -201,9 +201,9 @@ class NCMATComposerImpl:
     def from_cif( cifsrc, quiet, mp_apikey = None, uiso_temperature = None, override_spacegroup = None, **kwargs ):
         from . import cifutils as nc_cifutils
         lc = nc_cifutils.CIFLoader( cifsrc, quiet = quiet, mp_apikey = mp_apikey,
-                                    override_spacegroup = override_spacegroup )
+                                    override_spacegroup = override_spacegroup,
+                                    uiso_temperature = uiso_temperature )
         return lc.create_ncmat_composer( quiet = quiet,
-                                         uiso_temperature = uiso_temperature,
                                          **kwargs )._get_impl_obj()
 
     @staticmethod

@@ -182,7 +182,7 @@ def _summary( lc ):
     sg = lc.cellsg.get( 'spacegroup', {} )
     naniso = sum( 1 for s in lc.sites if s.get( 'aniso' ) )
     return ( f'SG-{sg.get("number")} ({lc._sgsetting}),'
-             f' {len(lc.sites)} sites, {len(lc.atoms)} atoms,'
+             f' {len(lc.sites)} sites, {len(lc._crystal["roles"])} atoms,'
              f' {naniso} with uij' )
 
 def _material( lc ):
