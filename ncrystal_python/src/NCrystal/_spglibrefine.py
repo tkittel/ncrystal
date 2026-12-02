@@ -269,10 +269,11 @@ def _spglib_refine_cell( spglib_cell, symprec = 0.01 ):
              'transform' : trackinfo['transform'] }
 
 def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
-                              trackinfo, nrepeat = 0 ):
+                              trackinfo, nrepeat = 0, sgno_in = None ):
     #trackinfo['cell'] is the original cell, which is transformed along with
     #spglib_cell (so it can be compared with the final cell in the same basis),
-    #and trackinfo['transform'] the total (P,p) applied to it so far.
+    #and trackinfo['transform'] the total (P,p) applied to it so far. sgno_in
+    #is the space group number of spglib_cell (None if not known).
     orig_cell = spglib_cell
     if trackinfo['cell'] is not None:
         tr = _spglib_std_transform( orig_cell, symprec )
@@ -290,8 +291,7 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
     orig_cell_copy = copy.deepcopy( orig_cell )#copy is just a safeguard
     refined_cell = _spglib_call( 'standardize_cell', orig_cell_copy,
                                  symprec = symprec )
-    symdata = _spglib_call( 'get_symmetry_dataset', orig_cell_copy )
-    if not refined_cell or not symdata or refined_cell[0] is None:
+    if not refined_cell or refined_cell[0] is None:
         #(spglib<2.7 returns None instead of raising)
         raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
                                    ' structure' )
@@ -300,19 +300,29 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
 
     snaplog, p = _snap_lattice_params( p )
     if snaplog or nrepeat == 0:
-        #This is either the first try, or we snapped some parameter
-        #(e.g. alpha=89.99999 -> alpha=90.0). After this a second refinement
-        #might find a different (higher) symmetry:
         warnings += snaplog[:]
         refined_cell = tuple( [ _cellparams_to_spglib_lattice( p ) ]
                               + list( refined_cell[1:] ) )
-        if nrepeat <= 3:
-            return _impl_spglib_refine_cell( refined_cell,
-                                             symprec = symprec,
-                                             warnings=warnings,
-                                             msgs=msgs,
-                                             trackinfo = trackinfo,
-                                             nrepeat = nrepeat + 1 )
+
+    #The symmetry of the returned cell, which can be higher than the one it
+    #was standardised to (idealised positions can have more symmetry):
+    symdata = _spglib_call( 'get_symmetry_dataset',
+                            copy.deepcopy( refined_cell ), symprec = symprec )
+    if not symdata:
+        raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
+                                   ' structure' )
+    sgno = _spglib_extractsg( symdata )[0]
+
+    #Refine again if this was the first try, if we snapped some parameter
+    #(e.g. alpha=89.99999 -> alpha=90.0), or if the symmetry changed:
+    if ( snaplog or nrepeat == 0 or sgno != sgno_in ) and nrepeat <= 3:
+        return _impl_spglib_refine_cell( refined_cell,
+                                         symprec = symprec,
+                                         warnings=warnings,
+                                         msgs=msgs,
+                                         trackinfo = trackinfo,
+                                         nrepeat = nrepeat + 1,
+                                         sgno_in = sgno )
 
     return refined_cell, symdata
 

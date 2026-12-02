@@ -28,6 +28,12 @@ strict -> NCBadInput: The anisotropic displacements of the sites "X1" can not be
   warning: The anisotropic displacements of the sites "X1" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
 Representatives first (where the tensors are kept):
   uij at positions [0]
+Symmetry revealed by idealising the positions:
+  setting 44:abc, cell [4.453066241117212, 4.456199999999999, 6.299802964202751, 90.0, 90.0, 90.0]
+  atom Ga (composition 0, occupancy 1.0, uiso None) from [0]
+  atom I (composition 1, occupancy 1.0, uiso None) from [1]
+  4 positions, with uij at 0
+  warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
 Verify:
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
   atom Al (composition 0, occupancy 1.0, uiso None) from [0]

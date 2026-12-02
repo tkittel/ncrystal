@@ -117,6 +117,19 @@ def test_spglib():
                 [ ( 0, 0.1, 0.2, 0.3, ua ), ( 0, 0.9, 0.8, 0.7, ua ) ] )
     print( '  uij at positions', [ i for i, p in enumerate( r['positions'] )
                                    if p['uij'] ] )
+    #GaI in P1 (from tests/data/cifsynth/cs0521.cif), which is Cm (8) within
+    #symprec, but Imm2 (44) once idealised in Cm:
+    print( 'Symmetry revealed by idealising the positions:' )
+    gai = [ ( 0, 0.0007, 0.3334, 0.3601 ),
+            ( 0, 0.667366666667, 0.666733333333, 0.693433333333 ),
+            ( 0, 0.334033333333, 0.000066666667, 0.026766666667 ),
+            ( 1, 0.3331, 0.0006, 0.7766 ),
+            ( 1, 0.999766666667, 0.333933333333, 0.109933333333 ),
+            ( 1, 0.666433333333, 0.667266666667, 0.443266666667 ) ]
+    show( refine( 'spglib', 'quiet=1',
+                  ( 4.4562, 4.4562, 10.9039, 90, 90, 120 ),
+                  [ ( 'Ga', 0, 1.0, None ), ( 'I', 1, 1.0, None ) ],
+                  [ p + ( None, ) for p in gai ] ) )
     #Verification, with setting indices 523 (225) and 529 (229) for fcc Al:
     print( 'Verify:' )
     show( refine( 'spglib', 'verify=1', cubic, [ ( 'Al', 0, 1.0, None ) ],
