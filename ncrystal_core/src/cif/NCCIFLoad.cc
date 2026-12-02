@@ -156,7 +156,7 @@ namespace NCRYSTAL_NAMESPACE {
         for ( auto& a : atoms ) {
           RefinableStructure::Atom ra;
           for ( auto& l : a.labels )
-            ra.label += ( ra.label.empty() ? "" : "+" ) + l;
+            ra.label += ( ra.label.empty() ? "" : "/" ) + l;
           unsigned ic = 0;
           while ( ic < compositions.size()
                   && *compositions[ic] != a.composition )

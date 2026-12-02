@@ -144,8 +144,8 @@ cs0139.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-45 (45:abc), 12 sites, 9 atoms, 6 with uij
 cs0179.cif:
-  default error: NCBadInput: The anisotropic displacements of the sites "F1", "F2", "F3", "F4", "Ti1+Re1", "Ti2+Re2" can not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
-  permissive warning: The anisotropic displacements of the sites "F1", "F2", "F3", "F4", "Ti1+Re1", "Ti2+Re2" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
+  default error: NCBadInput: The anisotropic displacements of the sites "F1", "F2", "F3", "F4", "Ti1/Re1", "Ti2/Re2" can not be kept by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed (try permissive mode to discard them)
+  permissive warning: The anisotropic displacements of the sites "F1", "F2", "F3", "F4", "Ti1/Re1", "Ti2/Re2" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-136 (136), 2 sites, 2 atoms, 0 with uij
 cs0237.cif:
