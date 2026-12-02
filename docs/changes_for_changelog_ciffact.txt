@@ -32,3 +32,15 @@ into the real CHANGELOG at release time, after which this file is dropped).
        A warning is emitted instead, unless the new method
        NCMATComposer.allow_lower_symmetry() was called (e.g. for deliberate P1
        structures).
+
+### CIFLoader on the C++ CIF loader
+
+     * cifutils.CIFLoader loads crystals with the C++ CIF loader. Sites come
+       in the order of their NCMAT labels, and sites refined with spglib
+       carry the CIF labels of their own orbit.
+     * The uiso_temperature parameter moves from
+       CIFLoader.create_ncmat_composer() and .create_ncmat() to the CIFLoader
+       itself, so warnings and errors about the temperature fields of the CIF
+       data come when it is loaded.
+     * The CIFLoader.atoms and CIFLoader.raw_cif_textdata properties are
+       removed (cf. CIFLoader.sites and CIFSource.load_data()).
