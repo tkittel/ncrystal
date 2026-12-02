@@ -154,8 +154,7 @@ def _add_description_comments( ncmat, src, *, top_comments, remap_str ):
     _extracted_description = src.extracted_description
     if not _extracted_description:
         if src.cifsrc.name:
-            _ds = 'CIF data' if src.cifsrc.is_remote else 'CIF file'
-            _extracted_description = [f'{_ds}: {src.cifsrc.name}']
+            _extracted_description = [f'CIF data: {src.cifsrc.name}']
         else:
             _extracted_description = ['Anonymous CIF data']
     if _extracted_description:
