@@ -26,6 +26,7 @@
 #include "NCrystal/threads/NCFactThreads.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCNumFmt.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCUtilQuery_FMA.hh"
 #include "NCQueryImpl.hh"
 #include <chrono>
@@ -172,11 +173,12 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_factthreads = StrView::make("factorythreads");
       constexpr auto sv_atomdb = StrView::make("atomdb");
       constexpr auto sv_numfmt = StrView::make("numfmt");
+      constexpr auto sv_chemform = StrView::make("chemform");
       if ( key == sv_list ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"list\"]");
         os<<"[\"sincosdeg\", \"fmadiagnose\", \"browsedb\","
-          " \"factorythreads\", \"atomdb\", \"numfmt\"]";
+          " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\"]";
       } else if ( key == sv_atomdb ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"atomdb\"]");
@@ -257,6 +259,26 @@ namespace NCRYSTAL_NAMESPACE {
         //(no characters needing JSON escapes, so no need for streamJSON,
         //which is slow for long strings):
         os << '"' << res << '"';
+      } else if ( key == sv_chemform ) {
+        //["util","chemform",HEXCOUNTS,NAME1,NAME2,...]: the formula from
+        //formatChemicalFormula (counts encoded as for
+        //QueryImpl::decodeHexDoubles), as a JSON string:
+        if ( nargs < 2 )
+          invalid("correct usage: [\"util\",\"chemform\",HEXCOUNTS,NAME1,"
+                  "NAME2,...]");
+        const VectD counts = QueryImpl::decodeHexDoubles( arg(0) );
+        if ( counts.size() != nargs - 1 )
+          invalid("the number of names and counts must be the same");
+        NamedCounts cf;
+        for ( auto i : ncrange( counts.size() ) ) {
+          const double c = counts[i];
+          if ( !( c > 0.0 && c <= 1e15 ) )
+            invalid("counts must be positive (at most 1e15)");
+          if ( arg(i+1).empty() )
+            invalid("names must be non-empty");
+          cf.emplace_back( arg(i+1).to_string(), c );
+        }
+        streamJSON( os, formatChemicalFormula( std::move( cf ) ) );
       } else {
         invalid(nullptr);
       }

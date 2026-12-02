@@ -184,6 +184,7 @@ def main():
                       " with grids encoded as '@val1@..@valn')"):
         test('sab','surveyor','@1@2@x','@1@2')
     test_atomsites()
+    test_chemform()
     test_cif()
     test_structure()
     test_uisotemperature()
@@ -455,6 +456,25 @@ def test_atomsites():
                        ' like 1/3.' ):
         ncquery( [ 'sgsym', 'positions', *pm, *rawlist('O,0.1,0.005,0.2') ] )
     test_uij()
+
+def test_chemform():
+    import struct
+    def hx( *v ):
+        return struct.pack( f'<{len(v)}d', *v ).hex()
+    test( 'util', 'chemform', hx( 0.5, 1.5 ), 'Al', 'O' )
+    test( 'util', 'chemform', hx( 2, 6, 1, 4 ), 'O', 'H', 'C', 'H2' )
+    for q in [ ( 'util', 'chemform' ),
+               ( 'util', 'chemform', hx( 1, 2 ), 'Al' ),
+               ( 'util', 'chemform', hx( 1, 0 ), 'Al', 'O' ),
+               ( 'util', 'chemform', hx( 1, 2e15 ), 'Al', 'O' ),
+               ( 'util', 'chemform', hx( 1, float('nan') ), 'Al', 'O' ),
+               ( 'util', 'chemform', hx( 1, 2 ), 'Al', '' ) ]:
+        try:
+            ncquery( q )
+        except NCBadInput as e:
+            print(f'Caught expected NCBadInput({str(e)!r})')
+        else:
+            raise SystemExit(f'Did not fail: {q!r}')
 
 def test_cif():
     test( 'cif', 'list' )
