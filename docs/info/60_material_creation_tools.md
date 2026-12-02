@@ -54,7 +54,7 @@ Code: `ncrystal_python/src/NCrystal/` (`ncmat.py`, `cifutils.py`,
 ## CIF import (`cif2ncmat`, `cifutils`)
 
 `CIFLoader` reads CIF text, files or online entries with NCrystal's own C++
-CIF 1.1 parser (the `["cif","structure",...]` JSON query), uses spglib
+CIF 1.1 parser (the `["cif","crystal",...]` JSON query), uses spglib
 to standardise and verify the structure, merges symmetry-equivalent atoms,
 handles isotropic displacement parameters (`Uiso`, converted to the v8 `msd`
 keyword through `set_dyninfo_uiso` with `--uisotemp`), and hands the result

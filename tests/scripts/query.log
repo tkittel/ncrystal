@@ -118,7 +118,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'jsontest',
  'wl2ekin',
  'ekin2wl',
- 'tryparse']
+ 'tryparse',
+ 'cifstructure']
 ===========================================
 ============= CLI >>sab list<< ====================
 ['analyse',
@@ -188,7 +189,7 @@ ueq in cell 5.0(1),5.4(2),6.0(1),90,95.0(3),90 : [0.0118932, 5.35699e-05]
 ueq in cell 5.0(1),5.4(2),6.0(1),90.0(1),95.0(3),90 : [0.0118932, 5.41477e-05]
 
 >>> Sending query: ['cif', 'list']
-['numbers', 'elements', 'structure', 'uisotemperature', 'crystal']
+['numbers', 'elements', 'uisotemperature', 'crystal']
 
 >>> Sending query: ['cif', 'numbers', 'RAWDATA', '0.0283@2344@1.234e-2(6)@3400e-6@-0.000@0@0.000(2)@?@.@1,5@1.2(3)e-4@1e999']
 [[0.0283, 5e-05],
@@ -257,7 +258,7 @@ Caught expected NCBadInput('Invalid cif query: ["cif","numbers","1.0"] (correct 
 Caught expected NCBadInput('Invalid cif query: ["cif","numbers","RAWDATA",""] (correct usage: ["cif","numbers","RAWDATA",LIST])')
 Caught expected NCBadInput('Invalid cif query: ["cif","bla"] (unknown key)')
 
->>> Sending query: ['cif', 'structure', 'permissive', 'RAWDATA', 'q.cif', 'RAWDATA', "data_info\\n_journal_name_full 'From data_info'\\ndata_s\\n_cell_length_a 4.05(1)\\n_cell_length_b 4.05(1)\\n_cell_length_c 4.05(1)\\n_cell_angle_beta 90.0\\n_space_group_name_H-M_alt 'F m -3 m'\\n_symmetry_space_group_name_H-M 'F m 3 m'\\n_space_group_IT_number 225\\n_chemical_formula_sum 'Al'\\nloop_\\n_atom_site_label\\n_atom_site_type_symbol\\n_atom_site_fract_x\\n_atom_site_fract_y\\n_atom_site_fract_z\\n_atom_site_U_iso_or_equiv\\nAl1 Al 0 0 0 ?\\nAl2 Al 0.5 0.5 0.5 0.01\\nloop_\\n_atom_site_aniso_label\\n_atom_site_aniso_U_11\\n_atom_site_aniso_U_22\\n_atom_site_aniso_U_33\\n_atom_site_aniso_U_12\\n_atom_site_aniso_U_13\\n_atom_site_aniso_U_23\\nAl1 ? ? ? ? ? ?\\nAl2 0.01 0.01 0.01 0 0 0\\n_publ_section_title 'A title'\\nloop_ _publ_author_name 'Doe, J.' 'Roe, R.'\\n_cod_database_code 1234567\\n"]
+>>> Sending query: ['test', 'cifstructure', 'permissive', 'RAWDATA', 'q.cif', 'RAWDATA', "data_info\\n_journal_name_full 'From data_info'\\ndata_s\\n_cell_length_a 4.05(1)\\n_cell_length_b 4.05(1)\\n_cell_length_c 4.05(1)\\n_cell_angle_beta 90.0\\n_space_group_name_H-M_alt 'F m -3 m'\\n_symmetry_space_group_name_H-M 'F m 3 m'\\n_space_group_IT_number 225\\n_chemical_formula_sum 'Al'\\nloop_\\n_atom_site_label\\n_atom_site_type_symbol\\n_atom_site_fract_x\\n_atom_site_fract_y\\n_atom_site_fract_z\\n_atom_site_U_iso_or_equiv\\nAl1 Al 0 0 0 ?\\nAl2 Al 0.5 0.5 0.5 0.01\\nloop_\\n_atom_site_aniso_label\\n_atom_site_aniso_U_11\\n_atom_site_aniso_U_22\\n_atom_site_aniso_U_33\\n_atom_site_aniso_U_12\\n_atom_site_aniso_U_13\\n_atom_site_aniso_U_23\\nAl1 ? ? ? ? ? ?\\nAl2 0.01 0.01 0.01 0 0 0\\n_publ_section_title 'A title'\\nloop_ _publ_author_name 'Doe, J.' 'Roe, R.'\\n_cod_database_code 1234567\\n"]
 {'atoms': [{'composition': [[1.0, 'Al']],
             'labels': ['Al1'],
             'occupancy': 1.0,
@@ -316,13 +317,6 @@ Caught expected NCBadInput('Invalid cif query: ["cif","bla"] (unknown key)')
           'beta': 90.0,
           'c': 4.05,
           'gamma': 90.0},
- 'description': {'cod_id': 1234567,
-                 'formula': 'Al',
-                 'lines': ['"A title"',
-                           'Doe, J. and Roe, R. [From data_info]',
-                           'Crystallography Open Database entry 1234567',
-                           'https://www.crystallography.net/cod/1234567.html'],
-                 'mp_id': None},
  'provenance': {'_cod_database_code': ['1234567', 33],
                 '_journal_name_full': ['From data_info', 2],
                 '_publ_author_name': [['Doe, J.', 32], ['Roe, R.', 32]],
@@ -365,7 +359,7 @@ with override: 225 ['Ignoring anisotropic displacements of "Al1" in CIF data in 
 Caught expected NCBadInput('Invalid CIF data in "q.cif" (data_s, line 29): anisotropic displacements of "Al1" have components "?" or ".". Use permissive mode to ignore such entries.')
 Caught expected NCBadInput('Invalid CIF data in "raw CIF data" (data_s, line 29): anisotropic displacements of "Al1" have components "?" or ".". Use permissive mode to ignore such entries.')
 
->>> Sending query: ['cif', 'structure', 'strict', 'query_test.cif']
+>>> Sending query: ['test', 'cifstructure', 'strict', 'query_test.cif']
 {'atoms': [{'composition': [[1.0, 'Fe']],
             'labels': ['Fe1'],
             'occupancy': 1.0,
@@ -382,7 +376,6 @@ Caught expected NCBadInput('Invalid CIF data in "raw CIF data" (data_s, line 29)
           'beta': 90.0,
           'c': 3.0,
           'gamma': 90.0},
- 'description': {'cod_id': None, 'formula': '', 'lines': [], 'mp_id': None},
  'provenance': None,
  'provenance_block': None,
  'spacegroup_setting': '221',
@@ -405,7 +398,7 @@ Caught expected NCBadInput('Invalid CIF data in "raw CIF data" (data_s, line 29)
               '_atom_site_type_symbol, so their elements were taken from their '
               'labels (Fe from Fe1)']}
 
->>> Sending query: ['cif', 'structure', 'strict', 'override_spacegroup=225', 'query_test.cif']
+>>> Sending query: ['test', 'cifstructure', 'strict', 'override_spacegroup=225', 'query_test.cif']
 {'atoms': [{'composition': [[1.0, 'Fe']],
             'labels': ['Fe1'],
             'occupancy': 1.0,
@@ -425,7 +418,6 @@ Caught expected NCBadInput('Invalid CIF data in "raw CIF data" (data_s, line 29)
           'beta': 90.0,
           'c': 3.0,
           'gamma': 90.0},
- 'description': {'cod_id': None, 'formula': '', 'lines': [], 'mp_id': None},
  'provenance': None,
  'provenance_block': None,
  'spacegroup_setting': '225',
@@ -454,10 +446,12 @@ P1 data with Fm-3m symmetry [] -> 225 1 atoms
 P1 data with Fm-3m symmetry ['tol_symprec=1e-9'] -> 99 3 atoms
 P1 data with Fm-3m symmetry ['override_spacegroup=P 1'] -> 1 4 atoms
 Hall symbol with origin shift as override: 180
-description with [] : {'lines': ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html'], 'cod_id': 1234567, 'mp_id': None, 'formula': 'Al'} []
-description with ['cod_id=1234567'] : {'lines': ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html'], 'cod_id': 1234567, 'mp_id': None, 'formula': 'Al'} []
-description with ['cod_id=7654321'] : {'lines': ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 7654321', 'https://www.crystallography.net/cod/7654321.html'], 'cod_id': 7654321, 'mp_id': None, 'formula': 'Al'} ['Embedded CODID 1234567 is different than requested 7654321!']
-description with ['mp_id=55'] : {'lines': ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html', 'The Materials Project', 'https://www.materialsproject.org/materials/mp-55'], 'cod_id': 1234567, 'mp_id': 55, 'formula': 'Al'} []
+description with [] : ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html'] [['name', 'q.cif'], ['pub_title', 'A title'], ['pub_authors', 'Doe, J.; Roe, R.'], ['pub_journal', 'From data_info'], ['cod_id', '1234567']] Al []
+description with ['database_id=codid::1234567'] : ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html'] [['name', 'q.cif'], ['pub_title', 'A title'], ['pub_authors', 'Doe, J.; Roe, R.'], ['pub_journal', 'From data_info'], ['cod_id', '1234567']] Al []
+description with ['database_id=codid::7654321'] : ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 7654321', 'https://www.crystallography.net/cod/7654321.html'] [['name', 'q.cif'], ['pub_title', 'A title'], ['pub_authors', 'Doe, J.; Roe, R.'], ['pub_journal', 'From data_info'], ['cod_id', '7654321']] Al ['Embedded CODID 1234567 is different than requested 7654321!']
+description with ['database_id=mpid::55'] : ['"A title"', 'Doe, J. and Roe, R. [From data_info]', 'Crystallography Open Database entry 1234567', 'https://www.crystallography.net/cod/1234567.html', 'The Materials Project', 'https://www.materialsproject.org/materials/mp-55'] [['name', 'q.cif'], ['pub_title', 'A title'], ['pub_authors', 'Doe, J.; Roe, R.'], ['pub_journal', 'From data_info'], ['cod_id', '1234567'], ['mp_id', '55']] Al []
+Caught expected NCBadInput('Invalid database id: "codid::x"')
+Caught expected NCBadInput('Invalid database id: "foo::1"')
 cif_globalblock.cif with tol_uij=0.1: warnings []
 cif_globalblock.cif: block I provenance_block global
 {'_audit_creation_method': ['TESTXL-1 CIF writer, edited test template', 15],
@@ -468,22 +462,20 @@ cif_globalblock.cif: block I provenance_block global
                          'K~2~[HPO~4~]\\\\cdotH~2~O with the publication\n'
                          'data in a separate block',
                          255]}
-Caught expected NCBadInput('Invalid cif query: ["cif","structure"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","1","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","RAWDATA"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","RAWDATA","x"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","RAWDATA","n","x","y"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","x","y"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","override_spacegroup=","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","override_spacegroup=1","override_spacegroup=2","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","tol_uij=0","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","tol_uij=x","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","tol_uij=1","tol_uij=1","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","allow_cell_misfit=0","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","tol_symprec=-1","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","cod_id=x","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
-Caught expected NCBadInput('Invalid cif query: ["cif","structure","strict","mp_id=1","mp_id=2","x.cif"] (correct usage: ["cif","structure",PERMISSIVE,OPTION...,NAME] or ["cif","structure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X, cod_id=N, mp_id=N or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","1","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","RAWDATA"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","RAWDATA","x"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","RAWDATA","n","x","y"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","x","y"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","override_spacegroup=","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","override_spacegroup=1","override_spacegroup=2","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","tol_uij=0","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","tol_uij=x","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","tol_uij=1","tol_uij=1","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","allow_cell_misfit=0","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
+Caught expected NCBadInput('Invalid test query: ["test","cifstructure","strict","tol_symprec=-1","x.cif"] (correct usage: ["test","cifstructure",PERMISSIVE,OPTION...,NAME] or ["test","cifstructure",PERMISSIVE,OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or "permissive" and OPTIONs override_spacegroup=SG, tol_uij=X, tol_symprec=X or allow_cell_misfit=1)')
 
 >>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', 'none', 'none']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '

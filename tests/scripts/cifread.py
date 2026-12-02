@@ -20,13 +20,13 @@
 ##                                                                            ##
 ################################################################################
 
-# Tests of _cifreadimpl.read_cif: CIF text read (via the C++ CIF parser) into
-# a CIFContent (printed strings) used by the rest of the CIF loading.
+# Tests of reading CIF data with the C++ CIF parser (the reading stage, before
+# grouping and refinement, via NCTestUtils.cifread.read_cif), and of CIFLoader.
 
 import NCTestUtils.enable_fpe # noqa F401
 import math
 import NCrystalDev as NC
-from NCrystalDev._cifreadimpl import read_cif
+from NCTestUtils.cifread import read_cif
 from NCrystalDev._common import warn
 
 def cif( *, hm = 'P 1 21/c 1', itno = '14', ops = None, extra = '',
@@ -58,7 +58,7 @@ def cif( *, hm = 'P 1 21/c 1', itno = '14', ops = None, extra = '',
 
 def read( txt, permissive = False, override_spacegroup = None ):
     return read_cif( txt, name = "test.cif", permissive = permissive,
-                     quiet = True, warnfct = warn,
+                     warnfct = warn,
                      override_spacegroup = override_spacegroup )
 
 def show( descr, c ):
@@ -120,8 +120,7 @@ def main():
     c = read_cif( cif( extra = 'loop_\n_atom_site_aniso_label\n' + ''.join(
         f'_atom_site_aniso_B_{k}\n' for k in ( '11','22','33','12','13','23' ) )
                        + 'O1 1 1 1 0 0 0\n' ), name = 'test.cif',
-                  permissive = False, quiet = True,
-                  warnfct = warnings.append )
+                  permissive = False, warnfct = warnings.append )
     print( 'tensors as B:', [ a['aniso'] for a in c.atoms ], warnings )
     #Atom counts, a missing type symbol (element from the label and the
     #formula, with a warning), B instead of U:

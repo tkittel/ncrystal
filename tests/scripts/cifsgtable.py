@@ -40,8 +40,8 @@ cif = ( "data_x\n_cell_length_a 10\n_cell_length_b 10\n_cell_length_c 10\n"
 
 def setting_of( override ):
     try:
-        return evaluate_query( [ 'cif', 'structure', 'permissive', 'RAWDATA',
-                                 f'override_spacegroup={override}',
+        return evaluate_query( [ 'test', 'cifstructure', 'permissive',
+                                 'RAWDATA', f'override_spacegroup={override}',
                                  'allow_cell_misfit=1', 'RAWDATA', 'x.cif',
                                  'RAWDATA', cif ] )['spacegroup_setting']
     except NC.NCBadInput as e:

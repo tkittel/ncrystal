@@ -26,6 +26,7 @@
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCrystal/internal/sgsym/NCSymOp.hh"
 #include "NCBrowseQuery.hh"
+#include "NCTestCIFQuery.hh"
 
 namespace NC = NCrystal;
 
@@ -117,11 +118,15 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_wl2ekin = StrView::make("wl2ekin");
   constexpr auto sv_ekin2wl = StrView::make("ekin2wl");
   constexpr auto sv_tryparse = StrView::make("tryparse");
+  constexpr auto sv_cifstructure = StrView::make("cifstructure");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
-      " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\"]";
+      " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
+      " \"cifstructure\"]";
+  } else if ( key == sv_cifstructure ) {
+    cifStructureQuery( os, query );
   } else if ( key == sv_tryparse ) {
     //["test","tryparse","setting"|"symop","RAWDATA",STR]: the outcome of
     //SpaceGroup::tryParse (in strict mode) or SymOp::tryParse for STR, as

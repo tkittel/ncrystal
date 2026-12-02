@@ -532,9 +532,9 @@ _publ_section_title 'A title'
 loop_ _publ_author_name 'Doe, J.' 'Roe, R.'
 _cod_database_code 1234567
 """
-    test( 'cif', 'structure', 'permissive', 'RAWDATA', 'q.cif',
+    test( 'test', 'cifstructure', 'permissive', 'RAWDATA', 'q.cif',
           'RAWDATA', cif )
-    r = ncquery( [ 'cif', 'structure', 'permissive',
+    r = ncquery( [ 'test', 'cifstructure', 'permissive',
                    'override_spacegroup=F m -3 m', 'RAWDATA', 'q.cif',
                    'RAWDATA', cif ] )
     print( 'with override:', r['spacegroup_setting'], r['warnings'] )
@@ -543,7 +543,7 @@ _cod_database_code 1234567
                            ' (data_s, line 29): anisotropic displacements of'
                            ' "Al1" have components "?" or ".". Use permissive'
                            ' mode to ignore such entries.' ):
-            ncquery( [ 'cif', 'structure', 'strict', 'RAWDATA', name,
+            ncquery( [ 'test', 'cifstructure', 'strict', 'RAWDATA', name,
                        'RAWDATA', cif ] )
     import NCrystalDev as NC
     NC.registerInMemoryFileData( 'query_test.cif', """data_x
@@ -556,13 +556,13 @@ _atom_site_fract_x 0
 _atom_site_fract_y 0
 _atom_site_fract_z 0
 """ )
-    test( 'cif', 'structure', 'strict', 'query_test.cif' )
-    test( 'cif', 'structure', 'strict', 'override_spacegroup=225',
+    test( 'test', 'cifstructure', 'strict', 'query_test.cif' )
+    test( 'test', 'cifstructure', 'strict', 'override_spacegroup=225',
           'query_test.cif' )
     #Synthetic file with the publication only in a data_global block
     #(permissive, as its Uiso values do not all fit the tensors):
     from NCTestUtils.dirs import test_data_dir
-    r = ncquery( [ 'cif', 'structure', 'permissive',
+    r = ncquery( [ 'test', 'cifstructure', 'permissive',
                    str( test_data_dir / 'cif_globalblock.cif' ) ] )
     #A cell which does not fit the setting is an error, unless allowed (e.g.
     #for a later refinement of the structure):
@@ -571,9 +571,9 @@ _atom_site_fract_z 0
                        ' group of the CIF data: Lattice parameters a and c must'
                        ' be equal for this space group (got a=4.05 and'
                        ' c=4.2)' ):
-        ncquery( [ 'cif', 'structure', 'permissive', 'RAWDATA', 'q.cif',
+        ncquery( [ 'test', 'cifstructure', 'permissive', 'RAWDATA', 'q.cif',
                    'RAWDATA', misfit ] )
-    r2 = ncquery( [ 'cif', 'structure', 'permissive', 'allow_cell_misfit=1',
+    r2 = ncquery( [ 'test', 'cifstructure', 'permissive', 'allow_cell_misfit=1',
                     'RAWDATA', 'q.cif', 'RAWDATA', misfit ] )
     print( 'cell not fitting the setting, allowed:', r2['cell'] )
     #Data in P1 with the symmetry of Fm-3m: that setting is used (unless an
@@ -585,27 +585,35 @@ _atom_site_fract_z 0
            "Al1 0 0 0 0.01\nAl2 0 0.5 0.5 0.01\nAl3 0.5 0 0.5 0.01\n"
            "Al4 0.5 0.5 0.00001 0.01\n" )
     for opts in ( [], [ 'tol_symprec=1e-9' ], [ 'override_spacegroup=P 1' ] ):
-        r2 = ncquery( [ 'cif', 'structure', 'permissive', *opts, 'RAWDATA',
+        r2 = ncquery( [ 'test', 'cifstructure', 'permissive', *opts, 'RAWDATA',
                         'q.cif', 'RAWDATA', p1 ] )
         print( 'P1 data with Fm-3m symmetry', opts, '->',
                r2['spacegroup_setting'], len( r2['atoms'] ), 'atoms' )
     #(options after RAWDATA can have any characters, e.g. Hall symbols with an
     #origin shift):
-    r2 = ncquery( [ 'cif', 'structure', 'permissive', 'RAWDATA',
+    r2 = ncquery( [ 'test', 'cifstructure', 'permissive', 'RAWDATA',
                     'override_spacegroup=P 62 2 (0 0 4)', 'allow_cell_misfit=1',
                     'RAWDATA', 'q.cif', 'RAWDATA', p1 ] )
     print( 'Hall symbol with origin shift as override:',
            r2['spacegroup_setting'] )
     #The description, with the ids of the data source (requested ids are
     #used, with a warning if they differ from the embedded ones):
-    for opts in ( [], [ 'cod_id=1234567' ], [ 'cod_id=7654321' ],
-                  [ 'mp_id=55' ] ):
-        r2 = ncquery( [ 'cif', 'structure', 'permissive', *opts, 'RAWDATA',
-                        'q.cif', 'RAWDATA', cif ] )
+    for opts in ( [], [ 'database_id=codid::1234567' ],
+                  [ 'database_id=codid::7654321' ],
+                  [ 'database_id=mpid::55' ] ):
+        r2 = ncquery( [ 'cif', 'crystal', 'permissive',
+                        *( x for o in opts for x in ( 'RAWDATA', o ) ),
+                        'RAWDATA', 'q.cif', 'RAWDATA', cif ] )
         print( 'description with', opts, ':', r2['description'],
+               r2['metadata'], r2['formula'],
                [ w for w in r2['warnings'] if 'Embedded' in w ] )
+    for dbid in ( 'codid::x', 'foo::1' ):
+        with ensure_error( NCBadInput ):
+            ncquery( [ 'cif', 'crystal', 'permissive', 'RAWDATA',
+                       f'database_id={dbid}', 'RAWDATA', 'q.cif',
+                       'RAWDATA', cif ] )
     #(the Uiso values fit within a larger tolerance, without warnings):
-    r2 = ncquery( [ 'cif', 'structure', 'strict', 'tol_uij=0.1',
+    r2 = ncquery( [ 'test', 'cifstructure', 'strict', 'tol_uij=0.1',
                     str( test_data_dir / 'cif_globalblock.cif' ) ] )
     print( 'cif_globalblock.cif with tol_uij=0.1: warnings', r2['warnings'] )
     print( 'cif_globalblock.cif: block', r['block'], 'provenance_block',
@@ -623,20 +631,18 @@ _atom_site_fract_z 0
                  [ 'strict', 'tol_uij=x', 'x.cif' ],
                  [ 'strict', 'tol_uij=1', 'tol_uij=1', 'x.cif' ],
                  [ 'strict', 'allow_cell_misfit=0', 'x.cif' ],
-                 [ 'strict', 'tol_symprec=-1', 'x.cif' ],
-                 [ 'strict', 'cod_id=x', 'x.cif' ],
-                 [ 'strict', 'mp_id=1', 'mp_id=2', 'x.cif' ] ):
-        with ensure_error( NCBadInput, 'Invalid cif query: '
-                           + json.dumps( [ 'cif', 'structure' ] + bad,
+                 [ 'strict', 'tol_symprec=-1', 'x.cif' ] ):
+        with ensure_error( NCBadInput, 'Invalid test query: '
+                           + json.dumps( [ 'test', 'cifstructure' ] + bad,
                                          separators = ( ',', ':' ) )
-                           + ' (correct usage: ["cif","structure",PERMISSIVE,'
-                           'OPTION...,NAME] or ["cif","structure",PERMISSIVE,'
-                           'OPTION...,"RAWDATA",NAME,"RAWDATA",TEXT], with'
-                           ' PERMISSIVE "strict" or "permissive" and OPTIONs'
-                           ' override_spacegroup=SG, tol_uij=X,'
-                           ' tol_symprec=X, cod_id=N, mp_id=N or'
+                           + ' (correct usage: ["test","cifstructure",'
+                           'PERMISSIVE,OPTION...,NAME] or ["test",'
+                           '"cifstructure",PERMISSIVE,OPTION...,"RAWDATA",'
+                           'NAME,"RAWDATA",TEXT], with PERMISSIVE "strict" or'
+                           ' "permissive" and OPTIONs override_spacegroup=SG,'
+                           ' tol_uij=X, tol_symprec=X or'
                            ' allow_cell_misfit=1)' ):
-            ncquery( [ 'cif', 'structure', *bad ] )
+            ncquery( [ 'test', 'cifstructure', *bad ] )
 
 def test_uisotemperature():
     #Temperature of the Uiso values of CIF data (cf. the cifuisotemp test):
