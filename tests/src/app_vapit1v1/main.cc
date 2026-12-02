@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/virtualapi/NCVirtAPIFactory.hh"
+#include "NCTestUtils/NCTestRand.h"
 #include "NCrystal/virtualapi/NCVirtAPI_Type1_v1.hh"
 #include "TestLib_fpe/FPE.hh"
 #include <iostream>
@@ -106,11 +107,9 @@ int main() {
   }
 
   {
-    unsigned long rngstate = 1789569706;
+    nctest_rand_t rngstate = nctest_rand_create( 12345 );
     std::function<double()> fakerng = [&rngstate](){
-      rngstate = (1103515245 * rngstate + 12345) % 2147483648;
-      constexpr double f = 1.0 / 2147483648;
-      return rngstate * f;
+      return nctest_rand_generate( &rngstate );
     };
     fakerng();
     fakerng();

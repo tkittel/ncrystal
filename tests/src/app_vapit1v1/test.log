@@ -13,7 +13,7 @@
  GeSC: xs(1.54 Aa, dir1) = 591.0264 barn/atom
  GeSC: xs(1.54 Aa, dir2) = 1.667657 barn/atom
 Neutron state: (wl=1.54 u=(0, 1, 1)
-Neutron state: (wl=1.54 u=(0.44452, 0.70709, 0.54993)
-Neutron state: (wl=1.54 u=(1.0321e-05, 0.70708, 0.70714)
-Neutron state: (wl=1.54 u=(-0.44452, 0.70692, -0.55015)
-Neutron state: (wl=1.54 u=(1.41e-05, 0.70694, -0.70727)
+Neutron state: (wl=1.54 u=(0.4445, 0.70713, 0.54989)
+Neutron state: (wl=1.54 u=(-1.0063e-05, 0.70714, 0.70708)
+Neutron state: (wl=1.54 u=(0.4445, 0.70714, 0.54988)
+Neutron state: (wl=1.54 u=(-1.8741e-05, 0.70716, 0.70705)

@@ -20,32 +20,25 @@
 /******************************************************************************/
 
 #include "NCrystal/ncrystal.h"
+#include "NCTestUtils/NCTestRand.h"
 #include <stdint.h>
 #include <stdio.h>
 
 //A small dummy stateful RNG in a form suitable for passing to
 //ncrystal_samplescatter_rs.
 
-typedef struct
-{
-  uint32_t data;
-} my_custom_rng_state_t;
-
-my_custom_rng_state_t my_custom_rng_createstream( uint32_t seed )
-{
-  my_custom_rng_state_t state;
-  state.data = 1789569706 + seed;
-  return state;
-}
-
 double my_custom_rngfct( void * state_raw )
 {
-  my_custom_rng_state_t * state = (my_custom_rng_state_t*)state_raw;
-  state->data = (1103515245 * (state->data) + 12345) % 2147483648;
-  const double f = 1.0 / 2147483648;
-  const double res = state->data * f;
+  const double res = nctest_rand_generate( (nctest_rand_t*)state_raw );
   printf("...custom_rng produces %g\n",res);
   return res;
+}
+
+static void print_state( const char * name, const nctest_rand_t * st )
+{
+  printf( "%s state: %08lx%08lx\n", name,
+          (unsigned long)( st->s[0] >> 32 ),
+          (unsigned long)( st->s[0] & 0xffffffffUL ) );
 }
 
 int main(int argc, char** argv) {
@@ -60,31 +53,31 @@ int main(int argc, char** argv) {
   double outdir[3];
 
   printf("reset stream1 state\n");
-  my_custom_rng_state_t stream1 = my_custom_rng_createstream( 12345 );
+  nctest_rand_t stream1 = nctest_rand_create( 12345 );
 
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
+  print_state("stream1",&stream1);
   printf("Requesting scatter (stream1)\n");
   ncrystal_samplescatter_rs( my_custom_rngfct, &stream1, sc,
                              0.025,
                              (const double (*)[3]) & indir,
                              &ekin_final,
                              (double (*)[3]) & outdir );
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
+  print_state("stream1",&stream1);
   printf("Requesting scatter (stream1)\n");
   ncrystal_samplescatter_rs( my_custom_rngfct, &stream1, sc,
                              0.025,
                              (const double (*)[3]) & indir,
                              &ekin_final,
                              (double (*)[3]) & outdir );
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
+  print_state("stream1",&stream1);
 
   printf("reset stream1 state\n");
-  stream1 = my_custom_rng_createstream( 12345 );
+  stream1 = nctest_rand_create( 12345 );
   printf("create stream2 as copy of stream1 state\n");
-  my_custom_rng_state_t stream2 = stream1;
+  nctest_rand_t stream2 = stream1;
 
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
-  printf("stream2 state: %lu\n",(unsigned long)(stream2.data));
+  print_state("stream1",&stream1);
+  print_state("stream2",&stream2);
 
   printf("Requesting scatter (stream1)\n");
   ncrystal_samplescatter_rs( my_custom_rngfct, &stream1, sc,
@@ -92,8 +85,8 @@ int main(int argc, char** argv) {
                              (const double (*)[3]) & indir,
                              &ekin_final,
                              (double (*)[3]) & outdir );
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
-  printf("stream2 state: %lu\n",(unsigned long)(stream2.data));
+  print_state("stream1",&stream1);
+  print_state("stream2",&stream2);
 
   printf("Requesting scatter (stream2)\n");
   ncrystal_samplescatter_rs( my_custom_rngfct, &stream2, sc,
@@ -101,8 +94,8 @@ int main(int argc, char** argv) {
                              (const double (*)[3]) & indir,
                              &ekin_final,
                              (double (*)[3]) & outdir );
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
-  printf("stream2 state: %lu\n",(unsigned long)(stream2.data));
+  print_state("stream1",&stream1);
+  print_state("stream2",&stream2);
 
   printf("Requesting scatter (stream1)\n");
   ncrystal_samplescatter_rs( my_custom_rngfct, &stream1, sc,
@@ -110,8 +103,8 @@ int main(int argc, char** argv) {
                              (const double (*)[3]) & indir,
                              &ekin_final,
                              (double (*)[3]) & outdir );
-  printf("stream1 state: %lu\n",(unsigned long)(stream1.data));
-  printf("stream2 state: %lu\n",(unsigned long)(stream2.data));
+  print_state("stream1",&stream1);
+  print_state("stream2",&stream2);
 
   ncrystal_unref(&sc);
 
