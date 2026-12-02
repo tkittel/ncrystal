@@ -324,9 +324,6 @@ class CIFLoader:
         cifdata = cifsrc.load_data( quiet = quiet, mp_apikey = mp_apikey )
         if not quiet:
             _nc_common.infomsg("Parsing CIF data")
-        if not refine_with_spglib:
-            warnfct('Structure refinement and verification with spglib was'
-                    ' disabled due to explicit request.')
         def opts( q ):
             o = load_options( refine_with_spglib = refine_with_spglib,
                               merge_equiv = merge_equiv, tols = tols,

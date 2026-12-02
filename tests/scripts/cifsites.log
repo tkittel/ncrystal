@@ -62,5 +62,4 @@
 == triclinic, P1, refine_with_spglib=False: sg=1 nsites=2
    O1                       mult=1 occu=1 uiso=0.015
    Si1                      mult=1 occu=1 uiso=0.01
-   warning: Structure refinement and verification with spglib was disabled due to explicit request.
    warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!

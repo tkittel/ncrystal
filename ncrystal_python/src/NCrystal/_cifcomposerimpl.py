@@ -305,12 +305,14 @@ def _impl_create_ncmat_composer_internal( cifloader, *, skip_dyninfo,
         for w in q['warnings'][nprev:]:
             warnfct( w )
     remap_prefix = 'With custom remappings: '
+    #(cf. resolveUisoTemperature in NCCIFTemperature.cc):
+    uiso_prefix = 'When converting CIF to NCMAT, the Uiso (msd) values'
     remap_str = ''
     notices = []
     for n in q['notices']:
         if n.startswith( remap_prefix ):
             remap_str = n[len(remap_prefix):]
-        elif not skip_dyninfo:
+        elif not ( skip_dyninfo and n.startswith( uiso_prefix ) ):
             notices.append( n )
 
     ncmat_impl = _nc_ncmatimpl.NCMATComposerImpl( data = None, fmt = None,

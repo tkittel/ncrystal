@@ -3,6 +3,7 @@ bcc Fe (two sites at the same positions):
   role 1 Fe, occupancy 1, uiso 0.01 at 300K
     site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1), which is used
 bcc Fe without merging (sg 229 found, one orbit):
@@ -10,6 +11,7 @@ bcc Fe without merging (sg 229 found, one orbit):
   role 1 Fe, occupancy 1, uiso 0.01 at 300K
     site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1), which is used
 bcc Fe without merging or symmetry search (P1):
@@ -19,6 +21,7 @@ bcc Fe without merging or symmetry search (P1):
   role 1 Fe, occupancy 1, uiso 0.01 at 300K
     site 0.5 0.5 0.5 (multiplicity 1) from Fe3
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
 CsCl (sg 221 found):
@@ -28,6 +31,7 @@ CsCl (sg 221 found):
   role 1 Cs, occupancy 1, uiso 0.02 at 300K
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
 CsCl with Cs remapped:
@@ -37,6 +41,7 @@ CsCl with Cs remapped:
   role 0.75 Rb 0.25 K, occupancy 1, uiso 0.02 at 300K
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: With custom remappings: Cs -> 0.75 Rb 0.25 K
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
@@ -47,6 +52,7 @@ CsCl, uiso temperature from the CIF data:
   role 1 Cs, occupancy 1, uiso 0.02 at 100K
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were assumed to be associated with a temperature of 100K, based on the _diffrn_ambient_temperature CIF field ("100(2)").
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
 CsCl, no uiso temperature in the CIF data:
@@ -56,6 +62,7 @@ CsCl, no uiso temperature in the CIF data:
   role 1 Cs, occupancy 1, uiso 0.02 at 293K
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
   warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
 CsCl, no uiso temperature in the CIF data (permissive):
@@ -65,6 +72,7 @@ CsCl, no uiso temperature in the CIF data (permissive):
   role 1 Cs, occupancy 1, uiso 0.02 at 293K
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
   warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
 mixed Al/Cr site:
@@ -74,6 +82,7 @@ mixed Al/Cr site:
   role 1 O, occupancy 0.9, uiso 0.01 at 300K
     site 0.5 0.5 0.5 (multiplicity 1) from O1
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn_ambient_temperature CIF field ("100(2)").
   warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1), which is used
 CsCl refined by a test refiner:
@@ -109,5 +118,6 @@ P1 structure:
     site 0.1 0.2 0.3 (multiplicity 1) from A1
     site 0.4 0.15 0.7 (multiplicity 1) from A2
   metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!

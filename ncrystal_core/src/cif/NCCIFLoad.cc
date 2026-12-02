@@ -502,6 +502,10 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
              : "The structure has space group 1 (P1), and was not checked for"
              " further symmetry. Be wary!" );
   res.roles = groupSites( std::move( sites ), cfg );
+  if ( !refine )
+    res.notices.push_back( "The crystal structure of the CIF data was used as"
+                           " given (not refined further during the conversion"
+                           " to NCMAT)." );
   const auto remapDescr = applyRemap( res.roles, cfg );
   if ( !remapDescr.empty() )
     res.notices.push_back( "With custom remappings: " + remapDescr );
