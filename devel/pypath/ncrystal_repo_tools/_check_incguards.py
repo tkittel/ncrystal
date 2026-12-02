@@ -19,9 +19,10 @@
 ##                                                                            ##
 ################################################################################
 
-# Checks that all NCrystal headers have a correctly named and unique include
-# guard. It also checks that NCrystal/NCrystal.hh contains correct include
-# statements for all public api headers.
+# Checks that all NCrystal headers (public ones and private ones under src/)
+# have a correctly named and unique include guard. It also checks that
+# NCrystal/NCrystal.hh contains correct include statements for all public api
+# headers.
 
 def get_first_two_lines( f ):
     return f.read_text().splitlines()[0:2]
@@ -105,6 +106,14 @@ def main():
             include = str(f.relative_to(incroot)).replace('\\','/')
             if not include_is_virtualapi(include):
                 incguards_for_nchh.add( (include,ig) )
+
+    for f in all_files_iter('*.h','*.hh',root=coreroot.joinpath('src')):
+        assert f.suffix == '.hh' and f.name.startswith('NC'), f'Bad name: {f}'
+        ig = f'NCrystal_{f.stem[2:]}_hh'
+        assert ig not in incguards_seen, f"duplicate include guard: {ig!r}"
+        incguards_seen.add(ig)
+        assert get_first_two_lines(f) == [f'#ifndef {ig}',f'#define {ig}'], \
+            f'Expected include guard {ig} in first two lines of {f}'
 
     check_NCrystal_hh( f_NCrystal_hh.read_text(),
                        incguards_for_nchh )
