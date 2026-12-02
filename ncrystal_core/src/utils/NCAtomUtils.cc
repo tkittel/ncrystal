@@ -331,6 +331,133 @@ void NC::streamSimpleChemicalFormula( std::ostream& os, const DecodedChemForm& c
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    bool isNearInt( double v )
+    {
+      return ncabs( std::trunc( v ) - v ) < 1e-15;
+    }
+
+    //Fraction p/q (q up to 100) within 1e-15 of x, with the smallest q:
+    Optional<std::pair<std::int64_t,std::int64_t>> findFraction( double x )
+    {
+      for ( std::int64_t q = 1; q <= 100; ++q ) {
+        const double p = std::round( x * static_cast<double>( q ) );
+        if ( ncabs( p / static_cast<double>( q ) - x ) < 1e-15 )
+          return std::make_pair( static_cast<std::int64_t>( p ), q );
+      }
+      return NullOpt;
+    }
+
+    //Formula text, with counts divided by the gcd of the integral ones:
+    std::string formulaText( const NamedCounts& cf )
+    {
+      std::int64_t gcd = 0;
+      for ( auto& e : cf )
+        if ( isNearInt( e.second ) )
+          gcd = ncconstexpr_gcd( gcd, static_cast<std::int64_t>(
+                                   std::trunc( e.second ) ) );
+      const double g = static_cast<double>( gcd ? gcd : 1 );
+      std::ostringstream ss;
+      for ( auto& e : cf ) {
+        const double count = ( isNearInt( e.second )
+                               ? std::floor( e.second / g )
+                               : e.second / g );
+        if ( e.first.back() >= '0' && e.first.back() <= '9' )
+          ss << '{' << e.first << '}';
+        else
+          ss << e.first;
+        if ( count != 1.0 )
+          ss << fmt( count, "%g" );
+      }
+      return ss.str();
+    }
+  }
+}
+
+std::string NC::formatChemicalFormula( NamedCounts cf )
+{
+#ifndef NDEBUG
+  for ( auto& e : cf )
+    nc_assert_always( !e.first.empty() && e.second > 0.0
+                      && e.second <= 1e15 );
+#endif
+  if ( cf.size() == 1 )
+    return cf.front().first;
+  //Merge duplicates:
+  NamedCounts merged;
+  for ( auto& e : cf ) {
+    const std::string n = ( e.first == "H2" ? "D"
+                            : ( e.first == "H3" ? "T" : e.first ) );
+    auto it = std::find_if( merged.begin(), merged.end(),
+                            [&n]( const std::pair<std::string,double>& m )
+                            { return m.first == n; } );
+    if ( it == merged.end() )
+      merged.emplace_back( n, e.second );
+    else
+      it->second += e.second;
+  }
+  cf = std::move( merged );
+  //Hill system: C first and then hydrogen (if there is C), else by name:
+  const bool hasC = std::any_of( cf.begin(), cf.end(),
+                                 []( const std::pair<std::string,double>& e )
+                                 { return e.first == "C"; } );
+  auto rank = [hasC]( const std::string& n )
+  {
+    if ( !hasC )
+      return 0;
+    if ( n == "C" )
+      return -2;
+    const bool hydrogen = ( n == "H" || n == "D" || n == "T"
+                            || ( n.size() > 1 && n[0] == 'H'
+                                 && contains_only( n.substr( 1 ),
+                                                   "0123456789" ) ) );
+    return hydrogen ? -1 : 0;
+  };
+  std::sort( cf.begin(), cf.end(),
+             [&rank]( const std::pair<std::string,double>& a,
+                      const std::pair<std::string,double>& b )
+             {
+               const int ra = rank( a.first ), rb = rank( b.first );
+               return ra != rb ? ra < rb : a < b;
+             } );
+  //Alternative with non-integral counts which are fractions p/q scaled by the
+  //lcm of their q (useless at 10000 or more, as some count is then >= 100):
+  std::int64_t factor = 1;
+  bool anyFraction = false;
+  for ( auto& e : cf ) {
+    if ( isNearInt( e.second ) )
+      continue;
+    const auto ff = findFraction( e.second );
+    if ( !ff.has_value() )
+      continue;
+    anyFraction = true;
+    const auto q = ff.value().second;
+    factor *= q / ncconstexpr_gcd( factor, q );
+    if ( factor >= 10000 )
+      break;
+  }
+  const std::string f1 = formulaText( cf );
+  if ( !anyFraction || factor >= 10000 )
+    return f1;
+  NamedCounts alt;
+  for ( auto& e : cf ) {
+    Optional<std::pair<std::int64_t,std::int64_t>> ff;
+    if ( !isNearInt( e.second ) )
+      ff = findFraction( e.second );
+    const double v = ( ff.has_value()
+                       ? static_cast<double>( ff.value().first
+                                              * ( factor
+                                                  / ff.value().second ) )
+                       : e.second * static_cast<double>( factor ) );
+    if ( !( v < 100.0 ) )
+      return f1;
+    alt.emplace_back( e.first, v );
+  }
+  const std::string f2 = formulaText( alt );
+  return f1.size() < f2.size() ? f1 : f2;
+}
+
 NC::DecodedChemForm NC::normaliseSimpleChemicalFormula( const DecodedChemForm& input )
 {
   //Merge duplicates:

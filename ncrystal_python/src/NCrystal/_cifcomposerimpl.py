@@ -61,6 +61,8 @@ def _impl_create_ncmat_composer( cifloader, *,
 
 def _fmt_warnings_for_comments( warnings, descrtxt, nwmax ):
     #Comment lines listing (message,category) warnings, wrapped:
+    #FIXME: Unlike warningsBlock in NCCIFToNCMAT.cc, there is no limit on the
+    #total size. Remove this with the Python route from CIF to NCMAT.
     import textwrap
     ll=[]
     if not warnings:

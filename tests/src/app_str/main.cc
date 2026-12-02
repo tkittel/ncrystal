@@ -374,6 +374,120 @@ void test_str2dblconverter()
             << cc.nchecks << " checks" << std::endl;
 }
 
+void test_cmpnatural() {
+  using namespace std::string_literals;
+  auto esc = []( const std::string& s )
+  {
+    std::ostringstream ss;
+    for ( char c : s ) {
+      const auto u = static_cast<unsigned char>( c );
+      if ( u >= 32 && u < 127 )
+        ss << c;
+      else
+        ss << "\\x" << "0123456789ABCDEF"[u/16] << "0123456789ABCDEF"[u%16];
+    }
+    return ss.str();
+  };
+  const std::string z30( 30, '0' ), n40( 40, '9' );
+  //Pairs with a strictly before b:
+  const std::vector<std::pair<std::string,std::string>> ordered = {
+    {"X2","X10"}, {"X9","X10"}, {"X9999","X10000"}, {"X01","X1"},
+    {"X1","X001a"}, {"","a"}, {"","0"}, {"Al","Al2"}, {"Al2","Alb"},
+    {"Ti2","Ti/Re"}, {"a1","a!"}, {"0","00"}, {"00","1"}, {"1a","a"},
+    {"a00b","a0b"}, {"a0b","a1"}, {"X1Y2","X1Y10"}, {"X2Y1","X10Y0"},
+    {"x99999999999999999999","x100000000000000000000"},
+    {"x18446744073709551616","x18446744073709551617"},
+    //Bytes beyond ASCII, and digits before other bytes:
+    {"a~","a\x80"}, {"a\x80","a\xFF"}, {"a9","a\xFF"}, {"a0","a\0"s},
+    {"a0","a/"}, {"a0","a:"}, {"a/","a:"},
+    //Embedded zero bytes, also in ties:
+    {"a\0b"s,"a\0c"s}, {"a\0" "01"s,"a\0" "1"s}, {"x01\0"s,"x1\0"s},
+    //Leading zeros and ties:
+    {"X"+z30+"1","X2"}, {"X2","X"+z30+"10"}, {"0","0000"}, {"0000","1"},
+    {"a01b02","a01b2"}, {"a01b2","a1b02"}, {"a1b02","a1b2"},
+    //Prefixes:
+    {"X","X0"}, {"X1","X1a"}, {"X01","X1a"}, {"X1","X01a"},
+    //Long numbers:
+    {"x"+n40+"8","x"+n40+"9"}, {"x"+n40,"x1"+std::string(40,'0')},
+  };
+  for ( auto& e : ordered ) {
+    std::cout << "cmpNatural: \"" << esc( e.first ) << "\" < \""
+              << esc( e.second ) << '"' << std::endl;
+    REQUIRE( NC::cmpNatural( e.first, e.second ) );
+    REQUIRE( !NC::cmpNatural( e.second, e.first ) );
+    REQUIRE( !NC::cmpNatural( e.first, e.first ) );
+    REQUIRE( !NC::cmpNatural( e.second, e.second ) );
+  }
+
+  //Reference implementation: keys with digit runs as (0,ndigits,digits)
+  //after removing leading zeros and other bytes as (1,byte), ties broken by
+  //normal string cmp:
+  auto refKey = []( const std::string& s )
+  {
+    std::vector<std::tuple<int,std::size_t,std::string>> key;
+    auto isDigit = []( char c ) { return c >= '0' && c <= '9'; };
+    std::size_t i = 0;
+    while ( i < s.size() ) {
+      if ( !isDigit( s[i] ) ) {
+        key.emplace_back( 1, static_cast<unsigned char>( s[i++] ), "" );
+        continue;
+      }
+      std::size_t e = i;
+      while ( e < s.size() && isDigit( s[e] ) )
+        ++e;
+      std::string d = s.substr( i, e - i );
+      d.erase( 0, std::min( d.find_first_not_of( '0' ), d.size() - 1 ) );
+      key.emplace_back( 0, d.size(), d );
+      i = e;
+    }
+    return key;
+  };
+  auto refLess = [&refKey]( const std::string& a, const std::string& b )
+  {
+    const auto ka = refKey( a ), kb = refKey( b );
+    return ka != kb ? ka < kb : a < b;
+  };
+
+  //Random strings:
+  std::uint64_t state = 12345;
+  auto rnd = [&state]( std::size_t n )
+  {
+    state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+    return static_cast<std::size_t>( ( state >> 33 ) % n );
+  };
+  const std::string alphabet = "0000012Xa/: ~\0\xFF"s;
+  NC::VectS v;
+  for ( int i = 0; i < 20000; ++i ) {
+    std::string s;
+    for ( auto k = rnd( 9 ); k > 0; --k )
+      s += alphabet.at( rnd( alphabet.size() ) );
+    v.push_back( s );
+  }
+  //Agreement with the reference implementation:
+  for ( int i = 0; i < 20000; ++i ) {
+    const auto& a = v.at( rnd( v.size() ) );
+    const auto& b = v.at( rnd( v.size() ) );
+    REQUIRE( NC::cmpNatural( a, b ) == refLess( a, b ) );
+  }
+  //Consistent order (distinct strings sorted, then checked in pairs):
+  std::sort( v.begin(), v.end() );
+  v.erase( std::unique( v.begin(), v.end() ), v.end() );
+  std::sort( v.begin(), v.end(), []( const std::string& a,
+                                     const std::string& b )
+  { return NC::cmpNatural( a, b ); } );
+  for ( std::size_t i = 0; i + 1 < v.size(); ++i ) {
+    REQUIRE( NC::cmpNatural( v.at(i), v.at(i+1) ) );
+    REQUIRE( !NC::cmpNatural( v.at(i+1), v.at(i) ) );
+  }
+  for ( int k = 0; k < 20000; ++k ) {
+    const auto i = rnd( v.size() ), j = rnd( v.size() );
+    REQUIRE( NC::cmpNatural( v.at(i), v.at(j) ) == ( i < j ) );
+  }
+  std::cout << "cmpNatural: " << v.size() << " distinct random strings"
+            << " ordered consistently and as the reference implementation"
+            << std::endl;
+}
+
 int main(int,char**) {
   //constexpr string helpers and ShortStr::constexpr_make work at compile time:
   static_assert( NC::constexpr_strlen("hello") == 5, "" );
@@ -395,6 +509,7 @@ int main(int,char**) {
   test_misc();
   std::cout<<"test_misc emd"<<std::endl;
   test_str2dblconverter();
+  test_cmpnatural();
   std::cout<<"all done"<<std::endl;
   return 0;
 }

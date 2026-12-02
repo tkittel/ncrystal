@@ -134,6 +134,10 @@ namespace NCRYSTAL_NAMESPACE {
   //Replace all occurances of oldtxt in str with newtxt:
   void strreplace(std::string& str, const std::string& oldtxt, const std::string& newtxt);
 
+  //cmp for natural sorting ("X2" before "X10"), ties ("X02" vs "X2") broken
+  //by normal string cmp:
+  bool cmpNatural( StrView a, StrView b );
+
   //Join ["a","bb","123"] -> "a bb 123":
   std::string joinstr(const VectS& parts );//join by single space
   std::string joinstr(const Span<const StrView>& parts );//join by single space

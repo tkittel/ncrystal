@@ -24,6 +24,7 @@
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFSites.hh"
 #include "NCrystal/internal/cif/NCCIFLoad.hh"
+#include "NCrystal/internal/cif/NCCIFToNCMAT.hh"
 #include "NCrystal/internal/cif/NCCIFTemperature.hh"
 #include "NCrystal/internal/cif/NCNCMATUtils.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
@@ -34,89 +35,6 @@ namespace NC = NCrystal;
 namespace NCRYSTAL_NAMESPACE {
   namespace {
 
-    //Description lines of source metadata (titles, authors with journal and
-    //year, DOI, CIF creation, and the COD or MP entry, with multi-line values
-    //split into lines), for the "crystal" query:
-    VectS describeSourceMetaData( const CIF::SourceMetaData& md )
-    {
-      auto get = [&md]( const char * key ) -> std::string
-      {
-        for ( auto& e : md )
-          if ( e.first == key )
-            return e.second;
-        return {};
-      };
-      auto names = []( const std::string& s )
-      {
-        VectS res;
-        using SKE = StrView::SplitKeepEmpty;
-        for ( auto& e : StrView( s ).split<8,SKE::No>( ';' ) )
-          res.push_back( e.trimmed().to_string() );
-        return res;
-      };
-      VectS ll;
-      const auto title = get( "pub_title" );
-      const VectS authors = names( get( "pub_authors" ) );
-      const auto journal = get( "pub_journal" );
-      const auto year = get( "pub_year" );
-      const auto doi = get( "pub_doi" );
-      std::string a;
-      if ( authors.size() == 1 )
-        a = authors.front();
-      else if ( authors.size() == 2 )
-        a = authors.front() + " and " + authors.back();
-      else if ( !authors.empty() )
-        a = authors.front() + ", et al.";
-      if ( !title.empty() )
-        ll.push_back( "\"" + title + "\"" );
-      if ( !journal.empty() && !year.empty() && a.empty() )
-        a = "<unknown authors>";
-      const std::string jy = ( !journal.empty() && !year.empty()
-                               ? journal + ", " + year
-                               : ( !journal.empty() ? journal : year ) );
-      if ( !a.empty() )
-        ll.push_back( !jy.empty() ? a + " [" + jy + "]"
-                      : ( authors.size() == 1 ? "Author: " : "Authors: " )
-                        + a );
-      if ( !doi.empty() )
-        ll.push_back( "DOI: https://dx.doi.org/" + doi );
-      const auto method = get( "cif_creation_method" );
-      const auto date = get( "cif_creation_date" );
-      std::string auditAuthors;
-      for ( auto& e : names( get( "cif_authors" ) ) )
-        auditAuthors += ( auditAuthors.empty() ? "" : ", " ) + e;
-      if ( !method.empty() )
-        ll.push_back( "CIF creation method: " + method );
-      if ( !date.empty() )
-        ll.push_back( "CIF creation date: " + date );
-      if ( !auditAuthors.empty() )
-        ll.push_back( "CIF created by: " + auditAuthors );
-      const auto cod = get( "cod_id" );
-      if ( !cod.empty() ) {
-        ll.push_back( "Crystallography Open Database entry " + cod );
-        ll.push_back( "https://www.crystallography.net/cod/" + cod + ".html" );
-      }
-      const auto mp = get( "mp_id" );
-      if ( !mp.empty() ) {
-        ll.push_back( "The Materials Project" );
-        ll.push_back( "https://www.materialsproject.org/materials/mp-" + mp );
-      }
-      VectS res;
-      for ( auto& l : ll ) {
-        std::size_t b = 0;
-        while ( true ) {
-          const auto e = l.find_first_of( "\r\n", b );
-          res.push_back(
-            StrView( l ).substr( b, e == std::string::npos ? std::string::npos
-                                 : e - b ).rtrimmed().to_string() );
-          if ( e == std::string::npos )
-            break;
-          b = e + ( ( l[e] == '\r' && e + 1 < l.size() && l[e+1] == '\n' )
-                    ? 2 : 1 );
-        }
-      }
-      return res;
-    }
     namespace NCC = CIF;
 
   }
@@ -157,12 +75,13 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_numbers = StrView::make("numbers");
   constexpr auto sv_elements = StrView::make("elements");
   constexpr auto sv_crystal = StrView::make("crystal");
+  constexpr auto sv_ncmat = StrView::make("ncmat");
   constexpr auto sv_uisotemp = StrView::make("uisotemperature");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"cif\",\"list\"]");
     os << "[\"numbers\", \"elements\", \"uisotemperature\","
-      " \"crystal\"]";
+      " \"crystal\", \"ncmat\"]";
   } else if ( key == sv_numbers ) {
     //["cif","numbers","RAWDATA",LIST]: printed CIF numbers (e.g.
     //"0.0283(4)") as [[value,rounding error],...], with null for strings
@@ -259,7 +178,12 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
        << ",\"warnings\":";
     streamJSON( os, warnings );
     os << '}';
-  } else if ( key == sv_crystal ) {
+  } else if ( key == sv_crystal || key == sv_ncmat ) {
+    //["cif","ncmat",PERMISSIVE,OPTION...,SRC]: NCMAT text (as a JSON string)
+    //of the crystal of CIF data (cf. writeNCMAT), with the options as below
+    //and the additional keys fallback_debye_temp (K) and atomdata
+    //(repeatable, e.g. "Si 28.09u 4.1491fm 0.004b 0.171b").
+    //
     //["cif","crystal",PERMISSIVE,OPTION...,SRC]: the crystal of CIF data
     //(cf. loadCrystal). PERMISSIVE is "strict" or "permissive", OPTIONs are
     //KEY=VALUE, optionally after "RAWDATA" (keys override_spacegroup,
@@ -271,12 +195,17 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     //"multiplicity", "uij" and "source_labels"),
     //"metadata","description" (lines),"formula","notices","warnings" (not
     //emitted)}:
-    const auto usage = "correct usage: [\"cif\",\"crystal\",PERMISSIVE,"
-      "OPTION...,NAME] or [\"cif\",\"crystal\",PERMISSIVE,OPTION...,"
-      "\"RAWDATA\",NAME,\"RAWDATA\",TEXT], with PERMISSIVE \"strict\" or"
-      " \"permissive\" and OPTIONs override_spacegroup=SG, refiner=R,"
-      " tol_symprec=X, tol_uij=X, tol_occu=X, allow_merge=0|1, remap=R,"
-      " uiso_temperature=T or database_id=ID";
+    const bool toNCMAT = ( key == sv_ncmat );
+    const std::string usagestr
+      = ( "correct usage: [\"cif\",\"" + key.to_string() + "\",PERMISSIVE,"
+          "OPTION...,NAME] or [\"cif\",\"" + key.to_string() + "\","
+          "PERMISSIVE,OPTION...,\"RAWDATA\",NAME,\"RAWDATA\",TEXT], with"
+          " PERMISSIVE \"strict\" or \"permissive\" and OPTIONs"
+          " override_spacegroup=SG, refiner=R, tol_symprec=X, tol_uij=X,"
+          " tol_occu=X, allow_merge=0|1, remap=R, uiso_temperature=T"
+          + std::string( toNCMAT ? ", database_id=ID, fallback_debye_temp=T"
+                         " or atomdata=LINE" : " or database_id=ID" ) );
+    const char * usage = usagestr.c_str();
     if ( nargs < 2 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
       invalid( usage );
     const bool raw = ( nargs >= 5 && arg(nargs-4) == sv_rawdata
@@ -285,6 +214,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( !raw && arg(nargs-1) == sv_rawdata )
       invalid( usage );
     NCC::CIFLoadCfg cfg;
+    NCC::NCMATWriteCfg wcfg;
     cfg.permissive = ( arg(0) == "permissive" ? NCC::CIFPermissive::YES
                        : NCC::CIFPermissive::NO );
     auto posDbl = [&invalid,&usage]( StrView s, bool allowZero )
@@ -326,6 +256,10 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
         cfg.overrideUisoTemperature = Temperature{ posDbl( v, false ) };
       } else if ( k == "database_id" && !v.empty() ) {
         cfg.requestedDatabaseId = v.to_string();
+      } else if ( toNCMAT && k == "fallback_debye_temp" ) {
+        wcfg.fallbackDebyeTemp = Temperature{ posDbl( v, false ) };
+      } else if ( toNCMAT && k == "atomdata" && !v.empty() ) {
+        wcfg.atomData.push_back( v.to_string() );
       } else {
         invalid( usage );
       }
@@ -349,6 +283,10 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
         if ( e.first != "name" )
           md.push_back( std::move( e ) );
       spec.sourceMetaData = std::move( md );
+    }
+    if ( toNCMAT ) {
+      streamJSON( os, NCC::writeNCMAT( spec, wcfg ) );
+      return;
     }
     //Formula of the data (for the formula check of the Python module):
     std::string formula;
@@ -439,7 +377,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       os << ']';
     }
     os << "],\"description\":";
-    streamJSON( os, describeSourceMetaData( spec.sourceMetaData ) );
+    streamJSON( os, NCC::describeSourceMetaData( spec.sourceMetaData ) );
     os << ",\"formula\":";
     streamJSON( os, formula );
     os << ",\"notices\":";
