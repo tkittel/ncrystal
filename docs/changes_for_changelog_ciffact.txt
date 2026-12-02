@@ -14,3 +14,14 @@ into the real CHANGELOG at release time, after which this file is dropped).
        NCMATComposer.refine_crystal_structure) reports the space group of the
        refined structure. It could report a lower one, when idealising the
        positions revealed more symmetry.
+
+### NCMATComposer verification without spglib
+
+     * NCMATComposer.verify_crystal_structure() no longer uses spglib: it
+       does the same check as create_ncmat(), so it now also rejects
+       structures which are not consistent with their space group setting
+       (e.g. shifted off its standard origin). Its tolerance parameters are
+       obsolete and ignored.
+     * NCMAT data from NCMATComposer no longer has the comment "NOTICE:
+       crystal structure was verified to be self-consistent.", since NCrystal
+       verifies crystal structures when loading them.
