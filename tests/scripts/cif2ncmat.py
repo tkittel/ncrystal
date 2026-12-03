@@ -116,6 +116,14 @@ def main():
               '--atomdata',"Ca 128.09u 0fm 0b 0b"],
              outfile='autogen_CaO3Si_sg2_cod9005777.ncmat')
 
+    #Id 0 is rejected before any download:
+    from NCrystalDev.cifutils import CIFSource
+    from NCrystalDev.core import NCBadInput
+    for src, msg in ( ( 'codid::0', 'Invalid COD ID: 0' ),
+                      ( 'mpid::000', 'Invalid Materials Project ID: 0' ) ):
+        with ensure_error( NCBadInput, msg ):
+            CIFSource( src )
+
     test_cli('--valplot stdlib::Al_sg225.ncmat')
     test_cli('--valplot stdlib::Al_sg225.ncmat -opdf')
     test_cli('--valplot stdlib::Al_sg225.ncmat -obla.pdf')

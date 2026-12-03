@@ -1663,6 +1663,8 @@ OUT>  fraction 1/5
 OUT>  type vdosdebye
 OUT>  debye_temp 300
 ============================================================================================================================
+Caught expected NCBadInput('Invalid COD ID: 0')
+Caught expected NCBadInput('Invalid Materials Project ID: 0')
 ============= CLI >>--valplot stdlib::Al_sg225.ncmat<< ====================
 UNITTEST: Would invoke nc_cifutils.produce_validation_plots with pdf_target= None
 ===========================================================================

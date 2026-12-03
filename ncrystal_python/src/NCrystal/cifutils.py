@@ -115,10 +115,14 @@ class CIFSource:
 
             if data.startswith(str_to_sb('codid::')) and data[7:].isdigit():
                 self.__codid = int(data[7:])
+                if not self.__codid:
+                    raise _nc_core.NCBadInput('Invalid COD ID: 0')
                 check_status()
                 return
             if data.startswith(str_to_sb('mpid::')) and data[6:].isdigit():
                 self.__mpid = int(data[6:])
+                if not self.__mpid:
+                    raise _nc_core.NCBadInput('Invalid Materials Project ID: 0')
                 check_status()
                 return
         if isinstance( data, str ):
