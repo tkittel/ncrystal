@@ -602,12 +602,30 @@ Caught expected NCBadInput('Invalid space group specification: "227" (space grou
  'fmtcoords',
  'setting']
 ===========================================
-============= CLI >>sgsym fromops RAWDATA x,y,z@-x,-y,-z<< ====================
-['2']
+============= CLI >>sgsym fromops 1 RAWDATA x,y,z@-x,-y,-z<< ====================
+{'settings': ['2'], 'error_msg': None}
 ===========================================
-============= CLI >>sgsym fromops RAWDATA x,y,z@-x+1/2,-y+1/2,-z+1/2<< ====================
-[]
+============= CLI >>sgsym fromops 1 RAWDATA x,y,z@-x+1/2,-y+1/2,-z+1/2<< ====================
+{'settings': [], 'error_msg': None}
 ===========================================
+============= CLI >>sgsym fromops 0 RAWDATA x,y,z@x+1/5,y,z<< ====================
+{'settings': [],
+ 'error_msg': 'Invalid symmetry operation "x+1/5,y,z": translations must be '
+              'multiples of 1/24'}
+===========================================
+============= CLI >>sgsym fromops 0 RAWDATA x,y,z@x,y,q<< ====================
+{'settings': [],
+ 'error_msg': 'Invalid symmetry operation "x,y,q": unexpected character'}
+===========================================
+============= CLI >>sgsym fromops 0 RAWDATA x,y,z@x+y,y,z<< ====================
+{'settings': [],
+ 'error_msg': 'Invalid symmetry operation "x+y,y,z": Symmetry operations must '
+              'have a rotation part belonging to point group m-3m with '
+              'orthogonal-type axes (i.e. a signed permutation matrix) or '
+              'point group 6/mmm with hexagonal axes'}
+===========================================
+============= CLI >>sgsym fromops 1 RAWDATA x,y,z@x,y,q<< ====================
+Caught expected NCBadInput('Invalid symmetry operation "x,y,q": unexpected character')
 ============= CLI >>sgsym fromhall RAWDATA '-P 2ybc'<< ====================
 ['14:b1']
 ===========================================
@@ -674,12 +692,13 @@ Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromnumber","231"] (c
 Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromnumber","x"] (correct usage: ["sgsym","fromnumber",N], with N in 1..230)')
 Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromnumber","1.0"] (correct usage: ["sgsym","fromnumber",N], with N in 1..230)')
 
->>> Sending query: ['sgsym', 'fromops', 'RAWDATA', 'x,y,z@-x,-y,-z@x+1/2,y,z']
-[]
-Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","x,y,z"] (correct usage: ["sgsym","fromops","RAWDATA",OPS])')
-Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","RAWDATA"] (correct usage: ["sgsym","fromops","RAWDATA",OPS])')
-Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","RAWDATA",""] (correct usage: ["sgsym","fromops","RAWDATA",OPS])')
-Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","RAWDATA","x,y,z","RAWDATA","-x,-y,-z"] (correct usage: ["sgsym","fromops","RAWDATA",OPS])')
+>>> Sending query: ['sgsym', 'fromops', '1', 'RAWDATA', 'x,y,z@-x,-y,-z@x+1/2,y,z']
+{'error_msg': None, 'settings': []}
+Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","x,y,z"] (correct usage: ["sgsym","fromops",0|1,"RAWDATA",OPS])')
+Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","1","x,y,z"] (correct usage: ["sgsym","fromops",0|1,"RAWDATA",OPS])')
+Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","1","RAWDATA"] (correct usage: ["sgsym","fromops",0|1,"RAWDATA",OPS])')
+Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","1","RAWDATA",""] (correct usage: ["sgsym","fromops",0|1,"RAWDATA",OPS])')
+Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fromops","1","RAWDATA","x,y,z","RAWDATA","-x,-y,-z"] (correct usage: ["sgsym","fromops",0|1,"RAWDATA",OPS])')
 ============= CLI >>sgsym cell lenient 0 225 RAWDATA '4.123(2),4.124,4.1234,90,90.0,90'<< ====================
 {'cell': {'a': 4.123,
           'b': 4.123,

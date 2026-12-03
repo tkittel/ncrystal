@@ -203,8 +203,15 @@ def main():
         test_cli('sgsym','info','strict','227')
     test_cli('sgsym','list')
     #Settings from operations and symbols:
-    test_cli('sgsym','fromops',*rawlist('x,y,z','-x,-y,-z'))
-    test_cli('sgsym','fromops',*rawlist('x,y,z','-x+1/2,-y+1/2,-z+1/2'))#(origin shift)
+    test_cli('sgsym','fromops','1',*rawlist('x,y,z','-x,-y,-z'))
+    test_cli('sgsym','fromops','1',*rawlist('x,y,z','-x+1/2,-y+1/2,-z+1/2'))#(origin shift)
+    #Operations which can not be parsed, with DOTHROW=0 and 1:
+    test_cli('sgsym','fromops','0',*rawlist('x,y,z','x+1/5,y,z'))#(not a multiple of 1/24)
+    test_cli('sgsym','fromops','0',*rawlist('x,y,z','x,y,q'))
+    test_cli('sgsym','fromops','0',*rawlist('x,y,z','x+y,y,z'))
+    with ensure_error(NCBadInput,'Invalid symmetry operation "x,y,q":'
+                      ' unexpected character'):
+        test_cli('sgsym','fromops','1',*rawlist('x,y,z','x,y,q'))
     test_cli('sgsym','fromhall','RAWDATA','-P 2ybc')
     test_cli('sgsym','fromhm','RAWDATA','P 21/c')
     test_cli('sgsym','fromhm','RAWDATA','R -3 m')
@@ -232,13 +239,14 @@ def main():
                            f'"fromnumber","{bad}"] (correct usage: ["sgsym",'
                            '"fromnumber",N], with N in 1..230)' ):
             ncquery( [ 'sgsym', 'fromnumber', bad ] )
-    test( 'sgsym','fromops','RAWDATA','x,y,z@-x,-y,-z@x+1/2,y,z' )
-    for bad in ( [ 'x,y,z' ], [ 'RAWDATA' ], [ 'RAWDATA', '' ],
-                 [ 'RAWDATA', 'x,y,z', 'RAWDATA', '-x,-y,-z' ] ):
+    test( 'sgsym','fromops','1','RAWDATA','x,y,z@-x,-y,-z@x+1/2,y,z' )
+    for bad in ( [ 'x,y,z' ], [ '1', 'x,y,z' ], [ '1', 'RAWDATA' ],
+                 [ '1', 'RAWDATA', '' ],
+                 [ '1', 'RAWDATA', 'x,y,z', 'RAWDATA', '-x,-y,-z' ] ):
         with ensure_error(NCBadInput,'Invalid sgsym query: '
                           + json.dumps( [ 'sgsym', 'fromops' ] + bad,
                                         separators = ( ',', ':' ) )
-                          + ' (correct usage: ["sgsym","fromops","RAWDATA",'
+                          + ' (correct usage: ["sgsym","fromops",0|1,"RAWDATA",'
                           'OPS])'):
             ncquery( [ 'sgsym', 'fromops', *bad ] )
     #Cell parameters snapped to the constraints of a setting (printed values
