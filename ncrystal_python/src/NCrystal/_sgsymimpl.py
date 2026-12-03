@@ -34,6 +34,7 @@ import math
 import numbers
 
 from . import _common as _nc_common
+from . import _stablemath as _nc_stablemath
 from . import core as _nc_core
 
 #Recurring arguments: cellsg is a dict with (at least) the cell parameters
@@ -44,13 +45,7 @@ def _lattice_params_to_vectors( a, b, c, alpha, beta, gamma ):
     if max(max(alpha,beta),gamma)<=math.pi:
         raise _nc_core.NCBadInput("angles are expected in degrees not radians")
     def _sincos( x ):
-        if x == 0:
-            return 0.0, 1.0
-        if x == 90.0:
-            return 1.0, 0.0
-        if x == 120.0:
-            return 0.86602540378443864676372317075293618347140262690519, -0.5
-        return math.sin( x*(math.pi/180) ), math.cos( x*(math.pi/180) )
+        return _nc_stablemath.sin_deg( x ), _nc_stablemath.cos_deg( x )
     _sa,ca = _sincos( alpha )
     sb,cb = _sincos( beta )
     sg,cg = _sincos( gamma )
@@ -59,9 +54,9 @@ def _lattice_params_to_vectors( a, b, c, alpha, beta, gamma ):
     vect_b = tuple( b*e for e in ( cg, sg, 0.0 ) )
     ux = cb
     assert sg > 0.0
-    assert sg**2 > 0.0
+    assert sg*sg > 0.0
     uy = (ca-cb*cg)/sg
-    uzsq = sb**2 - uy**2
+    uzsq = sb*sb - uy*uy#(x*x, not x**2 which uses libm pow)
     if uzsq < -1e-99:
         raise _nc_core.NCBadInput('Inconsistent cell parameters detected')
     vect_c = tuple( c*e for e in ( ux, uy, math.sqrt(max(0.0,uzsq)) ) )#sign of third component positive since we want the three vectors to form a right handed basis.
@@ -69,7 +64,7 @@ def _lattice_params_to_vectors( a, b, c, alpha, beta, gamma ):
 
 def _lattice_vectors_to_params( vect_a, vect_b, vect_c, as_dict = True ):
     def mag( v ):
-        return math.sqrt( math.fsum(e**2 for e in v) )
+        return math.sqrt( math.fsum(e*e for e in v) )
     def dot( v1,v2 ):
         return math.fsum(e1*e2 for e1,e2 in zip(v1,v2))
     def ang( v1,v2 ):
@@ -439,7 +434,7 @@ def _unit_cell_point_distsq( p1, p2 ):
     def remap( x ):
         return x-math.floor(x)
     d = [ abs(remap(e1)-remap(e2)) for e1,e2 in zip(p1,p2)]
-    return math.fsum(  min(e,1.0-e)**2 for e in d )
+    return math.fsum( min(e,1.0-e)*min(e,1.0-e) for e in d )
 
 #Keys of the CIF uij dicts:
 _uij_keys = ( 'u11', 'u22', 'u33', 'u12', 'u13', 'u23' )
@@ -448,7 +443,7 @@ def _cell_metric( cellsg ):
     #Returns (g,recilen) for the cell cellsg: the metric tensor g as 3x3 nested
     #lists, and the reciprocal axis lengths.
     a, b, c = ( cellsg[k] for k in 'abc' )
-    ca, cb, cg = ( 0.0 if cellsg[k] == 90 else math.cos(math.radians(cellsg[k]))
+    ca, cb, cg = ( _nc_stablemath.cos_deg( cellsg[k] )
                    for k in ('alpha','beta','gamma') )
     g = [ [ a*a, a*b*cg, a*c*cb ],
           [ a*b*cg, b*b, b*c*ca ],
@@ -518,11 +513,16 @@ def _ustar_to_ustd( ustar, cellsg ):
              'u12': f(0,1), 'u13': f(0,2), 'u23': f(1,2) }
 
 def _transform_ustar( m, ustar ):
-    #M.U_frac.M^T, for a basis change (M=P) or a symmetry operation (M=R).
+    #Returns m.ustar.m^T, for a basis change (m=P) or a symmetry operation
+    #(m=R). Computed in rational arithmetic (cross-platform reproducible), with
+    #the entries of m snapped to simple rationals (spglib gives them as
+    #floats).
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    m = np.asarray( m, dtype = float )
-    return np.dot( np.dot( m, np.asarray( ustar, dtype = float ) ), m.T )
+    sm = _nc_stablemath
+    m = [ [ sm.snap_rational( float( v ) ) for v in row ] for row in m ]
+    u = [ [ float( v ) for v in row ] for row in ustar ]
+    return np.asarray( sm.transform_sym( m, u ), dtype = float )
 
 def _transformed_ustd( R, ustd, ustar, cellsg ):
     #ustd transformed by the matrix R (symmetry operation or basis change),
