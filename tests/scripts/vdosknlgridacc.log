@@ -1,0 +1,6 @@
+knlgridacc_H_600K.ncmat;temp=293.15K H vdoslux=1: ok
+knlgridacc_H_600K.ncmat;temp=293.15K H vdoslux=3: ok
+knlgridacc_Pb_100K.ncmat;temp=20K Pb vdoslux=1: ok
+knlgridacc_Pb_100K.ncmat;temp=20K Pb vdoslux=3: ok
+stdlib::Polyethylene_CH2.ncmat;temp=20K H vdoslux=1: ok
+stdlib::Polyethylene_CH2.ncmat;temp=20K H vdoslux=3: ok
