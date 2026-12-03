@@ -333,7 +333,7 @@ cs0313.cif:
   default: SG-62 (62:abc), 4 sites, 3 atoms, 0 with uij
 cs0314.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data could not be parsed (Invalid symmetry operation "y, z, -x-y-z": Symmetry operations must have a rotation part belonging to point group m-3m with orthogonal-type axes (i.e. a signed permutation matrix) or point group 6/mmm with hexagonal axes). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (216), and refining the structure gives space group 160. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (216), and refining the structure gives space group 160. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
 cs0315.cif:
   default error: NCBadInput: Invalid CIF data in "cs0315.cif" (data_cs0315, line 17): tag _atom_site_label has a value "?" or "."
   permissive error: NCBadInput: Invalid CIF data in "cs0315.cif" (data_cs0315, line 17): tag _atom_site_label has a value "?" or "."
@@ -380,8 +380,8 @@ cs0366.cif:
   permissive warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting, so the space group number 140 is used (accepted due to permissive mode)
   permissive: SG-140 (140), 5 sites, 3 atoms, 0 with uij
 cs0372.cif:
-  default error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (62), and refining the structure gives space group 11. If the declared symmetry is trusted, try again with a larger tolerance (tol).
-  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (62), and refining the structure gives space group 11. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+  default error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (62), and refining the structure gives space group 11. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
+  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (62), and refining the structure gives space group 11. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
 cs0377.cif:
   default: SG-182 (182), 4 sites, 4 atoms, 0 with uij
 cs0380.cif:

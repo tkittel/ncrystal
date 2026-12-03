@@ -85,7 +85,6 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
                                     formatter_class=RawTextHelpFormatter )
     def wrap(t):
         return textwrap.fill(t,width=helpw)
-    from ._sgsymimpl import _TOL_DEFAULT, _TOL_SYMPREC_AT_DEFAULT
 
     #CIFFILE arg use nargs='?' if --valplots or --list-spacegroups detected, to
     #avoid spurious error:
@@ -127,21 +126,18 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
 
     parser.add_argument('--nomerge',default=False,action='store_true',
                         help=wrap('Do not use same label for different non-equivalent positions of the same atom species.'))
-    parser.add_argument("--tol",default=None,type=float,metavar='VALUE',
-                        help=wrap('Relative tolerance (default'
-                                  f' {_TOL_DEFAULT:g}) for treating site data'
-                                  ' as equal when detecting symmetries and'
-                                  ' merging sites. Sets the defaults of'
-                                  ' --tol-uij and --tol-occu (VALUE) and'
-                                  f' --tol-symprec ({_TOL_SYMPREC_AT_DEFAULT/_TOL_DEFAULT:g}'
-                                  '*VALUE Aa).'))
+    #(keep defaults in sync with _resolve_tolerances in _sgsymimpl.py):
     parser.add_argument("--tol-symprec",default=None,type=float,metavar='VALUE',
-                        help=wrap('Tolerance for positions (in Aa).'))
+                        help=wrap('Tolerance for positions (in Aa, default'
+                                  ' 0.01) when detecting symmetries and'
+                                  ' merging sites.'))
     parser.add_argument("--tol-uij",default=None,type=float,metavar='VALUE',
                         help=wrap('Relative tolerance for Uiso values and'
-                                  ' eigenvalues of anisotropic displacements.'))
+                                  ' eigenvalues of anisotropic displacements'
+                                  ' (default 0.001).'))
     parser.add_argument("--tol-occu",default=None,type=float,metavar='VALUE',
-                        help=wrap('Relative tolerance for site occupancies.'))
+                        help=wrap('Relative tolerance for site occupancies'
+                                  ' (default 0.001).'))
     parser.add_argument('--permissive',default=False,action='store_true',
                         help=wrap('Load some CIF data with inconsistent'
                                   ' information anyway (with warnings), e.g.'
@@ -277,7 +273,6 @@ def _main_impl( args, do_quiet ):
                                 merge_equiv = not args.nomerge,
                                 quiet = do_quiet,
                                 override_spacegroup = args.spacegroup,
-                                tol = args.tol,
                                 tol_symprec = args.tol_symprec,
                                 tol_uij = args.tol_uij,
                                 tol_occu = args.tol_occu,

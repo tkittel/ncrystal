@@ -191,7 +191,7 @@ namespace NCRYSTAL_NAMESPACE {
                              " structure gives space group "
                              << res.setting.value().number() << ". If the"
                              " declared symmetry is trusted, try again with"
-                             " a larger tolerance (tol)." );
+                             " a larger tolerance (tol_symprec)." );
           warnfct( "The unit cell parameters do not exactly fit the space"
                    " group of the CIF data (" + std::to_string( sgno )
                    + "), so the structure was refined to exactly consistent"

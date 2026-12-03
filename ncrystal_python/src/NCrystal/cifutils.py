@@ -249,7 +249,7 @@ class CIFLoader:
 
     def __init__( self, cifsrc, quiet = False, mp_apikey = None,
                   refine_with_spglib = True, merge_equiv = True,
-                  override_spacegroup = None, *, tol = None,
+                  override_spacegroup = None, *,
                   tol_symprec = None, tol_uij = None, tol_occu = None,
                   permissive = False, uiso_temperature = None ):
         """Initialise from cifsrc which can either be a CIFSource object, or any
@@ -291,9 +291,7 @@ class CIFLoader:
         relative tolerance tol_uij) agree. Additionally, sites of the same
         composition, with occupancies and Uiso values agreeing within the
         tolerances, are given the same NCMAT label (unless merge_equiv=False).
-        tol is a relative tolerance (default 0.001) for treating site data as
-        equal when detecting symmetries and merging sites. It sets the defaults
-        of tol_uij and tol_occu (tol) and tol_symprec (10*tol Aa).
+        The defaults are tol_symprec=0.01 (Aa) and tol_uij=tol_occu=0.001.
 
         CIF data with inconsistent information (e.g. symmetry operations not
         matching the space group symbol, anisotropic displacements of
@@ -314,8 +312,7 @@ class CIFLoader:
         specify the key here, one can instead provide the key in the environment
         variable MATERIALSPROJECT_USER_API_KEY.
         """
-        tols = _nc_sgsymimpl._resolve_tolerances( tol,
-                                                  tol_symprec = tol_symprec,
+        tols = _nc_sgsymimpl._resolve_tolerances( tol_symprec = tol_symprec,
                                                   tol_uij = tol_uij,
                                                   tol_occu = tol_occu )
         warnings, warnfct = _nc_common._recording_warnfct( quiet )

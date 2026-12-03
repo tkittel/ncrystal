@@ -13,8 +13,8 @@ cs0007.cif:
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-38 (38:abc), 4 sites, 3 atoms, 0 with uij
 cs0016.cif:
-  default error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (208), and refining the structure gives space group 48. If the declared symmetry is trusted, try again with a larger tolerance (tol).
-  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (208), and refining the structure gives space group 48. If the declared symmetry is trusted, try again with a larger tolerance (tol).
+  default error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (208), and refining the structure gives space group 48. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
+  permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (208), and refining the structure gives space group 48. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
 cs0017.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-108 (108), 5 sites, 5 atoms, 5 with uij

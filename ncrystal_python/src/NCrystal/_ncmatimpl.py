@@ -735,10 +735,9 @@ class NCMATComposerImpl:
             atomic_types.append( lbl2atomidx[lbl] )
         return ( lattice, atomic_points, atomic_types ), { v: k for k,v in lbl2atomidx.items() }
 
-    def refine_crystal_structure( self, quiet, tol = None, tol_symprec = None,
+    def refine_crystal_structure( self, quiet, tol_symprec = None,
                                   tol_uij = None ):
-        tols = _nc_sgsymimpl._resolve_tolerances( tol,
-                                                  tol_symprec = tol_symprec,
+        tols = _nc_sgsymimpl._resolve_tolerances( tol_symprec = tol_symprec,
                                                   tol_uij = tol_uij )
         atompos = self.__params.get('atompos')
         if atompos and atompos.get('uij') and self.__params.get('cellsg'):

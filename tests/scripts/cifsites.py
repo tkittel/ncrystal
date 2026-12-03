@@ -152,8 +152,8 @@ def test_rutile():
     p1d = [ ( lbl, el, p, ( 0.9997 if lbl == 'Ti1_1' else occ ), uiso, u )
             for lbl, el, p, occ, uiso, u in p1 ]
     for tol in ( None, 1e-4 ):
-        lc = load( cif_text( rutile, 'P 1', p1d ), tol = tol )
-        show( f'rutile, P1, Ti occupancies 1/0.9997, tol={tol}', lc )
+        lc = load( cif_text( rutile, 'P 1', p1d ), tol_occu = tol )
+        show( f'rutile, P1, Ti occupancies 1/0.9997, tol_occu={tol}', lc )
 
 def test_symmetry_information():
     #Listed operations and multiplicities, consistent or not:

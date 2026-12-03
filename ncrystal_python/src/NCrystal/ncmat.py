@@ -333,9 +333,10 @@ class NCMATComposer:
         """
         return self.__impl.set_atomsites( atomsites = atomsites )
 
-    def refine_crystal_structure( self, *, quiet = False, tol = None,
-                                  tol_symprec = None, tol_uij = None,
-                                  symprec = None ):
+    #FIXME: Consider a refiner option (as for CIF data) instead of the
+    #tolerance parameters.
+    def refine_crystal_structure( self, *, quiet = False, tol_symprec = None,
+                                  tol_uij = None, symprec = None ):
         """Attempt to refine the crystal structure (does nothing if not a
         crystalline material). This ignores the spacegroup number (if any), and
         uses spglib to refine and standardise the crystal structure based on the
@@ -350,25 +351,23 @@ class NCMATComposer:
         not each other's symmetry images, or if they can not be transformed
         to the refined cell.
 
-        The tolerances are tol_symprec (positions, in Aa) and tol_uij
-        (relative, for tensors). Unless given, both follow from the overall
-        tolerance tol: tol_uij equals tol, and tol_symprec scales with tol,
-        being 0.01Aa for the default tol. The symprec parameter is an obsolete
-        alias of tol_symprec.
+        The tolerances are tol_symprec (positions, default 0.01Aa) and tol_uij
+        (relative, for tensors, default 0.001). The symprec parameter is an
+        obsolete alias of tol_symprec.
         """
         return self.__impl.refine_crystal_structure(
-            quiet = quiet, tol = tol,
+            quiet = quiet,
             tol_symprec = _symprec_alias( symprec, tol_symprec ),
             tol_uij = tol_uij )
 
-    def verify_crystal_structure( self, *, quiet = False, tol = None,
-                                  tol_symprec = None, symprec = None ):
+    def verify_crystal_structure( self, *, quiet = False, tol_symprec = None,
+                                  symprec = None ):
         """Verify the crystal structure as create_ncmat() does (does nothing
         if not a crystalline material), raising an exception if it is not
         consistent with its space group, and warning about a higher symmetry
         (cf. .allow_lower_symmetry()).
 
-        The quiet, tol, tol_symprec and symprec parameters are obsolete and
+        The quiet, tol_symprec and symprec parameters are obsolete and
         ignored.
         """
         _symprec_alias( symprec, tol_symprec )#(still rejects both)

@@ -326,7 +326,6 @@ def test_symprec_alias():
                      ('Al',1/2,1/2,0) ] )
     c.refine_crystal_structure( tol_symprec = 0.02, quiet = True )
     c.verify_crystal_structure( tol_symprec = 0.02, quiet = True )
-    c.verify_crystal_structure( tol = 2e-3, quiet = True )
     for i in range(2):
         c.refine_crystal_structure( symprec = 0.02, quiet = True )
         c.verify_crystal_structure( symprec = 0.02, quiet = True )

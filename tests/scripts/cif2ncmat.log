@@ -71,14 +71,11 @@ options:
                         Debye temperature (cf. --debyetemp).
   --nomerge             Do not use same label for different non-equivalent positions
                         of the same atom species.
-  --tol VALUE           Relative tolerance (default 0.001) for treating site data as
-                        equal when detecting symmetries and merging sites. Sets the
-                        defaults of --tol-uij and --tol-occu (VALUE) and --tol-
-                        symprec (10*VALUE Aa).
-  --tol-symprec VALUE   Tolerance for positions (in Aa).
+  --tol-symprec VALUE   Tolerance for positions (in Aa, default 0.01) when detecting
+                        symmetries and merging sites.
   --tol-uij VALUE       Relative tolerance for Uiso values and eigenvalues of
-                        anisotropic displacements.
-  --tol-occu VALUE      Relative tolerance for site occupancies.
+                        anisotropic displacements (default 0.001).
+  --tol-occu VALUE      Relative tolerance for site occupancies (default 0.001).
   --permissive          Load some CIF data with inconsistent information anyway
                         (with warnings), e.g. by discarding anisotropic
                         displacements. Use with care.
