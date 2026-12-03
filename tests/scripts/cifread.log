@@ -1,0 +1,45 @@
+monoclinic, listed operations, tensors:
+   cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
+   site: {'label': 'O1', 'type_symbol': 'O', 'x': '0.79', 'y': '0.87', 'z': '0.63', 'uiso': '0.0123(4)', 'biso': None, 'occ': '1', 'uij': ['0.012(2)', '0.009', '0.015', '0.002', '-0.003', '0.001']}
+   site: {'label': 'Si1', 'type_symbol': 'Si', 'x': '0.11', 'y': '0.22', 'z': '0.33', 'uiso': '0.0071', 'biso': None, 'occ': '0.5', 'uij': None}
+   site: {'label': 'Fe1', 'type_symbol': 'Fe', 'x': '0', 'y': '0', 'z': '0', 'uiso': None, 'biso': None, 'occ': '1', 'uij': None}
+   listed_ops: ['x, y, z', '-x, y+1/2, -z+1/2', '-x, -y, -z', 'x, -y+1/2, z+1/2']
+   hall: None
+   hm: P 1 21/c 1
+   itnumber: 14
+   formula: Fe O Si
+   atom_type_number_in_cell: []
+old tags, no H-M symbol:
+   cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
+   site: {'label': 'O1', 'type_symbol': 'O', 'x': '0.79', 'y': '0.87', 'z': '0.63', 'uiso': '0.0123(4)', 'biso': None, 'occ': '1', 'uij': None}
+   site: {'label': 'Si1', 'type_symbol': 'Si', 'x': '0.11', 'y': '0.22', 'z': '0.33', 'uiso': '0.0071', 'biso': None, 'occ': '0.5', 'uij': None}
+   site: {'label': 'Fe1', 'type_symbol': 'Fe', 'x': '0', 'y': '0', 'z': '0', 'uiso': None, 'biso': None, 'occ': '1', 'uij': None}
+   listed_ops: ['x, y, z', '-x, y+1/2, -z+1/2', '-x, -y, -z', 'x, -y+1/2, z+1/2']
+   hall: -P 2ybc
+   hm: None
+   itnumber: 14
+   formula: None
+   atom_type_number_in_cell: []
+atom counts, missing type symbol, Biso:
+   cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
+   site: {'label': 'O1', 'type_symbol': 'O', 'x': '0.79', 'y': '0.87', 'z': '0.63', 'uiso': None, 'biso': '0.0123', 'occ': '1', 'uij': None}
+   site: {'label': 'CaM1', 'type_symbol': None, 'x': '0.11', 'y': '0.22', 'z': '0.33', 'uiso': None, 'biso': '0.0071', 'occ': '1', 'uij': None}
+   listed_ops: None
+   hall: None
+   hm: P 1 21/c 1
+   itnumber: 14
+   formula: None
+   atom_type_number_in_cell: ['4', '2', None]
+block with the sites selected among two
+missing cell angles: 90 degrees
+missing cell length: rejected: CIF data lacks the cell parameter b
+two blocks with sites: rejected: Could not automatically determine block in CIF data with structure info
+syntax error: rejected: CIF parsing error
+no blocks: rejected: CIF data had no blocks!
+reused labels, tensors: ['0.011', '0.031', '0.021']
+all-zero tensor: uiso 0.012, tensor None
+tensor not positive definite: rejected: The uij values of the site "Fe1" (0, 0, 0) do not form a positive definite matrix
+sites ['O1 O ? ? ? 1 ? 4']: rejected: CIF site "O1" has missing or invalid fractional coordinates
+sites ['O1 O 0.1 0.2 0.3 1 ? 4', 'O2 O ? ? ? 0 ? 4']: loaded 1 site(s)
+json, old gemmi: {'a': [-0.065, '.5', 0.25]}
+json, new gemmi: {'a': [-0.065, '.5']}
