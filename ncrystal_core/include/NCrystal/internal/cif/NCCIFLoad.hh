@@ -75,6 +75,8 @@ namespace NCRYSTAL_NAMESPACE {
     // Loading of crystals from CIF data. //
     ////////////////////////////////////////
 
+    //Configuration of loadCrystal, usually made from cfg variables (cf.
+    //CIFFactVars, which normalises and checks the values):
     struct CIFLoadCfg final : private MoveOnly {
       CIFPermissive permissive = CIFPermissive::NO;
       //Use this space group setting instead of the one of the CIF data

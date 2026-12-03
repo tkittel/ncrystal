@@ -19,11 +19,13 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cif/NCCIFLoad.hh"
+#include "NCrystal/internal/cif/NCCIFFactVars.hh"
 #include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include <iostream>
 
 //Tests of CIF::loadCrystal: sites grouped into atom roles, remapping, uiso
-//temperatures, refinement with a registered refiner, and warnings.
+//temperatures, refinement with a registered refiner, and warnings. Also of
+//the configurations made from CIF variables (CIFFactVars).
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -103,6 +105,99 @@ namespace {
     NCC::CIFLoadCfg cfg;
     cfg.uisotemp = NC::Temperature{ 300.0 };
     return cfg;
+  }
+}
+
+namespace {
+
+  //Raw value of a CIF variable (as in cfg-strings):
+  using RV = NCC::CIFFactVars::RawValues;
+  struct Given {
+    const char * name;
+    NC::StrView RV::* field;
+    std::string val;
+  };
+
+  void showCfgs( const char * descr, const NCC::CIFFactVars& vars,
+                 const std::vector<Given>& given )
+  {
+    std::cout << "cfg from CIF variables (" << descr << "):";
+    RV raw;
+    for ( auto& e : given ) {
+      std::cout << " cif." << e.name << "=\"" << e.val << '"';
+      raw.*e.field = NC::StrView( e.val );
+    }
+    std::cout << '\n';
+    try {
+      auto c = vars.loadCfg( raw );
+      auto w = vars.writeCfg( raw );
+      const bool perm = ( c.permissive == NCC::CIFPermissive::YES );
+      std::cout << "  permissive " << perm
+                << ", spacegroup \"" << c.spacegroup << "\", refiner \""
+                << c.refiner << "\", tolerances " << NC::fmt( c.tol_symprec )
+                << ' ' << NC::fmt( c.tol_uij ) << ' ' << NC::fmt( c.tol_occu )
+                << ", nomerge " << c.nomerge << '\n';
+      for ( auto& r : c.remap ) {
+        std::cout << "  remap " << r.first << " ->";
+        for ( auto i : NC::ncrange( r.second.names.size() ) )
+          std::cout << ' ' << NC::fmt( r.second.fractions[i] ) << ' '
+                    << r.second.names[i];
+        std::cout << '\n';
+      }
+      std::cout << "  uisotemp ";
+      if ( c.uisotemp.has_value() )
+        std::cout << c.uisotemp.value();
+      else
+        std::cout << "unset";
+      std::cout << ", fallbackdt " << w.fallbackdt << '\n';
+      for ( auto& a : w.atomdata )
+        std::cout << "  atomdata \"" << a << "\"\n";
+    } catch ( NC::Error::BadInput& e ) {
+      std::cout << "  BadInput: " << e.what() << '\n';
+    }
+  }
+
+  void testFactVars()
+  {
+    NCC::CIFFactVars vars;
+    auto t = [&vars]( const char * descr, const std::vector<Given>& given )
+    {
+      showCfgs( descr, vars, given );
+    };
+    t( "defaults", {} );
+    t( "all set", { { "permissive", &RV::permissive, "true" },
+                    { "spacegroup", &RV::spacegroup, " P 62 2@0 0 4 " },
+                    { "refiner", &RV::refiner, " spglib " },
+                    { "tol_symprec", &RV::tol_symprec, "0.002nm" },
+                    { "tol_uij", &RV::tol_uij, "0.05" },
+                    { "tol_occu", &RV::tol_occu, "1e-6" },
+                    { "nomerge", &RV::nomerge, "1" },
+                    { "remap", &RV::remap,
+                      "Cs is 0.75 Rb 0.25 K @ Cl is Br" },
+                    { "uisotemp", &RV::uisotemp, "20C" },
+                    { "fallbackdt", &RV::fallbackdt, "400" },
+                    { "atomdata", &RV::atomdata,
+                      " Si 28.09u 4.1491fm 0.004b 0.171b@X 1u 1fm 0b 0b " } } );
+    t( "spacegroup without origin shift",
+       { { "spacegroup", &RV::spacegroup, "F d -3 m:2" } } );
+    t( "refiner 0", { { "refiner", &RV::refiner, "0" } } );
+    t( "refiner none", { { "refiner", &RV::refiner, "none" } } );
+    for ( auto bad : { "", "a:b", "x y" } )
+      t( "bad refiner", { { "refiner", &RV::refiner, bad } } );
+    for ( auto bad : { "", "@ 0 0 1", "P 1 @", "P 1 @ 0 @ 0", "P 1 (0 0 1)",
+                       " P 62 2(0 0 4) ", "P 1 (0 0 1", "P 1 0 0 1)",
+                       "P 1 (0 0 1) (0 0 1)", "P 1 ()", "p 3*", "Hall:p 3*",
+                       "p 31 2\"", "P 99*", "-p 3* (0 0 1)" } )
+      t( "bad spacegroup", { { "spacegroup", &RV::spacegroup, bad } } );
+    for ( auto bad : { "0", "0.06", "-1" } )
+      t( "bad tolerance", { { "tol_uij", &RV::tol_uij, bad } } );
+    for ( auto bad : { "0Aa", "0.6Aa", "0.1nm" } )
+      t( "bad tolerance", { { "tol_symprec", &RV::tol_symprec, bad } } );
+    for ( auto bad : { "Cs", "Cs is Rb@", "Cs is 0.5 Rb", "Cs is Xx" } )
+      t( "bad remap", { { "remap", &RV::remap, bad } } );
+    for ( auto bad : { "a@@b", "" } )
+      t( "bad atomdata", { { "atomdata", &RV::atomdata, bad } } );
+    t( "bad uisotemp", { { "uisotemp", &RV::uisotemp, "-300C" } } );
   }
 }
 
@@ -218,5 +313,6 @@ int main()
                              "A2 Al 0.4 0.15 0.7 1 0.01\n" );
     test( "P1 structure", cifData( p1 ), defaultCfg() );
   }
+  testFactVars();
   return 0;
 }

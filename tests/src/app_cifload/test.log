@@ -130,3 +130,84 @@ P1 structure:
   notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+cfg from CIF variables (defaults):
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (all set): cif.permissive="true" cif.spacegroup=" P 62 2@0 0 4 " cif.refiner=" spglib " cif.tol_symprec="0.002nm" cif.tol_uij="0.05" cif.tol_occu="1e-6" cif.nomerge="1" cif.remap="Cs is 0.75 Rb 0.25 K @ Cl is Br" cif.uisotemp="20C" cif.fallbackdt="400" cif.atomdata=" Si 28.09u 4.1491fm 0.004b 0.171b@X 1u 1fm 0b 0b "
+  permissive 1, spacegroup "P 62 2 (0 0 4)", refiner "spglib", tolerances 0.02 0.05 1e-6, nomerge 1
+  remap Cs -> 0.75 Rb 0.25 K
+  remap Cl -> 1 Br
+  uisotemp 293.15K, fallbackdt 400K
+  atomdata "Si 28.09u 4.1491fm 0.004b 0.171b"
+  atomdata "X 1u 1fm 0b 0b"
+cfg from CIF variables (spacegroup without origin shift): cif.spacegroup="F d -3 m:2"
+  permissive 0, spacegroup "F d -3 m:2", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (refiner 0): cif.refiner="0"
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (refiner none): cif.refiner="none"
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (bad refiner): cif.refiner=""
+  BadInput: Empty structure refiner name (use "none" for no refinement)
+cfg from CIF variables (bad refiner): cif.refiner="a:b"
+  BadInput: Invalid structure refiner name: "a:b"
+cfg from CIF variables (bad refiner): cif.refiner="x y"
+  BadInput: Invalid structure refiner name: "x y"
+cfg from CIF variables (bad spacegroup): cif.spacegroup=""
+  BadInput: Empty space group setting
+cfg from CIF variables (bad spacegroup): cif.spacegroup="@ 0 0 1"
+  BadInput: Invalid space group setting "@ 0 0 1" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 @"
+  BadInput: Invalid space group setting "P 1 @" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 @ 0 @ 0"
+  BadInput: Invalid space group setting "P 1 @ 0 @ 0" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1)"
+  BadInput: Space group "P 1 (0 0 1)": please give the origin shift after "@" instead of in parentheses ("P 1 @ 0 0 1")
+cfg from CIF variables (bad spacegroup): cif.spacegroup=" P 62 2(0 0 4) "
+  BadInput: Space group "P 62 2(0 0 4)": please give the origin shift after "@" instead of in parentheses ("P 62 2 @ 0 0 4")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1"
+  BadInput: Space group "P 1 (0 0 1": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 0 0 1)"
+  BadInput: Space group "P 1 0 0 1)": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1) (0 0 1)"
+  BadInput: Space group "P 1 (0 0 1) (0 0 1)": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 ()"
+  BadInput: Space group "P 1 ()": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="p 3*"
+  BadInput: Space group "p 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="Hall:p 3*"
+  BadInput: Space group "Hall:p 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="p 31 2""
+  BadInput: Space group "p 31 2"" contains characters not allowed in cfg values. Please give the setting "152" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 99*"
+  BadInput: Space group "P 99*" contains characters not allowed in cfg values
+cfg from CIF variables (bad spacegroup): cif.spacegroup="-p 3* (0 0 1)"
+  BadInput: Space group "-p 3* (0 0 1)" contains characters not allowed in cfg values
+cfg from CIF variables (bad tolerance): cif.tol_uij="0"
+  BadInput: Invalid value "0" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_uij="0.06"
+  BadInput: Invalid value "0.06" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_uij="-1"
+  BadInput: Invalid value "-1" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0Aa"
+  BadInput: Invalid value "0Aa" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0.6Aa"
+  BadInput: Invalid value "0.6Aa" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0.1nm"
+  BadInput: Invalid value "0.1nm" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad remap): cif.remap="Cs"
+  BadInput: Invalid remap "Cs" (should be like "Cs is 0.75 Rb 0.25 K")
+cfg from CIF variables (bad remap): cif.remap="Cs is Rb@"
+  BadInput: Empty remap in "Cs is Rb@" (several must be separated by "@")
+cfg from CIF variables (bad remap): cif.remap="Cs is 0.5 Rb"
+  BadInput: Invalid composition: fractions do not sum to 1
+cfg from CIF variables (bad remap): cif.remap="Cs is Xx"
+  BadInput: Invalid composition: invalid element or isotope identifier "Xx"
+cfg from CIF variables (bad atomdata): cif.atomdata="a@@b"
+  BadInput: Empty atom data line in "a@@b" (several must be separated by "@")
+cfg from CIF variables (bad atomdata): cif.atomdata=""
+  BadInput: Empty atom data line in "" (several must be separated by "@")
+cfg from CIF variables (bad uisotemp): cif.uisotemp="-300C"
+  BadInput: Invalid value "-300C" provided for parameter "cif.uisotemp" (must be in the range 0.001K .. 1e6K)
