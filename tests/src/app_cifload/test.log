@@ -93,7 +93,16 @@ CsCl refined by a test refiner:
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
-  warning: options "221"
+  warning: options "tol_symprec=0.01;tol_uij=0.001;tol_occu=0.001;permissive=0;quiet=0"
+CsCl refined by a test refiner (other options):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "tol_symprec=0.01;tol_uij=0.002;tol_occu=0.001;permissive=1;quiet=0"
 cell misfitting P 6/m m m, refined (to P 6/m m m):
   setting 191, cell 4 4 4 90 90 121
   role 1 Cl, occupancy 1, uiso 0.015 at 300K
@@ -102,12 +111,12 @@ cell misfitting P 6/m m m, refined (to P 6/m m m):
     site 0 0 0 (multiplicity 1) from Cs1
   metadata name: test.cif
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
-  warning: options "191"
+  warning: options "tol_symprec=0.01;tol_uij=0.001;tol_occu=0.001;permissive=0;quiet=0"
   warning: The unit cell parameters do not exactly fit the space group of the CIF data (191), so the structure was refined to exactly consistent cell parameters
 cell misfitting P 6/m m m, refined (to another space group):
   BadInput: The unit cell parameters are not compatible with the space group of the CIF data (191), and refining the structure gives space group 123. If the declared symmetry is trusted, try again with a larger tolerance (tol).
 refiner output with a wrong multiplicity:
-  BadInput: Structure refiner "test_identity" returned an invalid structure (multiplicity 1 of a site with multiplicity 3)
+  BadInput: Structure refiner "test_sg221" returned an invalid structure (multiplicity 1 of a site with multiplicity 3)
 unknown refiner:
   BadInput: No structure refiner named "unknown" is available
 cell misfitting P 6/m m m without refinement:

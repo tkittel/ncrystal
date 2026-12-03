@@ -65,7 +65,7 @@ def _texts( f, permissive, *, refine = True, remap = None, atomdata = None,
             opts.append( f'atomdata={atomdata[0]} {atomdata[1]}' )
         if fbdt:
             opts.append( f'fallback_debye_temp={fbdt!r}' )
-        q = [ 'cif', 'ncmat', 'permissive' if permissive else 'strict' ]
+        q = [ 'cif', 'ncmat', '1', 'permissive' if permissive else 'strict' ]
         for o in opts:
             q += [ 'RAWDATA', o ]
         q += [ 'RAWDATA', lc.cifsrc.name or '', 'RAWDATA', lc._cifdata ]

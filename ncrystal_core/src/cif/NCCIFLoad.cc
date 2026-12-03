@@ -455,7 +455,8 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
                                : StrView( cfg.spacegroup ) );
   const auto setting = chooseSetting( doc, st, cfg.permissive, overrideSG,
                                       warnfct );
-  const bool refine = !cfg.refiner.empty();
+  nc_assert_always( !cfg.refiner.empty() );
+  const bool refine = ( cfg.refiner != "none" );
   auto snapped = snapCell( doc, st, setting );
   if ( !snapped.cell.has_value() && !refine )
     NCRYSTAL_THROW2( BadInput, "Unit cell not compatible with the space"
@@ -488,7 +489,13 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
         *cp[i] = n.value().value;
       }
     }
-    auto r = refineAtoms( atoms.atoms, atoms.setting, cell, cfg.refiner,
+    std::ostringstream refiner;
+    refiner << cfg.refiner << ":tol_symprec=" << fmt( cfg.tol_symprec )
+            << ";tol_uij=" << fmt( cfg.tol_uij ) << ";tol_occu="
+            << fmt( cfg.tol_occu ) << ";permissive="
+            << ( cfg.permissive == CIFPermissive::YES ? 1 : 0 )
+            << ";quiet=" << ( cfg.quiet ? 1 : 0 );
+    auto r = refineAtoms( atoms.atoms, atoms.setting, cell, refiner.str(),
                           !snapped.cell.has_value(), warnfct );
     res.setting = r.setting.value();
     res.cell = r.cell;

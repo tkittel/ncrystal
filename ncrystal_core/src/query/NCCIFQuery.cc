@@ -179,17 +179,18 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     streamJSON( os, warnings );
     os << '}';
   } else if ( key == sv_crystal || key == sv_ncmat ) {
-    //["cif","ncmat",PERMISSIVE,OPTION...,SRC]: NCMAT text (as a JSON string)
-    //of the crystal of CIF data (cf. writeNCMAT), with the options as below
-    //and the additional keys fallback_debye_temp (K) and atomdata
+    //["cif","ncmat",QUIET,PERMISSIVE,OPTION...,SRC]: NCMAT text (as a JSON
+    //string) of the crystal of CIF data (cf. writeNCMAT), with the options as
+    //below and the additional keys fallback_debye_temp (K) and atomdata
     //(repeatable, e.g. "Si 28.09u 4.1491fm 0.004b 0.171b").
     //
-    //["cif","crystal",PERMISSIVE,OPTION...,SRC]: the crystal of CIF data
-    //(cf. loadCrystal). PERMISSIVE is "strict" or "permissive", OPTIONs are
-    //KEY=VALUE, optionally after "RAWDATA" (keys override_spacegroup,
-    //refiner, tol_symprec, tol_uij, tol_occu, allow_merge (0 or 1), remap
-    //(repeatable, e.g. "Cs is 0.75 Rb 0.25 K"), uiso_temperature (K) and
-    //database_id), and SRC a TextData name or "RAWDATA",NAME,"RAWDATA",TEXT.
+    //["cif","crystal",QUIET,PERMISSIVE,OPTION...,SRC]: the crystal of CIF
+    //data (cf. loadCrystal). QUIET is "0" or "1", PERMISSIVE is "strict" or
+    //"permissive", OPTIONs are KEY=VALUE, optionally after "RAWDATA" (keys
+    //override_spacegroup, refiner (a name), tol_symprec, tol_uij, tol_occu,
+    //allow_merge (0 or 1), remap (repeatable, e.g. "Cs is 0.75 Rb 0.25 K"),
+    //uiso_temperature (K) and database_id), and SRC a TextData name or
+    //"RAWDATA",NAME,"RAWDATA",TEXT.
     //Result: {"setting","cell","roles" (each with "composition", "occupancy",
     //"uiso", "uiso_temperature" and "sites", each with "position",
     //"multiplicity", "uij" and "source_labels"),
@@ -197,25 +198,28 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     //emitted)}:
     const bool toNCMAT = ( key == sv_ncmat );
     const std::string usagestr
-      = ( "correct usage: [\"cif\",\"" + key.to_string() + "\",PERMISSIVE,"
-          "OPTION...,NAME] or [\"cif\",\"" + key.to_string() + "\","
-          "PERMISSIVE,OPTION...,\"RAWDATA\",NAME,\"RAWDATA\",TEXT], with"
-          " PERMISSIVE \"strict\" or \"permissive\" and OPTIONs"
+      = ( "correct usage: [\"cif\",\"" + key.to_string() + "\",QUIET,"
+          "PERMISSIVE,OPTION...,NAME] or [\"cif\",\"" + key.to_string()
+          + "\",QUIET,PERMISSIVE,OPTION...,\"RAWDATA\",NAME,\"RAWDATA\","
+          "TEXT], with QUIET \"0\" or \"1\", PERMISSIVE \"strict\" or"
+          " \"permissive\" and OPTIONs"
           " override_spacegroup=SG, refiner=R, tol_symprec=X, tol_uij=X,"
           " tol_occu=X, allow_merge=0|1, remap=R, uiso_temperature=T"
           + std::string( toNCMAT ? ", database_id=ID, fallback_debye_temp=T"
                          " or atomdata=LINE" : " or database_id=ID" ) );
     const char * usage = usagestr.c_str();
-    if ( nargs < 2 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
+    if ( nargs < 3 || ( arg(0) != "0" && arg(0) != "1" )
+         || ( arg(1) != "strict" && arg(1) != "permissive" ) )
       invalid( usage );
-    const bool raw = ( nargs >= 5 && arg(nargs-4) == sv_rawdata
+    const bool raw = ( nargs >= 6 && arg(nargs-4) == sv_rawdata
                        && arg(nargs-2) == sv_rawdata );
-    const std::size_t nopts = nargs - ( raw ? 5 : 2 );
+    const std::size_t nopts = nargs - ( raw ? 6 : 3 );
     if ( !raw && arg(nargs-1) == sv_rawdata )
       invalid( usage );
     NCC::CIFLoadCfg cfg;
     NCC::NCMATWriteCfg wcfg;
-    cfg.permissive = ( arg(0) == "permissive" ? NCC::CIFPermissive::YES
+    cfg.quiet = ( arg(0) == "1" );
+    cfg.permissive = ( arg(1) == "permissive" ? NCC::CIFPermissive::YES
                        : NCC::CIFPermissive::NO );
     auto posDbl = [&invalid,&usage]( StrView s, bool allowZero )
     {
@@ -226,9 +230,9 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       return v.value();
     };
     for ( std::size_t i = 0; i < nopts; ++i ) {
-      if ( arg( 1 + i ) == sv_rawdata && i + 1 < nopts )
+      if ( arg( 2 + i ) == sv_rawdata && i + 1 < nopts )
         ++i;
-      const auto o = arg( 1 + i );
+      const auto o = arg( 2 + i );
       const auto ieq = o.find('=');
       if ( ieq == o.npos )
         invalid( usage );
@@ -264,7 +268,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
         invalid( usage );
       }
     }
-    const auto src = [&arg,nopts]( std::size_t i ) { return arg(1+nopts+i); };
+    const auto src = [&arg,nopts]( std::size_t i ) { return arg(2+nopts+i); };
     const std::string rawname = ( raw && !src(1).empty() ? src(1).to_string()
                                   : std::string( "raw CIF data" ) );
     auto td = ( raw

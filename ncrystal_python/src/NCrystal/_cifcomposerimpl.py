@@ -301,7 +301,8 @@ def _impl_create_ncmat_composer_internal( cifloader, *, skip_dyninfo,
             opts.append( f'remap={elemiso} is {c}' )
         nprev = len( q['warnings'] )
         q = crystal_query( src.cifsrc, src._cifdata,
-                           permissive = src._permissive, options = opts )
+                           permissive = src._permissive, quiet = True,
+                           options = opts )
         #(warnings not already emitted by the CIFLoader):
         for w in q['warnings'][nprev:]:
             warnfct( w )

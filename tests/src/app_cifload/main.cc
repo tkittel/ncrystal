@@ -153,54 +153,62 @@ int main()
     test( "mixed Al/Cr site", cifData( mixed, temp ), defaultCfg() );
   }
   {
-    //Refinement with a test refiner (returning each input atom as one site,
-    //in the setting given as its options), and errors:
-    NC::registerStructureRefiner(
-      "test_identity",
-      []( const NC::RefinableStructure& s, const std::string& options )
-      {
-        NC::RefinementResult r;
-        r.cell = s.cell;
-        const NC::SpaceGroup sg( options, NC::SpaceGroupParseMode::Strict );
-        r.setting = sg.settingIdx();
-        for ( auto i : NC::ncrange( s.atoms.size() ) ) {
-          NC::RefinementResult::Site site;
-          for ( auto& p : s.positions ) {
-            if ( p.atom_idx != i )
-              continue;
-            if ( !site.multiplicity ) {
-              site.position = p.xyz;
-              site.uij = p.uij;
+    //Refinement with test refiners (returning each input atom as one site,
+    //in the setting given by their names), and errors:
+    for ( auto sgno : { "221", "191", "123" } ) {
+      const std::string sgstr = sgno;
+      NC::registerStructureRefiner(
+        "test_sg" + sgstr,
+        [sgstr]( const NC::RefinableStructure& s, const std::string& options )
+        {
+          NC::RefinementResult r;
+          r.cell = s.cell;
+          const NC::SpaceGroup sg( sgstr, NC::SpaceGroupParseMode::Strict );
+          r.setting = sg.settingIdx();
+          for ( auto i : NC::ncrange( s.atoms.size() ) ) {
+            NC::RefinementResult::Site site;
+            for ( auto& p : s.positions ) {
+              if ( p.atom_idx != i )
+                continue;
+              if ( !site.multiplicity ) {
+                site.position = p.xyz;
+                site.uij = p.uij;
+              }
+              ++site.multiplicity;
             }
-            ++site.multiplicity;
+            site.sourceAtoms.push_back( static_cast<unsigned>( i ) );
+            r.sites.push_back( std::move( site ) );
           }
-          site.sourceAtoms.push_back( static_cast<unsigned>( i ) );
-          r.sites.push_back( std::move( site ) );
-        }
-        r.warnings.push_back( "options \"" + options + "\"" );
-        return r;
-      } );
+          r.warnings.push_back( "options \"" + options + "\"" );
+          return r;
+        } );
+    }
     const std::string cscl = ( "Cs1 Cs 0 0 0 1 0.02\n"
                                "Cl1 Cl 0.5 0.5 0.5 1 0.015\n" );
     auto cfg = defaultCfg();
-    cfg.refiner = "test_identity:221";
+    cfg.refiner = "test_sg221";
     test( "CsCl refined by a test refiner", cifData( cscl ), cfg );
+    cfg.permissive = NCC::CIFPermissive::YES;
+    cfg.tol_uij = 0.002;
+    test( "CsCl refined by a test refiner (other options)", cifData( cscl ),
+          cfg );
+    cfg = defaultCfg();
     //(gamma=121 does not fit the hexagonal space group 191):
     const std::string hex = ( "Cs1 Cs 0 0 0 1 0.02\n"
                               "Cl1 Cl 0 0 0.5 1 0.015\n" );
-    cfg.refiner = "test_identity:191";
+    cfg.refiner = "test_sg191";
     test( "cell misfitting P 6/m m m, refined (to P 6/m m m)",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
-    cfg.refiner = "test_identity:123";
+    cfg.refiner = "test_sg123";
     test( "cell misfitting P 6/m m m, refined (to another space group)",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
     //((0,0,1/2) has multiplicity 3 in Pm-3m, not 1):
-    cfg.refiner = "test_identity:221";
+    cfg.refiner = "test_sg221";
     test( "refiner output with a wrong multiplicity",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
     cfg.refiner = "unknown";
     test( "unknown refiner", cifData( cscl ), cfg );
-    cfg.refiner = "";
+    cfg.refiner = "none";
     test( "cell misfitting P 6/m m m without refinement",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
   }

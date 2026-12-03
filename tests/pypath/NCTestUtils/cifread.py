@@ -68,7 +68,7 @@ def read_cif( cifdata, *, name, permissive, warnfct,
         isangle = k in ( 'alpha', 'beta', 'gamma' )
         v = st[ ( '_cell_angle_' if isangle else '_cell_length_' ) + k ]
         cell[k] = None if v is None else v[0]
-    d = evaluate_query( [ 'cif', 'crystal', mode, *opts, *src ] )
+    d = evaluate_query( [ 'cif', 'crystal', '0', mode, *opts, *src ] )
     md = dict( d['metadata'] )
     def dbid( key ):
         return int( md[key] ) if key in md else None

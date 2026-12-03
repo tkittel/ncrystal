@@ -31,7 +31,7 @@ __all__ = []
 from . import _sgsymimpl as _nc_sgsymimpl
 
 
-def crystal_query( cifsrc, cifdata, *, permissive, options ):
+def crystal_query( cifsrc, cifdata, *, permissive, quiet, options ):
     #The ["cif","crystal",...] query (cf. NCCIFQuery.cc) of the CIF text
     #cifdata from cifsrc, with the OPTION arguments in options.
     from .misc import evaluate_query
@@ -39,14 +39,14 @@ def crystal_query( cifsrc, cifdata, *, permissive, options ):
         options = options + [ f'database_id=codid::{int(cifsrc.codid)}' ]
     elif cifsrc.mpid:
         options = options + [ f'database_id=mpid::{int(cifsrc.mpid)}' ]
-    return evaluate_query( [ 'cif', 'crystal',
+    return evaluate_query( [ 'cif', 'crystal', '1' if quiet else '0',
                              'permissive' if permissive else 'strict',
                              *( x for o in options for x in ( 'RAWDATA', o ) ),
                              'RAWDATA', cifsrc.name or '',
                              'RAWDATA', cifdata ] )
 
-def load_options( *, refine_with_spglib, merge_equiv, tols, permissive,
-                  quiet, override_spacegroup ):
+def load_options( *, refine_with_spglib, merge_equiv, tols,
+                  override_spacegroup ):
     #The OPTION arguments of crystal_query for CIFLoader.__init__.
     o = [ f'tol_symprec={tols["symprec"]!r}', f'tol_uij={tols["uij"]!r}',
           f'tol_occu={tols["occu"]!r}', f'allow_merge={int(merge_equiv)}' ]
@@ -55,10 +55,7 @@ def load_options( *, refine_with_spglib, merge_equiv, tols, permissive,
     if refine_with_spglib:
         from ._spglibrefine import register
         register()
-        o.append( 'refiner=spglib:'
-                  f'tol_symprec={tols["symprec"]!r};tol_uij={tols["uij"]!r};'
-                  f'tol_occu={tols["occu"]!r};permissive={int(permissive)};'
-                  f'quiet={int(quiet)}' )
+        o.append( 'refiner=spglib' )
     return o
 
 def loader_fields( q ):

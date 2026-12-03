@@ -80,9 +80,9 @@ namespace NCRYSTAL_NAMESPACE {
       //Use this space group setting instead of the one of the CIF data
       //(unless empty):
       std::string spacegroup;
-      //Refine the structure with this registered structure refiner, as
-      //"<name>" or "<name>:<options>" (unless empty):
-      std::string refiner;
+      //Refine the structure with this registered structure refiner (unless
+      //"none"), with the tolerances, permissive and quiet modes below:
+      std::string refiner = "none";
       //Tolerances of positions (Aa), and of displacements and occupancies
       //(relative), for symmetry and equivalence checks:
       double tol_symprec = 0.01;
@@ -99,6 +99,8 @@ namespace NCRYSTAL_NAMESPACE {
       //Database id of the data source, e.g. "codid::9008460" or "mpid::87"
       //(or empty):
       std::string database_id;
+      //No informative messages (e.g. from the structure refiner):
+      bool quiet = false;
     };
 
     //The crystal of CIF data: read (cf. getAtoms), refined if requested,

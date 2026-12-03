@@ -324,16 +324,15 @@ class CIFLoader:
         cifdata = cifsrc.load_data( quiet = quiet, mp_apikey = mp_apikey )
         if not quiet:
             _nc_common.infomsg("Parsing CIF data")
-        def opts( q ):
+        def opts():
             o = load_options( refine_with_spglib = refine_with_spglib,
                               merge_equiv = merge_equiv, tols = tols,
-                              permissive = permissive, quiet = q,
                               override_spacegroup = override_spacegroup )
             if uiso_temperature is not None:
                 o.append( f'uiso_temperature={float(uiso_temperature)!r}' )
             return o
         q = crystal_query( cifsrc, cifdata, permissive = permissive,
-                           options = opts( quiet ) )
+                           quiet = quiet, options = opts() )
         for w in q['warnings']:
             warnfct( w )
         load = loader_fields( q )
@@ -350,7 +349,7 @@ class CIFLoader:
         self._crystal = q
         self._cifdata = cifdata
         self._permissive = permissive
-        self._composer_query_options = tuple( opts( True ) )
+        self._composer_query_options = tuple( opts() )
 
     @property
     def cifsrc( self ):

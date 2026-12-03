@@ -52,7 +52,7 @@ def cifdata( sg, abc, sites, *, fields = None, uij = None ):
     return '\n'.join( lines ) + '\n'
 
 def query( data, *opts, name = 'test.cif', permissive = False ):
-    q = [ 'cif', 'ncmat', 'permissive' if permissive else 'strict' ]
+    q = [ 'cif', 'ncmat', '0', 'permissive' if permissive else 'strict' ]
     for o in opts:
         q += [ 'RAWDATA', o ]
     return evaluate_query( q + [ 'RAWDATA', name, 'RAWDATA', data ] )

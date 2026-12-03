@@ -635,7 +635,7 @@ _atom_site_fract_z 0
     for opts in ( [], [ 'database_id=codid::1234567' ],
                   [ 'database_id=codid::7654321' ],
                   [ 'database_id=mpid::55' ] ):
-        r2 = ncquery( [ 'cif', 'crystal', 'permissive',
+        r2 = ncquery( [ 'cif', 'crystal', '0', 'permissive',
                         *( x for o in opts for x in ( 'RAWDATA', o ) ),
                         'RAWDATA', 'q.cif', 'RAWDATA', cif ] )
         print( 'description with', opts, ':', r2['description'],
@@ -643,7 +643,7 @@ _atom_site_fract_z 0
                [ w for w in r2['warnings'] if 'was requested' in w ] )
     for dbid in ( 'codid::x', 'foo::1' ):
         with ensure_error( NCBadInput ):
-            ncquery( [ 'cif', 'crystal', 'permissive', 'RAWDATA',
+            ncquery( [ 'cif', 'crystal', '0', 'permissive', 'RAWDATA',
                        f'database_id={dbid}', 'RAWDATA', 'q.cif',
                        'RAWDATA', cif ] )
     #(the Uiso values fit within a larger tolerance, without warnings):
