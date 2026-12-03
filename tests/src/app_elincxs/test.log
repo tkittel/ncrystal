@@ -1,2 +1,7 @@
 Number of points: 383
+Number of points (4000 elements): 578
+Number of points (negligible weight 1e-07 b at the smallest msd): 385
+Number of points (negligible weight 1e-12 b at the smallest msd): 383
+Number of points (negligible weight 1e-20 b at the smallest msd): 383
+Monotone pieces: OK
 All ok
