@@ -28,11 +28,13 @@ from NCTestUtils.env import ncsetenv
 from NCTestUtils.common import ensure_error
 from argparse import ArgumentError
 import shlex
+import json
 import pathlib
 from NCrystalDev.misc import evaluate_query as ncquery
 
 def rawlist( *items ):
-    #The items joined by "@" in one raw argument (cf. the sgsym queries):
+    #The items joined by "@" in one raw argument (cf. the sgsym and cif
+    #queries):
     return [ 'RAWDATA', '@'.join( items ) ]
 
 def safefmt(s):
@@ -181,6 +183,7 @@ def main():
                       " with grids encoded as '@val1@..@valn')"):
         test('sab','surveyor','@1@2@x','@1@2')
     test_atomsites()
+    test_cif()
     test_cli('util','wl2ekin','1.8')
     test_cli('util','ekin2wl','0.025')
     test_cli('util','eqrefl','relaxed','149','1,2,3','1,1,0')
@@ -206,6 +209,23 @@ def main():
     test_cli('sgsym','fromhm','RAWDATA','R -3 m')
     test_cli('sgsym','fromhm','RAWDATA','C m c e')
     test_cli('sgsym','fromhm','RAWDATA','C -1')#(no tabulated setting)
+    test_cli('sgsym','fromnumber','227')
+    test_cli('sgsym','fromnumber','14')
+    test_cli('sgsym','fromnumber','225')
+    for bad in ( '0', '231', 'x', '1.0' ):
+        with ensure_error( NCBadInput, 'Invalid sgsym query: ["sgsym",'
+                           f'"fromnumber","{bad}"] (correct usage: ["sgsym",'
+                           '"fromnumber",N], with N in 1..230)' ):
+            ncquery( [ 'sgsym', 'fromnumber', bad ] )
+    test( 'sgsym','fromops','RAWDATA','x,y,z@-x,-y,-z@x+1/2,y,z' )
+    for bad in ( [ 'x,y,z' ], [ 'RAWDATA' ], [ 'RAWDATA', '' ],
+                 [ 'RAWDATA', 'x,y,z', 'RAWDATA', '-x,-y,-z' ] ):
+        with ensure_error(NCBadInput,'Invalid sgsym query: '
+                          + json.dumps( [ 'sgsym', 'fromops' ] + bad,
+                                        separators = ( ',', ':' ) )
+                          + ' (correct usage: ["sgsym","fromops","RAWDATA",'
+                          'OPS])'):
+            ncquery( [ 'sgsym', 'fromops', *bad ] )
     #Cell parameters snapped to the constraints of a setting (printed values
     #with rounding errors with lenient tolerances):
     def cellargs( *v ):
@@ -230,9 +250,13 @@ def main():
     with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","cell","lenient",'
                       '"2","225","RAWDATA","4.1,4.1,4.1,90,90,90"]' + cellusage):
         test_cli('sgsym','cell','lenient','2','225',*cellargs('4.1','4.1','4.1','90','90','90'))
-    with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","fromhm"]'
-                      ' (correct usage: ["sgsym","fromhm","RAWDATA",SYMBOL])'):
-        test_cli('sgsym','fromhm')
+    for bad in ( [], [ 'P 21/c' ] ):
+        with ensure_error(NCBadInput,'Invalid sgsym query: '
+                          + json.dumps( [ 'sgsym', 'fromhm' ] + bad,
+                                        separators = ( ',', ':' ) )
+                          + ' (correct usage: ["sgsym","fromhm","RAWDATA",'
+                          'SYMBOL])'):
+            ncquery( [ 'sgsym', 'fromhm', *bad ] )
     with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","foo"]'
                       ' (unknown key)'):
         test_cli('sgsym','foo')
@@ -419,6 +443,45 @@ def test_atomsites():
         ncquery( [ 'sgsym', 'positions', *pm, *rawlist('O,0.1,0.005,0.2') ] )
     test_uij()
 
+def test_cif():
+    test( 'cif', 'list' )
+    test( 'cif', 'numbers', *rawlist( '0.0283', '2344', '1.234e-2(6)', '3400e-6',
+                                  '-0.000', '0', '0.000(2)', '?', '.', '1,5',
+                                  '1.2(3)e-4', '1e999' ) )
+    test( 'cif', 'elements', 'typesymbol', *rawlist( 'O2-', 'Fe3+', 'CO', 'Co',
+                                                 'D', 'T+', 'Mn3.614+', 'Fe0',
+                                                 'O-2', 'D+1', 'Ag+1', '?',
+                                                 'Xx', 'O2+-', 'O+-2',
+                                                 'O-2-' ) )
+    test( 'cif', 'elements', 'label', 'RAWDATA', 'Ca Co0.5 O3 C2 H Cl',
+          *rawlist( 'CaM1', 'OA1', 'Fe12', 'D1', 'Ow1', 'X1',
+                                            'C', 'Co1', 'CO1', 'Cl(1)', 'Cs1',
+                                            'H01a', 'CL1', 'CA1' ) )
+    test( 'cif', 'elements', 'label', 'RAWDATA', 'Al2O3' )
+    test( 'cif', 'elements', 'label', 'RAWDATA', 'not a formula',
+          *rawlist( 'Al1' ) )
+    test( 'cif', 'numbers' )
+    for bad in ( [], [ 'label' ], [ 'label', 'Al2O3' ], [ 'bla', 'X' ],
+                 [ 'typesymbol', 'Al' ], [ 'typesymbol', 'RAWDATA', '' ],
+                 [ 'typesymbol', *rawlist( 'Al' ), 'Fe' ] ):
+        with ensure_error( NCBadInput, 'Invalid cif query: '
+                           + json.dumps( [ 'cif', 'elements' ] + bad,
+                                         separators = ( ',', ':' ) )
+                           + ' (correct usage: ["cif","elements","typesymbol",'
+                           '"RAWDATA",LIST] or ["cif","elements","label",'
+                           '"RAWDATA",FORMULA,"RAWDATA",LIST])' ):
+            ncquery( [ 'cif', 'elements', *bad ] )
+    for bad in ( [ '1.0' ], [ 'RAWDATA', '' ] ):
+        with ensure_error( NCBadInput, 'Invalid cif query: '
+                           + json.dumps( [ 'cif', 'numbers' ] + bad,
+                                         separators = ( ',', ':' ) )
+                           + ' (correct usage: ["cif","numbers","RAWDATA",'
+                           'LIST])' ):
+            ncquery( [ 'cif', 'numbers', *bad ] )
+    with ensure_error( NCBadInput,
+                       'Invalid cif query: ["cif","bla"] (unknown key)' ):
+        ncquery( [ 'cif', 'bla' ] )
+
 def rnd( o ):
     #Round floats (also nested) to 10 digits, for platform-stable printouts:
     if isinstance( o, float ):
@@ -488,6 +551,19 @@ def test_uij():
                    *rawlist( 'O,0.1000(3),0,0.2000(2),0.0120(4),0.0090(3),'
                              '0.0150(5),0,0.0030(2),0' ) ] )
     print( 'printed CIF numbers:', rnd( r['sites'][0]['uij'] ) )
+    #Ueq and its rounding error from the printed tensor and cell (here the
+    #angles 90 printed without uncertainty are exact):
+    for c in ( '5,5.4,6,90,95,90', '5.0(1),5.4(2),6.0(1),90,95.0(3),90',
+               '5.0(1),5.4(2),6.0(1),90.0(1),95.0(3),90' ):
+        r = ncquery( [ 'sgsym', 'positions', 'strict', '6:b', 'lenient',
+                       'RAWDATA', c,
+                       *rawlist( 'O,0.1,0.3,0.2,0.0120(4),0.0090(3),0.0150(5),'
+                                 '0.0020(2),0.0030(2),0.0010(1)' ) ] )
+        print( 'ueq in cell', c, ':', [ float( f'{v:.6g}' )
+                                         for v in r['sites'][0]['ueq'] ] )
+    r = ncquery( [ 'sgsym', 'positions', 'strict', '6:b', 'strict',
+                   'RAWDATA', '5,5.4,6,90,95,90', *rawlist( 'O,0.1,0.3,0.2' ) ] )
+    assert r['sites'][0]['ueq'] is None
 
 if __name__ == '__main__':
     main()
