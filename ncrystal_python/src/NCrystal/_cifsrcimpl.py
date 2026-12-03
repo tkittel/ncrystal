@@ -38,20 +38,24 @@ def _codid2url( codid ):
 def _mpid2url( mpid ):
     return f'https://www.materialsproject.org/materials/mp-{mpid}'
 
+#Note embedded in CIF data downloaded from materialsproject.org, followed by
+#the number of the mp-id:
+mp_origin_note = 'Note from NCrystal.cifutils: Data from materialsproject.org / mp-'
+
 def _getMaterialsProjectAPIKEY():
     import os
     apikey = os.environ.get('MATERIALSPROJECT_USER_API_KEY',None)
-    if len(apikey.strip()) < 25:
-        raise _nc_core.NCException('ERROR: Legacy API key found in MATERIALSPROJECT_USER_API_KEY. Please instead provide a new API key from https://materialsproject.org/api (Keys for the new API are ~32 characters, whereas keys for the legacy API are ~16 characters).')
-    if not apikey:
+    if not apikey or not apikey.strip():
         raise _nc_core.NCException('ERROR: Missing API key for materialsproject.org access. To fix, '
                            +'please make sure the environment variable MATERIALSPROJECT_USER_API_KEY'
                            +' contains your personal access key that you see on'
                            +' https://www.materialsproject.org/dashboard (after logging in).')
+    if len(apikey.strip()) < 25:
+        raise _nc_core.NCException('ERROR: Legacy API key found in MATERIALSPROJECT_USER_API_KEY. Please instead provide a new API key from https://materialsproject.org/api (Keys for the new API are ~32 characters, whereas keys for the legacy API are ~16 characters).')
     return apikey
 
 def _use_local_cif_cache( fn, text_data = None, quiet = False ):
-    #NB: This simple implementation use no locking to guard against race
+    #NB: This simple implementation uses no locking to guard against race
     #conditions!!! But we do perform write+move instead of simply write, which
     #is a bit more "atomic".
     if _nc_common.ncgetenv_bool('ONLINEDB_FORBID_NETWORK'):
@@ -101,6 +105,7 @@ def _use_local_cif_cache( fn, text_data = None, quiet = False ):
     return pfn.read_text()
 
 _cod_cache = []
+
 def _cod_get_cifdata( codid, quiet = False ):
     for _codid, _result in _cod_cache:
         if codid == _codid:
@@ -143,6 +148,7 @@ def _cod_get_cifdata( codid, quiet = False ):
     return result
 
 _mp_cache = []
+
 def _mp_get_cifdata( mpid, quiet = False, apikey = None ):
     if hasattr(mpid,'startswith') and mpid.startswith('mp-'):
         mpid = mpid[3:]
@@ -178,7 +184,8 @@ def _mp_get_cifdata( mpid, quiet = False, apikey = None ):
             blockfct= ( lambda msg, cat : msg.lower()
                         .startswith('mpcontribs-client not installed') ) ), mp_api.client.MPRester(apikey) as mpr:
         s = mpr.get_structure_by_material_id( f'mp-{mpid}', conventional_unit_cell=True )
-        #If we do no use the symprec argument in the next line, we will get a an unrefined P1 structure:
+        #Without the symprec argument in the next line, we get an unrefined P1
+        #structure:
         result = s.to(fmt='cif',symprec=1e-4, significant_figures=15, angle_tolerance=5.0, refine_struct=True)
         #But we want to sanity check that this refinement gives the same spacegroup result as listed in the MP database:
         mp_expected_sg_number = s.get_space_group_info()[1]
@@ -199,9 +206,8 @@ def _mp_get_cifdata( mpid, quiet = False, apikey = None ):
         raise _nc_core.NCBadInput(errmsg+' (no line with "_symmetry_Int_Tables_number" produced)')
 
     #Finally embed origin as a note (so we can extract it later for the ncmat
-    #header comments). Keep the format below synchronised with the reader
-    #elsewhere in this file!!
-    result += f'\n# Note from NCrystal.cifutils: Data from materialsproject.org / mp-{mpid}\n'
+    #header comments, cf. _extract_descr_from_cif):
+    result += f'\n# {mp_origin_note}{mpid}\n'
 
     #Update cache and return:
     if len( _mp_cache ) == 10:

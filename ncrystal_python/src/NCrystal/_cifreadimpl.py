@@ -28,7 +28,7 @@ Internal implementation details for reading CIF data in cifutils.py.
 __all__ = []
 
 from . import _common as _nc_common
-from ._cifsrcimpl import _codid2url, _mpid2url
+from ._cifsrcimpl import _codid2url, _mpid2url, mp_origin_note
 
 
 def _extract_descr_from_cif( raw_cif_dict, cifsrc, ciftextdata ):
@@ -45,7 +45,6 @@ def _extract_descr_from_cif( raw_cif_dict, cifsrc, ciftextdata ):
         _nc_common.warn('Could not properly decode CIF metadata due to inability to access raw CIF data as dictionary.')
         return [], None, None, None
 
-    #cif is cif section with publication info:
     ll=[]
     def extract(key,*altkeys,expectlist = False):
         if not any( key in s for _,s in sorted(raw_cif_dict.items())):
@@ -76,7 +75,7 @@ def _extract_descr_from_cif( raw_cif_dict, cifsrc, ciftextdata ):
         extracted_codid = int(extracted_codid) if extracted_codid.isdigit() else None
 
     extracted_mpid = None
-    _sp = 'Note from NCrystal.cifutils: Data from materialsproject.org / mp-'# NB this exact format is produced elsewhere in this file.
+    _sp = mp_origin_note
     for e in ciftextdata.splitlines():
         if _sp in e:
             _ = e.split(_sp,1)
