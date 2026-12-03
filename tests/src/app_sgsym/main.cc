@@ -54,10 +54,18 @@ namespace {
   void expectBad( const char * s, NC::SpaceGroupParseMode mode
                   = NC::SpaceGroupParseMode::Relaxed )
   {
+    //SpaceGroup::tryParse gives the same message, and the status:
+    const auto r = NC::SpaceGroup::tryParse( s, mode );
+    nc_assert_always( !r.setting.has_value() );
+    using St = NC::SpaceGroupParseResult::Status;
+    nc_assert_always( r.status != St::OK );
     try {
       NC::SpaceGroup sg( s, mode );
     } catch ( NC::Error::BadInput& e ) {
-      std::cout << "  \"" << s << "\" -> BadInput: " << e.what() << std::endl;
+      nc_assert_always( r.errorMsg == e.what() );
+      std::cout << "  \"" << s << "\" -> BadInput ["
+                << ( r.status == St::Syntax ? "syntax" : "nosetting" )
+                << "]: " << e.what() << std::endl;
       return;
     }
     nc_assert_always( false );
@@ -118,6 +126,12 @@ void run()
     REQUIRE( NC::SpaceGroup( std::string( str ), relaxed ) == sg );//temporary
     REQUIRE( NC::SpaceGroup( NC::StrView( str ), relaxed ) == sg );
     REQUIRE( NC::SpaceGroup( str.c_str(), relaxed ) == sg );
+    {
+      const auto r = NC::SpaceGroup::tryParse( str, strict );
+      REQUIRE( r.status == NC::SpaceGroupParseResult::Status::OK );
+      REQUIRE( r.setting.has_value() && r.setting.value() == sg );
+      REQUIRE( r.errorMsg.empty() );
+    }
     //setting index -> SpaceGroup -> string -> SpaceGroup -> setting index:
     REQUIRE( NC::SpaceGroup( str, relaxed ).settingIdx().get() == hn );
     std::ostringstream ss;
