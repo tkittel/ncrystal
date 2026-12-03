@@ -45,3 +45,5 @@ Setting   H-M symbol    Hall symbol
 ...
 229       I m -3 m      -I 4 2 3
 230       I a -3 d      -I 4bd 2c 3
+
+NOTE: Settings (e.g. "146:r") can be provided to --spacegroup.

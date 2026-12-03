@@ -89,9 +89,9 @@ def main():
     with contextlib.redirect_stdout( buf ):
         nc_cli.run( 'cif2ncmat', '--list-spacegroups' )
     lines = buf.getvalue().splitlines()
-    assert len( lines ) == 531
+    assert len( lines ) == 533
     print( 'ncrystal_cif2ncmat --list-spacegroups:' )
-    print( '\n'.join( lines[:4] + [ '...' ] + lines[-2:] ) )
+    print( '\n'.join( lines[:4] + [ '...' ] + lines[-4:] ) )
 
 if __name__ == '__main__':
     main()

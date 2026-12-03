@@ -158,7 +158,7 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
     parser.add_argument('--via-ase',default=False,action='store_true',
                         help=wrap('Load input file via ASE (this can be useful to support non-CIF input files).'))
     parser.add_argument('--list-spacegroups',default=False,action='store_true',
-                        help=wrap('List the space group settings with their H-M and Hall symbols (as accepted by --spacegroup) and exit.'))
+                        help=wrap('List the space group settings with their H-M and Hall symbols and exit. Settings (e.g. "146:r") can be provided to --spacegroup.'))
 
 
     if return_parser:
@@ -199,6 +199,8 @@ def main( progname, arglist ):
         print( f'{"Setting".ljust(w1)}  {"H-M symbol".ljust(w2)}  Hall symbol' )
         for s, hm, hall in rows:
             print( f'{s.ljust(w1)}  {hm.ljust(w2)}  {hall}' )
+        print()
+        print( 'NOTE: Settings (e.g. "146:r") can be provided to --spacegroup.' )
         return
     do_quiet = ( args.quiet or args.output == 'stdout' or args.showcif )
     with quiet_ctx( do_quiet ):
