@@ -33,8 +33,8 @@ CHANGELOG at release time, after which this file is dropped).
        detection via their eigenvalues, and are dropped with a warning if
        those of equivalent sites are not each other's symmetry images.
      * NCMATComposer.refine_crystal_structure and .verify_crystal_structure
-       have new tolerance parameters tol, tol_symprec (and tol_uij for
-       refinement), limited to 5% (relative) and 0.5Aa. The symprec
+       have new tolerance parameters tol_symprec (and tol_uij for
+       refinement), limited to 0.5Aa and 5% (relative). The symprec
        parameter is an obsolete alias of tol_symprec, and all parameters
        are now keyword-only.
      * cif2ncmat and CIFLoader keep anisotropic displacements, also when
@@ -42,8 +42,8 @@ CHANGELOG at release time, after which this file is dropped).
        the tensors transformed accordingly. Sites given separately are only
        considered equivalent if their compositions, occupancies, Uiso values
        and tensor eigenvalues agree within tolerances (new CIFLoader
-       parameters tol, tol_symprec, tol_uij, tol_occu, and cif2ncmat options
-       --tol, --tol-symprec, --tol-uij, --tol-occu), and tensors are dropped
+       parameters tol_symprec, tol_uij, tol_occu, and cif2ncmat options
+       --tol-symprec, --tol-uij, --tol-occu), and tensors are dropped
        with a warning if those of equivalent sites are not each other's
        symmetry images. CIFLoader.atoms no longer has an 'aniso' key, and the
        new CIFLoader.sites gives one entry per site, with the tensor.
