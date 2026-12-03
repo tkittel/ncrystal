@@ -450,6 +450,16 @@ namespace NCRYSTAL_NAMESPACE {
     using StronglyTypedFixedVector::StronglyTypedFixedVector;
   };
 
+  class NCRYSTAL_API UijEigenvalues final
+    : public StronglyTypedFixedVector<UijEigenvalues,double,3> {
+    //Eigenvalues of the Cartesian displacement tensor of a site: the mean
+    //squared displacements along its three principal axes (angstrom^2,
+    //ascending).
+  public:
+    using StronglyTypedFixedVector::StronglyTypedFixedVector;
+    void validate() const;//throws BadInput unless positive and ascending
+  };
+
   //Composite value types used in some interfaces:
   struct NCRYSTAL_API EnergyDomain {
     NeutronEnergy elow = NeutronEnergy{ 0.0 };

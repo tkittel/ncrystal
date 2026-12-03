@@ -127,3 +127,89 @@ double NCU::maxAbs( const Uij& u )
     res = ncmax( res, ncabs( e ) );
   return res;
 }
+
+NC::UijEigenvalues NCU::calcUcartEigenvalues( const Uij& u,
+                                              const CellMetric& m )
+{
+  //Eigenvalues of Ustar*G (those of Ucart), as those of the symmetric
+  //S=L^T*Ustar*L with G=L*L^T (Cholesky), by cyclic Jacobi rotations. Unlike
+  //the roots of the characteristic polynomial, these are accurate to
+  //rounding also for (nearly) equal eigenvalues:
+  const auto& g = m.g;
+  double L[3][3] = {};
+  L[0][0] = std::sqrt( g[0] );
+  L[1][0] = g[3] / L[0][0];
+  L[2][0] = g[6] / L[0][0];
+  L[1][1] = std::sqrt( g[4] - L[1][0] * L[1][0] );
+  L[2][1] = ( g[7] - L[2][0] * L[1][0] ) / L[1][1];
+  L[2][2] = std::sqrt( g[8] - L[2][0] * L[2][0] - L[2][1] * L[2][1] );
+  double S[3][3];
+  for ( unsigned i = 0; i < 3; ++i ) {
+    for ( unsigned j = 0; j < 3; ++j ) {
+      double sum = 0.0;
+      for ( unsigned k = 0; k < 3; ++k )
+        for ( unsigned l = 0; l < 3; ++l )
+          sum += L[k][i] * u[uijIdx(k,l)] * L[l][j];
+      S[i][j] = sum;
+    }
+  }
+  for ( unsigned i = 0; i < 3; ++i )
+    for ( unsigned j = 0; j < i; ++j )
+      S[i][j] = S[j][i] = 0.5 * ( S[i][j] + S[j][i] );
+  constexpr unsigned pairs[3][2] = { { 0, 1 }, { 0, 2 }, { 1, 2 } };
+  for ( unsigned sweep = 0; sweep < 50; ++sweep ) {
+    bool rotated = false;
+    for ( auto& pq : pairs ) {
+      const unsigned p = pq[0], q = pq[1];
+      const double apq = S[p][q];
+      if ( !( ncabs( apq ) > 1e-17 * ( ncabs( S[p][p] ) + ncabs( S[q][q] ) ) ) )
+        continue;
+      rotated = true;
+      const double theta = ( S[q][q] - S[p][p] ) / ( 2.0 * apq );
+      const double tt = ( theta >= 0.0 ? 1.0 : -1.0 )
+        / ( ncabs( theta ) + std::sqrt( theta * theta + 1.0 ) );
+      const double c = 1.0 / std::sqrt( tt * tt + 1.0 );
+      const double s = tt * c;
+      S[p][p] -= tt * apq;
+      S[q][q] += tt * apq;
+      S[p][q] = S[q][p] = 0.0;
+      const unsigned r = 3 - p - q;
+      const double srp = S[r][p], srq = S[r][q];
+      S[r][p] = S[p][r] = c * srp - s * srq;
+      S[r][q] = S[q][r] = s * srp + c * srq;
+    }
+    if ( !rotated )
+      break;
+  }
+  UijEigenvalues res{ S[0][0], S[1][1], S[2][2] };
+  std::sort( res.begin(), res.end() );
+  return res;
+}
+
+std::vector<NC::PairDD> NCU::directionalMSDs( const Uij& u,
+                                              const CellMetric& m )
+{
+  //6 point Gauss-Legendre on [-1,1]:
+  static constexpr double x[6] = { -0.9324695142031521, -0.6612093864662645,
+                                   -0.2386191860831969, 0.2386191860831969,
+                                   0.6612093864662645, 0.9324695142031521 };
+  static constexpr double w[6] = { 0.1713244923791704, 0.3607615730481386,
+                                   0.4679139345726910, 0.4679139345726910,
+                                   0.3607615730481386, 0.1713244923791704 };
+  const auto ev = calcUcartEigenvalues( u, m );
+  std::vector<PairDD> res;
+  res.reserve( 36 );
+  for ( unsigned i = 0; i < 6; ++i ) {
+    const double ct = 0.5 * ( x[i] + 1.0 );//cos(theta) in [0,1]
+    const double st2 = 1.0 - ct * ct;
+    for ( unsigned j = 0; j < 6; ++j ) {
+      const double ph = 0.25 * kPi * ( x[j] + 1.0 );//phi in [0,pi/2]
+      const double cp = std::cos( ph );
+      const double cp2 = cp * cp;
+      const double msd = ( ev[0] * st2 * cp2 + ev[1] * st2 * ( 1.0 - cp2 )
+                           + ev[2] * ct * ct );
+      res.emplace_back( msd, 0.25 * w[i] * w[j] );
+    }
+  }
+  return res;
+}
