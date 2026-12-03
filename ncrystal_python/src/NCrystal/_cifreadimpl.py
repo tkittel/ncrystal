@@ -21,13 +21,16 @@
 
 """
 
-Internal implementation details for reading CIF data in cifutils.py.
+Internal implementation details for reading CIF data in cifutils.py: gemmi
+only parses the CIF text, and the values needed are read from its tags and
+loops as the printed strings (so their rounding errors are available).
 
 """
 
 __all__ = []
 
 from . import _common as _nc_common
+from . import core as _nc_core
 from ._cifsrcimpl import _codid2url, _mpid2url, mp_origin_note
 
 
@@ -135,7 +138,8 @@ def _extract_descr_from_cif( raw_cif_dict, cifsrc, ciftextdata ):
 
     return normalise_result( ll ), _thecodid, _thempid, chemformsum
 
-_import_gemmi_cache = [None,None]
+_import_gemmi_cache = [None, None]
+
 def _import_gemmi( *, sysexit = False ):
     if _import_gemmi_cache[0] is not None:
         return _import_gemmi_cache[0], _import_gemmi_cache[1]
@@ -146,3 +150,146 @@ def _import_gemmi( *, sysexit = False ):
     _import_gemmi_cache[0] = gemmi
     _import_gemmi_cache[1] = importlib.import_module('gemmi.cif')
     return _import_gemmi_cache[0], _import_gemmi_cache[1]
+
+def _decode_json( txt, gemmi_version ):
+    #Returns the JSON text txt from gemmi as_json() decoded. gemmi < 0.7.5
+    #writes CIF numbers like -.065 as invalid JSON numbers, so for those
+    #versions the missing zeros are added first (outside JSON strings):
+    import json
+
+    from ._imports import _version_tuple
+    if _version_tuple( gemmi_version ) < ( 0, 7, 5 ):
+        import re
+        txt = re.sub( r'("(?:[^"\\]|\\.)*")|(?<![0-9])(-?)\.(?=[0-9])',
+                      lambda m : m.group(1) or m.group(2) + '0.', txt )
+    return json.loads( txt )
+
+def _select_block( cif_doc ):
+    #The block with the structure (the only one, or the only one with sites):
+    if len( cif_doc ) == 0:
+        raise _nc_core.NCBadInput('CIF data had no blocks!')
+    if len( cif_doc ) == 1:
+        return cif_doc.sole_block()
+    blk = None
+    for e in cif_doc:
+        if not len( e.find( [ '_atom_site_fract_x' ] ) ):
+            continue
+        if blk:
+            blk = None
+            break
+        blk = e
+    if not blk:
+        raise _nc_core.NCBadInput('Could not automatically determine block in'
+                                  ' CIF data with structure info')
+    return blk
+
+_uij_tags = ( 'U_11', 'U_22', 'U_33', 'U_12', 'U_13', 'U_23' )
+
+#Temperature fields (in order of preference):
+cif_temperature_fields = ( '_diffrn_ambient_temperature',
+                           '_cell_measurement_temperature' )
+
+class CIFContent:
+    #Plain content of CIF data. Values are the printed strings (without
+    #quotes), None if absent or null ("?" or ".").
+    __slots__ = ( 'atom_type_number_in_cell', 'cell', 'cif_raw', 'formula',
+                  'hall', 'hm', 'itnumber', 'listed_ops', 'sites',
+                  'temperatures', 'text' )
+    def __init__( self, *, text, cif_raw, cell, listed_ops, hall, hm,
+                  itnumber, formula, sites, atom_type_number_in_cell,
+                  temperatures ):
+        self.text = text#the CIF text
+        self.cif_raw = cif_raw#the document as a dict (None if not decodable)
+        self.cell = cell#a,b,c,alpha,beta,gamma (missing angles are "90")
+        self.listed_ops = listed_ops#listed symmetry operations (or None)
+        self.hall = hall#space group symbols and IT number
+        self.hm = hm
+        self.itnumber = itnumber
+        self.formula = formula#_chemical_formula_sum
+        #dicts with keys label, type_symbol, x, y, z, uiso, biso, occ and uij
+        #(the six aniso values, None if not all given):
+        self.sites = sites
+        self.atom_type_number_in_cell = atom_type_number_in_cell
+        #_diffrn_ambient_temperature and _cell_measurement_temperature:
+        self.temperatures = temperatures
+
+def read_cif( cifdata, *, quiet ):
+    #Returns the CIFContent of the CIF text cifdata.
+    gemmi, gemmi_cif = _import_gemmi()
+    if not quiet:
+        _nc_common.print("Attempting to load CIF data with gemmi")
+    try:
+        cif_doc = gemmi_cif.read_string( cifdata )
+    except ( ValueError, RuntimeError ) as e:
+        #(gemmi raises RuntimeError for e.g. duplicate tags)
+        raise _nc_core.NCBadInput(f'CIF parsing error (from Gemmi): "{e}"')
+    import json
+    try:
+        cif_raw = _decode_json( cif_doc.as_json(), gemmi.__version__ )
+    except json.decoder.JSONDecodeError as e:
+        cif_raw = None
+        _nc_common.warn(f'Could not decode raw CIF data to dictionary (Gemmi bug?): JSONDecodeError("{e}")')
+    blk = _select_block( cif_doc )
+
+    def val( raw ):
+        return None if raw is None or gemmi_cif.is_null( raw ) else gemmi_cif.as_string( raw )
+    def first( *tags ):
+        for tag in tags:
+            v = blk.find_value( tag )
+            if v is not None:
+                return val( v )
+    def column( tag ):
+        return [ val( v ) for v in blk.find_values( tag ) ]
+
+    cell = {}
+    for k in ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' ):
+        isangle = k in ( 'alpha', 'beta', 'gamma' )
+        v = first( ( '_cell_angle_' if isangle else '_cell_length_' ) + k )
+        if v is None and isangle and blk.find_value( '_cell_angle_' + k ) is None:
+            v = '90'#(missing angles are 90 degrees)
+        if v is None:
+            raise _nc_core.NCBadInput(f'CIF data lacks the cell parameter {k}')
+        cell[k] = v
+
+    listed = None
+    for tag in ( '_space_group_symop_operation_xyz',
+                 '_symmetry_equiv_pos_as_xyz' ):
+        listed = [ v for v in column( tag ) if v is not None ]
+        if listed:
+            break
+
+    cols = [ 'label', '?type_symbol', '?fract_x', '?fract_y', '?fract_z',
+             '?U_iso_or_equiv', '?B_iso_or_equiv', '?occupancy' ]
+    keys = [ 'label', 'type_symbol', 'x', 'y', 'z', 'uiso', 'biso', 'occ' ]
+    sites = []
+    for row in blk.find( '_atom_site_', cols ):
+        sites.append( { k: ( val( row[i] ) if row.has( i ) else None )
+                        for i, k in enumerate( keys ) } )
+    #Aniso rows go to the sites with their label, in order (some files reuse
+    #labels):
+    for s in sites:
+        s['uij'] = None
+    taken = set()
+    for row in blk.find( '_atom_site_aniso_', [ 'label' ] + list( _uij_tags ) ):
+        v = [ val( row[i] ) for i in range( 1, 7 ) ]
+        i = next( ( i for i, s in enumerate( sites )
+                    if s['label'] == val( row[0] ) and i not in taken ), None )
+        if i is not None:
+            taken.add( i )
+            sites[i]['uij'] = None if any( e is None for e in v ) else v
+
+    return CIFContent(
+        text = cifdata,
+        cif_raw = cif_raw,
+        cell = cell,
+        listed_ops = listed or None,
+        hall = first( '_space_group_name_Hall',
+                      '_symmetry_space_group_name_Hall' ),
+        hm = first( '_space_group_name_H-M_alt',
+                    '_symmetry_space_group_name_H-M' ),
+        itnumber = first( '_space_group_IT_number',
+                          '_symmetry_Int_Tables_number' ),
+        formula = first( '_chemical_formula_sum' ),
+        sites = sites,
+        atom_type_number_in_cell = list( column( '_atom_type_number_in_cell' ) ),
+        temperatures = { t: first( t ) for t in cif_temperature_fields } )
