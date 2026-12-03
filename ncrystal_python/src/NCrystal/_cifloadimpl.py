@@ -31,31 +31,64 @@ __all__ = []
 from . import _sgsymimpl as _nc_sgsymimpl
 
 
-def crystal_query( cifsrc, cifdata, *, permissive, quiet, options ):
-    #The ["cif","crystal",...] query (cf. NCCIFQuery.cc) of the CIF text
-    #cifdata from cifsrc, with the OPTION arguments in options.
+def cif_query( key, name, cifdata, *, quiet, dbid, options ):
+    #The ["cif",key,...] query (key "crystal" or "ncmat", cf. NCCIFQuery.cc)
+    #of the CIF text cifdata named name, with the cfg variable values in the
+    #options dict: bools permissive and nomerge (absent for False), and str
+    #values of the other variables (absent for the defaults, passed as
+    #"_"+VALUE).
     from .misc import evaluate_query
-    if cifsrc.codid:
-        options = options + [ f'database_id=codid::{int(cifsrc.codid)}' ]
-    elif cifsrc.mpid:
-        options = options + [ f'database_id=mpid::{int(cifsrc.mpid)}' ]
-    return evaluate_query( [ 'cif', 'crystal', '1' if quiet else '0',
-                             'permissive' if permissive else 'strict',
-                             *( x for o in options for x in ( 'RAWDATA', o ) ),
-                             'RAWDATA', cifsrc.name or '',
-                             'RAWDATA', cifdata ] )
+    o = options
+    unknown = set( o ) - { 'permissive', 'refiner', 'nomerge', 'spacegroup',
+                           'tol_symprec', 'tol_uij', 'tol_occu', 'remap',
+                           'uisotemp', 'atomdata', 'fallbackdt' }
+    assert not unknown and ( key == 'ncmat' or not ( 'atomdata' in o
+                                                     or 'fallbackdt' in o ) )
+    def b( k ):
+        v = o.get( k, False )
+        assert isinstance( v, bool )
+        return '1' if v else '0'
+    def a( k ):
+        if k not in o:
+            return ''
+        assert isinstance( o[k], str )
+        return '_' + o[k]
+    ncmat = [ a( 'atomdata' ), a( 'fallbackdt' ) ] if key == 'ncmat' else []
+    return evaluate_query( [ 'cif', key, '1' if quiet else '0', dbid,
+                             b( 'permissive' ), b( 'nomerge' ), 'RAWMODE',
+                             a( 'refiner' ), a( 'spacegroup' ),
+                             a( 'tol_symprec' ), a( 'tol_uij' ),
+                             a( 'tol_occu' ), a( 'remap' ), a( 'uisotemp' ),
+                             *ncmat, name or '', cifdata ] )
 
-def load_options( *, refine_with_spglib, merge_equiv, tols,
-                  override_spacegroup ):
-    #The OPTION arguments of crystal_query for CIFLoader.__init__.
-    o = [ f'tol_symprec={tols["symprec"]!r}', f'tol_uij={tols["uij"]!r}',
-          f'tol_occu={tols["occu"]!r}', f'allow_merge={int(merge_equiv)}' ]
+def crystal_query( cifsrc, cifdata, *, options, quiet ):
+    #The ["cif","crystal",...] query of the CIF text cifdata from cifsrc, with
+    #the option values in options (cf. load_options).
+    dbid = ( f'codid::{int(cifsrc.codid)}' if cifsrc.codid
+             else ( f'mpid::{int(cifsrc.mpid)}' if cifsrc.mpid else '' ) )
+    return cif_query( 'crystal', cifsrc.name, cifdata, quiet = quiet,
+                      dbid = dbid, options = options )
+
+def _valarg( v ):
+    #Query argument of a number (or of a string like "20C", unchanged).
+    return v if isinstance( v, str ) else repr( float( v ) )
+
+def load_options( *, permissive, refine_with_spglib, merge_equiv,
+                  tol_symprec, tol_uij, tol_occu, override_spacegroup,
+                  uiso_temperature ):
+    #The option values (dict) of crystal_query for CIFLoader.__init__.
+    o = { 'permissive': bool( permissive ), 'nomerge': not merge_equiv }
+    for k, v in ( ( 'tol_symprec', tol_symprec ), ( 'tol_uij', tol_uij ),
+                  ( 'tol_occu', tol_occu ),
+                  ( 'uisotemp', uiso_temperature ) ):
+        if v is not None:
+            o[k] = _valarg( v )
     if override_spacegroup:
-        o.append( f'override_spacegroup={override_spacegroup}' )
+        o['spacegroup'] = str( override_spacegroup )
     if refine_with_spglib:
         from ._spglibrefine import register
         register()
-        o.append( 'refiner=spglib' )
+        o['refiner'] = 'spglib'
     return o
 
 def loader_fields( q ):

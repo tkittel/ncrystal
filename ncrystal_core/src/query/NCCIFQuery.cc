@@ -27,7 +27,6 @@
 #include "NCrystal/internal/cif/NCCIFToNCMAT.hh"
 #include "NCrystal/internal/cif/NCCIFTemperature.hh"
 #include "NCrystal/internal/cif/NCNCMATUtils.hh"
-#include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
@@ -38,6 +37,12 @@ namespace NCRYSTAL_NAMESPACE {
     namespace NCC = CIF;
 
   }
+}
+
+const NC::CIF::CIFFactVars& NC::CIFQuery::cifFactVars()
+{
+  static const CIF::CIFFactVars vars;
+  return vars;
 }
 
 void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
@@ -61,6 +66,19 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   //Items of the last argument LIST, given as "RAWDATA",LIST from position i,
   //with LIST the items joined by "@" (e.g. "0.1(2)@-3"). Empty if absent:
   constexpr auto sv_rawdata = StrView::make("RAWDATA");
+  constexpr auto sv_rawmode = StrView::make("RAWMODE");
+  //Option argument i: "_"+VALUE, or empty for no value (the default of the
+  //variable):
+  auto optArg = [&arg,&invalid]( std::size_t i )
+  {
+    const auto a = arg(i);
+    if ( a.empty() )
+      return StrView();
+    if ( a.front() != '_' )
+      invalid( "option values must be \"_\"+VALUE, or empty for the"
+               " default" );
+    return a.substr( 1 );
+  };
   auto rawList = [&arg,&invalid,nargs,sv_rawdata]( std::size_t i,
                                                     const char * usage )
   {
@@ -77,11 +95,30 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_crystal = StrView::make("crystal");
   constexpr auto sv_ncmat = StrView::make("ncmat");
   constexpr auto sv_uisotemp = StrView::make("uisotemperature");
+  constexpr auto sv_tolerances = StrView::make("tolerances");
+  const auto& vars = cifFactVars();
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"cif\",\"list\"]");
     os << "[\"numbers\", \"elements\", \"uisotemperature\","
-      " \"crystal\", \"ncmat\"]";
+      " \"tolerances\", \"crystal\", \"ncmat\"]";
+  } else if ( key == sv_tolerances ) {
+    //["cif","tolerances","RAWMODE",TOL_SYMPREC,TOL_UIJ,TOL_OCCU]: values of
+    //the cfg variables cif.tol_symprec etc. ("_"+VALUE, or empty for the
+    //default), as {"tol_symprec":X,"tol_uij":X,"tol_occu":X}:
+    if ( nargs != 4 || arg(0) != sv_rawmode )
+      invalid( "correct usage: [\"cif\",\"tolerances\",\"RAWMODE\","
+               "TOL_SYMPREC,TOL_UIJ,TOL_OCCU] (\"_\"+VALUE, or empty for"
+               " the default)" );
+    CIF::CIFFactVars::RawValues rv;
+    rv.tol_symprec = optArg( 1 );
+    rv.tol_uij = optArg( 2 );
+    rv.tol_occu = optArg( 3 );
+    const auto cfg = vars.loadCfg( rv );
+    streamJSONDictEntry( os, "tol_symprec", cfg.tol_symprec,
+                         JSONDictPos::FIRST );
+    streamJSONDictEntry( os, "tol_uij", cfg.tol_uij );
+    streamJSONDictEntry( os, "tol_occu", cfg.tol_occu, JSONDictPos::LAST );
   } else if ( key == sv_numbers ) {
     //["cif","numbers","RAWDATA",LIST]: printed CIF numbers (e.g.
     //"0.0283(4)") as [[value,rounding error],...], with null for strings
@@ -179,108 +216,63 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     streamJSON( os, warnings );
     os << '}';
   } else if ( key == sv_crystal || key == sv_ncmat ) {
-    //["cif","ncmat",QUIET,PERMISSIVE,OPTION...,SRC]: NCMAT text (as a JSON
-    //string) of the crystal of CIF data (cf. writeNCMAT), with the options as
-    //below and the additional keys fallback_debye_temp (K) and atomdata
-    //(repeatable, e.g. "Si 28.09u 4.1491fm 0.004b 0.171b").
-    //
-    //["cif","crystal",QUIET,PERMISSIVE,OPTION...,SRC]: the crystal of CIF
-    //data (cf. loadCrystal). QUIET is "0" or "1", PERMISSIVE is "strict" or
-    //"permissive", OPTIONs are KEY=VALUE, optionally after "RAWDATA" (keys
-    //override_spacegroup, refiner (a name), tol_symprec, tol_uij, tol_occu,
-    //allow_merge (0 or 1), remap (repeatable, e.g. "Cs is 0.75 Rb 0.25 K"),
-    //uiso_temperature (K) and database_id), and SRC a TextData name or
-    //"RAWDATA",NAME,"RAWDATA",TEXT.
-    //Result: {"setting","cell","roles" (each with "composition", "occupancy",
+    //["cif","crystal",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,"RAWMODE",REFINER,
+    //SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,NAME,TEXT]: the
+    //crystal of CIF data TEXT (cf. loadCrystal). QUIET, PERMISSIVE and
+    //NOMERGE are "0" or "1", DATABASE_ID is e.g. "codid::9008460" or empty,
+    //the others before NAME are values of the cfg variables cif.refiner etc.
+    //("_"+VALUE, or empty for the default), and NAME is the name of the data
+    //(may be empty). Result:
+    //{"setting","cell","roles" (each with "composition", "occupancy",
     //"uiso", "uiso_temperature" and "sites", each with "position",
-    //"multiplicity", "uij" and "source_labels"),
-    //"metadata","description" (lines),"formula","notices","warnings" (not
-    //emitted)}:
+    //"multiplicity", "uij" and "source_labels"), "metadata","description"
+    //(lines),"formula","notices","warnings" (not emitted)}.
+    //
+    //["cif","ncmat",...]: NCMAT text (as a JSON string) of the crystal (cf.
+    //writeNCMAT), with the values of cif.atomdata and cif.fallbackdt after
+    //UISOTEMP.
     const bool toNCMAT = ( key == sv_ncmat );
     const std::string usagestr
       = ( "correct usage: [\"cif\",\"" + key.to_string() + "\",QUIET,"
-          "PERMISSIVE,OPTION...,NAME] or [\"cif\",\"" + key.to_string()
-          + "\",QUIET,PERMISSIVE,OPTION...,\"RAWDATA\",NAME,\"RAWDATA\","
-          "TEXT], with QUIET \"0\" or \"1\", PERMISSIVE \"strict\" or"
-          " \"permissive\" and OPTIONs"
-          " override_spacegroup=SG, refiner=R, tol_symprec=X, tol_uij=X,"
-          " tol_occu=X, allow_merge=0|1, remap=R, uiso_temperature=T"
-          + std::string( toNCMAT ? ", database_id=ID, fallback_debye_temp=T"
-                         " or atomdata=LINE" : " or database_id=ID" ) );
-    const char * usage = usagestr.c_str();
-    if ( nargs < 3 || ( arg(0) != "0" && arg(0) != "1" )
-         || ( arg(1) != "strict" && arg(1) != "permissive" ) )
-      invalid( usage );
-    const bool raw = ( nargs >= 6 && arg(nargs-4) == sv_rawdata
-                       && arg(nargs-2) == sv_rawdata );
-    const std::size_t nopts = nargs - ( raw ? 6 : 3 );
-    if ( !raw && arg(nargs-1) == sv_rawdata )
-      invalid( usage );
-    NCC::CIFLoadCfg cfg;
-    NCC::NCMATWriteCfg wcfg;
-    cfg.quiet = ( arg(0) == "1" );
-    cfg.permissive = ( arg(1) == "permissive" ? NCC::CIFPermissive::YES
-                       : NCC::CIFPermissive::NO );
-    auto posDbl = [&invalid,&usage]( StrView s, bool allowZero )
-    {
-      auto v = s.toDbl();
-      if ( !v.has_value() || !std::isfinite( v.value() )
-           || !( allowZero ? v.value() >= 0.0 : v.value() > 0.0 ) )
-        invalid( usage );
-      return v.value();
-    };
-    for ( std::size_t i = 0; i < nopts; ++i ) {
-      if ( arg( 2 + i ) == sv_rawdata && i + 1 < nopts )
-        ++i;
-      const auto o = arg( 2 + i );
-      const auto ieq = o.find('=');
-      if ( ieq == o.npos )
-        invalid( usage );
-      const auto k = o.substr( 0, ieq );
-      const auto v = o.substr( ieq + 1 );
-      if ( k == "override_spacegroup" && !v.empty() ) {
-        cfg.spacegroup = v.to_string();
-      } else if ( k == "refiner" && !v.empty() ) {
-        cfg.refiner = v.to_string();
-      } else if ( k == "tol_symprec" ) {
-        cfg.tol_symprec = posDbl( v, true );
-      } else if ( k == "tol_uij" ) {
-        cfg.tol_uij = posDbl( v, false );
-      } else if ( k == "tol_occu" ) {
-        cfg.tol_occu = posDbl( v, false );
-      } else if ( k == "allow_merge" && ( v == "0" || v == "1" ) ) {
-        cfg.nomerge = ( v == "0" );
-      } else if ( k == "remap" ) {
-        auto pc = NCMATUtils::parseAtomComposition( v );
-        if ( !pc.name.has_value() )
-          invalid( usage );
-        cfg.remap.emplace_back( std::move( pc.name.value() ),
-                                std::move( pc.composition ) );
-      } else if ( k == "uiso_temperature" ) {
-        cfg.uisotemp = Temperature{ posDbl( v, false ) };
-      } else if ( k == "database_id" && !v.empty() ) {
-        cfg.database_id = v.to_string();
-      } else if ( toNCMAT && k == "fallback_debye_temp" ) {
-        wcfg.fallbackdt = Temperature{ posDbl( v, false ) };
-      } else if ( toNCMAT && k == "atomdata" && !v.empty() ) {
-        wcfg.atomdata.push_back( v.to_string() );
-      } else {
-        invalid( usage );
-      }
+          "DATABASE_ID,PERMISSIVE,NOMERGE,\"RAWMODE\",REFINER,SPACEGROUP,"
+          "TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,"
+          + std::string( toNCMAT ? "ATOMDATA,FALLBACKDT," : "" )
+          + "NAME,TEXT], with QUIET, PERMISSIVE and NOMERGE \"0\" or \"1\""
+          " and the options \"_\"+VALUE, or empty for the default" );
+    auto is01 = [&arg]( std::size_t i ) { return arg(i)=="0" || arg(i)=="1"; };
+    if ( nargs != ( toNCMAT ? 16u : 14u ) || !is01( 0 ) || !is01( 2 )
+         || !is01( 3 ) || arg(4) != sv_rawmode )
+      invalid( usagestr.c_str() );
+    CIF::CIFFactVars::RawValues rv;
+    rv.permissive = arg( 2 );
+    rv.nomerge = arg( 3 );
+    rv.refiner = optArg( 5 );
+    rv.spacegroup = optArg( 6 );
+    rv.tol_symprec = optArg( 7 );
+    rv.tol_uij = optArg( 8 );
+    rv.tol_occu = optArg( 9 );
+    rv.remap = optArg( 10 );
+    rv.uisotemp = optArg( 11 );
+    if ( toNCMAT ) {
+      rv.atomdata = optArg( 12 );
+      rv.fallbackdt = optArg( 13 );
     }
-    const auto src = [&arg,nopts]( std::size_t i ) { return arg(2+nopts+i); };
-    const std::string rawname = ( raw && !src(1).empty() ? src(1).to_string()
-                                  : std::string( "raw CIF data" ) );
-    auto td = ( raw
-                ? makeSO<const TextData>( RawStrData( src(3).to_string() ),
-                                          TextData::DataType{ "cif" },
-                                          DataSourceName( rawname ) )
-                : FactImpl::createTextData(
-                  TextDataPath( src(0).to_string() ) ) );
+    auto cfg = vars.loadCfg( rv );
+    cfg.quiet = ( arg(0) == "1" );
+    cfg.database_id = arg(1).trimmed().to_string();
+    NCC::NCMATWriteCfg wcfg;
+    if ( toNCMAT )
+      wcfg = vars.writeCfg( rv );
+    const auto name = arg( nargs - 2 );
+    const std::string msgname = ( name.empty() ? std::string("raw CIF data")
+                                  : name.to_string() );
+    auto td = makeSO<const TextData>( RawStrData( arg(nargs-1).to_string() ),
+                                      TextData::DataType{ "cif" },
+                                      DataSourceName( msgname ) );
     const auto doc = NCC::Document::parse( std::move( td ),
                                            NCC::CIFParseLenient::YES );
     auto spec = NCC::loadCrystal( doc, cfg );
-    if ( raw && src(1).empty() ) {
+    if ( name.empty() ) {
       //No name (not "raw CIF data", which is for messages):
       NCC::SourceMetaData md;
       for ( auto& e : spec.sourceMetaData )

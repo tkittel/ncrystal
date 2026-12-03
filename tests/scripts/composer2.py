@@ -340,8 +340,9 @@ def test_symprec_alias():
             pass
         else:
             raise SystemExit('positional parameter accepted')
-    with ensure_error( NC.NCBadInput, 'Invalid tol_symprec value: 0.6 (must'
-                       ' not exceed 0.5Aa)' ):
+    with ensure_error( NC.NCBadInput, 'Invalid value "0.6" provided for'
+                       ' parameter "cif.tol_symprec" (must be greater than 0'
+                       ' and at most 0.5Aa)' ):
         c.refine_crystal_structure( tol_symprec = 0.6 )
     print( 'symprec alias OK' )
 

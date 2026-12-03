@@ -37,7 +37,6 @@ __all__ = [
 ]
 
 from . import _common as _nc_common
-from . import _sgsymimpl as _nc_sgsymimpl
 from . import core as _nc_core
 from ._cifcomposerimpl import _impl_create_ncmat_composer
 from ._cifloadimpl import crystal_query, load_options, loader_fields
@@ -264,10 +263,11 @@ class CIFLoader:
         The override_spacegroup parameter replaces the symmetry information of
         the CIF data (listed operations and symbols) with a setting like
         "70:1", a Hermann-Mauguin symbol (e.g. "F d d d:1" or "Fddd") or a Hall
-        symbol (e.g. "-F 2 2 2"). Symbols which mean different settings as
-        Hermann-Mauguin and as Hall symbols (e.g. "P 2") are an error unless
-        prefixed with "HM:" or "Hall:". This can for instance select a
-        particular setting when the CIF data does not list its symmetry
+        symbol (e.g. "-F 2 2 2", with any origin shift after "@", like
+        "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)"). Symbols which mean different
+        settings as Hermann-Mauguin and as Hall symbols (e.g. "P 2") are an
+        error unless prefixed with "HM:" or "Hall:". This can for instance
+        select a particular setting when the CIF data does not list its symmetry
         operations, and its space group symbol fits several settings (e.g.
         "F d d d" for origin choices "F d d d:1" and "F d d d:2", which is an
         error otherwise). It might require some investigation of course to
@@ -312,24 +312,20 @@ class CIFLoader:
         specify the key here, one can instead provide the key in the environment
         variable MATERIALSPROJECT_USER_API_KEY.
         """
-        tols = _nc_sgsymimpl._resolve_tolerances( tol_symprec = tol_symprec,
-                                                  tol_uij = tol_uij,
-                                                  tol_occu = tol_occu )
         warnings, warnfct = _nc_common._recording_warnfct( quiet )
         if not isinstance( cifsrc, CIFSource ):
             cifsrc = CIFSource( cifsrc )
         cifdata = cifsrc.load_data( quiet = quiet, mp_apikey = mp_apikey )
         if not quiet:
             _nc_common.infomsg("Parsing CIF data")
-        def opts():
-            o = load_options( refine_with_spglib = refine_with_spglib,
-                              merge_equiv = merge_equiv, tols = tols,
-                              override_spacegroup = override_spacegroup )
-            if uiso_temperature is not None:
-                o.append( f'uiso_temperature={float(uiso_temperature)!r}' )
-            return o
-        q = crystal_query( cifsrc, cifdata, permissive = permissive,
-                           quiet = quiet, options = opts() )
+        opts = load_options( permissive = permissive,
+                             refine_with_spglib = refine_with_spglib,
+                             merge_equiv = merge_equiv,
+                             tol_symprec = tol_symprec, tol_uij = tol_uij,
+                             tol_occu = tol_occu,
+                             override_spacegroup = override_spacegroup,
+                             uiso_temperature = uiso_temperature )
+        q = crystal_query( cifsrc, cifdata, options = opts, quiet = quiet )
         for w in q['warnings']:
             warnfct( w )
         load = loader_fields( q )
@@ -345,8 +341,7 @@ class CIFLoader:
         #For create_ncmat_composer:
         self._crystal = q
         self._cifdata = cifdata
-        self._permissive = permissive
-        self._composer_query_options = tuple( opts() )
+        self._composer_query_options = opts
 
     @property
     def cifsrc( self ):

@@ -24,6 +24,7 @@
 # refinement) via the ["test","cifstructure",...] query, with the description
 # of the same data from the ["cif","crystal",...] query.
 
+from NCrystalDev._cifloadimpl import cif_query
 from NCrystalDev._sgsymimpl import _uij_keys
 from NCrystalDev.misc import evaluate_query
 
@@ -55,11 +56,11 @@ def read_cif( cifdata, *, name, permissive, warnfct,
     #messages), in permissive mode or not, with the space group setting
     #overridden if requested. Warnings of the reading stage are passed to
     #warnfct.
-    mode = 'permissive' if permissive else 'strict'
-    src = [ 'RAWDATA', name or '', 'RAWDATA', cifdata ]
-    opts = ( [ 'RAWDATA', f'override_spacegroup={override_spacegroup}' ]
-             if override_spacegroup else [] )
-    q = evaluate_query( [ 'test', 'cifstructure', mode, *opts, *src ] )
+    sg = override_spacegroup or ''
+    q = evaluate_query( [ 'test', 'cifstructure', '0',
+                          '1' if permissive else '0', 'RAWMODE',
+                          '_' + sg if sg else '', '', '', name or '',
+                          cifdata ] )
     for w in q['warnings']:
         warnfct( w )
     st = q['structure']
@@ -68,7 +69,9 @@ def read_cif( cifdata, *, name, permissive, warnfct,
         isangle = k in ( 'alpha', 'beta', 'gamma' )
         v = st[ ( '_cell_angle_' if isangle else '_cell_length_' ) + k ]
         cell[k] = None if v is None else v[0]
-    d = evaluate_query( [ 'cif', 'crystal', '0', mode, *opts, *src ] )
+    d = cif_query( 'crystal', name, cifdata, quiet = False, dbid = '',
+                   options = { 'permissive': bool( permissive ),
+                               **( { 'spacegroup': sg } if sg else {} ) } )
     md = dict( d['metadata'] )
     def dbid( key ):
         return int( md[key] ) if key in md else None

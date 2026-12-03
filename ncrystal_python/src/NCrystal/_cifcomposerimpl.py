@@ -295,14 +295,14 @@ def _impl_create_ncmat_composer_internal( cifloader, *, skip_dyninfo,
     q = src._crystal
     if remap:
         #(loaded again with the remapping, cf. CIFLoadCfg):
-        opts = list( src._composer_query_options )
-        for elemiso, compos in sorted( remap.items() ):
-            c = ' '.join( f'{float(fr)!r} {n}' for fr, n in compos )
-            opts.append( f'remap={elemiso} is {c}' )
+        opts = dict( src._composer_query_options )
+        opts['remap'] = '@'.join(
+            f'{elemiso} is '
+            + ' '.join( f'{float(fr)!r} {n}' for fr, n in compos )
+            for elemiso, compos in sorted( remap.items() ) )
         nprev = len( q['warnings'] )
-        q = crystal_query( src.cifsrc, src._cifdata,
-                           permissive = src._permissive, quiet = True,
-                           options = opts )
+        q = crystal_query( src.cifsrc, src._cifdata, options = opts,
+                           quiet = True )
         #(warnings not already emitted by the CIFLoader):
         for w in q['warnings'][nprev:]:
             warnfct( w )

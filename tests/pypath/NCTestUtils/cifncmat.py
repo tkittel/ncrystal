@@ -29,8 +29,8 @@ import difflib
 import pathlib
 
 import NCrystalDev as NC
+from NCrystalDev._cifloadimpl import cif_query
 from NCrystalDev.cifutils import CIFLoader
-from NCrystalDev.misc import evaluate_query
 from NCrystalDev.msg import MsgCtrl
 
 from .dirs import test_data_dir
@@ -58,18 +58,15 @@ def _texts( f, permissive, *, refine = True, remap = None, atomdata = None,
         if atomdata:
             c.update_atomdb( *atomdata )
         py = c.create_ncmat()
-        opts = list( lc._composer_query_options )
+        opts = dict( lc._composer_query_options )
         if remap:
-            opts.append( f'remap={remap[0]} is {remap[1]}' )
+            opts['remap'] = f'{remap[0]} is {remap[1]}'
         if atomdata:
-            opts.append( f'atomdata={atomdata[0]} {atomdata[1]}' )
+            opts['atomdata'] = f'{atomdata[0]} {atomdata[1]}'
         if fbdt:
-            opts.append( f'fallback_debye_temp={fbdt!r}' )
-        q = [ 'cif', 'ncmat', '1', 'permissive' if permissive else 'strict' ]
-        for o in opts:
-            q += [ 'RAWDATA', o ]
-        q += [ 'RAWDATA', lc.cifsrc.name or '', 'RAWDATA', lc._cifdata ]
-        cpp = evaluate_query( q )
+            opts['fallbackdt'] = repr( fbdt )
+        cpp = cif_query( 'ncmat', lc.cifsrc.name, lc._cifdata, quiet = True,
+                         dbid = '', options = opts )
     return py, cpp
 
 def compare( f, **kw ):

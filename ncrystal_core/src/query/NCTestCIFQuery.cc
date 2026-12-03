@@ -19,11 +19,11 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCTestCIFQuery.hh"
+#include "NCCIFQuery.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/cif/NCCIFItems.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFSites.hh"
-#include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
@@ -311,16 +311,17 @@ namespace NCRYSTAL_NAMESPACE {
 
 void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
 {
-  //["test","cifstructure",PERMISSIVE,OPTION...,SRC]: the CIF data as read by
+  //["test","cifstructure",MISFIT,PERMISSIVE,"RAWMODE",SPACEGROUP,TOL_UIJ,
+  //TOL_SYMPREC,NAME,TEXT]: the CIF data TEXT as read by
   //findUniqueStructProvItems, chooseSetting, snapCell and getAtoms (i.e.
-  //before grouping and refinement), for tests. PERMISSIVE is "strict" or
-  //"permissive", OPTIONs are KEY=VALUE, optionally after "RAWDATA" (keys
-  //override_spacegroup, tol_uij, tol_symprec with 0 for no higher symmetry,
-  //and allow_cell_misfit=1), and SRC a TextData name or
-  //"RAWDATA",NAME,"RAWDATA",TEXT. Result: {"block","block_line","structure",
-  //"provenance"|null,"provenance_block"|null,"spacegroup_setting","cell"
-  //(null if it does not fit and allow_cell_misfit=1),"atoms","warnings" (not
-  //emitted)}:
+  //before grouping and refinement), for tests. MISFIT is "1" to allow a unit
+  //cell not fitting the space group (or "0"), PERMISSIVE is "0" or "1", the
+  //others before NAME are values of the cfg variables cif.spacegroup etc.
+  //("_"+VALUE, or empty for the default), and NAME is the name of the data
+  //(may be empty). Result:
+  //{"block","block_line","structure","provenance"|null,"provenance_block"|
+  //null,"spacegroup_setting","cell" (null if it does not fit),"atoms",
+  //"warnings" (not emitted)}:
   auto invalid = [&query]( const char * reason )
   {
     std::ostringstream ss;
@@ -333,61 +334,42 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
   nc_assert_always( query.size() >= 2 );
   auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
-  constexpr auto sv_rawdata = StrView::make("RAWDATA");
-  const auto usage = "correct usage: [\"test\",\"cifstructure\",PERMISSIVE,"
-    "OPTION...,NAME] or [\"test\",\"cifstructure\",PERMISSIVE,OPTION...,"
-    "\"RAWDATA\",NAME,\"RAWDATA\",TEXT], with PERMISSIVE \"strict\" or"
-    " \"permissive\" and OPTIONs override_spacegroup=SG, tol_uij=X,"
-    " tol_symprec=X or allow_cell_misfit=1";
-  if ( nargs < 2 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
+  const auto usage = "correct usage: [\"test\",\"cifstructure\",MISFIT,"
+    "PERMISSIVE,\"RAWMODE\",SPACEGROUP,TOL_UIJ,TOL_SYMPREC,NAME,TEXT], with"
+    " MISFIT and PERMISSIVE \"0\" or \"1\" and the options \"_\"+VALUE, or"
+    " empty for the default";
+  if ( nargs != 8 || ( arg(0) != "0" && arg(0) != "1" )
+       || ( arg(1) != "0" && arg(1) != "1" )
+       || arg(2) != StrView::make("RAWMODE") )
     invalid( usage );
-  const bool raw = ( nargs >= 5 && arg(nargs-4) == sv_rawdata
-                     && arg(nargs-2) == sv_rawdata );
-  const std::size_t nopts = nargs - ( raw ? 5 : 2 );
-  if ( !raw && arg(nargs-1) == sv_rawdata )
-    invalid( usage );
-  constexpr auto sv_override = StrView::make("override_spacegroup=");
-  constexpr auto sv_toluij = StrView::make("tol_uij=");
-  constexpr auto sv_tolsymprec = StrView::make("tol_symprec=");
-  constexpr auto sv_misfit = StrView::make("allow_cell_misfit=1");
-  StrView overrideSG;
-  Optional<double> tolUij, tolSymprec;
-  bool allowMisfit = false;
-  for ( std::size_t i = 0; i < nopts; ++i ) {
-    if ( arg( 1 + i ) == sv_rawdata && i + 1 < nopts )
-      ++i;
-    const auto o = arg( 1 + i );
-    if ( o.startswith( sv_override ) && !overrideSG.has_value()
-         && o.size() > sv_override.size() ) {
-      overrideSG = o.substr( sv_override.size() );
-    } else if ( o == sv_misfit && !allowMisfit ) {
-      allowMisfit = true;
-    } else if ( o.startswith( sv_toluij ) && !tolUij.has_value() ) {
-      tolUij = o.substr( sv_toluij.size() ).toDbl();
-      if ( !tolUij.has_value() || !( tolUij.value() > 0.0 )
-           || !std::isfinite( tolUij.value() ) )
-        invalid( usage );
-    } else if ( o.startswith( sv_tolsymprec ) && !tolSymprec.has_value() ) {
-      tolSymprec = o.substr( sv_tolsymprec.size() ).toDbl();
-      if ( !tolSymprec.has_value() || !( tolSymprec.value() >= 0.0 )
-           || !std::isfinite( tolSymprec.value() ) )
-        invalid( usage );
-    } else {
-      invalid( usage );
-    }
-  }
-  const auto src = [&arg,nopts]( std::size_t i ) { return arg(1+nopts+i); };
-  const bool permissive = ( arg(0) == "permissive" );
-  const auto perm = ( permissive ? NCC::CIFPermissive::YES
-                      : NCC::CIFPermissive::NO );
-  const std::string rawname = ( raw && !src(1).empty() ? src(1).to_string()
-                                : std::string( "raw CIF data" ) );
-  auto td = ( raw
-              ? makeSO<const TextData>( RawStrData( src(3).to_string() ),
-                                        TextData::DataType{ "cif" },
-                                        DataSourceName( rawname ) )
-              : FactImpl::createTextData(
-                TextDataPath( src(0).to_string() ) ) );
+  const bool allowMisfit = ( arg(0) == "1" );
+  //Option argument i: "_"+VALUE, or empty for no value (the default of the
+  //variable):
+  auto optArg = [&arg,&invalid]( std::size_t i )
+  {
+    const auto a = arg(i);
+    if ( a.empty() )
+      return StrView();
+    if ( a.front() != '_' )
+      invalid( "option values must be \"_\"+VALUE, or empty for the"
+               " default" );
+    return a.substr( 1 );
+  };
+  CIF::CIFFactVars::RawValues rv;
+  rv.permissive = arg( 1 );
+  rv.spacegroup = optArg( 3 );
+  rv.tol_uij = optArg( 4 );
+  rv.tol_symprec = optArg( 5 );
+  const auto cfg = CIFQuery::cifFactVars().loadCfg( rv );
+  const auto perm = cfg.permissive;
+  const StrView overrideSG = ( cfg.spacegroup.empty()
+                               ? StrView( NullOpt )
+                               : StrView( cfg.spacegroup ) );
+  const std::string name = ( arg(6).empty() ? std::string( "raw CIF data" )
+                             : arg(6).to_string() );
+  auto td = makeSO<const TextData>( RawStrData( arg(7).to_string() ),
+                                    TextData::DataType{ "cif" },
+                                    DataSourceName( name ) );
   const auto doc = NCC::Document::parse( std::move( td ),
                                          NCC::CIFParseLenient::YES );
   std::vector<std::string> warnings;
@@ -405,10 +387,9 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
                      << snapped.errorMsg.value() );
   //(no higher symmetry is looked for if the setting was given):
   const auto res = NCC::getAtoms( doc, r.structureItems, setting, perm,
-                                  tolUij.has_value() ? tolUij.value() : 1e-3,
+                                  cfg.tol_uij,
                                   ( overrideSG.has_value() ? 0.0
-                                    : ( tolSymprec.has_value()
-                                        ? tolSymprec.value() : 0.01 ) ),
+                                    : cfg.tol_symprec ),
                                   warnfct );
   const auto& atoms = res.atoms;
   //(the cell in the final setting, if getAtoms adopted a higher symmetry):

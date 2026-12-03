@@ -41,8 +41,8 @@ def cifdata( authors ):
 def test( descr, authors ):
     #Each author name with a ';' gives a warning:
     print( f'==> {descr}' )
-    txt = evaluate_query( [ 'cif', 'ncmat', '0', 'strict', 'RAWDATA',
-                            'test.cif', 'RAWDATA', cifdata( authors ) ] )
+    txt = evaluate_query( [ 'cif', 'ncmat', '0', '', '0', '0', 'RAWMODE',
+                            *( [ '' ] * 9 ), 'test.cif', cifdata( authors ) ] )
     lines = txt.splitlines()
     i0 = next( i for i, e in enumerate( lines ) if 'WARNINGS were' in e )
     i1 = next( i for i in range( i0 + 2, len( lines ) )

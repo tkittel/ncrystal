@@ -31,7 +31,6 @@ __all__ = []
 
 import copy
 import math
-import numbers
 
 from . import _stablemath as _nc_stablemath
 from . import core as _nc_core
@@ -279,35 +278,22 @@ def _ucart_eigenvalues( ustar, cellsg ):
 #Tolerances for symmetry detection and for merging site data (positions,
 #displacements and occupancies):
 
-_TOL_DEFAULT = 1e-3 #relative
-_TOL_SYMPREC_DEFAULT = 0.01 #Aa
-_TOL_MAX = 0.05 #max relative tolerance
-_TOL_SYMPREC_MAX = 0.5 #Aa
-
 def _resolve_tolerances( *, tol_symprec = None, tol_uij = None,
                          tol_occu = None ):
     #Returns the tolerances as dict with keys symprec (positions, in Aa), uij
     #(displacements, uiso values included) and occu (occupancies), the latter
-    #two relative. Defaults are _TOL_SYMPREC_DEFAULT and _TOL_DEFAULT.
-    def check( name, v, vmax, unit ):
-        if isinstance( v, bool ) or not isinstance( v, numbers.Real ):
-            raise _nc_core.NCBadInput( f'Invalid {name} value: {v!r} (must be'
-                                       ' a number)' )
-        v = float( v )
-        if not ( math.isfinite( v ) and v > 0.0 ):
-            raise _nc_core.NCBadInput( f'Invalid {name} value: {v!r} (must be'
-                                       ' a positive finite number)' )
-        if not v <= vmax:
-            raise _nc_core.NCBadInput( f'Invalid {name} value: {v!r} (must'
-                                       f' not exceed {vmax:g}{unit})' )
-        return v
-    def rel( name, v ):
-        return _TOL_DEFAULT if v is None else check( name, v, _TOL_MAX, '' )
-    return { 'symprec': ( _TOL_SYMPREC_DEFAULT if tol_symprec is None
-                          else check( 'tol_symprec', tol_symprec,
-                                      _TOL_SYMPREC_MAX, 'Aa' ) ),
-             'uij': rel( 'tol_uij', tol_uij ),
-             'occu': rel( 'tol_occu', tol_occu ) }
+    #two relative. Defaults and checks are those of the cfg variables
+    #cif.tol_symprec etc. (via the ["cif","tolerances",...] query). Values may
+    #be numbers or strings (e.g. "0.001nm" for tol_symprec).
+    from .misc import evaluate_query
+    def arg( v ):
+        if v is None:
+            return ''
+        return '_' + ( v if isinstance( v, str ) else repr( float( v ) ) )
+    r = evaluate_query( [ 'cif', 'tolerances', 'RAWMODE', arg( tol_symprec ),
+                          arg( tol_uij ), arg( tol_occu ) ] )
+    return { 'symprec': r['tol_symprec'], 'uij': r['tol_uij'],
+             'occu': r['tol_occu'] }
 
 def _relclose( a, b, tol ):
     return abs( a - b ) <= tol * max( abs( a ), abs( b ) )

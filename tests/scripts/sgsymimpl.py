@@ -34,6 +34,7 @@ def show( **kw ):
     return r
 
 def test_resolve():
+    #Defaults and checks are those of the cif.tol_* cfg variables:
     d = show()
     assert d['symprec'] == 0.01
     assert d['uij'] == d['occu'] == 0.001
@@ -41,17 +42,30 @@ def test_resolve():
     assert d['symprec'] == 0.003 and d['uij'] == 0.001
     d = show( tol_uij = 0.02, tol_occu = 0.03 )
     assert d['symprec'] == 0.01 and d['uij'] == 0.02 and d['occu'] == 0.03
+    #Strings, also with units:
+    d = show( tol_symprec = '0.002nm', tol_uij = '1e-4' )
+    assert abs( d['symprec'] - 0.02 ) < 1e-15 and d['uij'] == 1e-4
 
 def test_errors():
     for kw in ( { 'tol_uij': 0 }, { 'tol_uij': -1e-3 }, { 'tol_uij': 1.0 },
                 { 'tol_occu': 0.0501 }, { 'tol_uij': 0.06 },
                 { 'tol_symprec': 0.51 }, { 'tol_uij': float('nan') },
-                { 'tol_uij': 'abc' }, { 'tol_uij': '0.01' },
-                { 'tol_uij': True },
+                { 'tol_uij': 'abc' }, { 'tol_uij': True },
                 { 'tol_symprec': 0.0 }, { 'tol_symprec': float('inf') },
-                { 'tol_uij': 2.0 }, { 'tol_occu': -0.1 } ):
+                { 'tol_symprec': '1K' }, { 'tol_uij': 2.0 },
+                { 'tol_occu': -0.1 }, { 'tol_occu': '' } ):
+        print( f'{kw!r:50} -> ', end = '' )
         with ensure_error( NCBadInput, None ):
             sgs._resolve_tolerances( **kw )
+    #The underlying query takes values as "_"+VALUE (empty for the default):
+    from NCrystalDev.misc import evaluate_query
+    for args in ( [ '_0.02', '', '' ], [ '0.02', '', '' ] ):
+        q = [ 'cif', 'tolerances', 'RAWMODE', *args ]
+        print( f'{args!r:50} -> ', end = '' )
+        try:
+            print( evaluate_query( q ) )
+        except NCBadInput as e:
+            print( f'NCBadInput({str(e)!r})' )
     #Any real number type is accepted:
     import fractions
     show( tol_uij = fractions.Fraction( 1, 100 ) )

@@ -25,6 +25,7 @@
 # labels, formulas, source descriptions, Uij, fallbacks, options and errors.
 
 import NCrystalDev as NC
+from NCrystalDev._cifloadimpl import cif_query
 from NCrystalDev.misc import evaluate_query
 
 
@@ -51,20 +52,19 @@ def cifdata( sg, abc, sites, *, fields = None, uij = None ):
         lines += [ ' '.join( str(e) for e in u ) for u in uij ]
     return '\n'.join( lines ) + '\n'
 
-def query( data, *opts, name = 'test.cif', permissive = False ):
-    q = [ 'cif', 'ncmat', '0', 'permissive' if permissive else 'strict' ]
-    for o in opts:
-        q += [ 'RAWDATA', o ]
-    return evaluate_query( q + [ 'RAWDATA', name, 'RAWDATA', data ] )
+def query( data, *, name = 'test.cif', dbid = '', **opts ):
+    #The query with option values opts (keys as the cif.<name> variables):
+    return cif_query( 'ncmat', name, data, quiet = False, dbid = dbid,
+                      options = opts )
 
-def show( descr, data, *opts, **kw ):
+def show( descr, data, **kw ):
     print( f'==> {descr}' )
-    for line in query( data, *opts, **kw ).splitlines():
+    for line in query( data, **kw ).splitlines():
         print( f'   {line}'.rstrip() )
 
-def bad( descr, data, *opts, **kw ):
+def bad( descr, data, **kw ):
     try:
-        query( data, *opts, **kw )
+        query( data, **kw )
     except NC.NCBadInput as e:
         #(without the query and usage in the message):
         print( f'==> {descr}: NCBadInput({str(e).split( ": [" )[0]!r})' )
@@ -76,9 +76,29 @@ def main():
                     [ ( 'Na1', 'Na', 0, 0, 0, 1, 0.0123 ),
                       ( 'Cl1', 'Cl', 0.5, 0.5, 0.5, 1, 0.0105 ) ] )
     show( 'NaCl', nacl )
-    show( 'NaCl, unnamed, with options', nacl, 'uiso_temperature=77',
-          'remap=Na is 0.5 Na 0.5 K', 'atomdata=Cl 35.45u 9.577fm 5.3b 33.5b',
-          name = '' )
+    show( 'NaCl, unnamed, with options', nacl, uisotemp = '77',
+          remap = 'Na is 0.5 Na 0.5 K',
+          atomdata = 'Cl 35.45u 9.577fm 5.3b 33.5b', name = '' )
+    show( 'NaCl, temperature with unit, several remappings and atom data'
+          ' lines, refiner 0 (none), Hall symbol',
+          nacl, uisotemp = '50C', refiner = '0',
+          remap = 'Na is 0.5 Na 0.5 K@Cl is 0.9 Cl 0.1 Br',
+          atomdata = 'K 39.1u 3.67fm 0.27b 2.1b@Br 79.9u 6.79fm 0.1b 6.9b',
+          spacegroup = '-F 4 2 3' )
+    #Equivalent sites (not related by symmetry) merged or not:
+    def p1( uiso ):
+        return cifdata( 'P 1', ( 3.1, 4.3, 5.7 ),
+                        [ ( 'Al1', 'Al', 0, 0, 0, 1, uiso ),
+                          ( 'Al2', 'Al', 0.31, 0.12, 0.23, 1, uiso ),
+                          ( 'Al3', 'Al', 0.62, 0.47, 0.71, 1, uiso ) ] )
+    for o, uiso in ( ( { 'nomerge': False }, 0.01 ),
+                     ( { 'nomerge': True }, 0.01 ),
+                     ( { 'fallbackdt': '0C' }, None ) ):
+        print( f'==> P1 with three equivalent Al sites, {o}'
+               f'{"" if uiso else ", no Uiso"}:' )
+        for line in query( p1( uiso ), **o ).splitlines():
+            if not line.startswith( '#' ):
+                print( f'   {line}' )
     show( 'NaCl, COD id and publication',
           cifdata( 'F m -3 m', ( 5.64, 5.64, 5.64 ),
                    [ ( 'Na1', 'Na', 0, 0, 0, 1, 0.0123 ),
@@ -97,7 +117,7 @@ def main():
     sites.append( ( 'D1', 'D', 0, 0.5, 0.5, 0.5, None ) )
     show( 'mixed sites, no Uiso, chosen fallback Debye temperature',
           cifdata( 'P 1', ( 12.0, 3.0, 3.0 ), sites ),
-          'fallback_debye_temp=250' )
+          fallbackdt = '250' )
     show( 'Uij', cifdata( 'P 1', ( 3.0, 4.0, 5.0 ),
                           [ ( 'Al1', 'Al', 0, 0, 0, 1, 0.01 ),
                             ( 'O1', 'O', 0.5, 0.5, 0.5, 1, 0.02 ) ],
@@ -105,9 +125,37 @@ def main():
     show( 'no Uiso, default fallback Debye temperature', cifdata( 'P 1', ( 3, 3, 3 ),
                                                 [ ( 'Al1', 'Al', 0, 0, 0, 1,
                                                     None ) ] ) )
-    for o in ( 'fallback_debye_temp=-1', 'fallback_debye_temp=x',
-               'atomdata=', 'unknown=1', 'remap=bla', 'noequal' ):
-        bad( f'bad option {o!r}', nacl, o )
+    for o in ( { 'fallbackdt': '-1' }, { 'fallbackdt': 'x' },
+               { 'uisotemp': '0' }, { 'atomdata': ' ' },
+               { 'atomdata': 'Cl 35.45u 9.577fm 5.3b 33.5b@' },
+               { 'remap': 'bla' }, { 'remap': 'Na is K@bla' },
+               { 'refiner': 'a:b' }, { 'tol_uij': '0' },
+               { 'tol_symprec': '1Aa' }, { 'spacegroup': 'F m -3 m @' },
+               { 'spacegroup': 'P 62 2 (0 0 4)' },
+               #(empty values are values, not the defaults):
+               { 'refiner': '' }, { 'spacegroup': '' }, { 'remap': '' },
+               { 'atomdata': '' }, { 'uisotemp': '' } ):
+        bad( f'bad option {o!r}', nacl, **o )
+    #Malformed queries (argument counts, PERMISSIVE or NOMERGE not "0" or
+    #"1", option values without "_"):
+    ok = [ '0', '0', 'RAWMODE', *( [ '' ] * 9 ), 'x', 'y' ]
+    for q in ( [ 'cif', 'ncmat', '0', '', 'x.cif' ],
+               [ 'cif', 'ncmat', '0', '', *ok[:-1] ],
+               [ 'cif', 'ncmat', '0', '', *ok, 'z' ],
+               [ 'cif', 'ncmat', '2', '', *ok ],
+               [ 'cif', 'ncmat', '0', '', *ok[:2], 'RAWDATA', *ok[3:] ],
+               [ 'cif', 'ncmat', '0', '', '', *ok[1:] ],
+               [ 'cif', 'ncmat', '0', '', 'true', *ok[1:] ],
+               [ 'cif', 'ncmat', '0', '', ok[0], '2', *ok[2:] ],
+               [ 'cif', 'ncmat', '0', '', *ok[:3], 'spglib', *ok[4:] ],
+               [ 'cif', 'ncmat', '0', '', *ok[:4], 'P 1', *ok[5:] ],
+               [ 'cif', 'crystal', '0', '', *ok ] ):
+        try:
+            evaluate_query( q )
+        except NC.NCBadInput as e:
+            print( f'==> {q}: NCBadInput({str(e)!r})' )
+        else:
+            raise SystemExit( f'Did not fail: {q}' )
 
 if __name__ == '__main__':
     main()

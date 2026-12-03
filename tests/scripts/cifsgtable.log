@@ -14,9 +14,29 @@
 68:1a-cb Hall "B 2 2 -1ab": rejected: The space group "B 2 2 -1ab" has several settings fitting the unit cell (68:1bca, 68:1a-cb). Please specify which one to use (e.g. override_spacegroup="68:1bca", or --spacegroup=68:1bca for ncrystal_cif2ncmat)
 89 Hall "P 4 2": rejected: Space group "P 4 2" is ambiguous: as Hermann-Mauguin symbol it is "P 42" (setting 77), as Hall symbol "P 4 2 2" (setting 89). Please give the setting instead (e.g. "77" or "89"), or prefix the symbol with "HM:" or "Hall:"
 146:h Hall "R 3": rejected: Space group "R 3" is ambiguous: as Hermann-Mauguin symbol it is one of "R 3:h" (setting 146:h), "R 3:r" (setting 146:r), as Hall symbol "R 3:h" (setting 146:h). Please give the setting instead (e.g. "146:h" or "146:h"), or prefix the symbol with "HM:" or "Hall:"
+146:r Hall "P 3*": rejected: Space group "P 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
+148:r Hall "-P 3*": rejected: Space group "-P 3*" contains characters not allowed in cfg values. Please give the setting "148:r" instead
 149 Hall "P 3 2": rejected: Space group "P 3 2" is ambiguous: as Hermann-Mauguin symbol it is "P 32" (setting 145), as Hall symbol "P 3 1 2" (setting 149). Please give the setting instead (e.g. "145" or "149"), or prefix the symbol with "HM:" or "Hall:"
+150 Hall "P 3 2"": rejected: Space group "P 3 2"" contains characters not allowed in cfg values. Please give the setting "150" instead
+152 Hall "P 31 2"": rejected: Space group "P 31 2"" contains characters not allowed in cfg values. Please give the setting "152" instead
+154 Hall "P 32 2"": rejected: Space group "P 32 2"" contains characters not allowed in cfg values. Please give the setting "154" instead
+155:h Hall "R 3 2"": rejected: Space group "R 3 2"" contains characters not allowed in cfg values. Please give the setting "155:h" instead
+155:r Hall "P 3* 2": rejected: Space group "P 3* 2" contains characters not allowed in cfg values. Please give the setting "155:r" instead
+156 Hall "P 3 -2"": rejected: Space group "P 3 -2"" contains characters not allowed in cfg values. Please give the setting "156" instead
+158 Hall "P 3 -2"c": rejected: Space group "P 3 -2"c" contains characters not allowed in cfg values. Please give the setting "158" instead
+160:h Hall "R 3 -2"": rejected: Space group "R 3 -2"" contains characters not allowed in cfg values. Please give the setting "160:h" instead
+160:r Hall "P 3* -2": rejected: Space group "P 3* -2" contains characters not allowed in cfg values. Please give the setting "160:r" instead
+161:h Hall "R 3 -2"c": rejected: Space group "R 3 -2"c" contains characters not allowed in cfg values. Please give the setting "161:h" instead
+161:r Hall "P 3* -2n": rejected: Space group "P 3* -2n" contains characters not allowed in cfg values. Please give the setting "161:r" instead
+164 Hall "-P 3 2"": rejected: Space group "-P 3 2"" contains characters not allowed in cfg values. Please give the setting "164" instead
+165 Hall "-P 3 2"c": rejected: Space group "-P 3 2"c" contains characters not allowed in cfg values. Please give the setting "165" instead
+166:h Hall "-R 3 2"": rejected: Space group "-R 3 2"" contains characters not allowed in cfg values. Please give the setting "166:h" instead
+166:r Hall "-P 3* 2": rejected: Space group "-P 3* 2" contains characters not allowed in cfg values. Please give the setting "166:r" instead
+167:h Hall "-R 3 2"c": rejected: Space group "-R 3 2"c" contains characters not allowed in cfg values. Please give the setting "167:h" instead
+167:r Hall "-P 3* 2n": rejected: Space group "-P 3* 2n" contains characters not allowed in cfg values. Please give the setting "167:r" instead
 177 Hall "P 6 2": rejected: Space group "P 6 2" is ambiguous: as Hermann-Mauguin symbol it is "P 62" (setting 171), as Hall symbol "P 6 2 2" (setting 177). Please give the setting instead (e.g. "171" or "177"), or prefix the symbol with "HM:" or "Hall:"
-530 settings, 13 exceptions
+530 settings, 32 exceptions
+6 Hall symbols with origin shifts, e.g. "P 31 2 (0 0 4)" given as "P 31 2 @ 0 0 4"
 ncrystal_cif2ncmat --list-spacegroups:
 Setting   H-M symbol    Hall symbol
 1         P 1           P 1

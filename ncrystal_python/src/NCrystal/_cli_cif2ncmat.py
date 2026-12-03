@@ -126,7 +126,7 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
 
     parser.add_argument('--nomerge',default=False,action='store_true',
                         help=wrap('Do not use same label for different non-equivalent positions of the same atom species.'))
-    #(keep defaults in sync with _resolve_tolerances in _sgsymimpl.py):
+    #(keep defaults in sync with NCCIFFactVars.cc):
     parser.add_argument("--tol-symprec",default=None,type=float,metavar='VALUE',
                         help=wrap('Tolerance for positions (in Aa, default'
                                   ' 0.01) when detecting symmetries and'
@@ -154,7 +154,7 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
                                   '-osomename.pdf, where the former will autogenerate a suitable name for the output PDF file'))
 
     parser.add_argument("--spacegroup",default=None,type=str,
-                        help=wrap('Override the space group (setting like "70:1", H-M symbol like "F d d d:1", or Hall symbol like "-F 2 2 2", optionally prefixed with "HM:" or "Hall:"), disregarding the symmetry information in the file.'))
+                        help=wrap('Override the space group (setting like "70:1", H-M symbol like "F d d d:1", or Hall symbol like "-F 2 2 2", optionally prefixed with "HM:" or "Hall:", and with any origin shift after "@", like "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)"), disregarding the symmetry information in the file.'))
     parser.add_argument('--via-ase',default=False,action='store_true',
                         help=wrap('Load input file via ASE (this can be useful to support non-CIF input files).'))
     parser.add_argument('--list-spacegroups',default=False,action='store_true',
