@@ -136,8 +136,8 @@ int main()
     addRole( spec, { { "Cs", 1.0 } }, NC::Vector( 0, 0, 0 ), 1, 0.0, 0.5 );
     addRole( spec, { { "Cl", 1.0 } }, NC::Vector( 0.5, 0.5, 0.5 ), 1, 0.0 );
     NCC::NCMATWriteCfg cfg;
-    cfg.fallbackDebyeTemp = NC::Temperature{ 123.0 };
-    cfg.atomData.push_back( "Cs 132.9u 5.42fm 3.69b 29b" );
+    cfg.fallbackdt = NC::Temperature{ 123.0 };
+    cfg.atomdata.push_back( "Cs 132.9u 5.42fm 3.69b 29b" );
     showNCMAT( "anonymous CsCl", spec, cfg );
     spec.roles.front().displacement = NCC::AtomRole::Displacement{
       0.02, NC::Temperature{ 77.0 } };

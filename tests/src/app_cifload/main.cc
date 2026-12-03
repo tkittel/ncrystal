@@ -101,7 +101,7 @@ namespace {
   NCC::CIFLoadCfg defaultCfg()
   {
     NCC::CIFLoadCfg cfg;
-    cfg.overrideUisoTemperature = NC::Temperature{ 300.0 };
+    cfg.uisotemp = NC::Temperature{ 300.0 };
     return cfg;
   }
 }
@@ -116,12 +116,12 @@ int main()
                              "Fe3 Fe 0.5 0.5 0.5 1 0.01\n" );
     auto cfg = defaultCfg();
     test( "bcc Fe (two sites at the same positions)", cifData( fe ), cfg );
-    cfg.allowMerge = false;
+    cfg.nomerge = true;
     test( "bcc Fe without merging (sg 229 found, one orbit)",
           cifData( fe ), cfg );
     cfg = defaultCfg();
-    cfg.tolSymprec = 0.0;
-    cfg.allowMerge = false;
+    cfg.tol_symprec = 0.0;
+    cfg.nomerge = true;
     test( "bcc Fe without merging or symmetry search (P1)",
           cifData( fe ), cfg );
   }

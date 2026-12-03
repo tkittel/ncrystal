@@ -44,10 +44,10 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct NCMATWriteCfg final {
       //Debye temperature for atom roles without displacements:
-      Temperature fallbackDebyeTemp = Temperature{ 300.0 };
+      Temperature fallbackdt = Temperature{ 300.0 };
       //Atom data lines (e.g. "Si 28.09u 4.1491fm 0.004b 0.171b"), written
       //first in the @ATOMDB section:
-      VectS atomData;
+      VectS atomdata;
     };
 
     //NCMAT text of the crystal:

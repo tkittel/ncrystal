@@ -544,9 +544,9 @@ std::string NCC::writeNCMAT( const CrystalSpec& spec, const NCMATWriteCfg& cfg )
   }
 
   //@ATOMDB:
-  if ( !cfg.atomData.empty() || !labels.atomdbLines.empty() ) {
+  if ( !cfg.atomdata.empty() || !labels.atomdbLines.empty() ) {
     out << "@ATOMDB\n";
-    for ( auto& l : cfg.atomData )
+    for ( auto& l : cfg.atomdata )
       out << "  " << l << '\n';
     for ( auto& l : labels.atomdbLines )
       out << "  " << l << '\n';
@@ -565,7 +565,7 @@ std::string NCC::writeNCMAT( const CrystalSpec& spec, const NCMATWriteCfg& cfg )
       out << "  msd " << fmtNum( d.uiso ) << " at_temperature "
           << fmtNum( d.temperature.dbl() ) << '\n';
     } else {
-      out << "  debye_temp " << fmtNum( cfg.fallbackDebyeTemp.dbl() ) << '\n';
+      out << "  debye_temp " << fmtNum( cfg.fallbackdt.dbl() ) << '\n';
     }
   }
   return out.str();

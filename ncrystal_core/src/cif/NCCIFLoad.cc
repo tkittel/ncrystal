@@ -220,8 +220,8 @@ namespace NCRYSTAL_NAMESPACE {
         return res;
       }
 
-      //Group sites into atom roles (equivalent sites in a common role if
-      //allowMerge), sorted as by the Python module's _impl_group_sites:
+      //Group sites into atom roles (equivalent sites in a common role unless
+      //nomerge), in a stable order:
       std::vector<AtomRole> groupSites( std::vector<LoadedSite>&& sites,
                                         const CIFLoadCfg& cfg )
       {
@@ -229,17 +229,17 @@ namespace NCRYSTAL_NAMESPACE {
         {
           return ( a.composition == b.composition
                    && a.site.uij.has_value() == b.site.uij.has_value()
-                   && relClose( a.occupancy, b.occupancy, cfg.tolOccu )
+                   && relClose( a.occupancy, b.occupancy, cfg.tol_occu )
                    && a.uiso.has_value() == b.uiso.has_value()
                    && ( !a.uiso.has_value()
                         || relClose( a.uiso.value(), b.uiso.value(),
-                                     cfg.tolUij ) ) );
+                                     cfg.tol_uij ) ) );
         };
         //Groups, each joining the first group whose first site is the same:
         std::vector<std::vector<std::size_t>> groups;
         for ( auto i : ncrange( sites.size() ) ) {
           bool found = false;
-          if ( cfg.allowMerge ) {
+          if ( !cfg.nomerge ) {
             for ( auto& g : groups ) {
               if ( same( sites[g.front()], sites[i] ) ) {
                 g.push_back( i );
@@ -450,9 +450,9 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
   };
   const auto items = findUniqueStructProvItems( doc, cfg.permissive, warnfct );
   const auto& st = items.structureItems;
-  const StrView overrideSG = ( cfg.overrideSpacegroup.empty()
+  const StrView overrideSG = ( cfg.spacegroup.empty()
                                ? StrView( NullOpt )
-                               : StrView( cfg.overrideSpacegroup ) );
+                               : StrView( cfg.spacegroup ) );
   const auto setting = chooseSetting( doc, st, cfg.permissive, overrideSG,
                                       warnfct );
   const bool refine = !cfg.refiner.empty();
@@ -462,12 +462,12 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
                      " group of the CIF data: " << snapped.errorMsg.value() );
   //(no higher symmetry is looked for if the setting was given, or if the
   //refiner looks for it):
-  const auto atoms = getAtoms( doc, st, setting, cfg.permissive, cfg.tolUij,
+  const auto atoms = getAtoms( doc, st, setting, cfg.permissive, cfg.tol_uij,
                                ( overrideSG.has_value() || refine
-                                 ? 0.0 : cfg.tolSymprec ),
+                                 ? 0.0 : cfg.tol_symprec ),
                                warnfct );
   res.sourceMetaData = getSourceMetaData( doc, items,
-                                          cfg.requestedDatabaseId, warnfct );
+                                          cfg.database_id, warnfct );
   std::vector<LoadedSite> sites;
   if ( !refine ) {
     res.setting = atoms.setting;
@@ -519,8 +519,8 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
     };
     const auto t = resolveUisoTemperature(
       tv( st.ambientTemperature ), tv( st.measurementTemperature ),
-      ( cfg.overrideUisoTemperature.has_value()
-        ? Optional<double>( cfg.overrideUisoTemperature.value().dbl() )
+      ( cfg.uisotemp.has_value()
+        ? Optional<double>( cfg.uisotemp.value().dbl() )
         : Optional<double>() ),
       cfg.permissive, warnfct );
     if ( !t.isWarning )

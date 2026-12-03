@@ -77,28 +77,28 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct CIFLoadCfg final : private MoveOnly {
       CIFPermissive permissive = CIFPermissive::NO;
-      //Override the space group setting of the CIF data with this one
+      //Use this space group setting instead of the one of the CIF data
       //(unless empty):
-      std::string overrideSpacegroup;
+      std::string spacegroup;
       //Refine the structure with this registered structure refiner, as
       //"<name>" or "<name>:<options>" (unless empty):
       std::string refiner;
       //Tolerances of positions (Aa), and of displacements and occupancies
       //(relative), for symmetry and equivalence checks:
-      double tolSymprec = 0.01;
-      double tolUij = 1e-3;
-      double tolOccu = 1e-3;
-      //Give equivalent sites (same composition, occupancy and displacements
-      //within the tolerances) a common atom role in NCMAT:
-      bool allowMerge = true;
+      double tol_symprec = 0.01;
+      double tol_uij = 1e-3;
+      double tol_occu = 1e-3;
+      //Do not give equivalent sites (same composition, occupancy and
+      //displacements within the tolerances) a common atom role in NCMAT:
+      bool nomerge = false;
       //Replace elements or isotopes (first) by compositions (second):
       std::vector<std::pair<std::string,AtomComposition>> remap;
-      //Override the temperature at which the uiso values were measured,
-      //which is otherwise taken from the CIF data:
-      Optional<Temperature> overrideUisoTemperature;
+      //Temperature at which the uiso values were measured, which is otherwise
+      //taken from the CIF data:
+      Optional<Temperature> uisotemp;
       //Database id of the data source, e.g. "codid::9008460" or "mpid::87"
       //(or empty):
-      std::string requestedDatabaseId;
+      std::string database_id;
     };
 
     //The crystal of CIF data: read (cf. getAtoms), refined if requested,

@@ -235,17 +235,17 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       const auto k = o.substr( 0, ieq );
       const auto v = o.substr( ieq + 1 );
       if ( k == "override_spacegroup" && !v.empty() ) {
-        cfg.overrideSpacegroup = v.to_string();
+        cfg.spacegroup = v.to_string();
       } else if ( k == "refiner" && !v.empty() ) {
         cfg.refiner = v.to_string();
       } else if ( k == "tol_symprec" ) {
-        cfg.tolSymprec = posDbl( v, true );
+        cfg.tol_symprec = posDbl( v, true );
       } else if ( k == "tol_uij" ) {
-        cfg.tolUij = posDbl( v, false );
+        cfg.tol_uij = posDbl( v, false );
       } else if ( k == "tol_occu" ) {
-        cfg.tolOccu = posDbl( v, false );
+        cfg.tol_occu = posDbl( v, false );
       } else if ( k == "allow_merge" && ( v == "0" || v == "1" ) ) {
-        cfg.allowMerge = ( v == "1" );
+        cfg.nomerge = ( v == "0" );
       } else if ( k == "remap" ) {
         auto pc = NCMATUtils::parseAtomComposition( v );
         if ( !pc.name.has_value() )
@@ -253,13 +253,13 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
         cfg.remap.emplace_back( std::move( pc.name.value() ),
                                 std::move( pc.composition ) );
       } else if ( k == "uiso_temperature" ) {
-        cfg.overrideUisoTemperature = Temperature{ posDbl( v, false ) };
+        cfg.uisotemp = Temperature{ posDbl( v, false ) };
       } else if ( k == "database_id" && !v.empty() ) {
-        cfg.requestedDatabaseId = v.to_string();
+        cfg.database_id = v.to_string();
       } else if ( toNCMAT && k == "fallback_debye_temp" ) {
-        wcfg.fallbackDebyeTemp = Temperature{ posDbl( v, false ) };
+        wcfg.fallbackdt = Temperature{ posDbl( v, false ) };
       } else if ( toNCMAT && k == "atomdata" && !v.empty() ) {
-        wcfg.atomData.push_back( v.to_string() );
+        wcfg.atomdata.push_back( v.to_string() );
       } else {
         invalid( usage );
       }
