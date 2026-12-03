@@ -33,6 +33,12 @@
 
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
+#include "NCrystal/internal/vdos/NCVDOSExpand.hh"
+#include "NCrystal/internal/vdos/NCVDOSKnlGrid.hh"
+#include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/factories/NCFactImpl.hh"
+#include "NCrystal/factories/NCMatCfg.hh"
+#include "NCrystal/interfaces/NCInfo.hh"
 #include "NCTestUtils/NCTestFindData.hh"
 #include <iostream>
 #include <fstream>
@@ -770,7 +776,7 @@ namespace {
   // regress another).                                                      //
   ////////////////////////////////////////////////////////////////////////////
 
-  struct RealDataset { const char* name; VectD x, y; std::size_t targetN; };
+  struct RealDataset { std::string name; VectD x, y; std::size_t targetN; };
 
   RealDataset loadRealDataset( const char* name )
   {
@@ -930,6 +936,135 @@ namespace {
     std::cout << "real data across materials: no regression ok" << std::endl;
   }
 
+
+  //Inputs of the beta grid reduction in determineAlphaBetaGridFromGn: the
+  //combined Gn function, restricted to the beta range of the kernel, and the
+  //number of beta points remaining after the E0 points are set aside:
+  RealDataset betaGridInput( const std::string& name,
+                             const NC::VDOSData& vd, int luxlvl )
+  {
+    namespace NCV = NC::VDOS;
+    const NCV::VDOSLux lux( luxlvl );
+    auto gnexpn = NCV::expandVDOSToGnFcts( vd, lux );
+    auto comb = NCV::getCombinedGnFct( gnexpn );
+    const auto br = gnexpn.sabRange.yRange();
+    RealDataset ds;
+    ds.name = name;
+    for ( auto i : NC::ncrange( comb.first.size() ) ) {
+      if ( comb.first[i] >= br.first && comb.first[i] <= br.second ) {
+        ds.x.push_back( comb.first[i] );
+        ds.y.push_back( comb.second[i] );
+      }
+    }
+    const auto dim = NCV::gridDimFromLux( lux );
+    const unsigned ne0 = std::max<unsigned>
+      ( 12u, static_cast<unsigned>( std::min( dim.first, dim.second ) * 0.2
+                                    + 0.5 ) );
+    ds.targetN = dim.second - ne0;
+    REQUIRE( ds.x.size() > 2 * ds.targetN );
+    return ds;
+  }
+
+  std::vector<RealDataset> betaGridInputs()
+  {
+    std::vector<RealDataset> v;
+    auto debye = []( double debyeT, double temp, double mass )
+    {
+      return NC::DynInfoUtils::createVDOSDebye( NC::DebyeTemperature{debyeT},
+                                                NC::Temperature{temp},
+                                                NC::SigmaBound{1.0},
+                                                NC::AtomMass{mass} );
+    };
+    v.push_back( betaGridInput( "Debye Al 20K",
+                                debye( 410.0, 20.0, 26.98 ), 3 ) );
+    v.push_back( betaGridInput( "Debye Pb 293K",
+                                debye( 100.0, 293.15, 207.2 ), 1 ) );
+    for ( auto cfgstr : { "Polyethylene_CH2.ncmat",
+                          "CaH2_sg62_CalciumHydride.ncmat;temp=20K" } ) {
+      auto info = NC::FactImpl::createInfo( NC::MatCfg( cfgstr ) );
+      for ( auto& di : info->getDynamicInfoList() ) {
+        auto di_vdos = dynamic_cast<const NC::DI_VDOS*>( di.get() );
+        if ( di_vdos && di->atomData().elementName() == "H" )
+          v.push_back( betaGridInput( std::string(cfgstr) + " H",
+                                      di_vdos->vdosData(), 3 ) );
+      }
+    }
+    return v;
+  }
+
+  //Largest move of any interior output point, in units of the smaller of its
+  //two adjacent output intervals:
+  double maxMoveInOutputSpacings( const Res& a, const Res& b )
+  {
+    REQUIRE( a.first.size() == b.first.size() );
+    double m = 0.0;
+    for ( std::size_t j = 1; j + 1 < a.first.size(); ++j ) {
+      const double w = std::min( a.first[j+1] - a.first[j],
+                                 a.first[j] - a.first[j-1] );
+      m = std::max( m, std::abs( b.first[j] - a.first[j] ) / w );
+    }
+    return m;
+  }
+
+  void testRealDataRemovalAndNoise()
+  {
+    //The robustness properties of testRobustToRemovalOfSinglePoints and
+    //testRobustToNoiseInY, plus removal of the last point, on the real inputs
+    //of both reductions in NCVDOSKnlGrid.cc (E0 grids from files, beta grids
+    //computed here). Moves are measured in output spacings, since these input
+    //grids can be very non-uniform. Noise is at 1e-10, well above the level
+    //expected from FFT convolutions.
+    std::vector<RealDataset> all;
+    for ( auto* name : realDatasetNames() )
+      all.push_back( loadRealDataset( name ) );
+    for ( auto& ds : betaGridInputs() )
+      all.push_back( std::move(ds) );
+    auto rob = robustFct();
+    for ( auto& ds : all ) {
+      const auto ref = rob( ds.x, ds.y, ds.targetN, {} );
+      const std::size_t n = ds.x.size();
+      //Single removals, near both ends and spread over the interior:
+      std::vector<std::size_t> rem{ 1, 2, 3, n - 4, n - 3, n - 2 };
+      for ( std::size_t k = 1; k < 150; ++k )
+        rem.push_back( 1 + ( k * ( n - 2 ) ) / 150 );
+      for ( auto idx : rem ) {
+        if ( std::binary_search( ref.first.begin(), ref.first.end(),
+                                 ds.x[idx] ) )
+          continue;//removing a selected point legitimately changes the result
+        VectD x2( ds.x ), y2( ds.y );
+        x2.erase( x2.begin() + static_cast<std::ptrdiff_t>(idx) );
+        y2.erase( y2.begin() + static_cast<std::ptrdiff_t>(idx) );
+        const auto r = rob( x2, y2, ds.targetN, {} );
+        REQUIRE( maxMoveInOutputSpacings( ref, r ) <= 3.0 );
+      }
+      //Removal of the last point, which happens when the cut of a negligible
+      //tail moves by a bin (e.g. trimTailByIntegral in setupE0ABGrid). The
+      //first point is not tested like this: it is fixed by construction (beta
+      //range edge, or beta=0 with y=0 for E0 grids), and as it carries the
+      //log-term mass of the whole region near it, its removal does
+      //redistribute the points (by up to ~150 output spacings):
+      {
+        VectD x2( ds.x.begin(), std::prev( ds.x.end() ) );
+        VectD y2( ds.y.begin(), std::prev( ds.y.end() ) );
+        const auto r = rob( x2, y2, ds.targetN, {} );
+        REQUIRE( maxMoveInOutputSpacings( ref, r ) <= 3.0 );
+      }
+      Rng rng( 777 );
+      std::size_t nchanged = 0;
+      for ( int trial = 0; trial < 10; ++trial ) {
+        VectD yn( ds.y );
+        for ( auto& e : yn )
+          e *= 1.0 + 1e-10 * rng.u();
+        const auto r = rob( ds.x, yn, ds.targetN, {} );
+        nchanged += nUnmatched( r.first, ref.first );
+        REQUIRE( maxIndexMove( ds.x, ref, r ) <= 1 );
+      }
+      REQUIRE( nchanged <= 2 );
+    }
+    std::cout << "real data (E0 and beta grids): robust to removal of"
+      " single input points, of the last point, and to noise ok" << std::endl;
+  }
+
 }
 
 int main()
@@ -941,5 +1076,6 @@ int main()
 
   testRealDataKnownBugCaseIsFixed();
   testRealDataAcrossMaterialsNoRegression();
+  testRealDataRemovalAndNoise();
   return 0;
 }
