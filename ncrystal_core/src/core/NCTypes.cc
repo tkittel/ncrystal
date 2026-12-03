@@ -59,6 +59,14 @@ NC::DataSourceName::DataSourceName()
   static_assert( EnergyDomain::null().isNull(), "" );
 }
 
+void NC::UijEigenvalues::validate() const
+{
+  const auto& l = *this;
+  if ( !( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] && std::isfinite(l[2]) ) )
+    NCRYSTAL_THROW2( BadInput, "Invalid UijEigenvalues (must be positive and"
+                     " ascending): " << l );
+}
+
 std::ostream& NC::operator<<( std::ostream& os, const OrientDir& od )
 {
   if ( od.crystal.has_value<CrystalAxis>() ) {
