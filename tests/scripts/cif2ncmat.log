@@ -209,7 +209,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 15 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -390,7 +390,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -483,7 +483,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -579,7 +579,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -683,7 +683,7 @@ OUT>#   NCrystalUserWarning : Anisotropic displacement for Ni ignored (u11=0.006
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 7 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -792,7 +792,7 @@ OUT>#   NCrystalUserWarning : Anisotropic displacement for Fe ignored (u11=0.009
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Na ignored (u11=0.0236, u12=0, u13=0, u22=0.0568, u23=0.0189, u33=0.019) [warn#55]
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Na ignored (u11=0.0223, u12=0, u13=-0.0036, u22=0.023, u23=0, u33=0.0667) [warn#56]
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Ni ignored (u11=0.0068, u12=0, u13=0.0011, u22=0.0066, u23=0, u33=0.0082) [warn#57]
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -911,7 +911,7 @@ OUT>#   NCrystalUserWarning : Anisotropic displacement for Ni ignored (u11=0.006
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 7 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -1020,7 +1020,7 @@ OUT>#   NCrystalUserWarning : Anisotropic displacement for Fe ignored (u11=0.009
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Na ignored (u11=0.0236, u12=0, u13=0, u22=0.0568, u23=0.0189, u33=0.019) [warn#76]
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Na ignored (u11=0.0223, u12=0, u13=-0.0036, u22=0.023, u23=0, u33=0.0667) [warn#77]
 OUT>#   NCrystalUserWarning : Anisotropic displacement for Ni ignored (u11=0.0068, u12=0, u13=0.0011, u22=0.0066, u23=0, u33=0.0082) [warn#78]
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -1102,7 +1102,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1142,7 +1142,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1181,7 +1181,7 @@ OUT>#                   post-editing. Before distributing this file to other peo
 OUT>#                   please review this, amend the comments here to document,
 OUT>#                   anything done, and remove this notice.
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1252,7 +1252,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OB3
 OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC1" [warn#85]
 OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC2" [warn#86]
 OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3" [warn#87]
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1390,7 +1390,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4.036354272
@@ -1432,7 +1432,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4.036354272
@@ -1479,7 +1479,7 @@ OUT>#   NCrystalUserWarning : ignoring uiso info present in CIF input for "H2" s
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 2 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4
@@ -1534,7 +1534,7 @@ OUT>#   NCrystalUserWarning : ignoring uiso info present in CIF input for "H" si
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 2 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4
@@ -1595,7 +1595,7 @@ OUT>#   NCrystalUserWarning : ignoring uiso info present in CIF input for "0.6 H
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 2 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  cubic 4
@@ -1639,7 +1639,7 @@ NCMAT v8
 #
 # WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 #
-# NOTICE: crystal structure was verified with spglib to be self-consistent.
+# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   lengths 7.0653 7.3202 7.9258
@@ -1704,7 +1704,7 @@ OUT>#                   post-editing. Before distributing this file to other peo
 OUT>#                   please review this, amend the comments here to document,
 OUT>#                   anything done, and remove this notice.
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1778,7 +1778,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1873,7 +1873,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -1970,7 +1970,7 @@ OUT>#   NCrystalUserWarning : Assuming atomic symbol "O" based on CIF label "OC3
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.0653 7.3202 7.9258
@@ -2062,7 +2062,7 @@ OUT>#   NCrystalUserWarning : SG-70 available in multiple choices ("F d d d:1", 
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
@@ -2110,7 +2110,7 @@ OUT>#   NCrystalUserWarning : Overriding spacegroup to "F d d d:1" due to explic
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
@@ -2158,7 +2158,7 @@ OUT>#   NCrystalUserWarning : Overriding spacegroup to "F d d d:2" due to explic
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 10.467 12.87 24.493
@@ -2200,7 +2200,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.05837882 !! 3.32151998
@@ -2240,7 +2240,7 @@ OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
-OUT># NOTICE: crystal structure was verified with spglib to be self-consistent.
+OUT># NOTICE: crystal structure was verified to be self-consistent.
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788225477 !! 3.3215199810531

@@ -1626,7 +1626,7 @@ def _actual_init_gemmicif( cifsrc, *, quiet, mp_apikey, refine_with_spglib, merg
             return ll
         #Now, check how many of these are very close to the initial point:
         _ucpdist = _nc_sgsymimpl._unit_cell_point_dist
-        lclose = [ _nc_sgsymimpl._remap_fract_pos_pt(e) for e in ll
+        lclose = [ tuple( _nc_sgsymimpl._remap_fract_pos( v ) for v in e ) for e in ll
                    if _ucpdist(pos0,e) < 0.01*fractcoord_approx_1angstrom ]
         assert len(lclose) > 0
         if len(lclose) == 1:
