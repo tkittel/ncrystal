@@ -47,3 +47,4 @@ randomised inputs ok
 known bug case (li_from_li2o_e0grid): robust algorithm much more stable ok
   [real data] sum(maxdiff) old=45 robust=3
 real data across materials: no regression ok
+real data (E0 and beta grids): robust to removal of single input points, of the last point, and to noise ok
