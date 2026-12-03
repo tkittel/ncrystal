@@ -510,22 +510,32 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       //Description of the allowed range given its limits, if any (e.g. "must
-      //be at least 0" or "must be in the range 1 .. 10Aa"):
+      //be at least 0", "must be in the range 1 .. 10Aa" or "must be greater
+      //than 0 and at most 1"):
       std::string rangeDescr( const Optional<std::string>& lo,
-                              const Optional<std::string>& hi )
+                              const Optional<std::string>& hi,
+                              Bounds b = Bounds::Closed )
       {
-        if ( lo.has_value() && hi.has_value() )
+        const bool lo_open = ( b == Bounds::OpenMin || b == Bounds::Open );
+        const bool hi_open = ( b == Bounds::OpenMax || b == Bounds::Open );
+        if ( lo.has_value() && hi.has_value() && !lo_open && !hi_open )
           return "must be in the range " + lo.value() + " .. " + hi.value();
+        std::string lostr, histr;
         if ( lo.has_value() )
-          return "must be at least " + lo.value();
+          lostr = ( lo_open ? "greater than " : "at least " ) + lo.value();
         if ( hi.has_value() )
-          return "must be at most " + hi.value();
-        return {};
+          histr = ( hi_open ? "less than " : "at most " ) + hi.value();
+        if ( lostr.empty() && histr.empty() )
+          return {};
+        if ( lostr.empty() || histr.empty() )
+          return "must be " + lostr + histr;
+        return "must be " + lostr + " and " + histr;
       }
 
       //Same for floating point limits (infinite means no limit), with values
       //written with unit except for zero:
-      std::string rangeDescr( double vmin, double vmax, const char * unit )
+      std::string rangeDescr( double vmin, double vmax, const char * unit,
+                              Bounds b )
       {
         auto f = [unit]( double v ) -> Optional<std::string>
         {
@@ -535,23 +545,26 @@ namespace NCRYSTAL_NAMESPACE {
             return std::string("0");
           return dbl2shortstr( v ).to_string() + unit;
         };
-        return rangeDescr( f( vmin ), f( vmax ) );
+        return rangeDescr( f( vmin ), f( vmax ), b );
       }
 
-      //Optional extra check of a parsed value (in the base unit), throwing
-      //via throwInvalidValue if it is not allowed:
-      using ExtraCheck = void(*)( const std::string& fn, const std::string& s,
-                                  double v );
+      bool inRange( double v, double vmin, double vmax, Bounds b )
+      {
+        const bool lo_open = ( b == Bounds::OpenMin || b == Bounds::Open );
+        const bool hi_open = ( b == Bounds::OpenMax || b == Bounds::Open );
+        return ( lo_open ? v > vmin : v >= vmin )
+          && ( hi_open ? v < vmax : v <= vmax );
+      }
 
       //Parse value (TUnits is Cfg::units_length etc., as for the built-in
       //variables), and check that it is finite and in range (in the base
-      //unit), and passes any extra check. Returns the value and its
-      //normalised string (same as for built-in variables):
+      //unit). Returns the value and its normalised string (same as for
+      //built-in variables):
       template<class TUnits>
       std::pair<double,std::string> parseUnits( const std::string& fn,
                                                 const std::string& s,
                                                 double vmin, double vmax,
-                                                ExtraCheck extra = nullptr )
+                                                Bounds b )
       {
         auto opt = TUnits::parse( StrView( s ).trimmed() );
         if ( !opt.has_value() || std::isnan( opt.value().first ) ) {
@@ -563,10 +576,8 @@ namespace NCRYSTAL_NAMESPACE {
         if ( !std::isfinite( v ) )
           throwInvalidValue( fn, s, "must be finite" );
         const char * unit = ( TUnits::actual_unit ? TUnits::actual_unit : "" );
-        if ( !( v >= vmin && v <= vmax ) )
-          throwInvalidValue( fn, s, rangeDescr( vmin, vmax, unit ) );
-        if ( extra )
-          extra( fn, s, v );
+        if ( !inRange( v, vmin, vmax, b ) )
+          throwInvalidValue( fn, s, rangeDescr( vmin, vmax, unit, b ) );
         return { v, Cfg::valDblStrRep( v, opt.value().second ).to_string() };
       }
 
@@ -574,13 +585,13 @@ namespace NCRYSTAL_NAMESPACE {
       VarDef makeUnitsDef( const std::string& prefix, const std::string& name,
                            std::string&& descr, Optional<double> dflt,
                            double vmin, double vmax,
-                           ExtraCheck extra = nullptr )
+                           Bounds b = Bounds::Closed )
       {
         nc_assert_always( vmin <= vmax );
         auto fn = fullName( prefix, name );
-        auto norm = [fn,vmin,vmax,extra]( const std::string& s )
+        auto norm = [fn,vmin,vmax,b]( const std::string& s )
         {
-          return parseUnits<TUnits>( fn, s, vmin, vmax, extra ).second;
+          return parseUnits<TUnits>( fn, s, vmin, vmax, b ).second;
         };
         auto json = []( std::ostream& os, const std::string& s )
         {
@@ -786,6 +797,12 @@ const NC::Optional<std::string>& NCFC::VarBase::defaultStr() const
   return VarDefAccess::data( m_def )->defaultValue;
 }
 
+std::string NCFC::VarBase::normaliseRaw( StrView raw ) const
+{
+  const auto& d = *VarDefAccess::data( m_def );
+  return normaliseChecked( d.fullname, d, raw );
+}
+
 NC::Optional<NC::StrView>
 NCFC::VarBase::getSVImpl( const Cfg::CfgData& data,
                           const char * requestTypeName ) const
@@ -834,10 +851,10 @@ std::int64_t NCFC::VarInt::decode( StrView s ) const
 
 NCFC::VarDbl::VarDbl( std::string prefix, std::string name,
                       std::string descr, Optional<double> dflt,
-                      double vmin, double vmax )
+                      double vmin, double vmax, Bounds b )
   : VarTyped( makeUnitsDef<Cfg::units_purenumberonly>( prefix, name,
                                                        std::move(descr),
-                                                       dflt, vmin, vmax ) )
+                                                       dflt, vmin, vmax, b ) )
 {
 }
 
@@ -848,9 +865,9 @@ double NCFC::VarDbl::decode( StrView s ) const
 
 NCFC::VarLength::VarLength( std::string prefix, std::string name,
                             std::string descr, Optional<double> dflt,
-                            double vmin, double vmax )
+                            double vmin, double vmax, Bounds b )
   : VarTyped( makeUnitsDef<Cfg::units_length>( prefix, name, std::move(descr),
-                                               dflt, vmin, vmax ) )
+                                               dflt, vmin, vmax, b ) )
 {
 }
 
@@ -861,9 +878,9 @@ double NCFC::VarLength::decode( StrView s ) const
 
 NCFC::VarAngle::VarAngle( std::string prefix, std::string name,
                           std::string descr, Optional<double> dflt,
-                          double vmin, double vmax )
+                          double vmin, double vmax, Bounds b )
   : VarTyped( makeUnitsDef<Cfg::units_angle>( prefix, name, std::move(descr),
-                                              dflt, vmin, vmax ) )
+                                              dflt, vmin, vmax, b ) )
 {
 }
 
@@ -895,15 +912,7 @@ NCFC::VarPressure::VarPressure( std::string prefix, std::string name,
                 prefix, name, std::move(descr),
                 ( dflt.has_value()
                   ? Optional<double>( dflt.value().dbl() ) : NullOpt ),
-                -kInfinity, kInfinity,
-                []( const std::string& fn, const std::string& s, double v )
-                {
-                  //Same limits as Pressure::validate():
-                  if ( !( v > 0.0 ) )
-                    throwInvalidValue( fn, s, "must be greater than 0" );
-                  if ( !( v < 1e15 ) )
-                    throwInvalidValue( fn, s, "must be less than 1e15Pa" );
-                } ) )
+                0.0, 1e15, Bounds::Open ) )//as Pressure::validate()
 {
 }
 

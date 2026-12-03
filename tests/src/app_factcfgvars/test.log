@@ -214,9 +214,9 @@ infinite length -> BadInput: Invalid value "inf" provided for parameter "tinfo.l
 infinity spelled Infinity -> BadInput: Invalid value "Infinity" provided for parameter "tinfo.len" (write infinite values as inf, +inf or -inf, without a unit)
 infinity with unit -> BadInput: Invalid value "inf Aa" provided for parameter "tinfo.len" (write infinite values as inf, +inf or -inf, without a unit)
 infinite vector component -> BadInput: Invalid value "1,0,inf" provided for parameter "tinfo.dir" (must be finite)
-zero pressure -> BadInput: Invalid value "0" provided for parameter "tinfo.pres" (must be greater than 0)
-negative pressure -> BadInput: Invalid value "-1bar" provided for parameter "tinfo.pres" (must be greater than 0)
-too large pressure -> BadInput: Invalid value "1e10bar" provided for parameter "tinfo.pres" (must be less than 1e15Pa)
+zero pressure -> BadInput: Invalid value "0" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
+negative pressure -> BadInput: Invalid value "-1bar" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
+too large pressure -> BadInput: Invalid value "1e10bar" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
 allpars: [...,["tinfo.ang",null,false],["tinfo.code",null,false],["tinfo.dir",[0.0,0.0,1.0],false],["tinfo.ekin",0.025,false],["tinfo.flag",false,false],["tinfo.frac",0.5,false],["tinfo.label",null,false],["tinfo.len",1.0,false],["tinfo.mode","aa",false],["tinfo.num",7,true],["tinfo.pres",101325.0,false],["tinfo.utemp",null,false],["tscat.scale",2.0,false]]
 ==== Creation, caching and the unused check:
 createInfo("dummy.tinfo;tinfo.utemp=300K")
@@ -284,3 +284,60 @@ createAbsorption("Al_sg225.ncmat;absnfactory=testabsfact") -> OK
 createAbsorption("Al_sg225.ncmat;absnfactory=testabsfact;tabs.factor=2") -> OK
 info var read from ScatterRequest -> LogicError: Factory cfg-variable "tinfo.num" can not be read from a ScatterRequest
 unregistered variable -> LogicError: Factory cfg-variable "tinfo.unreg" is not registered (missing in cfgVarDefs()?)
+==== directParse and open range bounds:
+tdp.closed "0" -> 0
+tdp.closed "1" -> 1
+tdp.closed "0.5" -> 0.5
+tdp.closed " 1e-3 " -> 0.001
+tdp.openmin "0" -> BadInput: Invalid value "0" provided for parameter "tdp.openmin" (must be greater than 0 and at most 0.05)
+tdp.openmin "1e-300" -> 1e-300
+tdp.openmin "0.05" -> 0.05
+tdp.openmin "0.0500001" -> BadInput: Invalid value "0.0500001" provided for parameter "tdp.openmin" (must be greater than 0 and at most 0.05)
+tdp.openmin "-1" -> BadInput: Invalid value "-1" provided for parameter "tdp.openmin" (must be greater than 0 and at most 0.05)
+tdp.openmax "0" -> 0
+tdp.openmax "1" -> BadInput: Invalid value "1" provided for parameter "tdp.openmax" (must be at least 0 and less than 1)
+tdp.openmax "0.999" -> 0.999
+tdp.open "0" -> BadInput: Invalid value "0" provided for parameter "tdp.open" (must be greater than 0 and less than 1)
+tdp.open "1" -> BadInput: Invalid value "1" provided for parameter "tdp.open" (must be greater than 0 and less than 1)
+tdp.open "0.5" -> 0.5
+tdp.pos "0" -> BadInput: Invalid value "0" provided for parameter "tdp.pos" (must be greater than 0)
+tdp.pos "-0" -> BadInput: Invalid value "-0" provided for parameter "tdp.pos" (must be greater than 0)
+tdp.pos "1e300" -> 1e300
+tdp.neg "0" -> BadInput: Invalid value "0" provided for parameter "tdp.neg" (must be less than 0)
+tdp.neg "-1e-300" -> -1e-300
+tdp.any "-1e300" -> -1e300
+tdp.any "1e300" -> 1e300
+tdp.any "inf" -> BadInput: Invalid value "inf" provided for parameter "tdp.any" (must be finite)
+tdp.any "nan" -> BadInput: Invalid value "nan" provided for parameter "tdp.any"
+tdp.any "abc" -> BadInput: Invalid value "abc" provided for parameter "tdp.any"
+tdp.any "" -> BadInput: Invalid value "" provided for parameter "tdp.any"
+tdp.any "1;2" -> BadInput: Forbidden character ";" in tdp.any parameter value!
+tdp.len "0.01" -> 0.01
+tdp.len "0.02nm" -> 0.2
+tdp.len "0.1nm" -> BadInput: Invalid value "0.1nm" provided for parameter "tdp.len" (must be greater than 0 and at most 0.5Aa)
+tdp.len "0Aa" -> BadInput: Invalid value "0Aa" provided for parameter "tdp.len" (must be greater than 0 and at most 0.5Aa)
+tdp.len "0.5Aa" -> 0.5
+tdp.len "1e-3K" -> BadInput: Invalid value "1e-3K" provided for parameter "tdp.len"
+tdp.ang "90deg" -> 1.5707963267948966
+tdp.ang "0deg" -> BadInput: Invalid value "0deg" provided for parameter "tdp.ang" (must be greater than 0 and less than 3.141592653589793rad)
+tdp.ang "180deg" -> BadInput: Invalid value "180deg" provided for parameter "tdp.ang" (must be greater than 0 and less than 3.141592653589793rad)
+temp "20C" -> 293.15
+temp "-1K" -> BadInput: Invalid value "-1K" provided for parameter "tdp.temp" (must be in the range 0.001K .. 1e6K)
+flag "true" -> 1
+flag " 0 " -> 0
+flag "yes" -> BadInput: Invalid value "yes" provided for parameter "tdp.flag" (should be "true", "1", "false" or "0")
+num "10" -> 10
+num "11" -> BadInput: Invalid value "11" provided for parameter "tdp.num" (must be in the range 1 .. 10)
+str " a b " -> "a b"
+str "a=b" -> BadInput: Forbidden character "=" in tdp.str parameter value!
+ch "bb" -> bb
+ch "cc" -> BadInput: Invalid value "cc" provided for parameter "tdp.ch" (must be one of: aa, bb)
+vec "1,2,3" -> { 1, 2, 3 }
+ekin "25meV" -> 0.025
+pres "1bar" -> 1e5
+pres "1e10bar" -> BadInput: Invalid value "1e10bar" provided for parameter "tdp.pres" (must be greater than 0 and less than 1e15Pa)
+up " ab " -> AB
+up "" -> BadInput: Empty tdp.up value
+defaults -> 0.001 0.01 aa 0 3 unset unset
+default at open lower bound -> LogicError: Invalid default value for parameter "tdp.baddef": Invalid value "0" provided for parameter "tdp.baddef" (must be greater than 0 and at most 1)
+default at open upper bound -> LogicError: Invalid default value for parameter "tdp.baddef": Invalid value "1" provided for parameter "tdp.baddef" (must be at least 0 and less than 1Aa)
