@@ -31,14 +31,18 @@ void NC::QueryImpl::validateQuery( const Query& query )
                     "Invalid JSON query (query is empty)");
 
   //An argument following one with the exact content "RAWDATA" is exempted
-  //from the checks below (e.g. for raw NCMAT data):
+  //from the checks below (e.g. for raw NCMAT data), and so are all arguments
+  //following one with the exact content "RAWMODE" (e.g. for raw user input):
   constexpr auto sv_rawdata = StrView::make("RAWDATA");
+  constexpr auto sv_rawmode = StrView::make("RAWMODE");
   bool rawdata = false;
   for ( auto& e : query ) {
     if ( rawdata ) {
       rawdata = false;
       continue;
     }
+    if ( e == sv_rawmode )
+      break;
     rawdata = ( e == sv_rawdata );
     //Enforce lack of leading '-' in query strings to make it easier to accept
     //query strings from the command line, and in general not allowing more
