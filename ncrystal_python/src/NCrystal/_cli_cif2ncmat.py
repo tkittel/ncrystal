@@ -47,18 +47,18 @@ spglib") or conda ("conda install -c conda-forge gemmi spglib").""",descrw)+'\n\
                 """IMPORTANT NOTE: It is important to realise that while most
 CIF files contain crystal structure information, most of them lack appropriate
 information about atomic dynamics (i.e. atomic displacements, Uiso, Biso, mean
-squared displacements, Debye temperature, phonon DOS, ...). Even when available
-as a Uiso (or Biso) value in the CIF data, the CIF data usually does not specify
-which temperature the Uiso value is associated with, making it meaningless. The
---uisotemp parameter can be used to manually specify the temperature at which
-any Uiso in the file is valid (it might of course require the user to perform a
-bit of detective work to figure out the correct value). In other cases, this
-script will simply assign each atom a Debye temperature value of 300K and use
-that for dynamics (the --debyetemp flag can be used to modify this value if
-desired). For more detailed options, one can either manually edit the generated
-NCMAT data, or use the Python API (specifically the CIFAnalyser class from the
-NCrystal.cifutils module) which offers more options and flexibility than the
-present script.  """,descrw)+f"""\n\nExample invocations:
+squared displacements, Debye temperature, phonon DOS, ...). Uiso (or Biso)
+values in the CIF data are used, with the temperature at which they are valid
+taken from the _diffrn_ambient_temperature (or else
+_cell_measurement_temperature) field, or otherwise assumed to be 293K (likely
+wrong). The --uisotemp parameter can be used to specify this temperature
+explicitly (it might of course require the user to perform a bit of detective
+work to figure out the correct value). Atoms without Uiso (or Biso) values are
+assigned a Debye temperature of 300K (the --debyetemp flag can be used to
+modify this value if desired). For more detailed options, one can either
+manually edit the generated NCMAT data, or use the Python API (specifically
+the CIFLoader class from the NCrystal.cifutils module) which offers more
+options and flexibility than the present script.  """,descrw)+f"""\n\nExample invocations:
 
           $> {progname} myfile.cif
           $> {progname} myfile.cif --output=myfile.ncmat
@@ -79,6 +79,7 @@ present script.  """,descrw)+f"""\n\nExample invocations:
                                     formatter_class=RawTextHelpFormatter )
     def wrap(t):
         return textwrap.fill(t,width=helpw)
+    from ._sgsymimpl import _TOL_DEFAULT, _TOL_SYMPREC_AT_DEFAULT
 
     #CIFFILE arg use nargs='?' if --valplots detected, to avoid spurious error:
     parser.add_argument('CIFFILE', type=str,nargs=('?' if any( a.startswith('--val') for a in arglist ) else 1 ),
@@ -91,11 +92,12 @@ present script.  """,descrw)+f"""\n\nExample invocations:
                                   ' can be used with --valplot to force output to a pdf file'))
     value_fallback_debye_temp = 300.0
     parser.add_argument("--debyetemp",default=value_fallback_debye_temp, type=float,metavar='VALUE',
-                        help=wrap( 'Fall-back Debye temperature value (kelvin) to use for all'
-                                   f' atoms (default: {value_fallback_debye_temp}K)' ))
+                        help=wrap( 'Fall-back Debye temperature value (kelvin) to use for'
+                                   f' atoms without Uiso/Biso values (default: {value_fallback_debye_temp}K)' ))
     parser.add_argument("--uisotemp",default=None, type=float,metavar='VALUE',
                         help=wrap( 'Temperature value (kelvin) associated with any atomic displacement (Uiso/Biso) values'
-                                   ' in the input. Without this parameter, Uiso/Biso values in the input will be ignored.' ))
+                                   ' in the input. Without this parameter, it is taken from the _diffrn_ambient_temperature'
+                                   ' (or else _cell_measurement_temperature) CIF field, or otherwise assumed to be 293K.' ))
     parser.add_argument('--quiet','-q',default=False,action='store_true',
                         help=wrap('Silence non-error output (automatic if --output=stdout).'))
     parser.add_argument('--noval',default=False,action='store_true',
@@ -118,6 +120,26 @@ present script.  """,descrw)+f"""\n\nExample invocations:
 
     parser.add_argument('--nomerge',default=False,action='store_true',
                         help=wrap('Do not use same label for different non-equivalent positions of the same atom species.'))
+    parser.add_argument("--tol",default=None,type=float,metavar='VALUE',
+                        help=wrap('Relative tolerance (default'
+                                  f' {_TOL_DEFAULT:g}) for treating site data'
+                                  ' as equal when detecting symmetries and'
+                                  ' merging sites. Sets the defaults of'
+                                  ' --tol-uij and --tol-occu (VALUE) and'
+                                  f' --tol-symprec ({_TOL_SYMPREC_AT_DEFAULT/_TOL_DEFAULT:g}'
+                                  '*VALUE Aa).'))
+    parser.add_argument("--tol-symprec",default=None,type=float,metavar='VALUE',
+                        help=wrap('Tolerance for positions (in Aa).'))
+    parser.add_argument("--tol-uij",default=None,type=float,metavar='VALUE',
+                        help=wrap('Relative tolerance for Uiso values and'
+                                  ' eigenvalues of anisotropic displacements.'))
+    parser.add_argument("--tol-occu",default=None,type=float,metavar='VALUE',
+                        help=wrap('Relative tolerance for site occupancies.'))
+    parser.add_argument('--permissive',default=False,action='store_true',
+                        help=wrap('Load some CIF data with inconsistent'
+                                  ' information anyway (with warnings), e.g.'
+                                  ' by discarding anisotropic displacements.'
+                                  ' Use with care.'))
     parser.add_argument('--showcif',default=False,action='store_true',
                         help=wrap('Simply show the input CIF data (mostly useful with mpid:: or codid:: sources).'))
     parser.add_argument("--valplot",nargs='*',metavar="FILE",
@@ -129,7 +151,7 @@ present script.  """,descrw)+f"""\n\nExample invocations:
                                   '-osomename.pdf, where the former will autogenerate a suitable name for the output PDF file'))
 
     parser.add_argument("--spacegroup",default=None,type=str,
-                        help=wrap('Override the space group, disregarding the spacegroup embedded in the file. '))
+                        help=wrap('Override the space group (H-M symbol like "F d d d:1", or setting like "70:1"), disregarding the symmetry information in the file.'))
     parser.add_argument('--via-ase',default=False,action='store_true',
                         help=wrap('Load input file via ASE (this can be useful to support non-CIF input files).'))
 
@@ -178,8 +200,7 @@ def _main_impl( args, do_quiet ):
 
     import pathlib
 
-    from . import _cifcomposerimpl as nc_cifcomposerimpl
-    from . import _cifreadimpl as nc_cifreadimpl
+    from . import _cifcomposerimpl, _cifreadimpl
     from . import _common as nc_common
     from . import _ncmatimpl as nc_ncmatimpl
     from . import _sgsymimpl as nc_sgsymimpl
@@ -188,7 +209,7 @@ def _main_impl( args, do_quiet ):
 
     #Trigger gemmi/spglib import error already here (and with nicer SystemExit):
     if not args.showcif:
-        nc_cifreadimpl._import_gemmi( sysexit = True )
+        _cifreadimpl._import_gemmi( sysexit = True )
         nc_sgsymimpl._import_spglib( sysexit = True )
 
     if args.via_ase:
@@ -244,7 +265,12 @@ def _main_impl( args, do_quiet ):
         lc = nc_cifutils.CIFLoader( cifsrc,
                                     merge_equiv = not args.nomerge,
                                     quiet = do_quiet,
-                                    override_spacegroup = args.spacegroup )
+                                    override_spacegroup = args.spacegroup,
+                                    tol = args.tol,
+                                    tol_symprec = args.tol_symprec,
+                                    tol_uij = args.tol_uij,
+                                    tol_occu = args.tol_occu,
+                                    permissive = args.permissive )
         composer = lc.create_ncmat_composer( top_comments=['<<disableautogennotice>>'],
                                              uiso_temperature = args.uisotemp,
                                              quiet = do_quiet,
@@ -260,7 +286,7 @@ def _main_impl( args, do_quiet ):
             composer.update_atomdb( elem, data )
 
         out, metadata = composer.create_ncmat( meta_data = True)
-        autofn = nc_cifcomposerimpl._suggest_filename( metadata, lc )
+        autofn = _cifcomposerimpl._suggest_filename( metadata, lc )
 
     fn = args.output or autofn
 
