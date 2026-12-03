@@ -77,6 +77,11 @@ namespace NCRYSTAL_NAMESPACE {
 
     //@ATOMSITES (v8+):
     std::vector<std::pair<std::string,Pos> > atomsites;
+    //Anisotropic displacements (U11,U22,U33,U12,U13,U23, in CIF convention)
+    //of the entries in atomsites: either empty (meaning none for all
+    //entries) or of the same length as atomsites (NullOpt for entries
+    //without):
+    std::vector<Optional<std::array<double,6>>> atomsites_uij;
     bool hasAtomSites() const { return !atomsites.empty(); }
     void validateAtomSites() const;
 

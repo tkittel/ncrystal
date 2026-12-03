@@ -212,12 +212,16 @@ NC::NCMATParser::NCMATParser( const TextData& input )
     } else if ( parts.at(1) == "v8" ) {
       m_data.version = 8;
     } else {
-      NCRYSTAL_THROW2(BadInput,descr()<<": is in an NCMAT format version, \""<<parts.at(1)<<"\", which is not recognised by this installation of NCrystal");
+      NCRYSTAL_THROW2(BadInput,descr()<<": is in an NCMAT format version, \""
+                      <<parts.at(1)
+                      <<"\", which is not recognised by this installation of NCrystal");
       static_assert( supported_ncmat_format_version_max == 8, "");
     }
   }
   if (!m_data.version)
-    NCRYSTAL_THROW2(BadInput,descr()<<": is missing clear NCMAT format version designation in the first line, which should look like e.g. \"NCMAT v1\".");
+    NCRYSTAL_THROW2(BadInput,descr()
+                    <<(": is missing clear NCMAT format version designation"
+                       " in the first line, which should look like e.g. \"NCMAT v1\"."));
 
   //Initial song and dance to classify source and format is now done, so proceed to parse rest of file:
   parseFile( ++itLine, input.end() );
@@ -651,8 +655,11 @@ void NC::NCMATParser::handleSectionData_ATOMSITES(const Parts& parts, unsigned l
     return;
   }
   validateElementName(parts.at(0),lineno);
-  if (parts.size()!=4)
-    NCRYSTAL_THROW2(BadInput,descr()<<": wrong number of data entries after element name \""<<parts.at(0)<<"\" in line "<<lineno<<" (expected three numbers)");
+  if ( parts.size()==11 && parts.at(4)!="uij" )
+    NCRYSTAL_THROW2(BadInput,descr()<<": expected the keyword \"uij\" instead of \""<<parts.at(4)<<"\" after the position of element \""<<parts.at(0)<<"\" in line "<<lineno);
+  if ( parts.size()!=4 && parts.size()!=11 )
+    NCRYSTAL_THROW2(BadInput,descr()<<": wrong number of data entries after element name \""
+                    <<parts.at(0)<<"\" in line "<<lineno<<" (expected three numbers, optionally followed by \"uij\" and six numbers)");
   std::array<double,3> v;
   for (unsigned i = 0; i<3; ++i) {
     try {
@@ -661,7 +668,19 @@ void NC::NCMATParser::handleSectionData_ATOMSITES(const Parts& parts, unsigned l
       NCRYSTAL_THROW2(BadInput,descr()<<": problem while decoding site position parameter #"<<i+1<<" for element \""<<parts.at(0)<<"\" in line "<<lineno<<" : "<<e.what());
     }
   }
+  Optional<std::array<double,6>> uij;
+  if ( parts.size()==11 ) {
+    uij.emplace();
+    for (unsigned i = 0; i<6; ++i) {
+      if ( !safe_str2dbl( parts.at(i+5), uij.value()[i] ) )
+        NCRYSTAL_THROW2(BadInput,descr()<<": invalid uij value \""<<parts.at(i+5)<<"\" for element \""<<parts.at(0)<<"\" in line "<<lineno);
+    }
+  }
   m_data.atomsites.emplace_back(parts.at(0),v);
+  if ( uij.has_value() || !m_data.atomsites_uij.empty() ) {
+    m_data.atomsites_uij.resize( m_data.atomsites.size() - 1 );
+    m_data.atomsites_uij.push_back(uij);
+  }
 }
 
 void NC::NCMATParser::handleSectionData_ATOMOCCUPANCIES( const Parts& parts,
