@@ -815,7 +815,8 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
       warnfct( msg + " (setting " + given + " kept due to permissive"
                " mode)" );
     } else {
-      warnfct( msg + ", which is used" );
+      warnfct( msg + ". Setting " + hs.value().toString()
+               + " will be used instead." );
       atoms = std::move( rg.atoms );
       groups = std::move( rg.groups );
       finalSG = hs.value();

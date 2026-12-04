@@ -248,7 +248,8 @@
    #
    #   NCrystalWarning : The atoms of the CIF data in "test.cif" (data_test) have
    #                     the higher symmetry of space group setting 25:cab (in the
-   #                     same coordinates as the given setting 1), which is used
+   #                     same coordinates as the given setting 1). Setting 25:cab
+   #                     will be used instead.
    #
    # WARNING: Fallback (dummy) Debye temperature values were used for 13 atoms!
    #
@@ -383,7 +384,8 @@
    #
    #   NCrystalWarning : The atoms of the CIF data in "test.cif" (data_test) have
    #                     the higher symmetry of space group setting 47 (in the same
-   #                     coordinates as the given setting 1), which is used
+   #                     coordinates as the given setting 1). Setting 47 will be
+   #                     used instead.
    #   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (msd)
    #                     values are assumed to be associated with a fallback
    #                     temperature of 293K. Specify the temperature explicitly,
@@ -426,7 +428,8 @@
    #
    #   NCrystalWarning : The atoms of the CIF data in "test.cif" (data_test) have
    #                     the higher symmetry of space group setting 221 (in the
-   #                     same coordinates as the given setting 1), which is used
+   #                     same coordinates as the given setting 1). Setting 221 will
+   #                     be used instead.
    #
    # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
    #
