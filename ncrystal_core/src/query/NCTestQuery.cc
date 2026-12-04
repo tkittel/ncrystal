@@ -27,11 +27,19 @@
 #include "NCrystal/internal/sgsym/NCSymOp.hh"
 #include "NCBrowseQuery.hh"
 #include "NCTestCIFQuery.hh"
+#include "NCQueryImpl.hh"
 
 namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
+    //Objects of the query handle tests:
+    struct TestHandleA final : QueryImpl::HandleBase {
+      std::string text;
+    };
+    struct TestHandleB final : QueryImpl::HandleBase {
+    };
+
     void queryimpl_kinutils( std::ostream& os )
     {
       //Dumps getAlphaMinus/getAlphaPlus/getBetaMinus/getBetaPlus on a grid of
@@ -119,12 +127,38 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_ekin2wl = StrView::make("ekin2wl");
   constexpr auto sv_tryparse = StrView::make("tryparse");
   constexpr auto sv_cifstructure = StrView::make("cifstructure");
+  constexpr auto sv_handlestore = StrView::make("handlestore");
+  constexpr auto sv_handleget = StrView::make("handleget");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
       " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
-      " \"cifstructure\"]";
+      " \"cifstructure\", \"handlestore\", \"handleget\"]";
+  } else if ( key == sv_handlestore ) {
+    //["test","handlestore","A",TEXT] or ["test","handlestore","B"]: a new
+    //query handle of a TestHandleA with TEXT or of a TestHandleB, result
+    //{"handle":ID}:
+    const bool isA = ( nargs == 2 && arg(0) == "A" );
+    if ( !isA && !( nargs == 1 && arg(0) == "B" ) )
+      invalid( "correct usage: [\"test\",\"handlestore\",\"A\",TEXT] or"
+               " [\"test\",\"handlestore\",\"B\"]" );
+    std::string id;
+    if ( isA ) {
+      auto h = std::make_shared<TestHandleA>();
+      h->text = arg(1).to_string();
+      id = QueryImpl::addHandle( std::move( h ) );
+    } else {
+      id = QueryImpl::addHandle( std::make_shared<TestHandleB>() );
+    }
+    os << "{\"handle\":";
+    streamJSON( os, id );
+    os << '}';
+  } else if ( key == sv_handleget ) {
+    //["test","handleget",ID]: the TEXT of the TestHandleA of handle ID:
+    if ( nargs != 1 )
+      invalid( "correct usage: [\"test\",\"handleget\",ID]" );
+    streamJSON( os, QueryImpl::getHandle<TestHandleA>( arg(0) )->text );
   } else if ( key == sv_cifstructure ) {
     cifStructureQuery( os, query );
   } else if ( key == sv_tryparse ) {

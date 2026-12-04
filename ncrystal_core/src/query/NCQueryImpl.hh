@@ -34,6 +34,48 @@ namespace NCRYSTAL_NAMESPACE {
     //passing many numbers to queries exactly and without slow text
     //conversions. Throws BadInput for invalid texts:
     VectD decodeHexDoubles( StrView );
+
+    //Handles of objects kept between queries (e.g. a crystal loaded by one
+    //query and used by later ones), with ids like "17" (never reused). The
+    //objects derive from HandleBase, and are kept until releaseHandle(id)
+    //(e.g. from the Python QueryHandle class in _queryhandle.py). The
+    //functions throw BadInput for ids which are invalid, unknown or
+    //released, and getHandle also for objects of other types than T:
+    class HandleBase : private NoCopyMove {
+    public:
+      virtual ~HandleBase() = default;
+    };
+    std::string addHandle( shared_obj<const HandleBase> );
+    template<class T>
+    shared_obj<const T> getHandle( StrView id );
+    void releaseHandle( StrView id );
+    std::size_t handleCount();//number of handles not released
+
+    //Implementation detail of getHandle:
+    shared_obj<const HandleBase> getHandleBase( StrView id );
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
+////                                                                        ////
+//// Inline implementations                                                 ////
+////                                                                        ////
+////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace QueryImpl {
+    template<class T>
+    inline shared_obj<const T> getHandle( StrView id )
+    {
+      auto t = std::dynamic_pointer_cast<const T>( getHandleBase( id )
+                                                   .optional() );
+      if ( !t )
+        NCRYSTAL_THROW2(BadInput,"Query handle \"" << id
+                        << "\" is of another type");
+      return t;
+    }
   }
 }
 

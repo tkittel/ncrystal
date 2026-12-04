@@ -50,6 +50,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_cif = StrView::make("cif");
   constexpr auto sv_ncmat = StrView::make("ncmat");
   constexpr auto sv_test = StrView::make("test");
+  constexpr auto sv_handle = StrView::make("handle");
 
   if ( key == sv_mmc ) {
     MiniMC::Query::JSONQuery( os, query );
@@ -59,7 +60,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
                       " should follow key \"list\")");
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
-          " \"ncmat\", \"test\"]";
+          " \"ncmat\", \"handle\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
   } else if ( key == sv_util ) {
@@ -74,6 +75,21 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     CIFQuery::JSONQuery( os, query );
   } else if ( key == sv_ncmat ) {
     NCMATQuery::JSONQuery( os, query );
+  } else if ( key == sv_handle ) {
+    //["handle","release",ID]: releases query handle ID (cf.
+    //QueryImpl::addHandle), result null. ["handle","count"]: the number of
+    //handles not released.
+    const bool release = ( query.size() == 3 && query.at(1) == "release" );
+    if ( !release && !( query.size() == 2 && query.at(1) == "count" ) )
+      NCRYSTAL_THROW2(BadInput, "Invalid JSON query (correct usage:"
+                      " [\"handle\",\"release\",ID] or"
+                      " [\"handle\",\"count\"])");
+    if ( release ) {
+      QueryImpl::releaseHandle( query.at(2) );
+      os << "null";
+    } else {
+      streamJSON( os, QueryImpl::handleCount() );
+    }
   } else if ( key == sv_test ) {
     TestQuery::JSONQuery( os, query );
   } else if ( key == sv_isomacroxstable ) {
