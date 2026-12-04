@@ -210,6 +210,27 @@ def warn_deprecated( msg, stacklevel = 3 ):
     from .exceptions import NCrystalFutureWarning
     warnings.warn( NCrystalFutureWarning( str(msg) ), stacklevel = stacklevel )
 
+class ExitedState:
+    #Replaces the state of an object at the end of its with-block, so any
+    #later use raises NCLogicError (like use-after-move in C++).
+    __slots__ = ( '_clsname', )
+
+    def __init__( self, clsname ):
+        self._clsname = clsname
+
+    def raise_error( self ):
+        from .exceptions import NCLogicError
+        raise NCLogicError( f'{self._clsname} object used after the end of its'
+                            ' with-block' )
+
+    def __getattr__( self, name ):
+        self.raise_error()
+
+def check_not_exited( state ):
+    #Raises the NCLogicError of state if it is an ExitedState:
+    if isinstance( state, ExitedState ):
+        state.raise_error()
+
 def _split_trailing_digit( s ):
     if not s or not s[-1].isdigit():
         return s,None

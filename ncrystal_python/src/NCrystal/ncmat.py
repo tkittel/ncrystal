@@ -28,6 +28,9 @@ loading said data.
 
 """
 
+from . import _common as _nc_common
+
+
 class NCMATComposer:
     """Helper class for composing an NCrystal material.
 
@@ -81,6 +84,9 @@ class NCMATComposer:
     requires the third-party module "spglib" (available both on PyPI and in the
     conda-forge conda channel).
 
+    An NCMATComposer can be used in a with-block, at the end of which it
+    releases its resources and can no longer be used.
+
     """
 
     def __init__(self, data = None, fmt = None, quiet = False, plotlabel = None ):
@@ -105,8 +111,18 @@ class NCMATComposer:
         self.__impl = ( data if isinstance( data, Impl )
                         else ( data.__impl if isinstance( data, NCMATComposer )
                                else Impl( data = data, fmt = fmt, quiet = quiet ) ) )
+        _nc_common.check_not_exited( self.__impl )
         if plotlabel:
             self.set_plotlabel(plotlabel)
+
+    def __enter__( self ):
+        _nc_common.check_not_exited( self.__impl )
+        return self
+
+    def __exit__( self, *exc ):
+        impl = self.__impl
+        self.__impl = _nc_common.ExitedState( 'NCMATComposer' )
+        _nc_common.check_not_exited( impl )
 
     @staticmethod
     def from_cif( cifsrc, quiet=False, **kwargs ):

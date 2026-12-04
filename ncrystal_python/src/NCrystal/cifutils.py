@@ -251,6 +251,9 @@ class CIFLoader:
     assumed to be 293K (with a warning). The uisotemp parameter of the
     CIFLoader can be used to specify the temperature explicitly instead.
 
+    A CIFLoader can be used in a with-block, at the end of which it releases
+    its resources and can no longer be used.
+
     TODO: Add link here to online tutorial once it is ready.
 
     """
@@ -369,31 +372,38 @@ class CIFLoader:
                                              quiet = quiet )
         for w in loadwarnings:
             warnfct( w )
-        self.__cifsrc = cifsrc
-        self.__handle = handle
-        self.__warnlist = tuple( warnings )
-        self.__crystal = None
-        self.__fields = None
+        self.__s = _LoaderState( cifsrc, handle, tuple( warnings ) )
+
+    def __enter__( self ):
+        _nc_common.check_not_exited( self.__s )
+        return self
+
+    def __exit__( self, *exc ):
+        s, self.__s = self.__s, _nc_common.ExitedState( 'CIFLoader' )
+        _nc_common.check_not_exited( s )
+        s.handle.release()
 
     def __query( self, key ):
         from .misc import evaluate_query
-        return evaluate_query( [ 'cif', key, self.__handle.hid() ] )
+        return evaluate_query( [ 'cif', key, self.__s.handle.hid() ] )
 
     def _crystal( self ):
         #Result of the ["cif","crystal",ID] query (cached, also for tests):
-        if self.__crystal is None:
-            self.__crystal = self.__query( 'crystal' )
-        return self.__crystal
+        s = self.__s
+        if s.crystal is None:
+            s.crystal = self.__query( 'crystal' )
+        return s.crystal
 
     def __field( self, key ):
-        if self.__fields is None:
-            self.__fields = loader_fields( self._crystal() )
-        return self.__fields[key]
+        s = self.__s
+        if s.fields is None:
+            s.fields = loader_fields( self._crystal() )
+        return s.fields[key]
 
     @property
     def cifsrc( self ):
         """The CIFSource object on which everything is based."""
-        return self.__cifsrc
+        return self.__s.cifsrc
 
     @property
     def actual_codid( self ):
@@ -465,7 +475,7 @@ class CIFLoader:
         List of warnings emitted during processing of the CIF data, as a
         sequence of tuples of two strings: (warning_message, warning_category).
         """
-        return self.__warnlist
+        return self.__s.warnlist
 
     def create_ncmat( self, **kwargs ):
         """Return NCMAT data of the crystal. The NCMAT data is the same as
@@ -482,6 +492,17 @@ class CIFLoader:
         from .ncmat import NCMATComposer
         return NCMATComposer( composer_state( self.__query( 'composerstate' ) ),
                               fmt = '__internal_state__' )
+
+class _LoaderState:
+    #State of a CIFLoader (replaced at the end of its with-block):
+    __slots__ = ( 'cifsrc', 'crystal', 'fields', 'handle', 'warnlist' )
+
+    def __init__( self, cifsrc, handle, warnlist ):
+        self.cifsrc = cifsrc
+        self.handle = handle
+        self.warnlist = warnlist
+        self.crystal = None
+        self.fields = None
 
 _deprecated_loader_names = { 'override_spacegroup': 'spacegroup',
                              'uiso_temperature': 'uisotemp',
