@@ -130,6 +130,10 @@ namespace NCRYSTAL_NAMESPACE {
   double ncerf( double x );
   double ncerfc( double x );
 
+  //Dawson's integral D(x)=exp(-x^2)*int_0^x exp(t^2)dt, fully cross platform
+  //reproducible (within 1ULP of correctly rounded results):
+  double ncdawson( double x );
+
   //Evaluate erfc(a)-erfc(b) in a relatively numerically safe
   //manner and with as few actual erfc evaluations as possible:
   double erfcdiff(double a, double b);
