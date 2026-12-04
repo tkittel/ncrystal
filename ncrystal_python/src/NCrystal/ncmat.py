@@ -286,15 +286,6 @@ class NCMATComposer:
         current one."""
         return NCMATComposer( self.__impl.clone() )
 
-    def get_cache_key( self ):
-        """
-        Returns tuple of integers which will be unchanged if generated NCMAT
-        content is unchanged. Note that this is partially based on memory
-        addresses of python objects, so the keys are NOT reproducible outside
-        the current process.
-        """
-        return self.__impl.get_cache_key()
-
     def to_dict(self):
         return self.__impl.to_dict()
 

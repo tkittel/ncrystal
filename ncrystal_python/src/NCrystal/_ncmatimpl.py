@@ -136,7 +136,6 @@ class NCMATComposerImpl:
             del self.__params['custom_sections'][section_name]
 
     def __init__(self, *, data, fmt, quiet ):
-        self._ichange = 0#increment on all changes, for downstream caching
         self.__loadcache = None
         self.__params = {}
         assert not (fmt is not None and data is None)
@@ -451,16 +450,11 @@ class NCMATComposerImpl:
 
     def clone(self):
         o = NCMATComposerImpl( data = self.__params, fmt = '__internal_state__', quiet = True )
-        o._ichange = self._ichange
         o.__loadcache = self.__loadcache
         return o
 
     def __dirty(self):
-        self._ichange += 1
         self.__loadcache = None
-
-    def get_cache_key( self ):
-        return ( int(id(self), self._ichange) )
 
     def to_dict(self):
         return copy.deepcopy(self.__params)
