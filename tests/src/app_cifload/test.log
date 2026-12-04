@@ -133,13 +133,13 @@ P1 structure:
 cfg from CIF variables (defaults):
   permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
   uisotemp unset, fallbackdt 300K
-cfg from CIF variables (all set): cif.permissive="true" cif.spacegroup=" P 62 2@0 0 4 " cif.refiner=" spglib " cif.tol_symprec="0.002nm" cif.tol_uij="0.05" cif.tol_occu="1e-6" cif.nomerge="1" cif.remap="Cs is 0.75 Rb 0.25 K @ Cl is Br" cif.uisotemp="20C" cif.fallbackdt="400" cif.atomdata=" Si 28.09u 4.1491fm 0.004b 0.171b@X 1u 1fm 0b 0b "
+cfg from CIF variables (all set): cif.permissive="true" cif.spacegroup=" P 62 2@0 0 4 " cif.refiner=" spglib " cif.tol_symprec="0.002nm" cif.tol_uij="0.05" cif.tol_occu="1e-6" cif.nomerge="1" cif.remap="Cs is 0.75 Rb 0.25 K @ Cl is Br" cif.uisotemp="20C" cif.fallbackdt="400" cif.atomdata=" Si 28.09u 4.1491fm 0.004b 0.171b@Al 27u  1fm 0b 0b @Si 28.1u 4.1491fm 0.004b 0.171b"
   permissive 1, spacegroup "P 62 2 (0 0 4)", refiner "spglib", tolerances 0.02 0.05 1e-6, nomerge 1
   remap Cs -> 0.75 Rb 0.25 K
   remap Cl -> 1 Br
   uisotemp 293.15K, fallbackdt 400K
-  atomdata "Si 28.09u 4.1491fm 0.004b 0.171b"
-  atomdata "X 1u 1fm 0b 0b"
+  atomdata "Al 27u 1fm 0b 0b"
+  atomdata "Si 28.1u 4.1491fm 0.004b 0.171b"
 cfg from CIF variables (spacegroup without origin shift): cif.spacegroup="F d -3 m:2"
   permissive 0, spacegroup "F d -3 m:2", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
   uisotemp unset, fallbackdt 300K
@@ -186,17 +186,17 @@ cfg from CIF variables (bad spacegroup): cif.spacegroup="P 99*"
 cfg from CIF variables (bad spacegroup): cif.spacegroup="-p 3* (0 0 1)"
   BadInput: Space group "-p 3* (0 0 1)" contains characters not allowed in cfg values
 cfg from CIF variables (bad tolerance): cif.tol_uij="0"
-  BadInput: Invalid value "0" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+  BadInput: Invalid value "0" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
 cfg from CIF variables (bad tolerance): cif.tol_uij="0.06"
-  BadInput: Invalid value "0.06" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+  BadInput: Invalid value "0.06" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
 cfg from CIF variables (bad tolerance): cif.tol_uij="-1"
-  BadInput: Invalid value "-1" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)
+  BadInput: Invalid value "-1" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
 cfg from CIF variables (bad tolerance): cif.tol_symprec="0Aa"
-  BadInput: Invalid value "0Aa" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+  BadInput: Invalid value "0Aa" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
 cfg from CIF variables (bad tolerance): cif.tol_symprec="0.6Aa"
-  BadInput: Invalid value "0.6Aa" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+  BadInput: Invalid value "0.6Aa" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
 cfg from CIF variables (bad tolerance): cif.tol_symprec="0.1nm"
-  BadInput: Invalid value "0.1nm" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)
+  BadInput: Invalid value "0.1nm" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
 cfg from CIF variables (bad remap): cif.remap="Cs"
   BadInput: Invalid remap "Cs" (should be like "Cs is 0.75 Rb 0.25 K")
 cfg from CIF variables (bad remap): cif.remap="Cs is Rb@"
@@ -209,5 +209,13 @@ cfg from CIF variables (bad atomdata): cif.atomdata="a@@b"
   BadInput: Empty atom data line in "a@@b" (several must be separated by "@")
 cfg from CIF variables (bad atomdata): cif.atomdata=""
   BadInput: Empty atom data line in "" (several must be separated by "@")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si"
+  BadInput: Invalid atom data line "Si" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si is Al"
+  BadInput: Invalid atom data line "Si is Al" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si 28.09 0fm 0b 0b"
+  BadInput: Invalid atom data line "Si 28.09 0fm 0b 0b" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
+cfg from CIF variables (bad atomdata): cif.atomdata="Xx 1u 1fm 0b 0b"
+  BadInput: Invalid atom data line "Xx 1u 1fm 0b 0b" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
 cfg from CIF variables (bad uisotemp): cif.uisotemp="-300C"
-  BadInput: Invalid value "-300C" provided for parameter "cif.uisotemp" (must be in the range 0.001K .. 1e6K)
+  BadInput: Invalid value "-300C" provided for parameter "uisotemp" (must be in the range 0.001K .. 1e6K)

@@ -97,9 +97,9 @@ must contain only this file, with the message
 - `cifutils.py` (0.7k): public `CIFSource`, `CIFLoader` and validation plots
   (spglib, ase). Implemented in `_cifsrcimpl.py` (fetching from COD,
   Materials Project via `MATERIALSPROJECT_USER_API_KEY`, local cache),
-  `_cifloadimpl.py` (loading via the C++ `["cif","crystal",...]` query, cf.
-  `CIF::loadCrystal`) and `_cifcomposerimpl.py` (creating the
-  `NCMATComposer`).
+  `_cifloadimpl.py` (loading via the C++ `["cif","load",...]` query, cf.
+  `CIF::loadCrystal`, giving the crystal, the NCMAT data and the
+  `NCMATComposer` state).
 - `ncmat2endf.py` + `_ncmat2endf_impl.py` (1.6k): ENDF export via
   `endf_parserpy`.
 - `misc.py` + `_miscimpl.py`: type-erasure wrappers `MaterialSource`,

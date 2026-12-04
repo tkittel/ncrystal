@@ -52,21 +52,21 @@ def main():
     lc = show( 'isotopes', CIFLoader( cif( [ 'D1 D 0 0 0 1',
                                              'T1 T 0.5 0.5 0.5 1',
                                              'O1 O 0.25 0.25 0.25 1' ] ),
-                                      quiet = True, refine_with_spglib = False ) )
+                                      quiet = True, refiner = 'none' ) )
     comps = sorted( a['composition'][0][1] for a in lc.sites )
     assert comps == [ 'D', 'O', 'T' ], comps
     #Tritium from the type symbol alone (gemmi does not know it), with charge:
     lc = show( 'tritium type symbol', CIFLoader( cif( [ 'H1 T 0 0 0 1',
                                                         'H2 T+ 0.5 0.5 0.5 1' ] ),
                                                  quiet = True,
-                                                 refine_with_spglib = False ) )
+                                                 refiner = 'none' ) )
     assert [ a['composition'] for a in lc.sites ] == [ ( ( 1.0, 'T' ), ) ]
     #Element deduced from the label when the type symbol is missing, checked
     #against the formula (one warning per file):
     sites = [ 'CaM1 . 0 0 0 1', 'OA1 . 0.5 0.5 0.5 1', 'Cl(1) . 0.5 0 0 1' ]
     lc = show( 'element from label', CIFLoader(
         cif( sites, "_chemical_formula_sum 'C Ca Cl O'\n" ),
-        quiet = True, refine_with_spglib = False ) )
+        quiet = True, refiner = 'none' ) )
     assert sorted( a['composition'][0][1] for a in lc.sites ) == [ 'Ca', 'Cl', 'O' ]
     for w, _ in lc.warnings:
         if '_atom_site_type_symbol' in w:
@@ -74,18 +74,18 @@ def main():
     #(Cs1 is C if the formula has no Cs):
     lc = show( 'element from label (Cs1 with C)', CIFLoader(
         cif( [ 'Cs1 . 0 0 0 1' ], "_chemical_formula_sum 'C'\n" ),
-        quiet = True, refine_with_spglib = False ) )
+        quiet = True, refiner = 'none' ) )
     #Without a formula, only labels which are an element name followed by
     #digits or parentheses:
     lc = show( 'element from label (no formula)', CIFLoader(
         cif( [ 'Al . 0 0 0 1', 'O(1) . 0.5 0.5 0.5 1' ] ),
-        quiet = True, refine_with_spglib = False ) )
+        quiet = True, refiner = 'none' ) )
     assert sorted( a['composition'][0][1] for a in lc.sites ) == [ 'Al', 'O' ]
     for extra, why in ( ( '', 'no formula' ),
                         ( "_chemical_formula_sum 'Ca O'\n", 'not in formula' ) ):
         try:
             CIFLoader( cif( sites, extra ), quiet = True,
-                       refine_with_spglib = False )
+                       refiner = 'none' )
         except NC.NCBadInput as e:
             print( f'element from label ({why}): rejected:', e )
         else:
@@ -94,27 +94,27 @@ def main():
     extra = 'loop_\n_atom_type_symbol\n_atom_type_number_in_cell\nNa ?\nCl 1\n'
     lc = show( 'atom count "?"', CIFLoader( cif( [ 'Na1 Na 0 0 0 1',
                                                    'Cl1 Cl 0.5 0.5 0.5 1' ], extra ),
-                                            quiet = True, refine_with_spglib = False ) )
+                                            quiet = True, refiner = 'none' ) )
     #A stated atom count which is wrong is an error:
     extra = 'loop_\n_atom_type_symbol\n_atom_type_number_in_cell\nNa 1\nCl 2\n'
     try:
         CIFLoader( cif( [ 'Na1 Na 0 0 0 1', 'Cl1 Cl 0.5 0.5 0.5 1' ], extra ),
-                   quiet = True, refine_with_spglib = False )
+                   quiet = True, refiner = 'none' )
     except NC.NCBadInput as e:
         print( 'wrong atom count: rejected:', e )
     else:
         raise SystemExit( 'wrong atom count not rejected' )
     #Mixed site, with one of its elements remapped: still one atom per site.
-    lc = show( 'mixed site', CIFLoader( cif( [ 'Al1 Al 0 0 0 0.75',
-                                               'Cr1 Cr 0 0 0 0.25',
-                                               'O1 O 0.5 0.5 0.5 1' ],
-                                             "_publ_section_title 'Test'\n" ),
-                                        quiet = True ) )
+    mixed = cif( [ 'Al1 Al 0 0 0 0.75', 'Cr1 Cr 0 0 0 0.25',
+                   'O1 O 0.5 0.5 0.5 1' ], "_publ_section_title 'Test'\n" )
+    show( 'mixed site', CIFLoader( mixed, quiet = True ) )
+    lc = CIFLoader( mixed, quiet = True, remap = [ ( 'Cr', 'Fe' ) ] )
     descr0 = list( lc.extracted_description )
-    c = lc.create_ncmat_composer( quiet = True, remap = [ ( 'Cr', 'Fe' ) ] )
-    lc.create_ncmat_composer( quiet = True, remap = [ ( 'Cr', 'Fe' ) ] )
+    c = lc.create_ncmat_composer()
+    lc.create_ncmat_composer()
     assert list( lc.extracted_description ) == descr0#(loader not modified)
     txt = c.create_ncmat()
+    assert txt == lc.create_ncmat()
     print( "\n".join( ln for ln in txt.splitlines()
                       if ln.startswith( ( '@', '  ' ) ) ) )
     info = NC.directLoad( txt ).info
@@ -126,16 +126,17 @@ def main():
     for refine in ( False, True ):
         lc = show( f'same element at the same positions (refine={refine})',
                    CIFLoader( cif( fe ), quiet = True,
-                              refine_with_spglib = refine ) )
-        txt = lc.create_ncmat_composer( quiet = True,
-                                        fallback_debye_temp = 300 ).create_ncmat()
+                              refiner = 'spglib' if refine else 'none',
+                              fallbackdt = 300 ) )
+        txt = lc.create_ncmat()
         print( '  ' + ' | '.join( ln.strip() for ln in txt.splitlines()
                                   if ln.strip() and not ln.startswith( '#' )
                                   and not ln.startswith( 'NCMAT' ) ) )
     #Remap with a stated formula which can not be decoded (not checked):
     lc = CIFLoader( cif( [ 'Al1 Al 0 0 0 0.75', 'Cr1 Cr 0 0 0 0.25' ],
-                         "_chemical_formula_sum 'Xq7 Zz'\n" ), quiet = True )
-    c = lc.create_ncmat_composer( quiet = True, remap = [ ( 'Cr', 'Fe' ) ] )
+                         "_chemical_formula_sum 'Xq7 Zz'\n" ), quiet = True,
+                    remap = [ ( 'Cr', 'Fe' ) ] )
+    c = lc.create_ncmat_composer()
     txt = c.create_ncmat()
     NC.directLoad( txt )
     print( 'undecodable formula with remap:',

@@ -636,16 +636,19 @@ _atom_site_fract_z 0
     #The description, with the ids of the data source (requested ids are
     #used, with a warning if they differ from the embedded ones):
     def cr( name, text, *, dbid = '' ):
-        return [ 'cif', 'crystal', '0', dbid, '1', '0', 'RAWMODE',
-                 *( [ '' ] * 7 ), name, text ]
+        from NCrystalDev._queryhandle import QueryHandle
+        r = ncquery( [ 'cif', 'load', '0', dbid, '1', '0', 'RAWMODE',
+                       *( [ '' ] * 9 ), name, text ] )
+        with QueryHandle( r['handle'] ) as h:
+            return ncquery( [ 'cif', 'crystal', h.hid() ] )
     for dbid in ( '', 'codid::1234567', 'codid::7654321', 'mpid::55' ):
-        r2 = ncquery( cr( 'q.cif', cif, dbid = dbid ) )
+        r2 = cr( 'q.cif', cif, dbid = dbid )
         print( 'description with', repr( dbid ), ':', r2['description'],
                r2['metadata'], r2['formula'],
                [ w for w in r2['warnings'] if 'was requested' in w ] )
     for dbid in ( 'codid::x', 'foo::1' ):
         with ensure_error( NCBadInput ):
-            ncquery( cr( 'q.cif', cif, dbid = dbid ) )
+            cr( 'q.cif', cif, dbid = dbid )
     #(the Uiso values fit within a larger tolerance, without warnings):
     r2 = ncquery( csfile( test_data_dir / 'cif_globalblock.cif', perm = '0',
                           tol_uij = '0.05' ) )

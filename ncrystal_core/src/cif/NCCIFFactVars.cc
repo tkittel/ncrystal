@@ -21,6 +21,7 @@
 #include "NCrystal/internal/cif/NCCIFFactVars.hh"
 #include "NCrystal/internal/cif/NCNCMATUtils.hh"
 #include "NCrystal/internal/sgsym/NCSGIdentify.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -88,10 +89,34 @@ namespace NCRYSTAL_NAMESPACE {
         return joinstr( items, StrView::make("@") );
       }
 
+      //Validated atom data lines with single spaces, sorted by label (the
+      //first word), the last line of a label replacing earlier ones (as
+      //NCMATComposer does):
       std::string normAtomData( const std::string& s )
       {
-        return joinstr( splitItems( s, "atom data line" ),
-                      StrView::make("@") );
+        std::map<std::string,std::string> m;
+        for ( auto& e : splitItems( s, "atom data line" ) ) {
+          VectS w;
+          for ( auto& x : StrView( e ).split() )
+            w.push_back( x.to_string() );
+          bool ok = ( w.size() == 5 );
+          if ( ok ) {
+            try {
+              validateAtomDBLine( w, supported_ncmat_format_version_max );
+            } catch ( Error::BadInput& ) {
+              ok = false;
+            }
+          }
+          if ( !ok )
+            NCRYSTAL_THROW2( BadInput, "Invalid atom data line \"" << e
+                             << "\" (should be like \"Si 28.09u 4.1491fm"
+                             " 0.004b 0.171b\")" );
+          m[w.front()] = joinstr( w, StrView::make(" ") );
+        }
+        VectS res;
+        for ( auto& e : m )
+          res.push_back( std::move( e.second ) );
+        return joinstr( res, StrView::make("@") );
       }
 
       std::string decodeSpacegroup( const std::string& s )

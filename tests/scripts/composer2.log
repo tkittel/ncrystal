@@ -351,5 +351,5 @@ CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATCo
 CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure and .verify_crystal_structure is obsolete. Please use tol_symprec instead.
 CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure and .verify_crystal_structure is obsolete. Please use tol_symprec instead.
 Caught expected NCBadInput('Do not specify both symprec and tol_symprec')
-Caught expected NCBadInput('Invalid value "0.6" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)')
+Caught expected NCBadInput('Invalid value "0.6" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)')
 symprec alias OK

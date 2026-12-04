@@ -156,7 +156,7 @@ def _check_header_warnings( f, permissive ):
     with MsgCtrl( spy = ['warning'], block = ['info','warning','raw'] ) as mc:
         lc = nc_cifutils.CIFLoader( f, permissive = permissive )
         try:
-            composer = lc.create_ncmat_composer( no_formula_check = True )
+            composer = lc.create_ncmat_composer()
         except NC.NCException:
             return#(errors are reported elsewhere)
     shown = [ m for m, c in mc.warnings if c == 'NCrystalWarning' ]
@@ -167,8 +167,7 @@ def _check_header_warnings( f, permissive ):
             return#(errors are reported elsewhere)
         lc_quiet = nc_cifutils.CIFLoader( f, permissive = permissive,
                                           quiet = True )
-        txt_quiet = lc_quiet.create_ncmat_composer(
-            no_formula_check = True, quiet = True ).create_ncmat()
+        txt_quiet = lc_quiet.create_ncmat_composer().create_ncmat()
     inheader = _header_warnings( txt )
     def matches( m ):
         m = ' '.join( m.split() )
@@ -181,13 +180,14 @@ def _check_header_warnings( f, permissive ):
 def _summary( lc ):
     sg = lc.cellsg.get( 'spacegroup', {} )
     naniso = sum( 1 for s in lc.sites if s.get( 'aniso' ) )
-    return ( f'SG-{sg.get("number")} ({lc._sgsetting}),'
-             f' {len(lc.sites)} sites, {len(lc._crystal["roles"])} atoms,'
+    q = lc._crystal()
+    return ( f'SG-{sg.get("number")} ({q["setting"]}),'
+             f' {len(lc.sites)} sites, {len(q["roles"])} atoms,'
              f' {naniso} with uij' )
 
 def _material( lc ):
     try:
-        txt = lc.create_ncmat( quiet = True, no_formula_check = True )
+        txt = lc.create_ncmat()
         NC.registerInMemoryFileData( 'cifsynth.ncmat', txt )
         cfg = 'cifsynth.ncmat;dcutoff=0.5'
         info = NC.createInfo( cfg )

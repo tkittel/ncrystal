@@ -100,8 +100,8 @@ namespace NCRYSTAL_NAMESPACE {
       Optional<Temperature> uisotemp;
       //For the NCMAT text (cf. writeNCMAT), not used by loadCrystal: the
       //Debye temperature of atom roles without displacements, and atom data
-      //lines (e.g. "Si 28.09u 4.1491fm 0.004b 0.171b") written first in the
-      //@ATOMDB section:
+      //lines (e.g. "Si 28.09u 4.1491fm 0.004b 0.171b", one per label, sorted)
+      //written first in the @ATOMDB section:
       Temperature fallbackdt = Temperature{ 300.0 };
       VectS atomdata;
       //Database id of the data source, e.g. "codid::9008460" or "mpid::87"

@@ -1,8 +1,10 @@
 ==> few warnings
+NCrystal: Parsing CIF data
    2 lines with 116 characters of warnings
    #   NCrystalWarning : Removed ';' from the author name "A;1"
    #   NCrystalWarning : Removed ';' from the author name "B;2"
 ==> many warnings
+NCrystal: Parsing CIF data
    75 lines with 5003 characters of warnings
    #   (2x) NCrystalWarning : Removed ';' from the author name "Author;0"
    #   (2x) NCrystalWarning : Removed ';' from the author name "Author;1"
@@ -14,6 +16,7 @@
    #   NCrystalWarning : Removed ';' from the author name "Author;73"
    #   <76 more warnings hidden>
 ==> huge first warning
+NCrystal: Parsing CIF data
    3 lines with 160 characters of warnings
    #   NCrystalWarning : Removed ';' from the author name
    #                     <20003 more characters hidden>

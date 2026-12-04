@@ -67,8 +67,8 @@ namespace NCRYSTAL_NAMESPACE {
       VarBase( VarDef&& );
       ~VarBase() = default;
       const Optional<std::string>& defaultStr() const;//normalised
-      //Normalise and check a raw value (as from a cfg-string), throwing
-      //BadInput if invalid:
+      //Normalise and check a raw value (as in a cfg-string), throwing
+      //BadInput if invalid (naming the variable without its prefix):
       std::string normaliseRaw( StrView ) const;
       //Normalised value, if set (refers to the data in the request):
       template<class TRequest>
@@ -91,8 +91,10 @@ namespace NCRYSTAL_NAMESPACE {
         template<class TRequest>
         TValue get( const TRequest& ) const;
 
-        //Value of a raw string (normalised and checked exactly as in a
-        //cfg-string), for values not coming from a request. Gives the default
+        //Value of a raw string, normalised and checked as in a cfg-string.
+        //Not for cfg-string parsing, but for values from elsewhere (e.g. from
+        //Python or command-line options), so errors name the variable
+        //without its prefix (e.g. "remap" for "cif.remap"). Gives the default
         //value (if any) if raw has no value:
         Optional<TValue> directParse( StrView raw ) const;
 

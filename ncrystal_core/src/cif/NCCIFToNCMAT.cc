@@ -319,6 +319,17 @@ NC::VectS NCC::headerComments( const CrystalSpec& spec, StrView prefix )
     apc += ( apc.empty() ? "" : "+" ) + fmtG( e.second ) + "x" + e.first;
   ll.push_back( "Atoms per unit cell: " + apc );
   ll.push_back( "" );
+  for ( auto& l : headerSourceComments( spec ) )
+    ll.push_back( std::move( l ) );
+  for ( auto& l : ll )
+    l = rtrimmed( prefix.has_value() ? prefix.to_string() + l : l );
+  return ll;
+}
+
+NC::VectS NCC::headerSourceComments( const CrystalSpec& spec,
+                                     StrView prefix )
+{
+  VectS ll;
   //The source (with any remapping noted):
   constexpr auto remapPrefix = StrView::make( "With custom remappings: " );
   std::string remap;
@@ -375,10 +386,10 @@ NC::VectS NCC::headerComments( const CrystalSpec& spec, StrView prefix )
     ll.push_back( "" );
   for ( auto& l : warningsBlock( spec.warnings ) )
     ll.push_back( l );
-  if ( prefix.has_value() ) {
-    for ( auto& l : ll )
-      l = rtrimmed( prefix.to_string() + l );
-  }
+  while ( !ll.empty() && ll.back().empty() )
+    ll.pop_back();
+  for ( auto& l : ll )
+    l = rtrimmed( prefix.has_value() ? prefix.to_string() + l : l );
   return ll;
 }
 
@@ -569,4 +580,17 @@ std::string NCC::writeNCMAT( const CrystalSpec& spec, const CIFLoadCfg& cfg )
     }
   }
   return out.str();
+}
+
+std::string NCC::suggestNCMATFileName( const CrystalSpec& spec )
+{
+  std::string res = ( "autogen_" + formatChemicalFormula( atomCounts( spec ) )
+                      + "_sg" + std::to_string( spec.setting.number() ) );
+  const auto cod = metaValue( spec.sourceMetaData, "cod_id" );
+  if ( !cod.empty() )
+    res += "_cod" + cod;
+  const auto mp = metaValue( spec.sourceMetaData, "mp_id" );
+  if ( !mp.empty() )
+    res += "_mp" + mp;
+  return res + ".ncmat";
 }

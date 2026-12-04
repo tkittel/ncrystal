@@ -253,7 +253,6 @@ NCMAT v8
 # Crystal structure from:
 #
 #   Anonymous CIF data
-#
 SG 1: C (triclinic, SG-1)
 SG 2: C (triclinic, SG-2)
 SG 3: C (monoclinic, SG-3)
@@ -285,7 +284,6 @@ SG 230: C (cubic, SG-230)
 #         on and on for quite a while before it ends, with a long word:
 #         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 #         and the end.
-#
 ======== headerComments: remapping with an MP id
 # Al (cubic, SG-225)
 #
@@ -302,7 +300,6 @@ SG 230: C (cubic, SG-230)
 #         on and on for quite a while before it ends, with a long word:
 #         xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 #         and the end.
-#
 ======== headerComments: remapping without ids, warnings
 # Al (cubic, SG-225)
 #

@@ -21,21 +21,20 @@
 
 
 # Comparison of the NCMAT text of CIF data from the C++ writer (cf.
-# CIF::writeNCMAT, via the ["cif","ncmat",...] query) and from the Python
-# route (CIFLoader and NCMATComposer), which must be identical, with various
-# options.
+# CIF::writeNCMAT, via CIFLoader.create_ncmat) and from the NCMATComposer of
+# the same CIFLoader (CIFLoader.create_ncmat_composer), which must be
+# identical, with various options.
 
 import difflib
 import pathlib
 
 import NCrystalDev as NC
-from NCrystalDev._cifloadimpl import cif_query
 from NCrystalDev.cifutils import CIFLoader
 from NCrystalDev.msg import MsgCtrl
 
 from .dirs import test_data_dir
 
-#Options (applied to both routes):
+#Options (of the CIFLoader):
 variants = ( ( 'default', {} ),
              ( 'no refinement', { 'refine': False } ),
              ( 'fallback Debye temperature', { 'fbdt': 123.0 } ),
@@ -49,24 +48,13 @@ def _texts( f, permissive, *, refine = True, remap = None, atomdata = None,
     #NCMAT texts (python, cpp) of the CIF file f:
     with MsgCtrl( block = [ 'info', 'warning' ] ):
         lc = CIFLoader( f, quiet = True, permissive = permissive,
-                        refine_with_spglib = refine,
-                        uiso_temperature = uisotemp )
-        kw = { 'remap': [ remap ] } if remap else {}
-        if fbdt:
-            kw['fallback_debye_temp'] = fbdt
-        c = lc.create_ncmat_composer( quiet = True, **kw )
-        if atomdata:
-            c.update_atomdb( *atomdata )
-        py = c.create_ncmat()
-        opts = dict( lc._composer_query_options )
-        if remap:
-            opts['remap'] = f'{remap[0]} is {remap[1]}'
-        if atomdata:
-            opts['atomdata'] = f'{atomdata[0]} {atomdata[1]}'
-        if fbdt:
-            opts['fallbackdt'] = repr( fbdt )
-        cpp = cif_query( 'ncmat', lc.cifsrc.name, lc._cifdata, quiet = True,
-                         dbid = '', options = opts )
+                        refiner = 'spglib' if refine else 'none',
+                        uisotemp = uisotemp, fallbackdt = fbdt,
+                        remap = [ remap ] if remap else None,
+                        atomdata = ( [ ' '.join( atomdata ) ] if atomdata
+                                     else None ) )
+        py = lc.create_ncmat_composer().create_ncmat()
+        cpp = lc.create_ncmat()
     return py, cpp
 
 def compare( f, **kw ):

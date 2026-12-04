@@ -175,8 +175,10 @@ namespace {
                       "Cs is 0.75 Rb 0.25 K @ Cl is Br" },
                     { "uisotemp", &RV::uisotemp, "20C" },
                     { "fallbackdt", &RV::fallbackdt, "400" },
+                    //(sorted by label, the last line of a label wins):
                     { "atomdata", &RV::atomdata,
-                      " Si 28.09u 4.1491fm 0.004b 0.171b@X 1u 1fm 0b 0b " } } );
+                      " Si 28.09u 4.1491fm 0.004b 0.171b@Al 27u  1fm 0b 0b"
+                      " @Si 28.1u 4.1491fm 0.004b 0.171b" } } );
     t( "spacegroup without origin shift",
        { { "spacegroup", &RV::spacegroup, "F d -3 m:2" } } );
     t( "refiner 0", { { "refiner", &RV::refiner, "0" } } );
@@ -194,7 +196,8 @@ namespace {
       t( "bad tolerance", { { "tol_symprec", &RV::tol_symprec, bad } } );
     for ( auto bad : { "Cs", "Cs is Rb@", "Cs is 0.5 Rb", "Cs is Xx" } )
       t( "bad remap", { { "remap", &RV::remap, bad } } );
-    for ( auto bad : { "a@@b", "" } )
+    for ( auto bad : { "a@@b", "", "Si", "Si is Al", "Si 28.09 0fm 0b 0b",
+                       "Xx 1u 1fm 0b 0b" } )
       t( "bad atomdata", { { "atomdata", &RV::atomdata, bad } } );
     t( "bad uisotemp", { { "uisotemp", &RV::uisotemp, "-300C" } } );
   }

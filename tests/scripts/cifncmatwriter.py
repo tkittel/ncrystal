@@ -22,10 +22,10 @@
 
 # NEEDS: numpy spglib
 
-# The NCMAT text of CIF data from the C++ writer and from the Python route must
-# be identical (cf. NCTestUtils/cifncmat.py), for the CIF files in tests/data
-# and a selection of the synthetic ones (all of them in
-# long_cifncmatwriter.py).
+# The NCMAT text of CIF data from the C++ writer and from the NCMATComposer of
+# the same CIFLoader must be identical (cf. NCTestUtils/cifncmat.py), for the
+# CIF files in tests/data and a selection of the synthetic ones (all of them
+# in long_cifncmatwriter.py).
 
 import NCTestUtils.cifncmat as cn
 import NCTestUtils.cifsynth as cs

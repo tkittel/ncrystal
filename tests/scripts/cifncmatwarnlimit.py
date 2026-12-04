@@ -24,6 +24,7 @@
 # the C++ writer (via the ["cif","ncmat",...] query): many warnings end with a
 # note on the hidden ones, and a single huge warning is cut.
 
+from NCrystalDev._cifloadimpl import load_crystal_raw
 from NCrystalDev.misc import evaluate_query
 
 
@@ -41,8 +42,10 @@ def cifdata( authors ):
 def test( descr, authors ):
     #Each author name with a ';' gives a warning:
     print( f'==> {descr}' )
-    txt = evaluate_query( [ 'cif', 'ncmat', '0', '', '0', '0', 'RAWMODE',
-                            *( [ '' ] * 9 ), 'test.cif', cifdata( authors ) ] )
+    h, _ = load_crystal_raw( 'test.cif', '', cifdata( authors ),
+                             options = {}, quiet = False )
+    with h:
+        txt = evaluate_query( [ 'cif', 'ncmatfile', h.hid() ] )['text']
     lines = txt.splitlines()
     i0 = next( i for i, e in enumerate( lines ) if 'WARNINGS were' in e )
     i1 = next( i for i in range( i0 + 2, len( lines ) )

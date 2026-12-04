@@ -56,10 +56,10 @@ def cif( *, hm = 'P 1 21/c 1', itno = '14', ops = None, extra = '',
         lines += aniso
     return '\n'.join( lines ) + '\n' + extra
 
-def read( txt, permissive = False, override_spacegroup = None ):
+def read( txt, permissive = False, spacegroup = None ):
     return read_cif( txt, name = "test.cif", permissive = permissive,
                      warnfct = warn,
-                     override_spacegroup = override_spacegroup )
+                     spacegroup = spacegroup )
 
 def show( descr, c ):
     print( f'{descr}:' )
@@ -113,7 +113,7 @@ def main():
                    "_space_group_IT_number .\n_symmetry_Int_Tables_number 14\n" ) )
     assert c.setting == '14:b1'
     #Explicit override of the setting (with a warning):
-    c = read( cif( ops = ops14 ), override_spacegroup = 'P 1 21/n 1' )
+    c = read( cif( ops = ops14 ), spacegroup = 'P 1 21/n 1' )
     assert c.setting == '14:b2'
     #Tensors given as B are converted to U (B = 8 pi^2 U):
     warnings = []
@@ -168,7 +168,7 @@ def main():
         try:
             lc = CIFLoader( cif( sites = [ 'Fe1 Fe 0 0 0 1 0.012 2' ],
                                  aniso = [ f'Fe1 {aniso}' ], ops = ops14 ),
-                            quiet = True, refine_with_spglib = False )
+                            quiet = True, refiner = 'none' )
         except NC.NCBadInput as e:
             print( f'{descr}: rejected: {e}' )
         else:
@@ -180,7 +180,7 @@ def main():
                    [ 'O1 O 0.1 0.2 0.3 1 ? 4', 'O2 O ? ? ? 0 ? 4' ] ):
         try:
             lc = CIFLoader( cif( sites = sites, ops = ops14 ), quiet = True,
-                            refine_with_spglib = False )
+                            refiner = 'none' )
         except NC.NCBadInput as e:
             print( f'sites {sites}: rejected: {e}' )
         else:
@@ -194,9 +194,9 @@ def main():
            "_atom_site_U_iso_or_equiv\nAl1 Al 0 0 0 0.01\n"
            "Al2 Al 0 0.5 0.5 0.01\nAl3 Al 0.5 0 0.5 0.01\n"
            "Al4 Al 0.5 0.5 0 0.01\n" )
-    lc = CIFLoader( p1, quiet = True, refine_with_spglib = False,
-                    uiso_temperature = 300 )
-    info = NC.directLoad( lc.create_ncmat( quiet = True ) ).info
+    lc = CIFLoader( p1, quiet = True, refiner = 'none',
+                    uisotemp = 300 )
+    info = NC.directLoad( lc.create_ncmat() ).info
     print( 'P1 data with Fm-3m symmetry, without spglib: space group',
            lc.cellsg['spacegroup']['number'], len( lc.sites ), 'site(s),',
            info.structure_info['spacegroup'] )
@@ -209,7 +209,7 @@ def main():
                             '_[local]_ncrystal_mp_database_code mp-1234\n' ),
                           ( 'MP note', mpnote ) ):
         lc = CIFLoader( cif( ops = ops14, extra = extra ), quiet = True,
-                        refine_with_spglib = False )
+                        refiner = 'none' )
         print( f'{descr}: {lc.extracted_description}' )
 
 if __name__ == '__main__':

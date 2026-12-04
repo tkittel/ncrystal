@@ -263,7 +263,7 @@ cs0442.cif:
   default: SG-141 (141:1), 12 sites, 8 atoms, 0 with uij
 cs0450.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 14 has several settings fitting the unit cell (14:c1, 14:c2, 14:c3). Please specify which one to use (e.g. override_spacegroup="14:c1", or --spacegroup=14:c1 for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("14:c1", "14:c2", and "14:c3" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0481.cif:
   default error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
   permissive error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)

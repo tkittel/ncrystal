@@ -219,7 +219,14 @@ Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000
 Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000f03f0000000000000040","Al",""] (names must be non-empty)')
 
 >>> Sending query: ['cif', 'list']
-['numbers', 'elements', 'uisotemperature', 'tolerances', 'crystal', 'ncmat']
+['numbers',
+ 'elements',
+ 'uisotemperature',
+ 'tolerances',
+ 'load',
+ 'crystal',
+ 'composerstate',
+ 'ncmatfile']
 
 >>> Sending query: ['cif', 'numbers', 'RAWDATA', '0.0283@2344@1.234e-2(6)@3400e-6@-0.000@0@0.000(2)@?@.@1,5@1.2(3)e-4@1e999']
 [[0.0283, 5e-05],
@@ -507,15 +514,15 @@ Caught expected NCBadInput('Invalid test query: ["test","cifstructure","0","_1",
 Caught expected NCBadInput('Invalid test query: ["test","cifstructure","0","0","RAWMODE","1","","","x.cif","data_x"] (option values must be "_"+VALUE, or empty for the default)')
 Caught expected NCBadInput('Invalid test query: ["test","cifstructure","0","0","RAWMODE","","1","","x.cif","data_x"] (option values must be "_"+VALUE, or empty for the default)')
 Caught expected NCBadInput('Invalid test query: ["test","cifstructure","0","0","RAWMODE","","","1","x.cif","data_x"] (option values must be "_"+VALUE, or empty for the default)')
-cifstructure query with {'tol_uij': '0'}: Caught expected NCBadInput('Invalid value "0" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)')
-cifstructure query with {'tol_uij': 'x'}: Caught expected NCBadInput('Invalid value "x" provided for parameter "cif.tol_uij"')
-cifstructure query with {'tol_uij': '1'}: Caught expected NCBadInput('Invalid value "1" provided for parameter "cif.tol_uij" (must be greater than 0 and at most 0.05)')
+cifstructure query with {'tol_uij': '0'}: Caught expected NCBadInput('Invalid value "0" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)')
+cifstructure query with {'tol_uij': 'x'}: Caught expected NCBadInput('Invalid value "x" provided for parameter "tol_uij"')
+cifstructure query with {'tol_uij': '1'}: Caught expected NCBadInput('Invalid value "1" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)')
 cifstructure query with {'sg': '@ 1'}: Caught expected NCBadInput('Invalid space group setting "@ 1" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")')
-cifstructure query with {'tol_symprec': '-1'}: Caught expected NCBadInput('Invalid value "-1" provided for parameter "cif.tol_symprec" (must be greater than 0 and at most 0.5Aa)')
+cifstructure query with {'tol_symprec': '-1'}: Caught expected NCBadInput('Invalid value "-1" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)')
 cifstructure query with {'sg': 'p 3*'}: Caught expected NCBadInput('Space group "p 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead')
 cifstructure query with {'sg': ''}: Caught expected NCBadInput('Empty space group setting')
-cifstructure query with {'tol_uij': ''}: Caught expected NCBadInput('Invalid value "" provided for parameter "cif.tol_uij"')
-cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden character "<" in cif.spacegroup parameter value!')
+cifstructure query with {'tol_uij': ''}: Caught expected NCBadInput('Invalid value "" provided for parameter "tol_uij"')
+cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden character "<" in spacegroup parameter value!')
 
 >>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', 'none', 'none']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '

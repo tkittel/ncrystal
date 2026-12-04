@@ -198,13 +198,16 @@ class NCMATComposerImpl:
             raise _nc_core.NCBadInput('Unknown data type (specify with the fmt keyword if this is just an auto-detection issue))')
 
     @staticmethod
-    def from_cif( cifsrc, quiet, mp_apikey = None, uiso_temperature = None, override_spacegroup = None, **kwargs ):
+    def from_cif( cifsrc, quiet, **kwargs ):
         from . import cifutils as nc_cifutils
-        lc = nc_cifutils.CIFLoader( cifsrc, quiet = quiet, mp_apikey = mp_apikey,
-                                    override_spacegroup = override_spacegroup,
-                                    uiso_temperature = uiso_temperature )
-        return lc.create_ncmat_composer( quiet = quiet,
-                                         **kwargs )._get_impl_obj()
+        #Parameters of create_ncmat_composer which are no longer supported
+        #(errors before loading):
+        ck = { k: kwargs.pop( k ) for k in ( 'skip_dyninfo', 'top_comments',
+                                             'no_formula_check' )
+               if k in kwargs }
+        nc_cifutils._check_composer_kwargs( ck, 'NCMATComposer.from_cif' )
+        lc = nc_cifutils.CIFLoader( cifsrc, quiet = quiet, **kwargs )
+        return lc.create_ncmat_composer()._get_impl_obj()
 
     @staticmethod
     def from_cfgstr( cfgstr ):
@@ -250,9 +253,6 @@ class NCMATComposerImpl:
         #
         # Note3: D is detected as H (cf. https://matsci.org/t/how-to-load-structures-including-deuterium-with-ase/41950/2).
         cifdata = _cifdata_via_ase( ase_obj, ase_format = 'ase', quiet = quiet )
-        if 'no_formula_check' not in kwargs:
-            #ASE cif writer puts formula which does not take site occupancies into account:
-            kwargs['no_formula_check'] = True
         o = NCMATComposerImpl.from_cif( cifsrc = cifdata, quiet=quiet, **kwargs )
         o.add_comments('NOTICE: Data here is based on an ASE (Atoms)'
                        ' structure through a conversion to CIF format.',

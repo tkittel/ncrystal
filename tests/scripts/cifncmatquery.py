@@ -21,11 +21,12 @@
 ################################################################################
 
 # NCMAT text of crafted CIF data from the C++ writer (via the
-# ["cif","ncmat",...] query), without refinement: natural order of the
-# labels, formulas, source descriptions, Uij, fallbacks, options and errors.
+# ["cif","load",...] and ["cif","ncmatfile",ID] queries), without refinement:
+# natural order of the labels, formulas, source descriptions, Uij, fallbacks,
+# options and errors.
 
 import NCrystalDev as NC
-from NCrystalDev._cifloadimpl import cif_query
+from NCrystalDev._cifloadimpl import load_crystal_raw
 from NCrystalDev.misc import evaluate_query
 
 
@@ -53,9 +54,11 @@ def cifdata( sg, abc, sites, *, fields = None, uij = None ):
     return '\n'.join( lines ) + '\n'
 
 def query( data, *, name = 'test.cif', dbid = '', **opts ):
-    #The query with option values opts (keys as the cif.<name> variables):
-    return cif_query( 'ncmat', name, data, quiet = False, dbid = dbid,
-                      options = opts )
+    #The NCMAT text with option values opts (keys as the cif.<name>
+    #variables):
+    h, _ = load_crystal_raw( name, dbid, data, options = opts, quiet = False )
+    with h:
+        return evaluate_query( [ 'cif', 'ncmatfile', h.hid() ] )['text']
 
 def show( descr, data, **kw ):
     print( f'==> {descr}' )
@@ -137,19 +140,25 @@ def main():
                { 'atomdata': '' }, { 'uisotemp': '' } ):
         bad( f'bad option {o!r}', nacl, **o )
     #Malformed queries (argument counts, PERMISSIVE or NOMERGE not "0" or
-    #"1", option values without "_"):
+    #"1", option values without "_", bad or released handles, unknown key
+    #"ncmat"):
     ok = [ '0', '0', 'RAWMODE', *( [ '' ] * 9 ), 'x', 'y' ]
-    for q in ( [ 'cif', 'ncmat', '0', '', 'x.cif' ],
-               [ 'cif', 'ncmat', '0', '', *ok[:-1] ],
-               [ 'cif', 'ncmat', '0', '', *ok, 'z' ],
-               [ 'cif', 'ncmat', '2', '', *ok ],
-               [ 'cif', 'ncmat', '0', '', *ok[:2], 'RAWDATA', *ok[3:] ],
-               [ 'cif', 'ncmat', '0', '', '', *ok[1:] ],
-               [ 'cif', 'ncmat', '0', '', 'true', *ok[1:] ],
-               [ 'cif', 'ncmat', '0', '', ok[0], '2', *ok[2:] ],
-               [ 'cif', 'ncmat', '0', '', *ok[:3], 'spglib', *ok[4:] ],
-               [ 'cif', 'ncmat', '0', '', *ok[:4], 'P 1', *ok[5:] ],
-               [ 'cif', 'crystal', '0', '', *ok ] ):
+    h, _ = load_crystal_raw( 'x.cif', '', nacl, options = {}, quiet = True )
+    released = h.hid()
+    h.release()
+    for q in ( [ 'cif', 'load', '0', '', 'x.cif' ],
+               [ 'cif', 'load', '0', '', *ok[:-1] ],
+               [ 'cif', 'load', '0', '', *ok, 'z' ],
+               [ 'cif', 'load', '2', '', *ok ],
+               [ 'cif', 'load', '0', '', *ok[:2], 'RAWDATA', *ok[3:] ],
+               [ 'cif', 'load', '0', '', '', *ok[1:] ],
+               [ 'cif', 'load', '0', '', 'true', *ok[1:] ],
+               [ 'cif', 'load', '0', '', ok[0], '2', *ok[2:] ],
+               [ 'cif', 'load', '0', '', *ok[:3], 'spglib', *ok[4:] ],
+               [ 'cif', 'load', '0', '', *ok[:4], 'P 1', *ok[5:] ],
+               [ 'cif', 'crystal' ], [ 'cif', 'composerstate', 'x', 'y' ],
+               [ 'cif', 'ncmatfile', 'x' ], [ 'cif', 'ncmatfile', released ],
+               [ 'cif', 'ncmat', '0', '', *ok ] ):
         try:
             evaluate_query( q )
         except NC.NCBadInput as e:

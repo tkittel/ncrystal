@@ -42,8 +42,18 @@ namespace NCRYSTAL_NAMESPACE {
     //header of e.g. NCMAT text (each starting with prefix, if given):
     VectS headerComments( const CrystalSpec&, StrView prefix = NullOpt );
 
+    //The same without the first lines describing the crystal (formula,
+    //crystal system and atoms per unit cell), e.g. for NCMATComposer which
+    //writes these itself:
+    VectS headerSourceComments( const CrystalSpec&,
+                                StrView prefix = NullOpt );
+
     //NCMAT text of the crystal (with cfg.fallbackdt and cfg.atomdata):
     std::string writeNCMAT( const CrystalSpec&, const CIFLoadCfg& cfg );
+
+    //Name for an NCMAT file of the crystal, like
+    //"autogen_Al2O3_sg167_cod1000032.ncmat" (with the COD or MP id if known):
+    std::string suggestNCMATFileName( const CrystalSpec& );
 
   }
 }

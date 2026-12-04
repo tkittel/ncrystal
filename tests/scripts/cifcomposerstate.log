@@ -1,0 +1,92 @@
+Wyckoff1963_Sulphor_0011255.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cif_globalblock.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cif_globalblock_two.cif: not loadable
+dummy_D.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+fake_cod_1000257.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+fake_cod_9005777.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+fake_mp_55.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+mp_55_unrefined_conventional.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+mp_55_unrefined_primitive.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0005.cif: not loadable
+cs0006.cif: identical states (default, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0007.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0009.cif: not loadable
+cs0010.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0013.cif: not loadable
+cs0016.cif: not loadable
+cs0017.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0018.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0019.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0022.cif: not loadable
+cs0023.cif: not loadable
+cs0024.cif: not loadable
+cs0025.cif: not loadable
+cs0032.cif: not loadable
+cs0035.cif: not loadable
+cs0039.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0046.cif: not loadable
+cs0049.cif: not loadable
+cs0052.cif: identical states (default, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0053.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0054.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0059.cif: not loadable
+cs0066.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0068.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0069.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0070.cif: not loadable
+cs0074.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0078.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0079.cif: not loadable
+cs0082.cif: not loadable
+cs0095.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0103.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0108.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0110.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0117.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0122.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0131.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0132.cif: not loadable
+cs0133.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0139.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+NCrystal WARNING: The declared space group is "1", but the structure also has the higher symmetry of "136" (cf. .refine_crystal_structure()).
+NCrystal WARNING: The declared space group is "1", but the structure also has the higher symmetry of "136" (cf. .refine_crystal_structure()).
+cs0179.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0237.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0246.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0248.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0253.cif: not loadable
+cs0255.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0259.cif: not loadable
+cs0263.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0266.cif: identical states (no refinement)
+cs0267.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0271.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0287.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0291.cif: not loadable
+cs0294.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0295.cif: not loadable
+cs0301.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0302.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0304.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0314.cif: not loadable
+cs0329.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0343.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0357.cif: not loadable
+cs0358.cif: not loadable
+cs0361.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0383.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0385.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0394.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0395.cif: not loadable
+cs0416.cif: not loadable
+cs0424.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0442.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0450.cif: not loadable
+cs0481.cif: not loadable
+cs0495.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0500.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0509.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0519.cif: not loadable
+cs0520.cif: not loadable
+cs0521.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0522.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)

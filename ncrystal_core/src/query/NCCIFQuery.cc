@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCCIFQuery.hh"
+#include "NCQueryImpl.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/cif/NCCIFItems.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
@@ -35,6 +36,284 @@ namespace NCRYSTAL_NAMESPACE {
   namespace {
 
     namespace NCC = CIF;
+
+    //Query handle object of CIF data loaded by the ["cif","load",...] query:
+    struct LoadedCIF final : QueryImpl::HandleBase {
+      NCC::CrystalSpec spec;
+      NCC::CIFLoadCfg cfg;
+      std::string formula;//chemical formula in the CIF data (or empty)
+    };
+
+    //Loads the crystal of CIF data text named name (may be empty), returning
+    //the id of the new LoadedCIF query handle:
+    std::string loadCIF( StrView name, StrView text, NCC::CIFLoadCfg&& cfg )
+    {
+      const std::string msgname = ( name.empty() ? std::string("raw CIF data")
+                                    : name.to_string() );
+      auto td = makeSO<const TextData>( RawStrData( text.to_string() ),
+                                        TextData::DataType{ "cif" },
+                                        DataSourceName( msgname ) );
+      const auto doc = NCC::Document::parse( std::move( td ),
+                                             NCC::CIFParseLenient::YES );
+      auto res = std::make_shared<LoadedCIF>();
+      res->spec = NCC::loadCrystal( doc, cfg );
+      if ( name.empty() ) {
+        //No name (not "raw CIF data", which is for messages):
+        NCC::SourceMetaData md;
+        for ( auto& e : res->spec.sourceMetaData )
+          if ( e.first != "name" )
+            md.push_back( std::move( e ) );
+        res->spec.sourceMetaData = std::move( md );
+      }
+      VectS ignored;
+      const NCC::CIFWarnFct nowarn = [&ignored]( const std::string& w )
+      {
+        ignored.push_back( w );
+      };
+      const auto r = NCC::findUniqueStructProvItems( doc, cfg.permissive,
+                                                     nowarn );
+      auto& fs = r.structureItems.formulaSum;
+      if ( fs.has_value() && !NCC::isNull( fs.value() ) )
+        res->formula = fs.value().text.to_string();
+      auto& pv = r.provenanceItems;
+      if ( res->formula.empty() && pv.has_value()
+           && pv.value().codOriginalFormulaSum.has_value()
+           && !NCC::isNull( pv.value().codOriginalFormulaSum.value() ) )
+        res->formula = ( pv.value().codOriginalFormulaSum.value()
+                         .text.trimmed().to_string() );
+      res->cfg = std::move( cfg );
+      return QueryImpl::addHandle( std::move( res ) );
+    }
+
+    void streamVals( std::ostream& os, const double* v, std::size_t n )
+    {
+      os << '[';
+      for ( auto j : ncrange( n ) ) {
+        if ( j )
+          os << ',';
+        streamJSON( os, v[j] );
+      }
+      os << ']';
+    }
+
+    void streamCrystal( std::ostream& os, const LoadedCIF& loaded )
+    {
+      const auto& spec = loaded.spec;
+      os << "{\"setting\":";
+      streamJSON( os, spec.setting.toString() );
+      os << ",\"cell\":";
+      const auto& c = spec.cell;
+      streamJSONDictEntry( os, "a", c.a, JSONDictPos::FIRST );
+      streamJSONDictEntry( os, "b", c.b );
+      streamJSONDictEntry( os, "c", c.c );
+      streamJSONDictEntry( os, "alpha", c.alpha );
+      streamJSONDictEntry( os, "beta", c.beta );
+      streamJSONDictEntry( os, "gamma", c.gamma, JSONDictPos::LAST );
+      os << ",\"roles\":[";
+      for ( auto ir : ncrange( spec.roles.size() ) ) {
+        const auto& r = spec.roles[ir];
+        os << ( ir ? ",{" : "{" ) << "\"composition\":[";
+        for ( auto i : ncrange( r.composition.names.size() ) ) {
+          os << ( i ? ",[" : "[" );
+          streamJSON( os, r.composition.fractions[i] );
+          os << ',';
+          streamJSON( os, r.composition.names[i] );
+          os << ']';
+        }
+        os << "],\"occupancy\":";
+        streamJSON( os, r.occupancy );
+        os << ",\"uiso\":";
+        if ( r.displacement.has_value() )
+          streamJSON( os, r.displacement.value().uiso );
+        else
+          os << "null";
+        os << ",\"uiso_temperature\":";
+        if ( r.displacement.has_value() )
+          streamJSON( os, r.displacement.value().temperature.dbl() );
+        else
+          os << "null";
+        os << ",\"sites\":[";
+        for ( auto is : ncrange( r.sites.size() ) ) {
+          const auto& st = r.sites[is];
+          os << ( is ? ",{" : "{" ) << "\"position\":";
+          const double xyz[] = { st.position[0], st.position[1],
+                                 st.position[2] };
+          streamVals( os, xyz, 3 );
+          os << ",\"multiplicity\":" << st.multiplicity << ",\"uij\":";
+          if ( st.uij.has_value() )
+            streamVals( os, st.uij.value().data(), 6 );
+          else
+            os << "null";
+          os << ",\"source_labels\":";
+          streamJSON( os, st.sourceLabels );
+          os << '}';
+        }
+        os << "]}";
+      }
+      os << "],\"metadata\":[";
+      for ( auto i : ncrange( spec.sourceMetaData.size() ) ) {
+        os << ( i ? ",[" : "[" );
+        streamJSON( os, spec.sourceMetaData[i].first );
+        os << ',';
+        streamJSON( os, spec.sourceMetaData[i].second );
+        os << ']';
+      }
+      os << "],\"description\":";
+      streamJSON( os, NCC::describeSourceMetaData( spec.sourceMetaData ) );
+      os << ",\"formula\":";
+      streamJSON( os, loaded.formula );
+      os << ",\"notices\":";
+      streamJSON( os, spec.notices );
+      os << ",\"warnings\":";
+      streamJSON( os, spec.warnings );
+      os << '}';
+    }
+
+    //NOTE: The output must be the internal state (__params) of an
+    //NCMATComposerImpl in _ncmatimpl.py, exactly as made by its setters
+    //(set_composition, set_dyninfo_msd, set_cellsg, set_atomsites,
+    //add_comments, allow_fallback_dyninfo and update_atomdb), except that
+    //JSON lists stand for both lists and tuples (cf. _composer_state in
+    //_cifloadimpl.py). The cifcomposerstate test compares the two.
+    void streamComposerState( std::ostream& os, const LoadedCIF& loaded )
+    {
+      const auto& spec = loaded.spec;
+      const auto nroles = spec.roles.size();
+      //Labels like cif_species_07, sorting as the roles:
+      const auto width = std::to_string( nroles ? nroles - 1 : 0 ).size();
+      VectS labels;
+      for ( auto i : ncrange( nroles ) ) {
+        auto n = std::to_string( i );
+        labels.push_back( "cif_species_" + std::string( width - n.size(), '0' )
+                          + n );
+      }
+      //Fractional coordinates in [0,1), as by _remap_fract_pos:
+      auto remapPos = []( double x )
+      {
+        if ( -1.0 <= x && x < 0.0 )
+          x += 1.0;
+        if ( 1.0 <= x && x < 2.0 )
+          x -= 1.0;
+        return x == 1.0 ? 0.0 : x;
+      };
+      os << "{\"compositions\":{";
+      for ( auto ir : ncrange( nroles ) ) {
+        const auto& cp = spec.roles[ir].composition;
+        if ( ir )
+          os << ',';
+        streamJSON( os, labels[ir] );
+        os << ":[";
+        for ( auto i : ncrange( cp.names.size() ) ) {
+          os << ( i ? ",[" : "[" );
+          streamJSON( os, cp.fractions[i] );
+          os << ',';
+          streamJSON( os, cp.names[i] );
+          os << ']';
+        }
+        os << ']';
+      }
+      os << '}';
+      bool first = true;
+      for ( auto ir : ncrange( nroles ) ) {
+        const auto& d = spec.roles[ir].displacement;
+        if ( !d.has_value() )
+          continue;
+        os << ( first ? ",\"dyninfos\":{" : "," );
+        first = false;
+        streamJSON( os, labels[ir] );
+        os << ":{\"ditype\":\"msd\",\"msd_value\":";
+        streamJSON( os, d.value().uiso );
+        os << ",\"msd_temperature\":";
+        streamJSON( os, d.value().temperature.dbl() );
+        os << ",\"comment\":null}";
+      }
+      if ( !first )
+        os << '}';
+      const auto& c = spec.cell;
+      const auto setting = spec.setting.toString();
+      os << ",\"cellsg\":";
+      streamJSONDictEntry( os, "a", c.a, JSONDictPos::FIRST );
+      streamJSONDictEntry( os, "b", c.b );
+      streamJSONDictEntry( os, "c", c.c );
+      streamJSONDictEntry( os, "alpha", c.alpha );
+      streamJSONDictEntry( os, "beta", c.beta );
+      streamJSONDictEntry( os, "gamma", c.gamma );
+      streamJSONDictEntry( os, "spacegroup", spec.setting.number() );
+      os << ",\"spacegroup_setting\":";
+      if ( setting.find( ':' ) != std::string::npos )
+        streamJSON( os, setting );
+      else
+        os << "null";
+      os << "},\"atompos\":{\"pos\":null,\"sites\":[";
+      bool anyUij = false;
+      first = true;
+      for ( auto ir : ncrange( nroles ) ) {
+        for ( auto& st : spec.roles[ir].sites ) {
+          os << ( first ? "[" : ",[" );
+          first = false;
+          streamJSON( os, labels[ir] );
+          for ( auto k : ncrange( 3 ) ) {
+            os << ',';
+            streamJSON( os, remapPos( st.position[k] ) );
+          }
+          os << ']';
+          anyUij = anyUij || st.uij.has_value();
+        }
+      }
+      os << "],\"occumap\":{";
+      first = true;
+      for ( auto ir : ncrange( nroles ) ) {
+        const double occu = spec.roles[ir].occupancy;
+        if ( occu == 1.0 )
+          continue;
+        if ( !first )
+          os << ',';
+        first = false;
+        streamJSON( os, labels[ir] );
+        os << ':';
+        streamJSON( os, occu );
+      }
+      os << '}';
+      if ( anyUij ) {
+        os << ",\"uij\":[";
+        first = true;
+        for ( auto& r : spec.roles ) {
+          for ( auto& st : r.sites ) {
+            if ( !first )
+              os << ',';
+            first = false;
+            if ( st.uij.has_value() )
+              streamVals( os, st.uij.value().data(), 6 );
+            else
+              os << "null";
+          }
+        }
+        os << ']';
+      }
+      os << "},\"top_comments\":";
+      streamJSON( os, NCC::headerSourceComments( spec ) );
+      os << ",\"fallback_debye_temp\":";
+      streamJSON( os, loaded.cfg.fallbackdt.dbl() );
+      //Atom data lines as (label,data):
+      std::vector<PairSS> atomdb;
+      for ( auto& l : loaded.cfg.atomdata ) {
+        const auto i = l.find( ' ' );
+        nc_assert_always( i != std::string::npos );
+        atomdb.emplace_back( l.substr( 0, i ), l.substr( i + 1 ) );
+      }
+      if ( !atomdb.empty() ) {
+        os << ",\"atomdb\":{";
+        for ( auto i : ncrange( atomdb.size() ) ) {
+          if ( i )
+            os << ',';
+          streamJSON( os, atomdb[i].first );
+          os << ':';
+          streamJSON( os, atomdb[i].second );
+        }
+        os << '}';
+      }
+      os << '}';
+    }
 
   }
 }
@@ -92,8 +371,10 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_list = StrView::make("list");
   constexpr auto sv_numbers = StrView::make("numbers");
   constexpr auto sv_elements = StrView::make("elements");
+  constexpr auto sv_load = StrView::make("load");
   constexpr auto sv_crystal = StrView::make("crystal");
-  constexpr auto sv_ncmat = StrView::make("ncmat");
+  constexpr auto sv_composerstate = StrView::make("composerstate");
+  constexpr auto sv_ncmatfile = StrView::make("ncmatfile");
   constexpr auto sv_uisotemp = StrView::make("uisotemperature");
   constexpr auto sv_tolerances = StrView::make("tolerances");
   const auto& vars = cifFactVars();
@@ -101,7 +382,8 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"cif\",\"list\"]");
     os << "[\"numbers\", \"elements\", \"uisotemperature\","
-      " \"tolerances\", \"crystal\", \"ncmat\"]";
+      " \"tolerances\", \"load\", \"crystal\", \"composerstate\","
+      " \"ncmatfile\"]";
   } else if ( key == sv_tolerances ) {
     //["cif","tolerances","RAWMODE",TOL_SYMPREC,TOL_UIJ,TOL_OCCU]: values of
     //the cfg variables cif.tol_symprec etc. ("_"+VALUE, or empty for the
@@ -215,34 +497,26 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
        << ",\"warnings\":";
     streamJSON( os, warnings );
     os << '}';
-  } else if ( key == sv_crystal || key == sv_ncmat ) {
-    //["cif","crystal",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,"RAWMODE",REFINER,
-    //SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,NAME,TEXT]: the
-    //crystal of CIF data TEXT (cf. loadCrystal). QUIET, PERMISSIVE and
-    //NOMERGE are "0" or "1", DATABASE_ID is e.g. "codid::9008460" or empty,
-    //the others before NAME are values of the cfg variables cif.refiner etc.
-    //("_"+VALUE, or empty for the default), and NAME is the name of the data
-    //(may be empty). Result:
-    //{"setting","cell","roles" (each with "composition", "occupancy",
-    //"uiso", "uiso_temperature" and "sites", each with "position",
-    //"multiplicity", "uij" and "source_labels"), "metadata","description"
-    //(lines),"formula","notices","warnings" (not emitted)}.
-    //
-    //["cif","ncmat",...]: NCMAT text (as a JSON string) of the crystal (cf.
-    //writeNCMAT), with the values of cif.atomdata and cif.fallbackdt after
-    //UISOTEMP.
-    const bool toNCMAT = ( key == sv_ncmat );
-    const std::string usagestr
-      = ( "correct usage: [\"cif\",\"" + key.to_string() + "\",QUIET,"
-          "DATABASE_ID,PERMISSIVE,NOMERGE,\"RAWMODE\",REFINER,SPACEGROUP,"
-          "TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,"
-          + std::string( toNCMAT ? "ATOMDATA,FALLBACKDT," : "" )
-          + "NAME,TEXT], with QUIET, PERMISSIVE and NOMERGE \"0\" or \"1\""
-          " and the options \"_\"+VALUE, or empty for the default" );
+  } else if ( key == sv_load ) {
+    //["cif","load",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,"RAWMODE",REFINER,
+    //SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,
+    //FALLBACKDT,NAME,TEXT]: loads the crystal of CIF data TEXT (cf.
+    //loadCrystal), kept as a query handle for the "crystal", "composerstate"
+    //and "ncmatfile" keys. QUIET, PERMISSIVE and NOMERGE are "0" or "1",
+    //DATABASE_ID is e.g. "codid::9008460" or empty, the others before NAME
+    //are values of the cfg variables cif.refiner etc. ("_"+VALUE, or empty
+    //for the default), and NAME is the name of the data (may be empty).
+    //Result: {"handle":ID,"warnings":[..]} (warnings not emitted).
+    const char * usagestr
+      = ( "correct usage: [\"cif\",\"load\",QUIET,DATABASE_ID,PERMISSIVE,"
+          "NOMERGE,\"RAWMODE\",REFINER,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,"
+          "TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,FALLBACKDT,NAME,TEXT], with QUIET,"
+          " PERMISSIVE and NOMERGE \"0\" or \"1\" and the options"
+          " \"_\"+VALUE, or empty for the default" );
     auto is01 = [&arg]( std::size_t i ) { return arg(i)=="0" || arg(i)=="1"; };
-    if ( nargs != ( toNCMAT ? 16u : 14u ) || !is01( 0 ) || !is01( 2 )
-         || !is01( 3 ) || arg(4) != sv_rawmode )
-      invalid( usagestr.c_str() );
+    if ( nargs != 16 || !is01( 0 ) || !is01( 2 ) || !is01( 3 )
+         || arg(4) != sv_rawmode )
+      invalid( usagestr );
     CIF::CIFFactVars::RawValues rv;
     rv.permissive = arg( 2 );
     rv.nomerge = arg( 3 );
@@ -253,131 +527,47 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     rv.tol_occu = optArg( 9 );
     rv.remap = optArg( 10 );
     rv.uisotemp = optArg( 11 );
-    if ( toNCMAT ) {
-      rv.atomdata = optArg( 12 );
-      rv.fallbackdt = optArg( 13 );
-    }
+    rv.atomdata = optArg( 12 );
+    rv.fallbackdt = optArg( 13 );
     auto cfg = vars.loadCfg( rv );
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
-    const auto name = arg( nargs - 2 );
-    const std::string msgname = ( name.empty() ? std::string("raw CIF data")
-                                  : name.to_string() );
-    auto td = makeSO<const TextData>( RawStrData( arg(nargs-1).to_string() ),
-                                      TextData::DataType{ "cif" },
-                                      DataSourceName( msgname ) );
-    const auto doc = NCC::Document::parse( std::move( td ),
-                                           NCC::CIFParseLenient::YES );
-    auto spec = NCC::loadCrystal( doc, cfg );
-    if ( name.empty() ) {
-      //No name (not "raw CIF data", which is for messages):
-      NCC::SourceMetaData md;
-      for ( auto& e : spec.sourceMetaData )
-        if ( e.first != "name" )
-          md.push_back( std::move( e ) );
-      spec.sourceMetaData = std::move( md );
-    }
-    if ( toNCMAT ) {
-      streamJSON( os, NCC::writeNCMAT( spec, cfg ) );
-      return;
-    }
-    //Formula of the data (for the formula check of the Python module):
-    std::string formula;
-    {
-      VectS ignored;
-      const NCC::CIFWarnFct nowarn = [&ignored]( const std::string& w )
-      {
-        ignored.push_back( w );
-      };
-      const auto r = NCC::findUniqueStructProvItems( doc, cfg.permissive,
-                                                     nowarn );
-      auto& fs = r.structureItems.formulaSum;
-      if ( fs.has_value() && !NCC::isNull( fs.value() ) )
-        formula = fs.value().text.to_string();
-      auto& pv = r.provenanceItems;
-      if ( formula.empty() && pv.has_value()
-           && pv.value().codOriginalFormulaSum.has_value()
-           && !NCC::isNull( pv.value().codOriginalFormulaSum.value() ) )
-        formula = ( pv.value().codOriginalFormulaSum.value()
-                    .text.trimmed().to_string() );
-    }
-    auto streamVals = [&os]( const double* v, std::size_t n )
-    {
-      os << '[';
-      for ( auto j : ncrange( n ) ) {
-        if ( j )
-          os << ',';
-        streamJSON( os, v[j] );
-      }
-      os << ']';
-    };
-    os << "{\"setting\":";
-    streamJSON( os, spec.setting.toString() );
-    os << ",\"cell\":";
-    const auto& c = spec.cell;
-    streamJSONDictEntry( os, "a", c.a, JSONDictPos::FIRST );
-    streamJSONDictEntry( os, "b", c.b );
-    streamJSONDictEntry( os, "c", c.c );
-    streamJSONDictEntry( os, "alpha", c.alpha );
-    streamJSONDictEntry( os, "beta", c.beta );
-    streamJSONDictEntry( os, "gamma", c.gamma, JSONDictPos::LAST );
-    os << ",\"roles\":[";
-    for ( auto ir : ncrange( spec.roles.size() ) ) {
-      const auto& r = spec.roles[ir];
-      os << ( ir ? ",{" : "{" ) << "\"composition\":[";
-      for ( auto i : ncrange( r.composition.names.size() ) ) {
-        os << ( i ? ",[" : "[" );
-        streamJSON( os, r.composition.fractions[i] );
-        os << ',';
-        streamJSON( os, r.composition.names[i] );
-        os << ']';
-      }
-      os << "],\"occupancy\":";
-      streamJSON( os, r.occupancy );
-      os << ",\"uiso\":";
-      if ( r.displacement.has_value() )
-        streamJSON( os, r.displacement.value().uiso );
-      else
-        os << "null";
-      os << ",\"uiso_temperature\":";
-      if ( r.displacement.has_value() )
-        streamJSON( os, r.displacement.value().temperature.dbl() );
-      else
-        os << "null";
-      os << ",\"sites\":[";
-      for ( auto is : ncrange( r.sites.size() ) ) {
-        const auto& s = r.sites[is];
-        os << ( is ? ",{" : "{" ) << "\"position\":";
-        const double xyz[] = { s.position[0], s.position[1], s.position[2] };
-        streamVals( xyz, 3 );
-        os << ",\"multiplicity\":" << s.multiplicity << ",\"uij\":";
-        if ( s.uij.has_value() )
-          streamVals( s.uij.value().data(), 6 );
-        else
-          os << "null";
-        os << ",\"source_labels\":";
-        streamJSON( os, s.sourceLabels );
-        os << '}';
-      }
-      os << "]}";
-    }
-    os << "],\"metadata\":[";
-    for ( auto i : ncrange( spec.sourceMetaData.size() ) ) {
-      os << ( i ? ",[" : "[" );
-      streamJSON( os, spec.sourceMetaData[i].first );
-      os << ',';
-      streamJSON( os, spec.sourceMetaData[i].second );
-      os << ']';
-    }
-    os << "],\"description\":";
-    streamJSON( os, NCC::describeSourceMetaData( spec.sourceMetaData ) );
-    os << ",\"formula\":";
-    streamJSON( os, formula );
-    os << ",\"notices\":";
-    streamJSON( os, spec.notices );
+    const auto id = loadCIF( arg( 14 ), arg( 15 ), std::move( cfg ) );
+    const auto& loaded = *QueryImpl::getHandle<LoadedCIF>( id );
+    os << "{\"handle\":";
+    streamJSON( os, id );
     os << ",\"warnings\":";
-    streamJSON( os, spec.warnings );
+    streamJSON( os, loaded.spec.warnings );
     os << '}';
+  } else if ( isOneOf( key, sv_crystal, sv_composerstate, sv_ncmatfile ) ) {
+    //["cif","crystal",ID]: the crystal of query handle ID (cf. "load") as
+    //{"setting","cell","roles" (each with "composition", "occupancy",
+    //"uiso", "uiso_temperature" and "sites", each with "position",
+    //"multiplicity", "uij" and "source_labels"), "metadata","description"
+    //(lines),"formula","notices","warnings"}.
+    //
+    //["cif","composerstate",ID]: the internal state of an NCMATComposerImpl
+    //(Python) of the crystal.
+    //
+    //["cif","ncmatfile",ID]: the NCMAT text of the crystal (cf. writeNCMAT)
+    //and a file name for it, as {"text","filename"}.
+    if ( nargs != 1 )
+      invalid( "correct usage: [\"cif\",KEY,ID] with KEY \"crystal\","
+               " \"composerstate\" or \"ncmatfile\" and ID a query handle of"
+               " CIF data loaded with the \"load\" key" );
+    const auto loaded = QueryImpl::getHandle<LoadedCIF>( arg(0) );
+    if ( key == sv_crystal ) {
+      streamCrystal( os, *loaded );
+    } else if ( key == sv_composerstate ) {
+      streamComposerState( os, *loaded );
+    } else {
+      streamJSONDictEntry( os, "text",
+                           NCC::writeNCMAT( loaded->spec, loaded->cfg ),
+                           JSONDictPos::FIRST );
+      streamJSONDictEntry( os, "filename",
+                           NCC::suggestNCMATFileName( loaded->spec ),
+                           JSONDictPos::LAST );
+    }
   } else {
     invalid("unknown key");
   }

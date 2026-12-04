@@ -11,10 +11,10 @@ cs0005.cif: not loadable
 cs0006.cif: identical texts (default, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0007.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0009.cif: not loadable
-cs0010.cif: not loadable
+cs0010.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0013.cif: not loadable
 cs0016.cif: not loadable
-cs0017.cif: not loadable
+cs0017.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0018.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0019.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0022.cif: not loadable
@@ -23,7 +23,7 @@ cs0024.cif: not loadable
 cs0025.cif: not loadable
 cs0032.cif: not loadable
 cs0035.cif: not loadable
-cs0039.cif: not loadable
+cs0039.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0046.cif: not loadable
 cs0049.cif: not loadable
 cs0052.cif: identical texts (default, fallback Debye temperature, uiso temperature, remapping, atom data)
@@ -32,14 +32,14 @@ cs0054.cif: identical texts (default, no refinement, fallback Debye temperature,
 cs0059.cif: not loadable
 cs0066.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0068.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0069.cif: not loadable
+cs0069.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0070.cif: not loadable
 cs0074.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0078.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0079.cif: not loadable
 cs0082.cif: not loadable
 cs0095.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0103.cif: not loadable
+cs0103.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0108.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0110.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0117.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
@@ -49,16 +49,16 @@ cs0132.cif: not loadable
 cs0133.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0139.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0179.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0237.cif: not loadable
+cs0237.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0246.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0248.cif: not loadable
+cs0248.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0253.cif: not loadable
 cs0255.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0259.cif: not loadable
-cs0263.cif: not loadable
+cs0263.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0266.cif: identical texts (no refinement)
 cs0267.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0271.cif: not loadable
+cs0271.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0287.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0291.cif: not loadable
 cs0294.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
@@ -71,19 +71,19 @@ cs0329.cif: identical texts (default, no refinement, fallback Debye temperature,
 cs0343.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0357.cif: not loadable
 cs0358.cif: not loadable
-cs0361.cif: not loadable
+cs0361.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0383.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0385.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0394.cif: not loadable
+cs0394.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0395.cif: not loadable
 cs0416.cif: not loadable
-cs0424.cif: not loadable
-cs0442.cif: not loadable
+cs0424.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
+cs0442.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0450.cif: not loadable
 cs0481.cif: not loadable
 cs0495.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0500.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
-cs0509.cif: not loadable
+cs0509.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0519.cif: not loadable
 cs0520.cif: not loadable
 cs0521.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)

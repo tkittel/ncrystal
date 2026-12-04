@@ -37,8 +37,10 @@ namespace NCRYSTAL_NAMESPACE {
       struct VarDefData {
         std::string prefix, name, fullname, description;
         Optional<std::string> defaultValue;//normalised
-        //Return canonical form of a value, or throw BadInput:
-        std::function<std::string(const std::string&)> normalise;
+        //Return canonical form of a value, or throw BadInput (with errors
+        //naming the parameter by the first argument):
+        std::function<std::string(const std::string&,
+                                  const std::string&)> normalise;
         //Optional, stream normalised value as JSON (default: JSON string):
         std::function<void(std::ostream&,const std::string&)> streamJSON;
         //For documentation (units fields may be empty):
@@ -101,11 +103,13 @@ namespace NCRYSTAL_NAMESPACE {
         return *reg.entries[idx].load(std::memory_order_acquire);
       }
 
+      //Errors name the parameter by fullname (which is the short name for
+      //values not from cfg-strings):
       std::string normaliseChecked( const std::string& fullname,
                                     const detail::VarDefData& d, StrView sv )
       {
         Cfg::standardInputStrSanityCheck( fullname.c_str(), sv );
-        std::string val = d.normalise( sv.to_string() );
+        std::string val = d.normalise( fullname, sv.to_string() );
         auto badchar = findForbiddenChar( val,
                                           Cfg::forbidden_chars_value_strreps,
                                           ExtraForbidOpt::RequireSimpleASCII );
@@ -446,7 +450,8 @@ namespace NCRYSTAL_NAMESPACE {
   namespace FactCfg {
     namespace {
 
-      using NormFct = std::function<std::string(const std::string&)>;
+      using NormFct = std::function<std::string(const std::string&,
+                                                const std::string&)>;
       using JSONFct = std::function<void(std::ostream&,const std::string&)>;
 
       std::string fullName( const std::string& prefix, const std::string& name )
@@ -588,8 +593,8 @@ namespace NCRYSTAL_NAMESPACE {
                            Bounds b = Bounds::Closed )
       {
         nc_assert_always( vmin <= vmax );
-        auto fn = fullName( prefix, name );
-        auto norm = [fn,vmin,vmax,b]( const std::string& s )
+        auto norm = [vmin,vmax,b]( const std::string& fn,
+                                   const std::string& s )
         {
           return parseUnits<TUnits>( fn, s, vmin, vmax, b ).second;
         };
@@ -610,7 +615,7 @@ namespace NCRYSTAL_NAMESPACE {
                           ( TUnits::actual_unit ? TUnits::actual_unit : "" ) );
       }
 
-      std::string trimmedStr( const std::string& s )
+      std::string trimmedStr( const std::string&, const std::string& s )
       {
         return StrView( s ).trimmed().to_string();
       }
@@ -638,8 +643,8 @@ namespace NCRYSTAL_NAMESPACE {
       VarDef makeBoolDef( const std::string& prefix, const std::string& name,
                           std::string&& descr, Optional<bool> dflt )
       {
-        auto fn = fullName( prefix, name );
-        auto norm = [fn]( const std::string& s ) -> std::string
+        auto norm = []( const std::string& fn,
+                        const std::string& s ) -> std::string
         {
           auto v = Cfg::parseBool( StrView( s ).trimmed() );
           if ( !v.has_value() )
@@ -663,8 +668,8 @@ namespace NCRYSTAL_NAMESPACE {
                          std::int64_t vmin, std::int64_t vmax )
       {
         nc_assert_always( vmin <= vmax );
-        auto fn = fullName( prefix, name );
-        auto norm = [fn,vmin,vmax]( const std::string& s ) -> std::string
+        auto norm = [vmin,vmax]( const std::string& fn,
+                                 const std::string& s ) -> std::string
         {
           auto opt = StrView( s ).trimmed().toInt();
           if ( !opt.has_value() )
@@ -698,9 +703,9 @@ namespace NCRYSTAL_NAMESPACE {
                             std::string&& descr, Optional<ThreeVector> dflt )
       {
         auto fn = fullName( prefix, name );
-        auto norm = [fn]( const std::string& s )
+        auto norm = []( const std::string& n, const std::string& s )
         {
-          return fmtVector( parseVector( fn, s ) );
+          return fmtVector( parseVector( n, s ) );
         };
         auto json = [fn]( std::ostream& os, const std::string& s )
         {
@@ -739,14 +744,15 @@ namespace NCRYSTAL_NAMESPACE {
                             <<fn<<"\"");
         }
         auto choicelist = joinstr( choices, StrView::make(", ") );
-        auto norm = [fn,choices,choicelist]( const std::string& s )
+        auto norm = [choices,choicelist]( const std::string& n,
+                                          const std::string& s )
           -> std::string
         {
           StrView sv = StrView( s ).trimmed();
           for ( auto& c : choices )
             if ( sv == c )
               return c;
-          throwInvalidValue( fn, s, "must be one of: " + choicelist );
+          throwInvalidValue( n, s, "must be one of: " + choicelist );
         };
         return createDef( prefix, name, std::move(descr),
                           "string (one of: " + choicelist + ")", norm,
@@ -755,13 +761,17 @@ namespace NCRYSTAL_NAMESPACE {
 
       VarDef makeCustomDef( const std::string& prefix, const std::string& name,
                             std::string&& descr, Optional<std::string> dflt,
-                            NormFct normfct )
+                            VarCustom::NormaliseFct normfct )
       {
         if ( !normfct )
           NCRYSTAL_THROW2(LogicError,"No normalise function provided for \""
                           <<fullName( prefix, name )<<"\"");
-        return createDef( prefix, name, std::move(descr), "string",
-                          std::move(normfct), std::move(dflt) );
+        auto norm = [normfct]( const std::string&, const std::string& s )
+        {
+          return normfct( s );
+        };
+        return createDef( prefix, name, std::move(descr), "string", norm,
+                          std::move(dflt) );
       }
     }
   }
@@ -800,7 +810,7 @@ const NC::Optional<std::string>& NCFC::VarBase::defaultStr() const
 std::string NCFC::VarBase::normaliseRaw( StrView raw ) const
 {
   const auto& d = *VarDefAccess::data( m_def );
-  return normaliseChecked( d.fullname, d, raw );
+  return normaliseChecked( d.name, d, raw );
 }
 
 NC::Optional<NC::StrView>

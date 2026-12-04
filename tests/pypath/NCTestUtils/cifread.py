@@ -22,9 +22,10 @@
 
 # Reading of CIF data for tests: the reading stage (before grouping and
 # refinement) via the ["test","cifstructure",...] query, with the description
-# of the same data from the ["cif","crystal",...] query.
+# of the same data from the ["cif","load",...] and ["cif","crystal",ID]
+# queries.
 
-from NCrystalDev._cifloadimpl import cif_query
+from NCrystalDev._queryhandle import QueryHandle
 from NCrystalDev._sgsymimpl import _uij_keys
 from NCrystalDev.misc import evaluate_query
 
@@ -51,12 +52,12 @@ class CIFContent:
         self.description = description
 
 def read_cif( cifdata, *, name, permissive, warnfct,
-              override_spacegroup = None ):
+              spacegroup = None ):
     #Returns the CIFContent of the CIF text cifdata (with the name for
     #messages), in permissive mode or not, with the space group setting
     #overridden if requested. Warnings of the reading stage are passed to
     #warnfct.
-    sg = override_spacegroup or ''
+    sg = spacegroup or ''
     q = evaluate_query( [ 'test', 'cifstructure', '0',
                           '1' if permissive else '0', 'RAWMODE',
                           '_' + sg if sg else '', '', '', name or '',
@@ -69,9 +70,11 @@ def read_cif( cifdata, *, name, permissive, warnfct,
         isangle = k in ( 'alpha', 'beta', 'gamma' )
         v = st[ ( '_cell_angle_' if isangle else '_cell_length_' ) + k ]
         cell[k] = None if v is None else v[0]
-    d = cif_query( 'crystal', name, cifdata, quiet = False, dbid = '',
-                   options = { 'permissive': bool( permissive ),
-                               **( { 'spacegroup': sg } if sg else {} ) } )
+    r = evaluate_query( [ 'cif', 'load', '0', '', '1' if permissive else '0',
+                          '0', 'RAWMODE', '', '_' + sg if sg else '',
+                          *( [ '' ] * 7 ), name or '', cifdata ] )
+    with QueryHandle( r['handle'] ) as h:
+        d = evaluate_query( [ 'cif', 'crystal', h.hid() ] )
     md = dict( d['metadata'] )
     def dbid( key ):
         return int( md[key] ) if key in md else None

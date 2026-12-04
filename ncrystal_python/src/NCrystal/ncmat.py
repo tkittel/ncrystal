@@ -109,25 +109,19 @@ class NCMATComposer:
             self.set_plotlabel(plotlabel)
 
     @staticmethod
-    def from_cif( cifsrc, quiet=False, mp_apikey = None,
-                  uiso_temperature = None,
-                  override_spacegroup = None, **kwargs ):
+    def from_cif( cifsrc, quiet=False, **kwargs ):
         """Initialise from CIF data (anything suitable for the
         NCrystal.cifutils.CIFSource class). Internally, the loading is carried
         out by instantiating a CIFLoader instance (from the NCrystal.cifutils
-        module), and calling it's .create_ncmat_composer() method. Any provided
-        arguments will be passsed along to the call to .create_ncmat_composer(),
-        except for the override_spacegroup and uiso_temperature arguments which
-        are used when the CIFLoader is instantiated.
+        module) with the provided arguments, and calling its
+        .create_ncmat_composer() method.
 
         For advanced work, it might be better to use the CIFLoader class
         directly.
         """
         from ._ncmatimpl import NCMATComposerImpl as Impl
         return NCMATComposer( Impl.from_cif( cifsrc=cifsrc, quiet=quiet,
-                                             uiso_temperature = uiso_temperature,
-                                             override_spacegroup = override_spacegroup,
-                                             mp_apikey = mp_apikey, **kwargs ) )
+                                             **kwargs ) )
 
     @staticmethod
     def from_cfgstr( cfgstr ):

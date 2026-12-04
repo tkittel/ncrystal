@@ -21,7 +21,7 @@
 ################################################################################
 
 # Tests of cifutils.spacegroup_settings: each listed setting name,
-# Hermann-Mauguin and Hall symbol selects its setting as override_spacegroup,
+# Hermann-Mauguin and Hall symbol selects its setting as spacegroup,
 # except Hall symbols which also read as Hermann-Mauguin symbols of other
 # settings (rejected as ambiguous unless prefixed) and those shared by two
 # settings (resolved by the cell, which here fits both).

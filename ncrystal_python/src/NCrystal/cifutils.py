@@ -38,8 +38,13 @@ __all__ = [
 
 from . import _common as _nc_common
 from . import core as _nc_core
-from ._cifcomposerimpl import _impl_create_ncmat_composer
-from ._cifloadimpl import crystal_query, load_options, loader_fields
+from ._cifloadimpl import (
+    cifsrc_via_ase,
+    composer_state,
+    load_crystal,
+    load_options,
+    loader_fields,
+)
 from ._cifsrcimpl import _cod_get_cifdata, _mp_get_cifdata
 
 
@@ -227,7 +232,7 @@ class CIFLoader:
     NCrystal.
 
     Behind the scenes the class uses the third-party project spglib to
-    process the symmetries within the CIF data.
+    process the symmetries within the CIF data (unless refiner="none").
 
     The perhaps biggest issue to understand when basing NCrystal materials on
     CIF data, is that usually CIF data does not contain any or only incomplete
@@ -243,35 +248,40 @@ class CIFLoader:
     is only useful if one knows at which temperature it was obtained. By default
     this is taken from the _diffrn_ambient_temperature (or else
     _cell_measurement_temperature) field of the CIF data, and is otherwise
-    assumed to be 293K (with a warning). The uiso_temperature parameter of the
+    assumed to be 293K (with a warning). The uisotemp parameter of the
     CIFLoader can be used to specify the temperature explicitly instead.
 
     TODO: Add link here to online tutorial once it is ready.
 
     """
 
-    def __init__( self, cifsrc, quiet = False, mp_apikey = None,
-                  refine_with_spglib = True, merge_equiv = True,
-                  override_spacegroup = None, *,
-                  tol_symprec = None, tol_uij = None, tol_occu = None,
-                  permissive = False, uiso_temperature = None ):
-        """Initialise from cifsrc which can either be a CIFSource object, or any
-        sort of data which can be used to initialise a CIFSource object (cf. the
-        CIFSource class documentation)
+    def __init__( self, cifsrc, quiet = False, *args, permissive = False,
+                  spacegroup = None, refiner = 'spglib', tol_symprec = None,
+                  tol_uij = None, tol_occu = None, nomerge = False,
+                  remap = None, uisotemp = None, fallbackdt = None,
+                  atomdata = None, via_ase = False, **kwargs ):
+        """Load the crystal from cifsrc, which can either be a CIFSource
+        object, or any sort of data which can be used to initialise a
+        CIFSource object (cf. the CIFSource class documentation). If
+        via_ase=True, the data is first converted to CIF data with the ASE
+        module (this can be useful to support non-CIF input).
 
-        If refine_with_spglib=False, the structure will not be verified and
-        refined with spglib. It is strongly recommended to not disable this
-        refinement, as it is needed to ensure correctness and consistency of the
-        resulting material.
+        If quiet=True, no informative messages will be emitted.
 
-        The override_spacegroup parameter replaces the symmetry information of
-        the CIF data (listed operations and symbols) with a setting like
-        "70:1", a Hermann-Mauguin symbol (e.g. "F d d d:1" or "Fddd") or a Hall
-        symbol (e.g. "-F 2 2 2", with any origin shift after "@", like
-        "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)"). Symbols which mean different
-        settings as Hermann-Mauguin and as Hall symbols (e.g. "P 2") are an
-        error unless prefixed with "HM:" or "Hall:". This can for instance
-        select a particular setting when the CIF data does not list its symmetry
+        The structure is verified and refined with the structure refiner
+        given by refiner: "spglib" (the default, using the third-party spglib
+        module), or "none" (also "0") for no refinement. It is strongly
+        recommended to not disable this refinement, as it is needed to ensure
+        correctness and consistency of the resulting material.
+
+        The spacegroup parameter replaces the symmetry information of the CIF
+        data (listed operations and symbols) with a setting like "70:1", a
+        Hermann-Mauguin symbol (e.g. "F d d d:1" or "Fddd") or a Hall symbol
+        (e.g. "-F 2 2 2", with any origin shift after "@", like "P 62 2 @ 0 0
+        4" for "P 62 2 (0 0 4)"). Symbols which mean different settings as
+        Hermann-Mauguin and as Hall symbols (e.g. "P 2") are an error unless
+        prefixed with "HM:" or "Hall:". This can for instance select a
+        particular setting when the CIF data does not list its symmetry
         operations, and its space group symbol fits several settings (e.g.
         "F d d d" for origin choices "F d d d:1" and "F d d d:2", which is an
         error otherwise). It might require some investigation of course to
@@ -279,23 +289,21 @@ class CIFLoader:
         listed by the spacegroup_settings function of this module (and by
         ncrystal_cif2ncmat --list-spacegroups).
 
-        Setting merge_equiv=False will prevent usage of the same NCMAT label for
+        Setting nomerge=True will prevent usage of the same NCMAT label for
         multiple lists of equivalent atomic positions. However, note that this
         might affect the symmetry and space group of the structure, and is in
         general not recommended.
 
-        If quiet=True, no informative messages will be emitted.
-
         Tolerances: CIF data might give symmetry equivalent sites separately
         (e.g. with space group P1), in which case the symmetry is detected by
-        spglib. Sites are then only considered equivalent if their positions
-        (within tol_symprec, in Aa) as well as their compositions, occupancies
-        (within the relative tolerance tol_occu), Uiso values and the
-        eigenvalues of their anisotropic displacement tensors (both within the
-        relative tolerance tol_uij) agree. Additionally, sites of the same
+        the refiner. Sites are then only considered equivalent if their
+        positions (within tol_symprec, in Aa) as well as their compositions,
+        occupancies (within the relative tolerance tol_occu), Uiso values and
+        the eigenvalues of their anisotropic displacement tensors (both within
+        the relative tolerance tol_uij) agree. Additionally, sites of the same
         composition, with occupancies and Uiso values agreeing within the
-        tolerances, are given the same NCMAT label (unless merge_equiv=False).
-        The defaults are tol_symprec=0.01 (Aa) and tol_uij=tol_occu=0.001.
+        tolerances, are given the same NCMAT label (unless nomerge=True). The
+        defaults are tol_symprec=0.01 (Aa) and tol_uij=tol_occu=0.001.
 
         CIF data with inconsistent information (e.g. symmetry operations not
         matching the space group symbol, anisotropic displacements of
@@ -305,47 +313,82 @@ class CIFLoader:
         the information needed can be recovered (e.g. by discarding
         anisotropic displacements). Use this with care.
 
-        Any Uiso/biso values of the CIF data are associated with the
-        temperature uiso_temperature (kelvin) if given, and otherwise with the
-        temperature fields of the CIF data, or with 293K (with a warning).
-        Inconsistent or invalid temperature fields in the CIF data are errors,
-        unless permissive=True.
+        The remap parameter can be used to remap elements and isotopes found
+        in the CIF data to any desired composition, with items like "H is 0.95
+        D 0.05 H" (in a list, or separated by "@" in a single string).
 
-        Finally, the mp_apikey can be used to specify an API key in case the
-        cifsrc is an entry for the materialsproject.org. To avoid having to
-        specify the key here, one can instead provide the key in the environment
-        variable MATERIALSPROJECT_USER_API_KEY.
+        Any Uiso/biso values of the CIF data are associated with the
+        temperature uisotemp if given (kelvin, or a string with a unit like
+        "20C"), and otherwise with the temperature fields of the CIF data, or
+        with 293K (with a warning). Inconsistent or invalid temperature fields
+        in the CIF data are errors, unless permissive=True. Atoms without
+        Uiso/biso values are given the Debye temperature fallbackdt (300K by
+        default).
+
+        The atomdata parameter provides atom data lines (in a list, or
+        separated by "@" in a single string) like "Si 28.09u 4.1491fm 0.004b
+        0.171b", which are placed at the start of the @ATOMDB section of the
+        NCMAT data.
+
+        Data from the materialsproject.org requires an API key, provided in
+        the environment variable MATERIALSPROJECT_USER_API_KEY.
+
+        The parameters override_spacegroup, uiso_temperature, merge_equiv,
+        refine_with_spglib and fallback_debye_temp are deprecated aliases of
+        spacegroup, uisotemp, nomerge (negated), refiner and fallbackdt.
         """
+        if args:
+            #Deprecated positional parameters after quiet:
+            oldnames = ( 'mp_apikey', 'refine_with_spglib', 'merge_equiv',
+                         'override_spacegroup' )
+            if len( args ) > len( oldnames ):
+                raise TypeError( 'CIFLoader got too many positional'
+                                 ' arguments' )
+            kwargs = dict( kwargs )
+            for k, v in zip( oldnames, args ):
+                if k in kwargs:
+                    raise TypeError( 'CIFLoader got multiple values for'
+                                     f' argument \'{k}\'' )
+                kwargs[k] = v
+        o = _decode_loader_kwargs( kwargs, {
+            'permissive': permissive, 'spacegroup': spacegroup,
+            'refiner': refiner, 'tol_symprec': tol_symprec,
+            'tol_uij': tol_uij, 'tol_occu': tol_occu, 'nomerge': nomerge,
+            'remap': remap, 'uisotemp': uisotemp, 'fallbackdt': fallbackdt,
+            'atomdata': atomdata } )
         warnings, warnfct = _nc_common._recording_warnfct( quiet )
         if not isinstance( cifsrc, CIFSource ):
             cifsrc = CIFSource( cifsrc )
-        cifdata = cifsrc.load_data( quiet = quiet, mp_apikey = mp_apikey )
-        if not quiet:
-            _nc_common.infomsg("Parsing CIF data")
-        opts = load_options( permissive = permissive,
-                             refine_with_spglib = refine_with_spglib,
-                             merge_equiv = merge_equiv,
-                             tol_symprec = tol_symprec, tol_uij = tol_uij,
-                             tol_occu = tol_occu,
-                             override_spacegroup = override_spacegroup,
-                             uiso_temperature = uiso_temperature )
-        q = crystal_query( cifsrc, cifdata, options = opts, quiet = quiet )
-        for w in q['warnings']:
+        if via_ase:
+            from ._ncmatimpl import _import_ase
+            _import_ase()
+            cifsrc = cifsrc_via_ase( cifsrc, quiet = quiet )
+        cifdata = cifsrc.load_data( quiet = quiet )
+        handle, loadwarnings = load_crystal( cifsrc, cifdata,
+                                             options = load_options( **o ),
+                                             quiet = quiet )
+        for w in loadwarnings:
             warnfct( w )
-        load = loader_fields( q )
         self.__cifsrc = cifsrc
-        self.__actual_codid = load['actual_codid']
-        self.__actual_mpid = load['actual_mpid']
-        self.__cif_chemformula = load['cif_chemformula']
-        self.__cellsg = load['cellsg']
-        self.__sites = load['sites']
-        self._sgsetting = q['setting']
-        self.__cifdescr = load['cifdescr']
+        self.__handle = handle
         self.__warnlist = tuple( warnings )
-        #For create_ncmat_composer:
-        self._crystal = q
-        self._cifdata = cifdata
-        self._composer_query_options = opts
+        self.__crystal = None
+        self.__fields = None
+
+    def __query( self, key ):
+        from .misc import evaluate_query
+        return evaluate_query( [ 'cif', key, self.__handle.hid() ] )
+
+    def _crystal( self ):
+        #Result of the ["cif","crystal",ID] query (cached, also for tests):
+        if self.__crystal is None:
+            self.__crystal = self.__query( 'crystal' )
+        return self.__crystal
+
+    def __field( self, key ):
+        if self.__fields is None:
+            self.__fields = loader_fields( self._crystal() )
+        return self.__fields[key]
 
     @property
     def cifsrc( self ):
@@ -357,7 +400,7 @@ class CIFLoader:
         """None or the database ID of the Crystallography Open Database. This
         might be present even if .cifsrc.codid is None, since the CIF data might
         have been downloaded manually, but provide the ID in its metadata."""
-        return self.__actual_codid
+        return self.__field( 'actual_codid' )
 
     @property
     def actual_mpid( self ):
@@ -365,13 +408,13 @@ class CIFLoader:
         present even if .cifsrc.mpid is None, since the CIF data might have
         been downloaded manually, but provide the ID in its metadata.
         """
-        return self.__actual_mpid
+        return self.__field( 'actual_mpid' )
 
     @property
     def raw_cif_chemformula( self ):
         """The chemical formula encoded in the CIF data (usually in the
         _chemical_formula_sum field) as a string."""
-        return self.__cif_chemformula
+        return self.__field( 'cif_chemformula' )
 
     @property
     def sites( self ):
@@ -393,7 +436,7 @@ class CIFLoader:
         (equal for all sites given the same NCMAT label), and the
         'cif_labels' those of the CIF sites corresponding to the site.
         """
-        return self.__sites
+        return self.__field( 'sites' )
 
     @property
     def cellsg( self ):
@@ -406,7 +449,7 @@ class CIFLoader:
             'spacegroup': {'hm': 'Fm-3m', 'number': 225} }
 
         """
-        return self.__cellsg
+        return self.__field( 'cellsg' )
 
     @property
     def extracted_description( self ):
@@ -414,7 +457,7 @@ class CIFLoader:
         Description of the material based on the meta-data found in the CIF
         data. Returned as a list of strings.
         """
-        return self.__cifdescr
+        return self.__field( 'cifdescr' )
 
     @property
     def warnings( self ):
@@ -424,69 +467,82 @@ class CIFLoader:
         """
         return self.__warnlist
 
-    def create_ncmat( self, *args, **kwargs ):
-        """
-        Return NCMAT data corresponding to the currently held crystal
-        parameters. All parameters are forwarded (same as calling
-        create_ncmat_composer(*args,**kwargs).create_ncmat())
-        """
-        c = self.create_ncmat_composer(*args,**kwargs)
-        return c.create_ncmat()
+    def create_ncmat( self, **kwargs ):
+        """Return NCMAT data of the crystal. The NCMAT data is the same as
+        produced by ncrystal_cif2ncmat."""
+        _check_composer_kwargs( kwargs, 'create_ncmat' )
+        return self.__query( 'ncmatfile' )['text']
 
-    def create_ncmat_composer( self, *,
-                               skip_dyninfo = False,
-                               top_comments = None,
-                               fallback_debye_temp = 300.0,
-                               quiet = False,
-                               remap = None,
-                               no_formula_check = False ):
-        """Setup and return an NCMATComposer object, based on the currently held
-        crystal parameters.
+    def create_ncmat_composer( self, **kwargs ):
+        """Setup and return an NCMATComposer object of the crystal, for
+        instance to modify the material further. Its create_ncmat() method
+        gives the same NCMAT data as the create_ncmat() method of the
+        CIFLoader (until the NCMATComposer is modified)."""
+        _check_composer_kwargs( kwargs, 'create_ncmat_composer' )
+        from .ncmat import NCMATComposer
+        return NCMATComposer( composer_state( self.__query( 'composerstate' ) ),
+                              fmt = '__internal_state__' )
 
-        Any Uiso/biso values found in the CIF data are used, at the
-        temperature given by the uiso_temperature parameter of the CIFLoader.
+_deprecated_loader_names = { 'override_spacegroup': 'spacegroup',
+                             'uiso_temperature': 'uisotemp',
+                             'merge_equiv': 'nomerge',
+                             'refine_with_spglib': 'refiner',
+                             'fallback_debye_temp': 'fallbackdt' }
 
-        If quiet=True, no informative messages will be emitted.
+def _decode_loader_kwargs( kwargs, values ):
+    #The values (dict) of the CIFLoader parameters, with the deprecated ones
+    #in kwargs applied:
+    res = dict( values )
+    for k, v in kwargs.items():
+        if k == 'mp_apikey' and v is None:
+            continue
+        if k == 'mp_apikey':
+            raise _nc_core.NCBadInput( 'The mp_apikey parameter of CIFLoader'
+                                       ' is no longer supported (provide the'
+                                       ' key in the environment variable'
+                                       ' MATERIALSPROJECT_USER_API_KEY'
+                                       ' instead)' )
+        n = _deprecated_loader_names.get( k )
+        if n is None:
+            raise TypeError( 'CIFLoader got an unexpected keyword argument'
+                             f' \'{k}\'' )
+        _nc_common.warn_deprecated( f'The {k} parameter of CIFLoader is'
+                                    f' deprecated (use {n} instead)',
+                                    stacklevel = 4 )
+        if k == 'merge_equiv':
+            v = not v
+        elif k == 'refine_with_spglib':
+            v = 'spglib' if v else 'none'
+        res[n] = v
+    return res
 
-        The fallback_debye_temp parameter can be used to change the Debye
-        temperature assigned to atoms for which Uiso/biso information was not
-        available.
-
-        The other parameters are more esoteric:
-
-        If skip_dyninfo=True, no ncmat.set_dyninfo_... calls will be performed,
-        presumably because the caller will perform such calls subsequently
-        (i.e. with a PhononDOSAnalyser).
-
-        The remap parameter can be used to remap elements and isotopes found in
-        the CIF data to any desired composition (cf. the
-        NCMATComposer.set_composition for the allowed composition syntax. For
-        instance, if one wishes to take a CIF file containing hydrogen atoms and
-        deuterate it partly, one could used remap = { 'H' : '0.95 D 0.05 H', }.
-
-        Finally, unless no_formula_check=True, an exception is raised if the
-        chemical formula of the resulting material is incompatible with any
-        chemical formula indicated in the input CIF meta data. This check is
-        normally nice to keep, since it can catch many cases where the wrong
-        setting of a spacegroup was used.
-        """
-        return _impl_create_ncmat_composer( self,
-                                            skip_dyninfo = skip_dyninfo,
-                                            top_comments = top_comments,
-                                            fallback_debye_temp = fallback_debye_temp,
-                                            #TODO? #merge_equiv = merge_equiv,
-                                            quiet = quiet,
-                                            remap = remap,
-                                            no_formula_check = no_formula_check )
-
+def _check_composer_kwargs( kwargs, fctname ):
+    #Errors for parameters of create_ncmat and create_ncmat_composer which
+    #are no longer supported (quiet is ignored):
+    for k in kwargs:
+        if k == 'quiet':
+            _nc_common.warn_deprecated( f'The quiet parameter of {fctname}'
+                                        ' is deprecated (it has no effect)',
+                                        stacklevel = 4 )
+        elif k in ( 'remap', 'fallback_debye_temp' ):
+            n = 'remap' if k == 'remap' else 'fallbackdt'
+            raise _nc_core.NCBadInput( f'The {k} parameter of {fctname} is no'
+                                       ' longer supported (provide it as the'
+                                       f' {n} parameter of CIFLoader instead)' )
+        elif k in ( 'skip_dyninfo', 'top_comments', 'no_formula_check' ):
+            raise _nc_core.NCBadInput( f'The {k} parameter of {fctname} is no'
+                                       ' longer supported' )
+        else:
+            raise TypeError( f'{fctname} got an unexpected keyword argument'
+                             f' \'{k}\'' )
 
 def spacegroup_settings():
     """All tabulated space group settings, in table order, as tuples (setting,
     hm, hall) of the setting name (e.g. "227:2"), its Hermann-Mauguin symbol
     (e.g. "F d -3 m:2") and its Hall symbol (e.g. "-F 4vw 2vw 3"). Each of
-    them selects the setting as override_spacegroup of CIFLoader, as do other
-    forms of the Hermann-Mauguin symbols (e.g. "Fd-3m:2", or "P21/c" for "P 1
-    21/c 1"), except that symbols which mean different settings as
+    them selects the setting as the spacegroup parameter of CIFLoader, as do
+    other forms of the Hermann-Mauguin symbols (e.g. "Fd-3m:2", or "P21/c" for
+    "P 1 21/c 1"), except that symbols which mean different settings as
     Hermann-Mauguin and as Hall symbols (e.g. the Hall symbol "P 2") must then
     be prefixed with "HM:" or "Hall:"."""
     from .misc import evaluate_query as q
@@ -553,10 +609,9 @@ def produce_validation_plot( data_or_file, verbose_lbls = True, line_width_scale
     """
 
     def lookupAndProduce( cifsrc, *,dynamics, remap):
-        cifloader = CIFLoader( cifsrc, quiet = quiet )
-        #(dynamics provided separately here):
-        ncmat = cifloader.create_ncmat_composer( remap = remap,
-                                                 skip_dyninfo = True )
+        cifloader = CIFLoader( cifsrc, quiet = quiet, remap = remap )
+        #(dynamics of all atoms replaced here):
+        ncmat = cifloader.create_ncmat_composer()
         ncmat.transfer_dyninfo_objects( dynamics, strict = True )
         return ncmat.create_ncmat()
 

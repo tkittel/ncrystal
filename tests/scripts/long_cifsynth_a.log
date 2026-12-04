@@ -194,7 +194,7 @@ cs0233.cif:
   default: SG-104 (104), 15 sites, 13 atoms, 12 with uij
 cs0238.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 15 has several settings fitting the unit cell (15:b1, 15:b2, 15:b3, 15:-b1, 15:-b2, 15:-b3). Please specify which one to use (e.g. override_spacegroup="15:b1", or --spacegroup=15:b1 for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("15:b1", "15:b2", "15:b3", "15:-b1", "15:-b2", and "15:-b3" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0240.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-114 (114), 10 sites, 6 atoms, 0 with uij
@@ -362,7 +362,7 @@ cs0358.cif:
   permissive error: NCBadInput: CIF site "O5'" in "cs0358.cif" (data_cs0358, line 52) has no usable _atom_site_type_symbol, and without a _chemical_formula_sum its label must be an element name followed by nothing but digits and parentheses (like "Al", "Fe2" or "O(1)")
 cs0360.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 12 has several settings fitting the unit cell (12:b1, 12:b2, 12:b3). Please specify which one to use (e.g. override_spacegroup="12:b1", or --spacegroup=12:b1 for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("12:b1", "12:b2", and "12:b3" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0365.cif:
   default error: NCBadInput: CIF site "Si1" in "cs0365.cif" (data_cs0365, line 49) has Uiso=0.01512 which differs from the Ueq=0.015066 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "Si1" in "cs0365.cif" (data_cs0365, line 49) has Uiso=0.01512 which differs from the Ueq=0.015066 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)

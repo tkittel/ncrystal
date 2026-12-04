@@ -247,7 +247,7 @@ cs0229.cif:
   default: SG-88 (88:1), 3 sites, 3 atoms, 0 with uij
 cs0239.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 43 has several settings fitting the unit cell (43:abc, 43:cab, 43:bca). Please specify which one to use (e.g. override_spacegroup="43:abc", or --spacegroup=43:abc for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("43:abc", "43:cab", and "43:bca" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0246.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-163 (163), 9 sites, 9 atoms, 9 with uij
@@ -352,10 +352,10 @@ cs0342.cif:
   default: SG-5 (5:b1), 12 sites, 12 atoms, 12 with uij
 cs0345.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 62 has several settings fitting the unit cell (62:abc, 62:ba-c, 62:cab, 62:-cba, 62:bca, 62:a-cb). Please specify which one to use (e.g. override_spacegroup="62:abc", or --spacegroup=62:abc for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("62:abc", "62:ba-c", "62:cab", "62:-cba", "62:bca", and "62:a-cb" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0346.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 13 has several settings fitting the unit cell (13:b1, 13:b2, 13:b3, 13:c1, 13:c2, 13:c3, 13:a1, 13:a2, 13:a3). Please specify which one to use (e.g. override_spacegroup="13:b1", or --spacegroup=13:b1 for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("13:b1", "13:b2", "13:b3", "13:c1", "13:c2", "13:c3", "13:a1", "13:a2", and "13:a3" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0348.cif:
   default: SG-151 (151), 9 sites, 3 atoms, 0 with uij
   material: 1055 hkl families, dmax=4.8503
@@ -491,7 +491,7 @@ cs0448.cif:
   material: 2756 hkl families, dmax=11.243
 cs0450.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-  permissive error: NCBadInput: The space group number 14 has several settings fitting the unit cell (14:c1, 14:c2, 14:c3). Please specify which one to use (e.g. override_spacegroup="14:c1", or --spacegroup=14:c1 for ncrystal_cif2ncmat)
+  permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("14:c1", "14:c2", and "14:c3" all fit). Please select one of these explicitly with the "spacegroup" option.
 cs0454.cif:
   default error: NCBadInput: CIF site "C4" in "cs0454.cif" (data_cs0454, line 94) has Uiso=0.0386 which differs from the Ueq=0.0382667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "C4" in "cs0454.cif" (data_cs0454, line 94) has Uiso=0.0386 which differs from the Ueq=0.0382667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)

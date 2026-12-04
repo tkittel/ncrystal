@@ -46,9 +46,9 @@ existing NCMAT files with online structures indicated in their comments.
 
 It is essentially a command-line front-end for the functionality provided by the
 NCrystal.cifutils Python module. Behind the scenes, CIF data is processed with
-the spglib module, which must be available on the system. It can be either
-installed via PyPi ("python3 -mpip install spglib") or conda ("conda install
--c conda-forge spglib").""",descrw)+'\n\n'
+the spglib module (unless --refiner=none), which must be available on the
+system. It can be either installed via PyPi ("python3 -mpip install spglib")
+or conda ("conda install -c conda-forge spglib").""",descrw)+'\n\n'
             + textwrap.fill(
                 """IMPORTANT NOTE: It is important to realise that while most
 CIF files contain crystal structure information, most of them lack appropriate
@@ -60,7 +60,7 @@ _cell_measurement_temperature) field, or otherwise assumed to be 293K (likely
 wrong). The --uisotemp parameter can be used to specify this temperature
 explicitly (it might of course require the user to perform a bit of detective
 work to figure out the correct value). Atoms without Uiso (or Biso) values are
-assigned a Debye temperature of 300K (the --debyetemp flag can be used to
+assigned a Debye temperature of 300K (the --fallbackdt flag can be used to
 modify this value if desired). For more detailed options, one can either
 manually edit the generated NCMAT data, or use the Python API (specifically
 the CIFLoader class from the NCrystal.cifutils module) which offers more
@@ -70,25 +70,26 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
           $> {progname} myfile.cif --output=myfile.ncmat
           $> {progname} myfile.cif --output=stdout
           $> {progname} myfile.cif --uisotemp=25
-          $> {progname} myfile.cif --debyetemp=500
+          $> {progname} myfile.cif --fallbackdt=500
           $> {progname} mpid::127
-          $> {progname} codid::9008460 --debyetemp=412
+          $> {progname} codid::9008460 --fallbackdt=412
 
 """)
 
+    import argparse
     from argparse import RawTextHelpFormatter
 
     parser = create_ArgumentParser( prog = progname,
                                     description=descr.strip()+'\n',
-                                    usage=(f'{progname} CIFFILE [-o OUTPUT] [--debyetemp VAL] [--uisotemp VAL]\n'
+                                    usage=(f'{progname} CIFSRC [-o OUTPUT] [--fallbackdt VAL] [--uisotemp VAL]\n'
                                            +' '*(len(progname)+8)+'[<<other advanced options described below>>]'),
                                     formatter_class=RawTextHelpFormatter )
     def wrap(t):
         return textwrap.fill(t,width=helpw)
 
-    #CIFFILE arg use nargs='?' if --valplots or --list-spacegroups detected, to
+    #CIFSRC arg use nargs='?' if --valplots or --list-spacegroups detected, to
     #avoid spurious error:
-    parser.add_argument('CIFFILE', type=str,nargs=('?' if any( a.startswith(('--val','--list-sp')) for a in arglist ) else 1 ),
+    parser.add_argument('CIFSRC', type=str,nargs=('?' if any( a.startswith(('--val','--list-sp')) for a in arglist ) else 1 ),
                         help=wrap('CIF file to use as source. This can either be a path '
                                   'to a physical file, or an online database ID, specified '
                                   'using a syntax like "codid::1000055" or "mpid::127". Do not specify with --valplot.'))
@@ -96,12 +97,14 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
                         help=wrap('Name of output NCMAT file (specify "stdout" to print to stdout). If not'
                                   ' supplied, a name will be automatically generated. Alternatively, this'
                                   ' can be used with --valplot to force output to a pdf file'))
-    value_fallback_debye_temp = 300.0
-    parser.add_argument("--debyetemp",default=value_fallback_debye_temp, type=float,metavar='VALUE',
-                        help=wrap( 'Fall-back Debye temperature value (kelvin) to use for'
-                                   f' atoms without Uiso/Biso values (default: {value_fallback_debye_temp}K)' ))
-    parser.add_argument("--uisotemp",default=None, type=float,metavar='VALUE',
-                        help=wrap( 'Temperature value (kelvin) associated with any atomic displacement (Uiso/Biso) values'
+    parser.add_argument("--fallbackdt",default=None,type=str,metavar='VALUE',
+                        help=wrap( 'Debye temperature (kelvin, or with a unit like'
+                                   ' "20C") of atoms without Uiso/Biso values'
+                                   ' (default: 300K).' ))
+    parser.add_argument("--debyetemp",default=None,type=str,
+                        help=argparse.SUPPRESS)
+    parser.add_argument("--uisotemp",default=None, type=str,metavar='VALUE',
+                        help=wrap( 'Temperature (kelvin, or with a unit like "20C") associated with any atomic displacement (Uiso/Biso) values'
                                    ' in the input. Without this parameter, it is taken from the _diffrn_ambient_temperature'
                                    ' (or else _cell_measurement_temperature) CIF field, or otherwise assumed to be 293K.' ))
     parser.add_argument('--quiet','-q',default=False,action='store_true',
@@ -118,11 +121,12 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
                                   ' a syntax like the one in @ATOMDB sections of NCMAT files. '
                                   'Example: "Si 28.09u 4.1491fm 0.004b 0.171b". Colons can'
                                   ' be used in place of spaces if desired.'))
-    parser.add_argument('--dynamics','-d',default=None,metavar='FILE',
-                        help=wrap('Data file from which to copy over dynamics information (matching up atoms'
-                                  ' based on Z-values). If this argument is not provided, or if a '
-                                  'required element is not present in the indicated file, '
-                                  'dynamics will be created with a fall-back Debye temperature (cf. --debyetemp).'))
+    parser.add_argument('--dynamics','-d',default=None,
+                        help=argparse.SUPPRESS)
+    parser.add_argument("--refiner",default='spglib',type=str,
+                        help=wrap('Structure refiner verifying and refining the'
+                                  ' structure: "spglib" (default) or "none"'
+                                  ' (also "0", not recommended).'))
 
     parser.add_argument('--nomerge',default=False,action='store_true',
                         help=wrap('Do not use same label for different non-equivalent positions of the same atom species.'))
@@ -165,21 +169,19 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
         return parser
 
     args = parser.parse_args(arglist)
-    ll=[]
-    for c in args.remap:
-        p=c.replace(':',' ').split()
-        if not len(p)>=3 or p[1]!='is':
-            parser.error(f'invalid --remap syntax in "{c}"')
-        ll.append( (p[0],' '.join(p[2:]) ) )
-    args.remap = ll
-
-    ll=[]
-    for c in args.atomdata:
-        p = c.replace(':',' ').split()
-        if len(p)!=5 or not p[1].endswith('u') or not p[2].endswith('fm') or not p[3].endswith('b') or not p[4].endswith('b'):
-            parser.error(f'invalid --atomdata syntax in "{c}"')
-        ll.append( (p[0],' '.join(p[1:]) ) )
-    args.atomdata = ll
+    args.remap = [ c.replace(':',' ') for c in args.remap ]
+    args.atomdata = [ c.replace(':',' ') for c in args.atomdata ]
+    if args.dynamics:
+        parser.error('The --dynamics option is no longer supported (use the'
+                     ' transfer_dyninfo_objects method of the NCMATComposer'
+                     ' class from the NCrystal.ncmat Python module instead)')
+    if args.debyetemp is not None:
+        if args.fallbackdt is not None:
+            parser.error('Conflicting options --debyetemp and --fallbackdt')
+        from ._common import warn
+        warn( 'The --debyetemp option is deprecated (use --fallbackdt'
+              ' instead)' )
+        args.fallbackdt = args.debyetemp
 
     if (args.via_ase or args.showcif) and args.valplot:
         parser.error('Conflicting options')
@@ -213,15 +215,15 @@ def _main_impl( args, do_quiet ):
 
     import pathlib
 
-    from . import _cifcomposerimpl
     from . import _common as nc_common
     from . import _ncmatimpl as nc_ncmatimpl
     from . import _spglibrefine as nc_spglibrefine
     from . import cifutils as nc_cifutils
-
+    from ._cifloadimpl import cifsrc_via_ase, load_crystal, load_options
+    from .misc import evaluate_query
 
     #Trigger spglib import error already here (and with nicer SystemExit):
-    if not args.showcif:
+    if not args.showcif and args.refiner.strip() == 'spglib':
         nc_spglibrefine._import_spglib( sysexit = True )
 
     if args.via_ase:
@@ -247,55 +249,34 @@ def _main_impl( args, do_quiet ):
                                               verbose_lbls = False,
                                               pdf_target = pdf_target )
         return
-    assert len(args.CIFFILE)==1
-    cifsrc = nc_cifutils.CIFSource( args.CIFFILE[0], allow_fail = True )
-    if args.via_ase:
-        if not cifsrc.filepath:
-            ase_input_data = cifsrc.load_data( quiet = do_quiet )
-        else:
-            ase_input_data = cifsrc.filepath
-
-        if cifsrc.is_remote:
-            #ase_input_data = cifsrc.load_data( quiet = do_quiet )
-            ase_format = 'cif'
-        else:
-            #ase_input_data = args.CIFFILE[0]
-            ase_format = None
-        ase_output_cifdata = nc_ncmatimpl._cifdata_via_ase( ase_input_data,
-                                                            ase_format = ase_format,
-                                                            quiet = do_quiet )
-        cifsrc = nc_cifutils.CIFSource( ase_output_cifdata )
+    assert len(args.CIFSRC)==1
+    cifsrc = nc_cifutils.CIFSource( args.CIFSRC[0], allow_fail = True )
     if cifsrc.invalid:
         raise SystemExit('Failed to load input')
+    if args.via_ase:
+        cifsrc = cifsrc_via_ase( cifsrc, quiet = do_quiet )
 
+    cifdata = cifsrc.load_data( quiet = do_quiet )
     if args.showcif:
-        return cifsrc.load_data()
+        return cifdata
 
-    lc = nc_cifutils.CIFLoader( cifsrc,
-                                merge_equiv = not args.nomerge,
-                                quiet = do_quiet,
-                                override_spacegroup = args.spacegroup,
-                                tol_symprec = args.tol_symprec,
-                                tol_uij = args.tol_uij,
-                                tol_occu = args.tol_occu,
-                                permissive = args.permissive,
-                                uiso_temperature = args.uisotemp )
-    composer = lc.create_ncmat_composer( quiet = do_quiet,
-                                         remap = args.remap,
-                                         skip_dyninfo = bool(args.dynamics) )
-
-    if args.debyetemp and args.debyetemp > 0.0:
-        composer.allow_fallback_dyninfo( args.debyetemp )
-    if args.dynamics:
-        composer.transfer_dyninfo_objects( args.dynamics )
-
-    for elem, data in args.atomdata:
-        composer.update_atomdb( elem, data )
-
-    out, metadata = composer.create_ncmat( meta_data = True)
-    autofn = _cifcomposerimpl._suggest_filename( metadata, lc )
-
-    fn = args.output or autofn
+    opts = load_options( permissive = args.permissive,
+                         refiner = args.refiner, nomerge = args.nomerge,
+                         tol_symprec = args.tol_symprec,
+                         tol_uij = args.tol_uij, tol_occu = args.tol_occu,
+                         spacegroup = args.spacegroup, remap = args.remap,
+                         uisotemp = args.uisotemp,
+                         fallbackdt = args.fallbackdt,
+                         atomdata = args.atomdata )
+    handle, warnings = load_crystal( cifsrc, cifdata, options = opts,
+                                     quiet = do_quiet )
+    with handle:
+        _, warnfct = nc_common._recording_warnfct( do_quiet )
+        for w in warnings:
+            warnfct( w )
+        r = evaluate_query( [ 'cif', 'ncmatfile', handle.hid() ] )
+    out = r['text']
+    fn = args.output or r['filename']
 
     if not args.noval:
         infomsg("Verifying that resulting ncmat data can be loaded")
