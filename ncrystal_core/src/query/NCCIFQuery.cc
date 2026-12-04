@@ -260,9 +260,6 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     auto cfg = vars.loadCfg( rv );
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
-    NCC::NCMATWriteCfg wcfg;
-    if ( toNCMAT )
-      wcfg = vars.writeCfg( rv );
     const auto name = arg( nargs - 2 );
     const std::string msgname = ( name.empty() ? std::string("raw CIF data")
                                   : name.to_string() );
@@ -281,7 +278,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       spec.sourceMetaData = std::move( md );
     }
     if ( toNCMAT ) {
-      streamJSON( os, NCC::writeNCMAT( spec, wcfg ) );
+      streamJSON( os, NCC::writeNCMAT( spec, cfg ) );
       return;
     }
     //Formula of the data (for the formula check of the Python module):

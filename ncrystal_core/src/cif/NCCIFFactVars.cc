@@ -225,12 +225,6 @@ NCC::CIFLoadCfg NCC::CIFFactVars::loadCfg( const RawValues& r ) const
   if ( rm.has_value() )
     c.remap = decodeRemap( rm.value() );
   c.uisotemp = uisotemp.directParse( r.uisotemp );
-  return c;
-}
-
-NCC::NCMATWriteCfg NCC::CIFFactVars::writeCfg( const RawValues& r ) const
-{
-  NCMATWriteCfg c;
   c.fallbackdt = fallbackdt.directParse( r.fallbackdt ).value();
   auto ad = atomdata.directParse( r.atomdata );
   if ( ad.has_value() )

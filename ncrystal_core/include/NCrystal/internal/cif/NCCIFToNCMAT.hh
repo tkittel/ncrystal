@@ -42,16 +42,8 @@ namespace NCRYSTAL_NAMESPACE {
     //header of e.g. NCMAT text (each starting with prefix, if given):
     VectS headerComments( const CrystalSpec&, StrView prefix = NullOpt );
 
-    struct NCMATWriteCfg final {
-      //Debye temperature for atom roles without displacements:
-      Temperature fallbackdt = Temperature{ 300.0 };
-      //Atom data lines (e.g. "Si 28.09u 4.1491fm 0.004b 0.171b"), written
-      //first in the @ATOMDB section:
-      VectS atomdata;
-    };
-
-    //NCMAT text of the crystal:
-    std::string writeNCMAT( const CrystalSpec&, const NCMATWriteCfg& );
+    //NCMAT text of the crystal (with cfg.fallbackdt and cfg.atomdata):
+    std::string writeNCMAT( const CrystalSpec&, const CIFLoadCfg& cfg );
 
   }
 }

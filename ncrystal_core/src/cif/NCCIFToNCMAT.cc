@@ -382,7 +382,7 @@ NC::VectS NCC::headerComments( const CrystalSpec& spec, StrView prefix )
   return ll;
 }
 
-std::string NCC::writeNCMAT( const CrystalSpec& spec, const NCMATWriteCfg& cfg )
+std::string NCC::writeNCMAT( const CrystalSpec& spec, const CIFLoadCfg& cfg )
 {
   const unsigned sgno = spec.setting.number();
   const auto& sym = SGSymmetry::get( spec.setting );

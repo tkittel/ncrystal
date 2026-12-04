@@ -130,7 +130,6 @@ namespace {
     std::cout << '\n';
     try {
       auto c = vars.loadCfg( raw );
-      auto w = vars.writeCfg( raw );
       const bool perm = ( c.permissive == NCC::CIFPermissive::YES );
       std::cout << "  permissive " << perm
                 << ", spacegroup \"" << c.spacegroup << "\", refiner \""
@@ -149,8 +148,8 @@ namespace {
         std::cout << c.uisotemp.value();
       else
         std::cout << "unset";
-      std::cout << ", fallbackdt " << w.fallbackdt << '\n';
-      for ( auto& a : w.atomdata )
+      std::cout << ", fallbackdt " << c.fallbackdt << '\n';
+      for ( auto& a : c.atomdata )
         std::cout << "  atomdata \"" << a << "\"\n";
     } catch ( NC::Error::BadInput& e ) {
       std::cout << "  BadInput: " << e.what() << '\n';

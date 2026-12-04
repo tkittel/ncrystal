@@ -22,7 +22,6 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cif/NCCIFLoad.hh"
-#include "NCrystal/internal/cif/NCCIFToNCMAT.hh"
 #include "NCrystal/internal/cfgutils/NCFactCfg.hh"
 
 namespace NCRYSTAL_NAMESPACE {
@@ -59,10 +58,9 @@ namespace NCRYSTAL_NAMESPACE {
           tol_occu, nomerge, remap, uisotemp, fallbackdt, atomdata;
       };
 
-      //Configurations from raw values. Fields without variables (quiet and
+      //Configuration from raw values. Fields without variables (quiet and
       //database_id) keep their defaults:
       CIFLoadCfg loadCfg( const RawValues& ) const;
-      NCMATWriteCfg writeCfg( const RawValues& ) const;
     };
 
   }

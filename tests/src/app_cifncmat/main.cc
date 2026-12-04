@@ -109,7 +109,7 @@ namespace {
   }
 
   void showNCMAT( const char * title, const NCC::CrystalSpec& spec,
-                  const NCC::NCMATWriteCfg& cfg = NCC::NCMATWriteCfg() )
+                  const NCC::CIFLoadCfg& cfg = NCC::CIFLoadCfg() )
   {
     std::cout << "======== writeNCMAT: " << title << std::endl;
     try {
@@ -135,7 +135,7 @@ int main()
     auto spec = makeSpec( "221", cubic4 );
     addRole( spec, { { "Cs", 1.0 } }, NC::Vector( 0, 0, 0 ), 1, 0.0, 0.5 );
     addRole( spec, { { "Cl", 1.0 } }, NC::Vector( 0.5, 0.5, 0.5 ), 1, 0.0 );
-    NCC::NCMATWriteCfg cfg;
+    NCC::CIFLoadCfg cfg;
     cfg.fallbackdt = NC::Temperature{ 123.0 };
     cfg.atomdata.push_back( "Cs 132.9u 5.42fm 3.69b 29b" );
     showNCMAT( "anonymous CsCl", spec, cfg );
