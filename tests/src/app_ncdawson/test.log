@@ -1,0 +1,30 @@
+Reference values: 71 points, worst ULP: 1
+ODE check at 17 points OK
+Maximum D=0.5410442246 at x=0.92414
+Limits D(x)/x->1 and 2xD(x)->1 OK
+Checked properties at 45212 points
+Special values and FP exceptions OK
+Bit patterns of ncdawson(x):
+  x= 1e-300 : 0x01a56e1fc2f8f359
+  x= -3e-09 : 0xbe29c511dc3a41df
+  x=  0.123 : 0x3fbf2c1d88f2893d
+  x=  -0.25 : 0xbfceb30cb9e6bcff
+  x=    0.6 : 0x3fde62853444e849
+  x= 0.9241 : 0x3fe1503bf9df8f32
+  x= 0.9999 : 0x3fe1380279e16daf
+  x=      1 : 0x3fe137f2839ad218
+  x=   -1.3 : 0xbfdeeffc2408aa93
+  x=    1.9 : 0x3fd4ab9c7abc1e88
+  x=    2.6 : 0x3fcb283a0efc956c
+  x=   -3.3 : 0xbfc473f3c3b4c3a4
+  x=    4.4 : 0x3fbde8e6b3a052e8
+  x=    5.5 : 0x3fb7ada2efe042fe
+  x=  5.999 : 0x3fb5a58a78d94d84
+  x=      6 : 0x3fb5a496f442f5f7
+  x=   -7.7 : 0xbfb0c46bc4750414
+  x=   13.7 : 0x3fa2bc7f10a6a336
+  x=  123.4 : 0x3f7098d3a3aed9f0
+  x=5.6e+07 : 0x3e432c88b7ab58a2
+  x=  1e+15 : 0x3cc203af9ee75616
+  x=-1e+200 : 0x96587e92154ef7ac
+  x= 1e+308 : 0x0003986b3c0cf469

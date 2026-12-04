@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+
+################################################################################
+##                                                                            ##
+##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
+##                                                                            ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
+##                                                                            ##
+##  Licensed under the Apache License, Version 2.0 (the "License");           ##
+##  you may not use this file except in compliance with the License.          ##
+##  You may obtain a copy of the License at                                   ##
+##                                                                            ##
+##      http://www.apache.org/licenses/LICENSE-2.0                            ##
+##                                                                            ##
+##  Unless required by applicable law or agreed to in writing, software       ##
+##  distributed under the License is distributed on an "AS IS" BASIS,         ##
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ##
+##  See the License for the specific language governing permissions and       ##
+##  limitations under the License.                                            ##
+##                                                                            ##
+################################################################################
+
+"""Derives every constant of NC::ncdawson (in NCMath_FMA.hh) from first
+principles with mpmath, validates them and prints the C++ block to paste.
+
+Dawson's integral D(x) = exp(-x^2)*int_0^x exp(t^2)dt is odd, and evaluated
+for x=|x|>=0 as below. All fits are least squares fits for minimal relative
+error at Chebyshev nodes, with coefficients rounded to double one at a time
+from the lowest order, refitting the higher ones after each rounding:
+
+  x < 1        : D(x) = x*(1 + t*A(t)), t=x^2, A of degree 11 fitted in t on
+                 [0,1]. The rounding error of t=x*x is compensated using
+                 dD/dt from the ODE D'=1-2xD.
+
+  1 <= x < 6   : unit intervals [i,i+1), D(x) = P_i(h) with h=x-(i+1/2)
+                 (exact) and P_i of degree 18. The constant term is stored as
+                 a hi+lo pair.
+
+  6 <= x < 2^40: D(x) = (1+u*R(u))/(2x), u=1/x^2, R of degree 12 fitted in u
+                 on [0,1/36] (D has the asymptotic expansion
+                 1/(2x)*(1+u/2+3u^2/4+...), but R is simply a fit of the
+                 function itself, not of that divergent series).
+
+  x >= 2^40    : D(x) = 1/(2x) (relative correction below 2^-81).
+
+The reference is D(x) = sqrt(pi)/2*exp(-x^2)*erfi(x) at 40 significant
+digits (cross-checked against x*1F1(1;3/2;-x^2)), or for x>1e4 the
+asymptotic series (its terms then fall below 1e-45 long before diverging).
+
+Usage:
+
+  sb_ncdev_gen_ncdawson_approx              : print C++ constant block
+  sb_ncdev_gen_ncdawson_approx --validate N : also simulate the C++ algorithm
+                                              at N random points per range and
+                                              report the worst ULP errors
+                                              vs. mpmath
+  sb_ncdev_gen_ncdawson_approx --testref    : print reference table for
+                                              app_ncdawson
+"""
+
+import math
+import struct
+import sys
+import textwrap
+
+import mpmath as mp
+
+mp.mp.dps = 40
+
+XS = 1.0            #upper end of small-x region
+XT = 6.0            #start of tail region
+XHUGE = 2.0**40     #above this D=1/(2x)
+DEG_A = 11          #degree of A(t)
+DEG_MID = 18        #degree of each P_i(h)
+DEG_R = 12          #degree of R(u)
+NMID = int(XT-XS)   #number of unit intervals
+
+def dawson( x ):
+    """Reference D(x) (mpf), for x>=0."""
+    x = mp.mpf(x)
+    if x == 0:
+        return mp.mpf(0)
+    if x > 1e4:
+        #Asymptotic series, terms (2n-1)!!/(2x^2)^n, converges quickly here:
+        u, term, s, n = 1/(2*x*x), mp.mpf(1), mp.mpf(1), 1
+        while abs(term) > mp.mpf(10)**-45:
+            term *= (2*n-1)*u
+            s += term
+            n += 1
+        return s/(2*x)
+    return mp.sqrt(mp.pi)/2*mp.exp(-x*x)*mp.erfi(x)
+
+def rnd( v ):
+    """Round to nearest double (incl. subnormals), ties to even."""
+    v = mp.mpf(v)
+    if v == 0:
+        return 0.0
+    if abs(v) < mp.ldexp(1,-1022):
+        return math.ldexp(float(mp.nint(mp.ldexp(v,1074))),-1074)
+    with mp.workprec(53):
+        return float(+v)
+
+def dbl2bits( x ):
+    return struct.unpack('<Q',struct.pack('<d',x))[0]
+
+def polyval( c, x ):
+    #c[0] is the constant term
+    r = mp.mpf(0)
+    for ci in reversed(c):
+        r = r*x + ci
+    return r
+
+def chebnodes( a, b, n ):
+    return [ (a+b)/2-(b-a)/2*mp.cos(mp.pi*(k+mp.mpf(1)/2)/n)
+             for k in range(n) ]
+
+def seqfit( zs, fs, ws, k0, deg ):
+    """Weighted least squares fit of fs by sum_{k=k0..deg} c_k*z^k, rounding
+    the coefficients to double one at a time from the lowest power, each time
+    refitting the remaining ones (so they absorb the rounding errors)."""
+    fixed = []
+    sc = max( abs(z) for z in zs )#columns use z/sc for conditioning
+    for k in range(k0,deg+1):
+        npar = deg+1-k
+        A = mp.matrix(len(zs),npar)
+        b = mp.matrix(len(zs),1)
+        for i,(z,f,w) in enumerate(zip(zs,fs,ws)):
+            for j in range(npar):
+                A[i,j] = w*(z/sc)**(k+j)
+            b[i] = w*(f-sum(c*z**(k0+j) for j,c in enumerate(fixed)))
+        sol = mp.qr_solve(A,b)[0]
+        fixed.append( rnd(sol[0]/sc**k) )
+    return fixed
+
+def fit_small():
+    #D(x)/x-1 = t*A(t) = sum_{k=1..DEG_A+1} a_{k-1}*t^k, rel. error weights:
+    ts = chebnodes(0,mp.mpf(XS)**2,4*(DEG_A+1))
+    fs = [ dawson(mp.sqrt(t))/mp.sqrt(t) for t in ts ]
+    a = seqfit( ts, [f-1 for f in fs], [1/f for f in fs], 1, DEG_A+1 )
+    maxerr = mp.mpf(0)
+    for i in range(1,2001):
+        x = mp.mpf(XS)*i/2000
+        t = x*x
+        maxerr = max(maxerr,abs(x*(1+t*polyval(a,t))/dawson(x)-1))
+    return a, maxerr
+
+def fit_mid():
+    rows, maxerr = [], mp.mpf(0)
+    hs = chebnodes(-mp.mpf(1)/2,mp.mpf(1)/2,4*(DEG_MID+1))
+    for i in range(NMID):
+        c = mp.mpf(XS)+i+mp.mpf(1)/2
+        fs = [ dawson(c+h) for h in hs ]
+        ws = [ 1/f for f in fs ]
+        #Unrounded fit to get c0 as hi+lo, then fit the rest:
+        A = mp.matrix([[w*h**j for j in range(DEG_MID+1)]
+                       for h,w in zip(hs,ws)])
+        b = mp.matrix([w*f for f,w in zip(fs,ws)])
+        c0 = mp.qr_solve(A,b)[0][0]
+        hi = rnd(c0)
+        lo = rnd(c0-hi)
+        row = [ hi ] + seqfit( hs, [ f-hi-lo for f in fs ], ws, 1, DEG_MID )
+        for j in range(-1000,1001):
+            h = mp.mpf(j)/2000
+            v = mp.mpf(lo) + polyval(row,h)
+            maxerr = max(maxerr,abs(v/dawson(c+h)-1))
+        rows.append( (row,lo) )
+    return rows, maxerr
+
+def fit_tail():
+    #2xD(x)-1 = u*R(u) = sum_{k=1..DEG_R+1} r_{k-1}*u^k, rel. error weights:
+    us = chebnodes(0,1/mp.mpf(XT)**2,4*(DEG_R+1))
+    fs = [ 2*dawson(1/mp.sqrt(u))/mp.sqrt(u) for u in us ]
+    r = seqfit( us, [f-1 for f in fs], [1/f for f in fs], 1, DEG_R+1 )
+    maxerr = mp.mpf(0)
+    for i in range(2001):
+        x = mp.mpf(XT)*mp.mpf(1000)**(mp.mpf(i)/2000)
+        u = 1/(x*x)
+        maxerr = max(maxerr,abs((1+u*polyval(r,u))/(2*x*dawson(x))-1))
+    return r, maxerr
+
+def fmtd( v ):
+    s = f'{v:.17g}'
+    assert float(s) == v
+    if 'e' not in s and '.' not in s:
+        s += '.0'
+    return s
+
+def generate():
+    a, errA = fit_small()
+    rows, errM = fit_mid()
+    r, errR = fit_tail()
+    print(f'max rel. approx error x<{XS:g}: {mp.nstr(errA,3)}',
+          file=sys.stderr)
+    print(f'max rel. approx error {XS:g}<=x<{XT:g}: {mp.nstr(errM,3)}',
+          file=sys.stderr)
+    print(f'max rel. approx error x>={XT:g}: {mp.nstr(errR,3)}',
+          file=sys.stderr)
+    assert max(errA,errM,errR) < 1e-17
+    o = []
+    o.append('    //Generated by the NCDev script gen_ncdawson_approx'
+             ' (do not edit):')
+    o.append(f'    constexpr double ncdawson_xs = {fmtd(XS)};')
+    o.append(f'    constexpr double ncdawson_xt = {fmtd(XT)};')
+    o.append(f'    constexpr double ncdawson_xhuge = {fmtd(XHUGE)};')
+    for i,c in enumerate(a):
+        o.append(f'    constexpr double ncdawson_a{i} = {fmtd(c)};')
+    for i,c in enumerate(r):
+        o.append(f'    constexpr double ncdawson_r{i} = {fmtd(c)};')
+    o.append(f'    constexpr int ncdawson_nmid = {NMID};')
+    o.append(f'    constexpr int ncdawson_degmid = {DEG_MID};')
+    o.append('    //Rows: P_i coefficients (constant term first),'
+             ' then lo part of constant:')
+    o.append('    constexpr double ncdawson_mid[ncdawson_nmid]'
+             '[ncdawson_degmid+2] = {')
+    for i,(row,lo) in enumerate(rows):
+        end = ' },' if i+1 < len(rows) else ' }'
+        o += textwrap.wrap( ', '.join( fmtd(v) for v in row+[lo] ) + end,
+                            width = 79, initial_indent = '      { ',
+                            subsequent_indent = '        ',
+                            break_on_hyphens = False )
+    o.append('    };')
+    o.append('    //End of generated block.')
+    return { 'a':a, 'r':r, 'mid':rows }, '\n'.join(o)
+
+################################################################################
+#Simulation of the C++ algorithm in NCMath_FMA.hh (keep in sync with it):
+
+def sim_horner( c, x ):
+    p = c[-1]
+    for ci in reversed(c[:-1]):
+        p = math.fma( x, p, ci )
+    return p
+
+def sim_dawson( C, x ):
+    fma = math.fma
+    if math.isnan(x):
+        return x
+    ax = abs(x)
+    if ax < XS:
+        th = ax*ax
+        tl = fma( ax, ax, -th )
+        A = sim_horner( C['a'], th )
+        q = th*A
+        fp = fma( -0.5, A, -1.0 - q )#dD/dt/x = -1-q-A/2
+        res = fma( ax, fma( tl, fp, q ), ax )
+    elif ax < XT:
+        i = int(ax)
+        row, lo = C['mid'][i-int(XS)]
+        h = ax - ( float(i) + 0.5 )
+        p = row[-1]
+        for c in reversed(row[1:-1]):
+            p = fma( h, p, c )
+        res = row[0] + fma( h, p, lo )
+    elif ax < XHUGE:
+        y0 = 0.5/ax
+        rem = fma( -ax, y0, 0.5 )
+        u = 1.0/(ax*ax)
+        s = fma( u, sim_horner( C['r'], u ), 2.0*rem )
+        res = fma( y0, s, y0 )
+    else:
+        res = 0.5/ax
+    return math.copysign( res, x )
+
+def ulpdist( a, b ):
+    def key(x):
+        i = dbl2bits(x)
+        return i if i < (1<<63) else (1<<63)-i
+    return abs(key(a)-key(b))
+
+def validate_points( C, xs ):
+    """Worst (ulp,x) over xs (only normal reference values)."""
+    worst = (0,None)
+    for x in xs:
+        ref = rnd(dawson(abs(x)))
+        if ref < 2.0**-1022:
+            continue
+        e = ulpdist( sim_dawson(C,abs(x)), ref )
+        if e > worst[0]:
+            worst = (e,x)
+    return worst
+
+def validation_ranges():
+    return [ (0.0,0.25), (0.25,0.5), (0.5,1.0), (1.0,2.0), (2.0,3.0),
+             (3.0,4.0), (4.0,5.0), (5.0,6.0), (6.0,8.0), (8.0,16.0),
+             (16.0,1e3), (1e3,1e9) ]
+
+def validate( C, n, seed = 12345 ):
+    import random
+    rng = random.Random(seed)
+    for lo,hi in validation_ranges():
+        if lo > 0 and hi/lo > 100:
+            xs = [ math.exp(rng.uniform(math.log(lo),math.log(hi)))
+                   for _ in range(n) ]
+        else:
+            xs = [ rng.uniform(lo,hi) for _ in range(n) ]
+        w = validate_points( C, xs )
+        print(f'range [{lo:g},{hi:g}]: worst {w[0]} ULP (x={w[1]!r})')
+    xs = [ math.ldexp(rng.uniform(1,2),-rng.randint(1,1074))
+           for _ in range(n) ]
+    print(f'tiny x (2^-1074..1): worst {validate_points(C,xs)[0]} ULP')
+    xs = [ math.ldexp(rng.uniform(1,2),rng.randint(30,1022))
+           for _ in range(n) ]
+    print(f'huge x (2^30..2^1023): worst {validate_points(C,xs)[0]} ULP')
+    xs = []
+    for edge in (XS, 2.0, 3.0, 4.0, 5.0, XT, XHUGE):
+        x = edge
+        for _ in range(200):
+            x = math.nextafter(x,0.0)
+        for _ in range(400):
+            xs.append(x)
+            x = math.nextafter(x,math.inf)
+    print(f'around region edges: worst {validate_points(C,xs)[0]} ULP')
+    #Exact odd symmetry:
+    assert all( sim_dawson(C,-x) == -sim_dawson(C,x) for x in xs )
+
+################################################################################
+
+def testref_points():
+    """Exactly representable double inputs spread over all regions."""
+    #Location of the maximum, where D'=1-2xD=0:
+    xm = rnd(mp.findroot(lambda x : 1-2*x*dawson(x),0.9))
+    pts = [ 5e-324, 1e-300, 1e-20, 1e-8, 0.001, 0.0625, 0.1, 0.25, 0.5,
+            0.75, 0.9, xm, 0.95, 0.99999999999999989, 1.0,
+            1.0000000000000002, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0,
+            4.5, 5.0, 5.5, 5.9999999999999991, 6.0, 6.0000000000000009,
+            7.0, 8.0, 10.0, 15.0, 30.0, 100.0, 1000.0, 1e5, 1e10,
+            1099511627775.9998, 1099511627776.0, 1e15, 1e100, 1e200,
+            1e300, 1.7976931348623157e308 ]
+    return pts + [ -x for x in pts if 0.5 <= x <= 10.0 ]
+
+def testref():
+    print('    //{ x, D(x) }, mpmath values rounded to nearest:')
+    for x in testref_points():
+        ref = dawson(abs(x))
+        ax = mp.mpf(abs(x))
+        assert abs(ref/(ax*mp.hyp1f1(1,1.5,-ax**2))-1) < 1e-30 \
+            or abs(x) > 1e4
+        print(f'    {{ {fmtd(x)}, {fmtd(math.copysign(rnd(ref),x))} }},')
+
+def main():
+    args = sys.argv[1:]
+    if args == ['--testref']:
+        testref()
+        return
+    C, block = generate()
+    print(block)
+    if args[0:1] == ['--validate']:
+        validate( C, int(args[1]) if len(args) > 1 else 10000 )
+
+if __name__ == '__main__':
+    main()

@@ -424,6 +424,12 @@ double NC::ncerfc( double x )
   return NCRYSTAL_APPLY_C_NAMESPACE(detail_ncerfc)( x );
 }
 
+double NC::ncdawson( double x )
+{
+  //Evaluated via our FMA machinery:
+  return NCRYSTAL_APPLY_C_NAMESPACE(detail_ncdawson)( x );
+}
+
 double NC::stable_log( double x )
 {
   const double y0 = std::log(x);
