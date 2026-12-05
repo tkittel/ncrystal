@@ -1,0 +1,703 @@
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
+#include "NCrystal/internal/vdos/NCVDOSUtils.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
+#include "NCrystal/internal/utils/NCGaussLegendre.hh"
+#include "NCrystal/core/NCSmallVector.hh"
+
+#include <functional>
+
+namespace NC = NCrystal;
+
+NC::VDOS::DisplacementShapes::DisplacementShapes( std::vector<Entry> v )
+{
+  if ( v.empty() )
+    NCRYSTAL_THROW( BadInput, "DisplacementShapes: no entries" );
+  for ( auto& e : v ) {
+    if ( !( e.weight > 0.0 ) || !std::isfinite( e.weight ) )
+      NCRYSTAL_THROW2( BadInput, "DisplacementShapes: invalid weight "
+                       << e.weight );
+    e.l.validate();
+    //Eigenvalues differing only at the level of numerical noise (e.g. those
+    //of tensors that are uniaxial by site symmetry) are made identical,
+    //which keeps the mean:
+    constexpr double kSnap = 1e-10;
+    if ( e.l[2] - e.l[0] <= kSnap * e.l[2] ) {
+      e.l = { 1.0, 1.0, 1.0 };
+    } else {
+      for ( int i = 0; i < 2; ++i ) {
+        if ( e.l[i+1] - e.l[i] <= kSnap * e.l[2] ) {
+          const double mean = 0.5 * ( e.l[i] + e.l[i+1] );
+          e.l[i] = e.l[i+1] = mean;
+        }
+      }
+    }
+  }
+  //Sort on (eigenvalues,weight), so merging and normalisation below sum the
+  //weights in an order independent of the input order:
+  std::sort( v.begin(), v.end(),
+             []( const Entry& a, const Entry& b )
+             {
+               return ( a.l != b.l ? a.l < b.l : a.weight < b.weight );
+             } );
+  double wsum = 0.0;
+  for ( const auto& e : v ) {
+    wsum += e.weight;
+    if ( !m_entries.empty() && m_entries.back().l == e.l )
+      m_entries.back().weight += e.weight;
+    else
+      m_entries.push_back( e );
+  }
+  for ( auto& e : m_entries )
+    e.weight /= wsum;
+}
+
+bool NC::VDOS::DisplacementShapes::isotropic() const
+{
+  return m_entries.size() == 1 && m_entries.front().l[0] == 1.0
+    && m_entries.front().l[2] == 1.0;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+
+      //log of f(s,n)/f(n,n) with f(s,n)=exp(-s)s^n/n!, written without
+      //cancellation for s near n:
+      double logRho( double s, double nd )
+      {
+        const double d = s - nd;
+        return ( ncabs( d ) < 0.5 * nd
+                 ? ncfma( nd, std::log1p( d / nd ), -d )
+                 : ncfma( nd, std::log( s / nd ), -d ) );
+      }
+
+      //Root of the monotonic function f on [a,b] (f(a) and f(b) of opposite
+      //signs), by bisection to the relative precision rtol.
+      template<class TFct>
+      double bisectRoot( const TFct& f, double a, double b,
+                         double rtol = 1e-12 )
+      {
+        const bool fa_neg = f( a ) < 0.0;
+        for ( int i = 0; i < 200 && ncabs( b - a ) > rtol * ncabs( b ); ++i ) {
+          const double m = 0.5 * ( a + b );
+          if ( ( f( m ) < 0.0 ) == fa_neg )
+            a = m;
+          else
+            b = m;
+        }
+        return 0.5 * ( a + b );
+      }
+
+      //Integral of p(lambda)*f(x*lambda,n)/f(n,n) over the lambda density p of
+      //one displacement shape, returned as its log, along with the first two
+      //moments of lambda under these weights.
+      struct ShapeIntegral { double logI, m1, m2; };
+
+      //Accumulates the sums for ShapeIntegral, relative to exp(logref):
+      struct Sums {
+        double logref;
+        double s0 = 0.0, s1 = 0.0, s2 = 0.0;
+        void add( double w, double lambda, double logrho )
+        {
+          const double v = w * std::exp( logrho - logref );
+          s0 += v;
+          const double vl = v * lambda;
+          s1 += vl;
+          s2 = ncfma( vl, lambda, s2 );
+        }
+        ShapeIntegral result() const
+        {
+          nc_assert( s0 > 0.0 );
+          return { logref + std::log( s0 ), s1 / s0, s2 / s0 };
+        }
+      };
+
+      //Integration window [s_lo,s_hi] of s=x*lambda within [sa,sb]: outside
+      //it, f(s,n) is below exp(-kWindowLog) times its maximum on [sa,sb].
+      //The window ends are found by bisection to a relative precision of
+      //1e-4 (rounded outwards), which is ample for this purpose.
+      constexpr double kWindowLog = 50.0;
+      struct Window { double s_lo, s_hi, logmax; };
+      Window integrationWindow( double sa, double sb, double nd )
+      {
+        nc_assert( sa > 0.0 && sb > sa );
+        const double spk = ncclamp( nd, sa, sb );
+        const double logmax = logRho( spk, nd );
+        const double target = logmax - kWindowLog;
+        auto f = [nd,target]( double s ) { return logRho( s, nd ) - target; };
+        double s_lo = sa, s_hi = sb;
+        if ( spk > sa && f( sa ) < 0.0 )
+          s_lo = bisectRoot( f, sa, spk, 1e-4 ) * ( 1.0 - 1e-4 );
+        if ( spk < sb && f( sb ) < 0.0 )
+          s_hi = bisectRoot( f, spk, sb, 1e-4 ) * ( 1.0 + 1e-4 );
+        return { ncmax( sa, s_lo ), ncmin( sb, s_hi ), logmax };
+      }
+
+      //Number of panels for [s_lo,s_hi], in which f(s,n) is largest at
+      //s_peak: each panel is at most kPanelWidthFactor*sqrt(n+1) wide in s
+      //(f(s,n) has a width of ~sqrt(n) around an interior peak), and at most
+      //kPanelLogVar/|n/s_peak-1| (the decay length of f(s,n) from a peak at an
+      //end of the interval; elsewhere f(s,n) is smaller and contributes less).
+      //Each panel uses kGLPts-point Gauss-Legendre.
+      constexpr double kPanelWidthFactor = 5.0;
+      constexpr double kPanelLogVar = 5.0;
+      constexpr unsigned kGLPts = 16;
+      unsigned panelCount( double s_lo, double s_hi, double nd )
+      {
+        const double width = s_hi - s_lo;
+        const double s_peak = ncclamp( nd, s_lo, s_hi );
+        const double slope = ncabs( nd / s_peak - 1.0 );
+        const double k = ncmax( width / ( kPanelWidthFactor
+                                          * std::sqrt( nd + 1.0 ) ),
+                                slope * width / kPanelLogVar );
+        return static_cast<unsigned>( ncclamp( std::ceil( k ), 1.0, 1e6 ) );
+      }
+
+      //Gauss-Legendre over [va,vb] of the integration variable v, calling
+      //node(v,glweight*(vb-va)/2) for each node:
+      template<class TNode>
+      void glPanel( double va, double vb, const TNode& node )
+      {
+        const auto rule = gaussLegendreRule( kGLPts );
+        const double c = 0.5 * ( va + vb );
+        const double h = 0.5 * ( vb - va );
+        for ( unsigned i = 0; i < rule.nhalf; ++i ) {
+          const double wh = rule.w[i] * h;
+          node( ncfma( -h, rule.x[i], c ), wh );
+          node( ncfma( h, rule.x[i], c ), wh );
+        }
+      }
+
+      //Uniaxial: lambda = lp + (lz-lp)*mu^2 with mu uniform in [0,1]. Only
+      //lambda in [clo,chi] is included.
+      ShapeIntegral integrateUniaxial( double x, double nd, double lp,
+                                       double lz, double clo, double chi )
+      {
+        const double dl = lz - lp;
+        const double la = ncmin( lp, lz ), lb = ncmax( lp, lz );
+        const double sa_range = x * la, sb_range = x * lb;
+        const Window win = integrationWindow( x * ncmax( la, clo ),
+                                              x * ncmin( lb, chi ), nd );
+        Sums sums{ win.logmax };
+        //mu at s, exact at the ends of the lambda range (s/x-lp loses all
+        //precision for nearly isotropic shapes):
+        const double mu_at_la = ( lp == la ? 0.0 : 1.0 );
+        auto s2mu = [=]( double s )
+        {
+          if ( s == sa_range )
+            return mu_at_la;
+          if ( s == sb_range )
+            return 1.0 - mu_at_la;
+          return std::sqrt( ncclamp( ( s / x - lp ) / dl, 0.0, 1.0 ) );
+        };
+        const unsigned np = panelCount( win.s_lo, win.s_hi, nd );
+        const double ds = ( win.s_hi - win.s_lo ) / np;
+        for ( unsigned ip = 0; ip < np; ++ip ) {
+          const double sa = ( ip == 0 ? win.s_lo : ncfma( ds, ip, win.s_lo ) );
+          const double sb = ( ip + 1 == np ? win.s_hi
+                              : ncfma( ds, ip + 1, win.s_lo ) );
+          double mua = s2mu( sa ), mub = s2mu( sb );
+          if ( mua > mub )
+            std::swap( mua, mub );
+          glPanel( mua, mub, [&]( double mu, double w )
+          {
+            const double lambda = ncfma( dl, mu * mu, lp );
+            sums.add( w, lambda, logRho( x * lambda, nd ) );
+          } );
+        }
+        return sums.result();
+      }
+
+      //Triaxial (l1<l2<l3): lambda density p(t) in terms of the complete
+      //elliptic integral K (singular at l2). Each side of l2 is integrated in
+      //v with |lambda-l2| = D*v^6 (smooth in v despite the log singularity),
+      //and the panel touching l2 is further graded geometrically towards v=0.
+      //Only lambda in [clo,chi] is included.
+      ShapeIntegral integrateTriaxial( double x, double nd,
+                                       const UijShape& l,
+                                       double clo, double chi )
+      {
+        const double l1 = l[0], l2 = l[1], l3 = l[2];
+        nc_assert( l1 < l2 && l2 < l3 );
+        const Window win = integrationWindow( x * ncmax( l1, clo ),
+                                              x * ncmin( l3, chi ), nd );
+        Sums sums{ win.logmax };
+        const double l31 = l3 - l1, l32 = l3 - l2, l21 = l2 - l1;
+        for ( int side = 0; side < 2; ++side ) {
+          //side 0: lambda in [l1,l2] (lambda = l2-D*v^6), side 1: [l2,l3]:
+          const double dside = ( side == 0 ? l21 : l32 );
+          const double sideA = x * ( side == 0 ? l1 : l2 );
+          const double sideB = x * ( side == 0 ? l2 : l3 );
+          const double sa_all = ncmax( win.s_lo, sideA );
+          const double sb_all = ncmin( win.s_hi, sideB );
+          if ( !( sb_all > sa_all ) )
+            continue;
+          const double sqrtd = std::sqrt( dside );
+          //v at s, exact at the ends of the side (v=0 at l2, 1 at l1 or l3):
+          auto s2v = [=]( double s )
+          {
+            if ( s == ( side == 0 ? sideB : sideA ) )
+              return 0.0;
+            if ( s == ( side == 0 ? sideA : sideB ) )
+              return 1.0;
+            const double r = ncclamp( ncabs( s / x - l2 ) / dside, 0.0, 1.0 );
+            return std::pow( r, 1.0 / 6.0 );
+          };
+          auto node = [&]( double v, double w )
+          {
+            const double v2 = v * v;
+            const double v5 = v2 * v2 * v;
+            const double dv6 = dside * v5 * v;//|lambda-l2|
+            const double lambda = ( side == 0 ? l2 - dv6 : l2 + dv6 );
+            //Density times Jacobian 6*D*v^5. The distance to the far end of
+            //the range (l3-lambda or lambda-l1) is computed without
+            //cancellation, which matters for nearly isotropic shapes:
+            const double other = ( side == 0 ? l32 : l21 ) + dv6;
+            const double mc = ncclamp( l31 * v5 * v / other, 0.0, 1.0 );
+            if ( !( mc > 0.0 ) )
+              return;//v^5*K(1-v^6) vanishes as v->0 (v^6 underflowed here)
+            const double jac = 6.0 * sqrtd * v5 * ncellipkc( mc )
+              / ( kPi * std::sqrt( other ) );
+            if ( jac > 0.0 )
+              sums.add( w * jac, lambda, logRho( x * lambda, nd ) );
+          };
+          const unsigned np = panelCount( sa_all, sb_all, nd );
+          const double ds = ( sb_all - sa_all ) / np;
+          for ( unsigned ip = 0; ip < np; ++ip ) {
+            const double sa = ( ip == 0 ? sa_all : ncfma( ds, ip, sa_all ) );
+            const double sb = ( ip + 1 == np ? sb_all
+                                : ncfma( ds, ip + 1, sa_all ) );
+            //The v map puts few nodes at the far end (from l2) of a panel, so
+            //the panel is split geometrically (halving the distance to l2),
+            //until the map is nearly linear on each part (distances within
+            //a factor of 2). A part touching l2 is split kNHalve times, and
+            //its last part is graded geometrically towards v=0:
+            const double sl2 = ( side == 0 ? sideB : sideA );
+            const bool near_a = ncabs( sa - sl2 ) < ncabs( sb - sl2 );
+            const double snear = ( near_a ? sa : sb );
+            const double sfar = ( near_a ? sb : sa );
+            const double dnear = ncabs( snear - sl2 );
+            double dfar = ncabs( sfar - sl2 );
+            double vfar = s2v( sfar );
+            constexpr int kNHalve = 4;
+            for ( int ih = 0; dnear < 0.5 * dfar
+                    && ( dnear > 0.0 || ih < kNHalve ); ++ih ) {
+              dfar *= 0.5;
+              const double vmid = s2v( side == 0 ? sl2 - dfar : sl2 + dfar );
+              glPanel( ncmin( vmid, vfar ), ncmax( vmid, vfar ), node );
+              vfar = vmid;
+            }
+            const double vnear = s2v( snear );
+            if ( vnear > 0.0 ) {
+              glPanel( ncmin( vnear, vfar ), ncmax( vnear, vfar ), node );
+              continue;
+            }
+            constexpr double kGrade = 0.25;
+            constexpr int kNGrade = 8;
+            double vhi = vfar;
+            for ( int ig = 0; ig < kNGrade; ++ig ) {
+              const double vlo = vhi * kGrade;
+              glPanel( vlo, vhi, node );
+              vhi = vlo;
+            }
+            glPanel( 0.0, vhi, node );
+          }
+        }
+        return sums.result();
+      }
+
+      //log(fbar(x,n)/f(n,n)) for one displacement shape (canonical
+      //eigenvalues l), and the first two moments of lambda under the integrand
+      //weights. Optionally only including lambda in [clo,chi] (which must
+      //overlap [l1,l3]).
+      ShapeIntegral evalShape( const UijShape& l, double x, double nd,
+                               double clo = 0.0, double chi = kInfinity )
+      {
+        if ( l[0] == l[2] )
+          return { logRho( x, nd ), 1.0, 1.0 };
+        if ( l[0] == l[1] )
+          return integrateUniaxial( x, nd, l[0], l[2], clo, chi );
+        if ( l[1] == l[2] )
+          return integrateUniaxial( x, nd, l[2], l[0], clo, chi );
+        return integrateTriaxial( x, nd, l, clo, chi );
+      }
+
+      //Lambda density p(lambda) of one anisotropic shape (0 outside
+      //[l1,l3], infinite at the singular point: lp for uniaxial, l2 for
+      //triaxial). It is monotonic on each side of the singular point.
+      double lambdaDensity( const UijShape& l, double lambda )
+      {
+        const double l1 = l[0], l2 = l[1], l3 = l[2];
+        if ( !( lambda >= l1 && lambda <= l3 ) )
+          return 0.0;
+        if ( l1 == l2 || l2 == l3 ) {
+          const double lp = ( l1 == l2 ? l1 : l3 );
+          const double d = ncabs( lambda - lp );
+          return d > 0.0 ? 0.5 / std::sqrt( ( l3 - l1 ) * d ) : kInfinity;
+        }
+        if ( lambda == l2 )
+          return kInfinity;
+        if ( lambda < l2 ) {
+          const double mc = ncclamp( ( l3 - l1 ) * ( l2 - lambda )
+                                     / ( ( l3 - lambda ) * ( l2 - l1 ) ),
+                                     0.0, 1.0 );
+          return ncellipkc( mc ) / ( kPi * std::sqrt( ( l2 - l1 )
+                                                      * ( l3 - lambda ) ) );
+        }
+        const double mc = ncclamp( ( l3 - l1 ) * ( lambda - l2 )
+                                   / ( ( lambda - l1 ) * ( l3 - l2 ) ),
+                                   0.0, 1.0 );
+        return ncellipkc( mc ) / ( kPi * std::sqrt( ( lambda - l1 )
+                                                    * ( l3 - l2 ) ) );
+      }
+
+      //Upper bound on the number of crossings of fbar(x,n) with
+      //exp(logT)*f(n,n) for one anisotropic shape. In s=ln(lambda), fbar is
+      //the convolution of q(s)=lambda*p(lambda) with a Polya frequency kernel
+      //(the log-gamma density, whose bilateral Laplace transform is
+      //Gamma(n-s)), so by the variation diminishing property fbar-c has at
+      //most as many sign changes as q-c/H, with H=Gamma(n)e^n/n^n the kernel
+      //integral (fbar being relative to f(n,n)). The sign changes of q-c/H
+      //are counted with interval bounds (p is monotonic between l1, l2 and
+      //l3, and lambda is increasing), refining by bisection in ln(lambda);
+      //intervals which remain ambiguous count pessimistically. Returns 99 if
+      //the refinement budget is exhausted.
+      unsigned levelCrossingsBound( const UijShape& l, unsigned n, double logT )
+      {
+        const double nd = static_cast<double>( n );
+        const double logH = std::lgamma( nd ) + nd - nd * std::log( nd );
+        const double level = std::exp( logT - logH );
+        auto classify = [&]( double a, double b )
+        {
+          const double pa = lambdaDensity( l, a );
+          const double pb = lambdaDensity( l, b );
+          if ( a * ncmin( pa, pb ) > level * ( 1.0 + 1e-9 ) )
+            return 1;
+          if ( b * ncmax( pa, pb ) < level * ( 1.0 - 1e-9 ) )
+            return -1;
+          return 0;
+        };
+        //Signs along lambda (+1 above, -1 below, 0 ambiguous), starting and
+        //ending below (outside [l1,l3]):
+        SmallVector<int,16> signs;
+        signs.push_back( -1 );
+        unsigned budget = 4000;
+        SmallVector<PairDD,64> stack;
+        const double bp[3] = { l[0], l[1], l[2] };
+        for ( int i = 0; i < 2; ++i ) {
+          if ( !( bp[i+1] > bp[i] ) )
+            continue;
+          stack.clear();
+          stack.push_back( { bp[i], bp[i+1] } );
+          while ( !stack.empty() ) {
+            if ( !budget-- )
+              return 99;
+            const PairDD iv = stack.back();
+            stack.pop_back();
+            const int c = classify( iv.first, iv.second );
+            if ( c != 0 || iv.second < iv.first * ( 1.0 + 1e-9 ) ) {
+              if ( signs.back() != c )
+                signs.push_back( c );
+              continue;
+            }
+            const double m = std::sqrt( iv.first * iv.second );
+            stack.push_back( { m, iv.second } );//processed after [a,m]
+            stack.push_back( { iv.first, m } );
+          }
+        }
+        signs.push_back( -1 );
+        //Count sign changes, an ambiguous run counting 1 between opposite
+        //signs and 2 between equal ones:
+        unsigned count = 0;
+        int last = signs.front();
+        bool amb = false;
+        for ( std::size_t i = 1; i < signs.size(); ++i ) {
+          if ( signs[i] == 0 ) {
+            amb = true;
+            continue;
+          }
+          if ( signs[i] != last )
+            count += 1;
+          else if ( amb )
+            count += 2;
+          last = signs[i];
+          amb = false;
+        }
+        return count;
+      }
+
+      //Lower bound on log(max_x fbar(x,n)/f(n,n)) for one shape: fbar at
+      //x0=2n/(l1+l3) is at least pmin*(lb-la)*min(f(x0*la),f(x0*lb))/f(n,n),
+      //with pmin the minimum of the lambda density and [la,lb] the part of
+      //[l1,l3] where x0*lambda is within sqrt(n) of n (f(.,n) is unimodal).
+      double logRLowerBound( const UijShape& l, double nd )
+      {
+        const double l1 = l[0], l2 = l[1], l3 = l[2];
+        if ( l1 == l3 )
+          return 0.0;
+        const double logpmin
+          = -std::log( 2.0 ) - 0.5 * ( std::log( l3 - l1 )
+                                      + std::log( ncmax( l2 - l1, l3 - l2 ) ) );
+        const double lmid = 0.5 * ( l1 + l3 );
+        const double x0 = nd / lmid;
+        const double rel = 1.0 / std::sqrt( nd );
+        const double la = ncmax( l1, lmid * ( 1.0 - rel ) );
+        const double lb = ncmin( l3, lmid * ( 1.0 + rel ) );
+        return logpmin + std::log( lb - la )
+          + ncmin( logRho( x0 * la, nd ), logRho( x0 * lb, nd ) );
+      }
+
+      //Solves G(x) = logT (G=log(fbar/f(n,n)), evaluated by eval) on
+      //[xa,xb], where the crossing is known to be unique, G<logT at the outer
+      //end (xa if lowside, else xb) and G>=logT at the inner end. Halley
+      //iterations in u=ln(x) from the outer end, safeguarded by bisection (G
+      //need not be monotonic). The result is moved outwards by the relative
+      //accuracy, so it is never inside the exact crossing.
+      template<class TEval>
+      double solveBracket( const TEval& eval, double nd, double logT,
+                           double xa, double xb, bool lowside,
+                           double accuracy )
+      {
+        double ua = std::log( xa ), ub = std::log( xb );
+        double u = ( lowside ? ua : ub );
+        const double tol = std::sqrt( 0.1 * accuracy );
+        for ( int it = 0; it < 300; ++it ) {
+          const double x = std::exp( u );
+          const ShapeIntegral g = eval( x );
+          const double h = g.logI - logT;
+          if ( h == 0.0 )
+            break;
+          if ( ( h < 0.0 ) == lowside )
+            ua = u;
+          else
+            ub = u;
+          const double hp = nd - x * g.m1;
+          const double hpp = x * ( x * ( g.m2 - g.m1 * g.m1 ) - g.m1 );
+          const double den = 2.0 * hp * hp - h * hpp;
+          const double du = ( den > 0.0 ? -2.0 * h * hp / den : -h / hp );
+          double un = u + du;
+          if ( !( un > ua && un < ub ) ) {
+            un = 0.5 * ( ua + ub );
+          } else if ( ncabs( du ) < tol ) {
+            u = un;
+            break;
+          }
+          u = un;
+          if ( ub - ua < 0.1 * accuracy )
+            break;
+        }
+        const double x = std::exp( u );
+        return ( lowside ? x * ( 1.0 - accuracy ) : x * ( 1.0 + accuracy ) );
+      }
+
+      //The lambda value where q=lambda*p(lambda) has its interior minimum,
+      //splitting [l1,l3] into two parts on each of which q rises and then
+      //falls (at most once). Returns NullOpt if q has no such minimum (it is
+      //then unimodal already). For uniaxial shapes this is lambda=2*lp (only
+      //for prolate shapes with l3>2*l1). For triaxial shapes q increases on
+      //[l1,l2] and has at most one minimum on [l2,l3], found by golden
+      //section search (q is flat there, so an error in its location changes
+      //q only at second order).
+      Optional<double> qSplitPoint( const UijShape& l )
+      {
+        const double l1 = l[0], l2 = l[1], l3 = l[2];
+        if ( l2 == l3 )
+          return NullOpt;//oblate: q increasing
+        if ( l1 == l2 )
+          return ( 2.0 * l1 < l3 ? Optional<double>( 2.0 * l1 ) : NullOpt );
+        auto q = [&l]( double t ) { return t * lambdaDensity( l, t ); };
+        constexpr double kG = 0.381966011250105151795;//(3-sqrt(5))/2
+        double a = l2, b = l3;
+        double c = a + kG * ( b - a ), d = b - kG * ( b - a );
+        double qc = q( c ), qd = q( d );
+        while ( b - a > 1e-14 * b ) {
+          if ( qc < qd ) {
+            b = d; d = c; qd = qc;
+            c = a + kG * ( b - a );
+            qc = q( c );
+          } else {
+            a = c; c = d; qc = qd;
+            d = b - kG * ( b - a );
+            qd = q( d );
+          }
+        }
+        const double t = 0.5 * ( a + b );
+        if ( !( t < l3 * ( 1.0 - 1e-12 ) ) || !( q( t ) < q( l3 ) ) )
+          return NullOpt;//q decreasing all the way to l3
+        return t;
+      }
+
+      //Search for the outermost x with G(x)>=logT (the smallest if lowside,
+      //else the largest), for one anisotropic shape whose fbar can cross the
+      //threshold more than twice. The search is in [xout,xin] (lowside) or
+      //[xin,xout], with G(xin)>=logT and G(xout)<logT.
+      //
+      //fbar is split into the parts from lambda below and above the
+      //qSplitPoint. On each part q rises and then falls, so by the variation
+      //diminishing property (see levelCrossingsBound) the part has a single
+      //peak in x, and the sign of its slope dG/du=n-x*m1 tells on which side
+      //of the peak a point is. On an interval [a,b], the maximum of a part is
+      //thus at b (if increasing at b), at a (if decreasing at a), or else
+      //bounded by integrating its slope bound (m1 decreases with x). Intervals
+      //are bisected (outer half first) and discarded when the sum of these
+      //bounds is below logT. When both parts are monotonic in the same
+      //direction on an interval, so is fbar, and solveBracket finds the
+      //unique crossing.
+      //
+      //If the interval becomes tiny (or the budget is used up), its outer end
+      //is returned, which is never inside the crossing.
+      double searchEdgeSplit( const UijShape& l, double nd, double logT,
+                              double xin, double xout, double lsplit,
+                              bool lowside, double accuracy )
+      {
+        struct Pt { double x; ShapeIntegral p[2]; double logI; };
+        auto evalPt = [&]( double x )
+        {
+          Pt pt;
+          pt.x = x;
+          pt.p[0] = evalShape( l, x, nd, 0.0, lsplit );
+          pt.p[1] = evalShape( l, x, nd, lsplit, kInfinity );
+          const double mx = ncmax( pt.p[0].logI, pt.p[1].logI );
+          pt.logI = mx + std::log( std::exp( pt.p[0].logI - mx )
+                                   + std::exp( pt.p[1].logI - mx ) );
+          return pt;
+        };
+        auto eval = [&l,nd]( double x ) { return evalShape( l, x, nd ); };
+        auto slope = [nd]( const Pt& pt, int i )
+        {
+          return nd - pt.x * pt.p[i].m1;
+        };
+        unsigned budget = 2000;
+        //Returns the outermost x>=logT in [a,b] (a<b), or NullOpt if none:
+        std::function<Optional<double>(const Pt&,const Pt&)> search;
+        search = [&]( const Pt& a, const Pt& b ) -> Optional<double>
+        {
+          const Pt& outer = ( lowside ? a : b );
+          const Pt& inner = ( lowside ? b : a );
+          if ( outer.logI >= logT )
+            return outer.x;
+          bool incr = true, decr = true;
+          double bnd[2];
+          const double du = std::log( b.x / a.x );
+          for ( int i = 0; i < 2; ++i ) {
+            const bool inc_i = slope( b, i ) >= 0.0;
+            const bool dec_i = slope( a, i ) <= 0.0;
+            incr = incr && inc_i;
+            decr = decr && dec_i;
+            if ( inc_i ) {
+              bnd[i] = b.p[i].logI;
+            } else if ( dec_i ) {
+              bnd[i] = a.p[i].logI;
+            } else {
+              bnd[i] = ncmin( a.p[i].logI
+                              + ( nd - a.x * b.p[i].m1 ) * du,
+                              b.p[i].logI
+                              + ( b.x * a.p[i].m1 - nd ) * du );
+            }
+          }
+          const double mx = ncmax( bnd[0], bnd[1] );
+          if ( mx + std::log( std::exp( bnd[0] - mx )
+                              + std::exp( bnd[1] - mx ) ) < logT )
+            return NullOpt;
+          //fbar monotonic, increasing towards the inner end:
+          if ( lowside ? incr : decr ) {
+            if ( inner.logI < logT )
+              return NullOpt;
+            return solveBracket( eval, nd, logT, a.x, b.x, lowside,
+                                 accuracy );
+          }
+          if ( du < 0.1 * accuracy || !budget-- )
+            return ( lowside ? a.x * ( 1.0 - accuracy )
+                     : b.x * ( 1.0 + accuracy ) );
+          const Pt m = evalPt( std::sqrt( a.x * b.x ) );
+          auto r = ( lowside ? search( a, m ) : search( m, b ) );
+          if ( r.has_value() )
+            return r;
+          return ( lowside ? search( m, b ) : search( a, m ) );
+        };
+        const Pt pin = evalPt( xin ), pout = evalPt( xout );
+        auto r = ( lowside ? search( pout, pin ) : search( pin, pout ) );
+        nc_assert_always( r.has_value() );//G(xin)>=logT
+        return r.value();
+      }
+
+      //Edges for the threshold G=logT (G=log(fbar/f(n,n)), logT<0) of one
+      //anisotropic shape: the smallest and largest x with G(x)>=logT, moved
+      //outwards by the relative accuracy. G(xin)>=logT is required. fbar is
+      //below exp(logT)*f(n,n) outside [iso.first/l3,iso.second/l1] (iso being
+      //the isotropic edges for the threshold), which bounds the search. If
+      //fbar crosses the threshold at most twice, each edge is the unique
+      //crossing between xin and that bound, otherwise searchEdgeSplit is used.
+      PairDD edgesSingle( const UijShape& l, unsigned n, double logT,
+                          double accuracy, double xin )
+      {
+        nc_assert( logT < 0.0 && l[0] < l[2] );
+        const double nd = static_cast<double>( n );
+        const auto iso = rangeXNexpMX( n, std::exp( logT ), accuracy );
+        const double xoutlo = ncmin( xin, iso.first / l[2] );
+        const double xouthi = ncmax( xin, iso.second / l[0] );
+        Optional<double> lsplit;
+        if ( levelCrossingsBound( l, n, logT ) > 2 )
+          lsplit = qSplitPoint( l );
+        if ( !lsplit.has_value() ) {
+          auto eval = [&l,nd]( double x ) { return evalShape( l, x, nd ); };
+          return PairDD( solveBracket( eval, nd, logT, xoutlo, xin, true,
+                                       accuracy ),
+                         solveBracket( eval, nd, logT, xin, xouthi, false,
+                                       accuracy ) );
+        }
+        return PairDD( searchEdgeSplit( l, nd, logT, xin, xoutlo,
+                                        lsplit.value(), true, accuracy ),
+                       searchEdgeSplit( l, nd, logT, xin, xouthi,
+                                        lsplit.value(), false, accuracy ) );
+      }
+    }
+  }
+}
+
+NC::PairDD NC::VDOS::rangeOfOrder( const DisplacementShapes& shapes,
+                                   unsigned n, double eps, double accuracy )
+{
+  nc_assert_always( n >= 1 );
+  nc_assert_always( eps > 1e-200 && eps < 1.0 );
+  nc_assert_always( accuracy >= 1e-13 && accuracy <= 1e-5 );
+  //The union of the ranges of the individual shapes (each relative to its
+  //own peak, like for the elements of a material). For an anisotropic shape,
+  //the threshold is eps*R*f(n,n), with R a lower bound on max fbar/f(n,n)
+  //(reached at xin), so its range contains that of eps*max fbar:
+  const double nd = static_cast<double>( n );
+  PairDD res( kInfinity, 0.0 );
+  for ( const auto& e : shapes.entries() ) {
+    PairDD r;
+    if ( e.l[0] == e.l[2] ) {
+      r = rangeXNexpMX( n, eps, accuracy );
+    } else {
+      const double logT = std::log( eps ) + logRLowerBound( e.l, nd );
+      const double xin = 2.0 * nd / ( e.l[0] + e.l[2] );
+      r = edgesSingle( e.l, n, logT, accuracy, xin );
+    }
+    res.first = ncmin( res.first, r.first );
+    res.second = ncmax( res.second, r.second );
+  }
+  return res;
+}

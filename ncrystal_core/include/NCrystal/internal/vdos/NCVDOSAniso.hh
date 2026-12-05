@@ -1,0 +1,58 @@
+#ifndef NCrystal_VDOSAniso_hh
+#define NCrystal_VDOSAniso_hh
+
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+#include "NCrystal/core/NCTypes.hh"
+#include "NCrystal/internal/utils/NCSpan.hh"
+
+namespace NCRYSTAL_NAMESPACE {
+
+  namespace VDOS {
+
+    //Displacement shapes of the sites of an element: a list of weights and
+    //shapes (UijShape: the eigenvalues of U/Ueq). Entries with equal
+    //eigenvalues are merged and the list is sorted, so the result does not
+    //depend on the input order. Isotropic entries all merge into one.
+    //Eigenvalues differing by less than 1e-10 (relative) are made equal.
+    //Throws BadInput for invalid weights or shapes (UijShape::validate).
+    class DisplacementShapes final : private MoveOnly {
+    public:
+      struct Entry { double weight; UijShape l; };
+      explicit DisplacementShapes( std::vector<Entry> );
+      bool isotropic() const;
+      Span<const Entry> entries() const { return m_entries; }
+    private:
+      std::vector<Entry> m_entries;
+    };
+
+    //Interval of x outside of which the phonon order n (n>=1) weight of each
+    //of the given displacement shapes is below eps times its own peak value
+    //(i.e. the union of the intervals of the individual shapes). The
+    //interval may be slightly wider than needed, never narrower. Its ends
+    //are found to a relative precision of accuracy (in [1e-13,1e-5]).
+    PairDD rangeOfOrder( const DisplacementShapes&, unsigned n, double eps,
+                         double accuracy );
+
+  }
+}
+
+#endif
