@@ -2,6 +2,12 @@ Input for the CHANGELOG from the tk_ciffact branch (C++ CIF loading, structure
 refinement), in the same spirit as changes_for_changelog.txt (to be curated
 into the real CHANGELOG at release time, after which this file is dropped).
 
+### Faster loading of large CIF structures
+
+     * Symmetry checks and spglib refinement of structures with many atoms
+       are much faster (e.g. all CIF files of the tests load in 0.4 s
+       instead of 4 s without refinement).
+
 ### CIF occupancies above 1 and clearer tolerance messages
 
      * CIF site occupancies (also totals at shared positions) up to
