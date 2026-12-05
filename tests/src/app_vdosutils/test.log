@@ -1,3 +1,15 @@
+Testing createConfig
+  vdoslux=0 range_accuracy=1e-13
+  vdoslux=1 range_accuracy=1e-13
+  vdoslux=2 range_accuracy=1e-13
+  vdoslux=3 range_accuracy=1e-13
+  vdoslux=4 range_accuracy=1e-13
+  vdoslux=5 range_accuracy=1e-13
+  vdoslux=6 range_accuracy=1e-13
+  vdoslux=100 range_accuracy=1e-13
+  vdoslux=106 range_accuracy=1e-13
+  vdoslux=1000 range_accuracy=1e-13
+  vdoslux=1005 range_accuracy=1e-13
 Testing rangeXNexpMX
 Testing rangeXNexpMX... done
 Testing findABExtentWithinKB

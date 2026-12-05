@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/vdos/NCVDOSUtils.hh"
+#include "NCrystal/internal/vdos/NCVDOSCfg.hh"
 #include "NCrystal/internal/phys_utils/NCKinUtils.hh"
 #include "NCrystal/internal/utils/NCStrView.hh"
 #include <iostream>
@@ -1516,7 +1517,20 @@ namespace {
   }
 }
 
+namespace {
+  void testCreateConfig()
+  {
+    for ( int raw : { 0, 1, 2, 3, 4, 5, 6, 100, 106, 1000, 1005 } ) {
+      const auto cfg = NC::VDOS::createConfig( NC::VDOS::VDOSLux( raw ) );
+      std::cout << "  vdoslux=" << raw << " range_accuracy="
+                << NC::fmt( cfg.range_accuracy ) << std::endl;
+    }
+  }
+}
+
 int main() {
+  std::cout<<"Testing createConfig"<<std::endl;
+  testCreateConfig();
   std::cout<<"Testing rangeXNexpMX"<<std::endl;
   testRangeXNexpMX();
   std::cout<<"Testing rangeXNexpMX... done"<<std::endl;
