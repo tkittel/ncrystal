@@ -662,9 +662,14 @@ namespace {
     state = state * 6364136223846793005ULL + 1442695040888963407ULL;
     return static_cast<double>( state >> 11 ) * 0x1.0p-52 - 1.0;
   }
-  NC::Vector rndShift( double amp )
+  //Point with coordinates in [c-amp,c+amp) (drawn in a fixed order, unlike
+  //arguments of a single call):
+  NC::Vector rndVec( double c, double amp )
   {
-    return NC::Vector( amp * rnd(), amp * rnd(), amp * rnd() );
+    const double x = c + amp * rnd();
+    const double y = c + amp * rnd();
+    const double z = c + amp * rnd();
+    return NC::Vector( x, y, z );
   }
 
   //Orbits of random general positions (perturbed by up to amp along each
@@ -675,8 +680,7 @@ namespace {
     const auto& sym = NC::SGSymmetry::get( NC::SpaceGroup( sg, NC::SpaceGroupParseMode::Strict ) );
     std::vector<NC::Vector> res;
     for ( unsigned n = 0; n < nsites; ) {
-      const NC::Vector site( 0.5 * rnd() + 0.5, 0.5 * rnd() + 0.5,
-                             0.5 * rnd() + 0.5 );
+      const NC::Vector site = rndVec( 0.5, 0.5 );
       NC::SGSiteOrbit orbit;
       try {
         orbit = orbitOf( sym, site );
@@ -686,7 +690,7 @@ namespace {
       if ( orbit.positions.size() != sym.operations().size() )
         continue;
       for ( auto& p : orbit.positions )
-        res.push_back( p + rndShift( amp ) );
+        res.push_back( p + rndVec( 0.0, amp ) );
       ++n;
     }
     return res;
@@ -697,8 +701,7 @@ namespace {
     std::vector<NC::Vector> res;
     for ( auto i : NC::ncrange( n ) ) {
       (void)i;
-      res.push_back( NC::Vector( 0.5 * rnd() + 0.5, 0.5 * rnd() + 0.5,
-                                 0.5 * rnd() + 0.5 ) );
+      res.push_back( rndVec( 0.5, 0.5 ) );
     }
     return res;
   }

@@ -66,10 +66,10 @@ SG-225 with cell 4 5 6 / 90 90 90: (none)
 ==== Many positions ====
   Perturbed 225 structure checked against 225: deviation 0.00199
   Perturbed 225 structure checked against 227:2: deviation 0.209
-  Strongly perturbed 194 structure checked against 194: deviation 0.0517
+  Strongly perturbed 194 structure checked against 194: deviation 0.0559
   Strongly perturbed 194 structure checked against 191: deviation 0.177
   Random positions checked against 2: deviation 0.202
-  Random positions checked against 14:c1: deviation 0.22
+  Random positions checked against 14:c1: deviation 0.212
   225: 384 positions grouped into 2 orbits as by a brute-force search
   194: 192 positions grouped into 8 orbits as by a brute-force search
   2: 200 positions grouped into 100 orbits as by a brute-force search
