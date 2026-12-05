@@ -81,20 +81,28 @@ cs0083.cif:
 cs0086.cif:
   default: SG-100 (100), 7 sites, 4 atoms, 0 with uij
 cs0087.cif:
-  default: SG-26 (26:abc), 3 sites, 3 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0087.cif" (data_cs0087, line 2) ("N H4 C2 P") does not match the loaded structure (C2NP) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0087.cif" (data_cs0087, line 2) ("N H4 C2 P") does not match the loaded structure (C2NP) (ignored due to permissive mode)
+  permissive: SG-26 (26:abc), 3 sites, 3 atoms, 0 with uij
 cs0090.cif:
-  default: SG-195 (195), 5 sites, 3 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0090.cif" (data_cs0090, line 2) ("N4 H12 F4 Al") does not match the loaded structure (AlF4N4) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0090.cif" (data_cs0090, line 2) ("N4 H12 F4 Al") does not match the loaded structure (AlF4N4) (ignored due to permissive mode)
+  permissive: SG-195 (195), 5 sites, 3 atoms, 0 with uij
 cs0096.cif:
   default: SG-130 (130:1), 6 sites, 3 atoms, 0 with uij
   material: 1234 hkl families, dmax=8.795
 cs0097.cif:
   default: SG-112 (112), 5 sites, 5 atoms, 0 with uij
 cs0103.cif:
-  default: SG-9 (9:b1), 5 sites, 3 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0103.cif" (data_cs0103, line 3) ("H O3 S Sb") does not match the loaded structure (O3SSb) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0103.cif" (data_cs0103, line 3) ("H O3 S Sb") does not match the loaded structure (O3SSb) (ignored due to permissive mode)
+  permissive: SG-9 (9:b1), 5 sites, 3 atoms, 0 with uij
 cs0110.cif:
   default: SG-59 (59:1), 3 sites, 2 atoms, 0 with uij
 cs0115.cif:
-  default: SG-174 (174), 11 sites, 7 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0115.cif" (data_cs0115, line 3) ("Al3 B Ba2 F2 N3 Nd") does not match the loaded structure (Al9BBa4F0.2502N8.6247Nd) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0115.cif" (data_cs0115, line 3) ("Al3 B Ba2 F2 N3 Nd") does not match the loaded structure (Al9BBa4F0.2502N8.6247Nd) (ignored due to permissive mode)
+  permissive: SG-174 (174), 11 sites, 7 atoms, 0 with uij
 cs0118.cif:
   default: SG-13 (13:b1), 8 sites, 1 atoms, 0 with uij
 cs0119.cif:
@@ -114,6 +122,7 @@ cs0130.cif:
   permissive warning: CIF site "O7" in "cs0130.cif" (data_cs0130, line 58) has Uiso=0.01009 which differs from the Ueq=0.0100512 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "O8" in "cs0130.cif" (data_cs0130, line 59) has Uiso=0.01031 which differs from the Ueq=0.0103761 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "O9" in "cs0130.cif" (data_cs0130, line 60) has Uiso=0.00538 which differs from the Ueq=0.0055162 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0130.cif" (data_cs0130, line 2) ("K2 O7 Si3") does not match the loaded structure (K4O13Si6) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-2 (2), 12 sites, 10 atoms, 12 with uij
 cs0132.cif:
@@ -125,8 +134,10 @@ cs0133.cif:
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-148 (148:h), 6 sites, 6 atoms, 0 with uij
 cs0135.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-95 (95), 8 sites, 5 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0135.cif" (data_cs0135, line 2) ("H18 Mg2 O9 Br") does not match the loaded structure (BrMg2O9) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0135.cif" (data_cs0135, line 2) ("H18 Mg2 O9 Br") does not match the loaded structure (BrMg2O9) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-95 (95), 8 sites, 5 atoms, 0 with uij
 cs0143.cif:
   default: SG-120 (120), 10 sites, 3 atoms, 0 with uij
 cs0148.cif:
@@ -134,6 +145,7 @@ cs0148.cif:
   permissive warning: Some CIF sites in "cs0148.cif" (data_cs0148) have no _atom_site_type_symbol, so their elements were taken from their labels (Pb from Pb1, Bi from Bi3, Ni from Ni1, P from P1)
   permissive warning: CIF site "P3" in "cs0148.cif" (data_cs0148, line 55) has Uiso=0.02639 which differs from the Ueq=0.0258267 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "P4" in "cs0148.cif" (data_cs0148, line 56) has Uiso=0.02895 which differs from the Ueq=0.02866 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0148.cif" (data_cs0148, line 3) ("Bi2 Ni2 P5 Pb3") only matches the loaded structure (Bi0.236Ni0.224PPb0.564) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-26 (26:abc), 12 sites, 10 atoms, 9 with uij
   material: 2328 hkl families, dmax=11.004
@@ -162,9 +174,11 @@ cs0208.cif:
   default: SG-171 (171), 12 sites, 10 atoms, 6 with uij
   material: 5751 hkl families, dmax=17.53
 cs0209.cif:
-  default warning: Some CIF sites in "cs0209.cif" (data_cs0209) have no _atom_site_type_symbol, so their elements were taken from their labels (Br from Br, P from P, C from C(1), H from H(1A))
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-179 (179), 12 sites, 7 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0209.cif" (data_cs0209, line 3) ("Br C4 H6 P") does not match the loaded structure (C8H12BrP) (try permissive mode to ignore this)
+  permissive warning: Some CIF sites in "cs0209.cif" (data_cs0209) have no _atom_site_type_symbol, so their elements were taken from their labels (Br from Br, P from P, C from C(1), H from H(1A))
+  permissive warning: The chemical formula of the CIF data in "cs0209.cif" (data_cs0209, line 3) ("Br C4 H6 P") does not match the loaded structure (C8H12BrP) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-179 (179), 12 sites, 7 atoms, 0 with uij
 cs0213.cif:
   default: SG-96 (96), 2 sites, 2 atoms, 0 with uij
 cs0215.cif:
@@ -172,6 +186,7 @@ cs0215.cif:
   permissive warning: Some CIF sites in "cs0215.cif" (data_cs0215) have no _atom_site_type_symbol, so their elements were taken from their labels (Bi from Bi, I from I, Cu from Cu(1), O from O-H(1))
   permissive warning: CIF site "Cu(1)" in "cs0215.cif" (data_cs0215, line 55) has Uiso=0.00717 which differs from the Ueq=0.00714333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "Cu(3)" in "cs0215.cif" (data_cs0215, line 57) has Uiso=0.00778 which differs from the Ueq=0.00781333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0215.cif" (data_cs0215, line 3) ("Cu3 H2 O8 Bi I") does not match the loaded structure (BiCu3IO8) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-43 (43:abc), 9 sites, 8 atoms, 5 with uij
 cs0216.cif:
@@ -179,19 +194,25 @@ cs0216.cif:
   default: SG-175 (175), 10 sites, 10 atoms, 7 with uij
   material: 4584 hkl families, dmax=12.055
 cs0218.cif:
-  default: SG-225 (225), 2 sites, 2 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0218.cif" (data_cs0218, line 2) ("Ca H N") does not match the loaded structure (CaN) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0218.cif" (data_cs0218, line 2) ("Ca H N") does not match the loaded structure (CaN) (ignored due to permissive mode)
+  permissive: SG-225 (225), 2 sites, 2 atoms, 0 with uij
 cs0225.cif:
   default: SG-205 (205), 2 sites, 2 atoms, 0 with uij
 cs0226.cif:
-  default: SG-5 (5:b1), 8 sites, 3 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0226.cif" (data_cs0226, line 2) ("H2 F10 S3 Yb") does not match the loaded structure (F10S3Yb) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0226.cif" (data_cs0226, line 2) ("H2 F10 S3 Yb") does not match the loaded structure (F10S3Yb) (ignored due to permissive mode)
+  permissive: SG-5 (5:b1), 8 sites, 3 atoms, 0 with uij
 cs0228.cif:
   default: SG-63 (63:abc), 5 sites, 3 atoms, 0 with uij
   material: 1039 hkl families, dmax=5.1876
 cs0231.cif:
   default: SG-29 (29:abc), 12 sites, 4 atoms, 0 with uij
 cs0233.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-104 (104), 15 sites, 13 atoms, 12 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0233.cif" (data_cs0233, line 2) ("C10 H15 Cl4 N5 O16 U") does not match the loaded structure (C10H12Cl4N5O16U) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0233.cif" (data_cs0233, line 2) ("C10 H15 Cl4 N5 O16 U") does not match the loaded structure (C10H12Cl4N5O16U) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-104 (104), 15 sites, 13 atoms, 12 with uij
 cs0238.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
   permissive error: NCBadInput: The CIF data is ambiguous about the space group setting ("15:b1", "15:b2", "15:b3", "15:-b1", "15:-b2", and "15:-b3" all fit). Please select one of these explicitly with the "spacegroup" option.
@@ -202,10 +223,14 @@ cs0240.cif:
 cs0241.cif:
   default: SG-201 (201:1), 6 sites, 4 atoms, 0 with uij
 cs0243.cif:
-  default: SG-36 (36:abc), 12 sites, 5 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0243.cif" (data_cs0243, line 3) ("Cl F H7 N2 Ru") does not match the loaded structure (ClFH14N3Ru) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0243.cif" (data_cs0243, line 3) ("Cl F H7 N2 Ru") does not match the loaded structure (ClFH14N3Ru) (ignored due to permissive mode)
+  permissive: SG-36 (36:abc), 12 sites, 5 atoms, 0 with uij
 cs0248.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-2 (2), 11 sites, 11 atoms, 11 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0248.cif" (data_cs0248, line 3) ("Ge2 K H4 F8") does not match the loaded structure (F8Ge2K) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0248.cif" (data_cs0248, line 3) ("Ge2 K H4 F8") does not match the loaded structure (F8Ge2K) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-2 (2), 11 sites, 11 atoms, 11 with uij
   material: 4771 hkl families, dmax=7.1099
 cs0254.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
@@ -223,6 +248,7 @@ cs0257.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
   permissive warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting, so the space group symbol "C c m b" is used (accepted due to permissive mode)
   permissive warning: Some CIF sites in "cs0257.cif" (data_cs0257) have no _atom_site_type_symbol, so their elements were taken from their labels (Hf from Hf1, Mo from Mo1, V from V1, Bi from Bi2, ...)
+  permissive warning: The chemical formula of the CIF data in "cs0257.cif" (data_cs0257, line 5) ("Bi Ca Ge Hf Mo Na O5 V") does not match the loaded structure (Bi4Ca2Ge8Hf6MoNa2O36V) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-64 (64:abc), 8 sites, 7 atoms, 8 with uij
 cs0259.cif:
@@ -244,14 +270,17 @@ cs0275.cif:
 cs0276.cif:
   default error: NCBadInput: CIF site "H52B" in "cs0276.cif" (data_cs0276, line 65) is a split site: 2 of its symmetry-equivalent positions are 0.079 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "H52B" in "cs0276.cif" (data_cs0276, line 65) is a split site: 2 of its symmetry-equivalent positions are 0.079 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0276.cif" (data_cs0276, line 3) ("C F H3 N4 Ni O P") does not match the loaded structure (C2H4F0.684N4NiOP) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-137 (137:1), 12 sites, 12 atoms, 1 with uij
 NCrystal WARNING: Split site "H" (0.002,0.2085,0.0141): 2 symmetry-equivalent positions 0.079 Aa apart (occupancy 0.5). NCrystal currently treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material. This might become an error in future NCrystal versions.
   material: 10178 hkl families, dmax=13.953
 cs0277.cif:
-  default warning: Some CIF sites in "cs0277.cif" (data_cs0277) have no _atom_site_type_symbol, so their elements were taken from their labels (Fe from Fe, O from O(1), C from C(1), N from N(1), ...)
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-40 (40:abc), 12 sites, 9 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0277.cif" (data_cs0277, line 2) ("C3 Fe H5 N2 O") does not match the loaded structure (C4H9FeN4O) (try permissive mode to ignore this)
+  permissive warning: Some CIF sites in "cs0277.cif" (data_cs0277) have no _atom_site_type_symbol, so their elements were taken from their labels (Fe from Fe, O from O(1), C from C(1), N from N(1), ...)
+  permissive warning: The chemical formula of the CIF data in "cs0277.cif" (data_cs0277, line 2) ("C3 Fe H5 N2 O") does not match the loaded structure (C4H9FeN4O) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-40 (40:abc), 12 sites, 9 atoms, 0 with uij
 cs0288.cif:
   default: SG-33 (33:abc), 7 sites, 4 atoms, 0 with uij
   material: 1665 hkl families, dmax=5.9655
@@ -279,6 +308,7 @@ cs0305.cif:
 cs0306.cif:
   default error: NCBadInput: CIF site "F3WA" in "cs0306.cif" (data_cs0306, line 59) is a split site: 2 of its symmetry-equivalent positions are 0.37 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "F3WA" in "cs0306.cif" (data_cs0306, line 59) is a split site: 2 of its symmetry-equivalent positions are 0.37 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0306.cif" (data_cs0306, line 2) ("F5 H8 N10 Zr") does not match the loaded structure (F17H28N27Zr4) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-13 (13:b1), 23 sites, 18 atoms, 14 with uij
 cs0310.cif:
@@ -299,28 +329,36 @@ cs0324.cif:
   permissive: SG-1 (1), 12 sites, 12 atoms, 12 with uij
   material: 5001 hkl families, dmax=9.893
 cs0328.cif:
-  default warning: Some CIF sites in "cs0328.cif" (data_cs0328) have no _atom_site_type_symbol, so their elements were taken from their labels (Tl from Tl1, Hg from Hg1, As from As1, Sb from Sb, ...)
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-41 (41:abc), 12 sites, 12 atoms, 12 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0328.cif" (data_cs0328, line 2) ("As3 Hg2 S5 Sb Tl") does not match the loaded structure (As6Hg4S10Sb2Tl) (try permissive mode to ignore this)
+  permissive warning: Some CIF sites in "cs0328.cif" (data_cs0328) have no _atom_site_type_symbol, so their elements were taken from their labels (Tl from Tl1, Hg from Hg1, As from As1, Sb from Sb, ...)
+  permissive warning: The chemical formula of the CIF data in "cs0328.cif" (data_cs0328, line 2) ("As3 Hg2 S5 Sb Tl") does not match the loaded structure (As6Hg4S10Sb2Tl) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-41 (41:abc), 12 sites, 12 atoms, 12 with uij
   material: 6573 hkl families, dmax=11.121
 cs0329.cif:
   default: SG-9 (9:b1), 12 sites, 3 atoms, 0 with uij
 cs0331.cif:
   default error: NCBadInput: CIF site "N1" in "cs0331.cif" (data_cs0331, line 47) is a split site: 2 of its symmetry-equivalent positions are 0.17 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "N1" in "cs0331.cif" (data_cs0331, line 47) is a split site: 2 of its symmetry-equivalent positions are 0.17 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0331.cif" (data_cs0331, line 4) ("C H6 I N3 Pb") does not match the loaded structure (C2H12I2N6Pb) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-64 (64:abc), 12 sites, 9 atoms, 6 with uij
 cs0335.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-39 (39:abc), 12 sites, 12 atoms, 12 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0335.cif" (data_cs0335, line 2) ("F7 I2 Pb Rb2") does not match the loaded structure (F13I3PbRb2) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0335.cif" (data_cs0335, line 2) ("F7 I2 Pb Rb2") does not match the loaded structure (F13I3PbRb2) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-39 (39:abc), 12 sites, 12 atoms, 12 with uij
 cs0337.cif:
   default error: NCBadInput: CIF site "N15" in "cs0337.cif" (data_cs0337, line 50) has Uiso=0.0837 which differs from the Ueq=0.083 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "N15" in "cs0337.cif" (data_cs0337, line 50) has Uiso=0.0837 which differs from the Ueq=0.083 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0337.cif" (data_cs0337, line 2) ("C Co H8 N13 S") does not match the loaded structure (C2H16CoN26S2) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-52 (52:abc), 24 sites, 24 atoms, 16 with uij
 cs0338.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-60 (60:abc), 12 sites, 12 atoms, 8 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0338.cif" (data_cs0338, line 3) ("C4 Cl Fe H4 O Zn") does not match the loaded structure (C8H8ClFe2O2Zn) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0338.cif" (data_cs0338, line 3) ("C4 Cl Fe H4 O Zn") does not match the loaded structure (C8H8ClFe2O2Zn) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-60 (60:abc), 12 sites, 12 atoms, 8 with uij
 cs0347.cif:
   default error: NCBadInput: CIF site "N9" in "cs0347.cif" (data_cs0347, line 91) has invalid anisotropic displacement values
   permissive error: NCBadInput: CIF site "N9" in "cs0347.cif" (data_cs0347, line 91) has invalid anisotropic displacement values
@@ -371,6 +409,7 @@ cs0365.cif:
   permissive warning: CIF site "Al3" in "cs0365.cif" (data_cs0365, line 52) has Uiso=0.01458 which differs from the Ueq=0.014538 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "F1" in "cs0365.cif" (data_cs0365, line 53) has Uiso=0.03713 which differs from the Ueq=0.0363435 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "F6" in "cs0365.cif" (data_cs0365, line 56) has Uiso=0.02736 which differs from the Ueq=0.0273158 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0365.cif" (data_cs0365, line 3) ("Al2 F7 Rb Si2") does not match the loaded structure (AlF9.53Rb0.752Si3) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-8 (8:b1), 11 sites, 11 atoms, 8 with uij
 cs0373.cif:
@@ -383,16 +422,20 @@ cs0375.cif:
   permissive warning: CIF site "Si" in "cs0375.cif" (data_cs0375, line 69) has Uiso=0.00457 which differs from the Ueq=0.00452333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "Co" in "cs0375.cif" (data_cs0375, line 70) has Uiso=0.00457 which differs from the Ueq=0.00452333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "F1" in "cs0375.cif" (data_cs0375, line 72) has Uiso=0.01081 which differs from the Ueq=0.0108489 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0375.cif" (data_cs0375, line 4) ("Si1.884 Be2.859 Cu0.141 Co0.116 H0.88 Li0.12 F18.44 Al6") does not match the loaded structure (AlBe0.4765Co0.0193333Cu0.0235F3.07333Li0.02Si0.314) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-192 (192), 7 sites, 7 atoms, 5 with uij
 cs0386.cif:
   default error: NCBadInput: CIF site "F211" in "cs0386.cif" (data_cs0386, line 178) has Uiso=0.079 which differs from the Ueq=0.0846667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "F211" in "cs0386.cif" (data_cs0386, line 178) has Uiso=0.079 which differs from the Ueq=0.0846667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "F212" in "cs0386.cif" (data_cs0386, line 183) has Uiso=0.131 which differs from the Ueq=0.133667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0386.cif" (data_cs0386, line 4) ("N46 H75 Cu5 Sm C12 F28") does not match the loaded structure (C12H52Cu5F28N46Sm) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-76 (76), 152 sites, 114 atoms, 97 with uij
 cs0391.cif:
-  default: SG-143 (143), 11 sites, 6 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0391.cif" (data_cs0391, line 3) ("Co4 Li5 P3") does not match the loaded structure (Co0.938Li1.44P) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0391.cif" (data_cs0391, line 3) ("Co4 Li5 P3") does not match the loaded structure (Co0.938Li1.44P) (ignored due to permissive mode)
+  permissive: SG-143 (143), 11 sites, 6 atoms, 0 with uij
 cs0396.cif:
   default warning: Some CIF sites in "cs0396.cif" (data_cs0396) have no _atom_site_type_symbol, so their elements were taken from their labels (Co from Co, Si from SiT1, Al from AlT1, F from F1)
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
@@ -413,11 +456,13 @@ cs0397.cif:
   permissive warning: CIF site "P4" in "cs0397.cif" (data_cs0397, line 57) has Uiso=0.00862 which differs from the Ueq=0.008853 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "P6" in "cs0397.cif" (data_cs0397, line 58) has Uiso=0.01035 which differs from the Ueq=0.0105547 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "P12" in "cs0397.cif" (data_cs0397, line 59) has Uiso=0.00776 which differs from the Ueq=0.00793921 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0397.cif" (data_cs0397, line 2) ("Fe4 Ni4 P4") only matches the loaded structure (Fe0.91675Ni0.25275P) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-9 (9:b1), 11 sites, 10 atoms, 11 with uij
 cs0399.cif:
   default error: NCBadInput: CIF site "H1A" in "cs0399.cif" (data_cs0399, line 46) is a split site: 2 of its symmetry-equivalent positions are 0.45 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "H1A" in "cs0399.cif" (data_cs0399, line 46) is a split site: 2 of its symmetry-equivalent positions are 0.45 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0399.cif" (data_cs0399, line 3) ("C F H6 N3 Zn") does not match the loaded structure (C2H8FN6Zn) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-96 (96), 12 sites, 11 atoms, 6 with uij
 cs0401.cif:
@@ -427,6 +472,7 @@ cs0401.cif:
   permissive warning: CIF site "I1" in "cs0401.cif" (data_cs0401, line 50) has Uiso=0.0685 which differs from the Ueq=0.0682333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "Tm1" in "cs0401.cif" (data_cs0401, line 53) has Uiso=0.0607 which differs from the Ueq=0.0609667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "N1" in "cs0401.cif" (data_cs0401, line 58) has Uiso=0.093 which differs from the Ueq=0.091 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0401.cif" (data_cs0401, line 4) ("Bi I3 N2 O Pd S3 Tm") does not match the loaded structure (Bi2I7N8O4Pd2S6Tm) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-66 (66:abc), 12 sites, 12 atoms, 12 with uij
 cs0402.cif:
@@ -442,6 +488,7 @@ cs0403.cif:
   default error: NCBadInput: CIF site "D2" in "cs0403.cif" (data_cs0403, line 49) is a split site: 2 of its symmetry-equivalent positions are 0.11 Aa apart (occupancy 0.016). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "D2" in "cs0403.cif" (data_cs0403, line 49) is a split site: 2 of its symmetry-equivalent positions are 0.11 Aa apart (occupancy 0.016). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive warning: CIF site "D1" in "cs0403.cif" (data_cs0403, line 54) is a split site: 2 of its symmetry-equivalent positions are 0.11 Aa apart (occupancy 0.0064). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0403.cif" (data_cs0403, line 2) ("Al0.5 Ce D0.086 Cr1.5") does not match the loaded structure (Al0.49985CeCr1.49995D0.1344) (ignored due to permissive mode)
   permissive: SG-194 (194), 5 sites, 5 atoms, 0 with uij
 cs0412.cif:
   default: SG-122 (122), 3 sites, 3 atoms, 0 with uij
@@ -494,21 +541,26 @@ cs0441.cif:
   permissive warning: CIF site "Ba1" in "cs0441.cif" (data_cs0441, line 220) is a split site: 4 of its symmetry-equivalent positions are 0.34 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive: SG-227 (227:1), 3 sites, 3 atoms, 0 with uij
 cs0442.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-141 (141:1), 12 sites, 8 atoms, 0 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0442.cif" (data_cs0442, line 2) ("C2 F2 H2 N5 Y") does not match the loaded structure (C3H4F3N9.3334Y) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0442.cif" (data_cs0442, line 2) ("C2 F2 H2 N5 Y") does not match the loaded structure (C3H4F3N9.3334Y) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-141 (141:1), 12 sites, 8 atoms, 0 with uij
 cs0445.cif:
   default error: NCBadInput: CIF site "N65" in "cs0445.cif" (data_cs0445, line 53) has Uiso=0.0319 which differs from the Ueq=0.0322667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "N65" in "cs0445.cif" (data_cs0445, line 53) has Uiso=0.0319 which differs from the Ueq=0.0322667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0445.cif" (data_cs0445, line 4) ("C4 Cl H10 Mn2 N6 Te") does not match the loaded structure (C8H18Cl2Mn3N12Te2) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-34 (34:abc), 23 sites, 22 atoms, 13 with uij
 cs0453.cif:
   default error: NCBadInput: CIF site "Mo2" in "cs0453.cif" (data_cs0453, line 37) is a split site: 2 of its symmetry-equivalent positions are 0.35 Aa apart (occupancy 0.1723). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "Mo2" in "cs0453.cif" (data_cs0453, line 37) is a split site: 2 of its symmetry-equivalent positions are 0.35 Aa apart (occupancy 0.1723). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0453.cif" (data_cs0453, line 2) ("F5 H8 C2 Mo O") does not match the loaded structure (C2F5.01MoO0.99) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-36 (36:abc), 8 sites, 8 atoms, 8 with uij
 cs0460.cif:
   default error: NCBadInput: CIF site "O1" in "cs0460.cif" (data_cs0460, line 70) is a split site: 2 of its symmetry-equivalent positions are 0.47 Aa apart (occupancy 0.2). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "O1" in "cs0460.cif" (data_cs0460, line 70) is a split site: 2 of its symmetry-equivalent positions are 0.47 Aa apart (occupancy 0.2). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0460.cif" (data_cs0460, line 4) ("C3 H2 Lu N4 O2") does not match the loaded structure (C12H16LuN22O1.6) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-129 (129:1), 12 sites, 12 atoms, 6 with uij
 NCrystal WARNING: Split site "O" (0,0.0127,0.9334): 2 symmetry-equivalent positions 0.47 Aa apart (occupancy 0.2). NCrystal currently treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material. This might become an error in future NCrystal versions.
@@ -521,20 +573,25 @@ cs0462.cif:
 cs0463.cif:
   default error: NCBadInput: CIF site "H15A" in "cs0463.cif" (data_cs0463, line 51) is a split site: 2 of its symmetry-equivalent positions are 0.24 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "H15A" in "cs0463.cif" (data_cs0463, line 51) is a split site: 2 of its symmetry-equivalent positions are 0.24 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0463.cif" (data_cs0463, line 2) ("C Cl Eu F H6 N2") does not match the loaded structure (C2H9Cl2Eu2F4N6) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-46 (46:abc), 12 sites, 11 atoms, 6 with uij
 cs0467.cif:
-  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-  default: SG-85 (85:1), 12 sites, 11 atoms, 12 with uij
+  default error: NCBadInput: The chemical formula of the CIF data in "cs0467.cif" (data_cs0467, line 3) ("C3 F2 H4 N Ni S") does not match the loaded structure (C12H14F2.8N4NiS) (try permissive mode to ignore this)
+  permissive warning: The chemical formula of the CIF data in "cs0467.cif" (data_cs0467, line 3) ("C3 F2 H4 N Ni S") does not match the loaded structure (C12H14F2.8N4NiS) (ignored due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-85 (85:1), 12 sites, 11 atoms, 12 with uij
 cs0469.cif:
   default error: NCBadInput: CIF site "N4" in "cs0469.cif" (data_cs0469, line 44) has Uiso=0.0252 which differs from the Ueq=0.0255 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "N4" in "cs0469.cif" (data_cs0469, line 44) has Uiso=0.0252 which differs from the Ueq=0.0255 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0469.cif" (data_cs0469, line 3) ("C6 Cl H5 N6 O5 Pd") does not match the loaded structure (C12H10ClN12O5Pd2) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-114 (114), 24 sites, 23 atoms, 14 with uij
 cs0472.cif:
   default error: NCBadInput: CIF site "H48A" in "cs0472.cif" (data_cs0472, line 61) is a split site: 2 of its symmetry-equivalent positions are 0.14 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "H48A" in "cs0472.cif" (data_cs0472, line 61) is a split site: 2 of its symmetry-equivalent positions are 0.14 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive warning: CIF site "H48B" in "cs0472.cif" (data_cs0472, line 62) is a split site: 2 of its symmetry-equivalent positions are 0.073 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0472.cif" (data_cs0472, line 3) ("C10 Co F3 H7 N3") only matches the loaded structure (C10H6CoF3N3) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-18 (18:abc), 24 sites, 22 atoms, 17 with uij
 NCrystal WARNING: Split site "H" (0.0017,0.9989,0.9643): 2 symmetry-equivalent positions 0.073 Aa apart (occupancy 0.5). NCrystal currently treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material. This might become an error in future NCrystal versions.
@@ -548,16 +605,19 @@ cs0473.cif:
 cs0476.cif:
   default error: NCBadInput: CIF site "Br1A" in "cs0476.cif" (data_cs0476, line 56) is a split site: 4 of its symmetry-equivalent positions are 0.25 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "Br1A" in "cs0476.cif" (data_cs0476, line 56) is a split site: 4 of its symmetry-equivalent positions are 0.25 Aa apart (occupancy 0.25). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0476.cif" (data_cs0476, line 2) ("Br Cl F H5 N3 O") only matches the loaded structure (BrClF4H7.4N9O) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-126 (126:1), 12 sites, 12 atoms, 5 with uij
 NCrystal WARNING: Split site "Br" (0.0081,0.00839,0.25383): 4 symmetry-equivalent positions 0.25 Aa apart (occupancy 0.25). NCrystal currently treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material. This might become an error in future NCrystal versions.
   material: 10602 hkl families, dmax=12.479
 cs0482.cif:
+  default warning: The chemical formula of the CIF data in "cs0482.cif" (data_cs0482, line 2) ("C4 H3 Mg O3 P") only matches the loaded structure (C8H6Mg2O5P2) when ignoring the site occupancies.
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-97 (97), 12 sites, 12 atoms, 6 with uij
 cs0485.cif:
   default error: NCBadInput: CIF site "H2C" in "cs0485.cif" (data_cs0485, line 49) is a split site: 2 of its symmetry-equivalent positions are 0.13 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (try permissive mode to load it anyway)
   permissive warning: CIF site "H2C" in "cs0485.cif" (data_cs0485, line 49) is a split site: 2 of its symmetry-equivalent positions are 0.13 Aa apart (occupancy 0.5). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0485.cif" (data_cs0485, line 3) ("B C Cl2 H7 N7 Ni O2 P S2") only matches the loaded structure (CH11BCl2N10Ni2O3P2S4) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-82 (82), 24 sites, 24 atoms, 13 with uij
 cs0487.cif:
@@ -575,6 +635,7 @@ cs0487.cif:
 cs0493.cif:
   default error: NCBadInput: CIF site "N16" in "cs0493.cif" (data_cs0493, line 60) has Uiso=0.147 which differs from the Ueq=0.144333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "N16" in "cs0493.cif" (data_cs0493, line 60) has Uiso=0.147 which differs from the Ueq=0.144333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0493.cif" (data_cs0493, line 4) ("C H3 N5 O3") does not match the loaded structure (C4H12N11O8) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-74 (74:abc), 12 sites, 11 atoms, 9 with uij
 cs0500.cif:
@@ -584,6 +645,7 @@ cs0500.cif:
 cs0501.cif:
   default error: NCBadInput: CIF site "O52" in "cs0501.cif" (data_cs0501, line 51) has Uiso=0.187 which differs from the Ueq=0.183333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: CIF site "O52" in "cs0501.cif" (data_cs0501, line 51) has Uiso=0.187 which differs from the Ueq=0.183333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0501.cif" (data_cs0501, line 3) ("C Gd N4 O5 Sr") does not match the loaded structure (C4GdN14O12Sr) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-21 (21:abc), 12 sites, 12 atoms, 12 with uij
 cs0507.cif:

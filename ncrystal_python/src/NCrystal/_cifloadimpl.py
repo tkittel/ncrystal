@@ -49,10 +49,6 @@ def load_crystal_raw( name, dbid, cifdata, *, options, quiet ):
     #the database ID dbid (e.g. "codid::9008460", or empty) with the
     #["cif","load",...] query, with the values of the options dict (cf.
     #load_options, absent for the defaults). Returns (QueryHandle,warnings).
-    #FIXME: The C++ loader should check the formula of the CIF data against
-    #the loaded crystal (error unless permissive, warning if only matching
-    #when ignoring occupancies, with a hint about ASE for data_image<N>), with
-    #tests (cf. the cases of tests/scripts/cifformula.py in git history).
     from ._queryhandle import QueryHandle
     from .misc import evaluate_query
     o = options

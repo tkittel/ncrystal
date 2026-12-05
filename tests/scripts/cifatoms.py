@@ -63,11 +63,13 @@ def main():
     assert [ a['composition'] for a in lc.sites ] == [ ( ( 1.0, 'T' ), ) ]
     #Element deduced from the label when the type symbol is missing, checked
     #against the formula (one warning per file):
-    sites = [ 'CaM1 . 0 0 0 1', 'OA1 . 0.5 0.5 0.5 1', 'Cl(1) . 0.5 0 0 1' ]
+    sites = [ 'CaM1 . 0 0 0 1', 'OA1 . 0.5 0.5 0.5 1', 'Cl(1) . 0.5 0 0 1',
+              'C1 . 0 0.5 0 1' ]
     lc = show( 'element from label', CIFLoader(
         cif( sites, "_chemical_formula_sum 'C Ca Cl O'\n" ),
         quiet = True, refiner = 'none' ) )
-    assert sorted( a['composition'][0][1] for a in lc.sites ) == [ 'Ca', 'Cl', 'O' ]
+    assert ( sorted( a['composition'][0][1] for a in lc.sites )
+             == [ 'C', 'Ca', 'Cl', 'O' ] )
     for w, _ in lc.warnings:
         if '_atom_site_type_symbol' in w:
             print( 'warning:', w )

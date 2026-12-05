@@ -112,8 +112,10 @@ namespace NCRYSTAL_NAMESPACE {
     };
 
     //The crystal of CIF data: read (cf. getAtoms), refined if requested,
-    //remapped and grouped into atom roles. Warnings are added to the result,
-    //unless they are errors (BadInput) in strict mode:
+    //grouped into atom roles, checked against the chemical formula of the CIF
+    //data (proportions within 1%, a warning if only matching without the
+    //occupancies), and remapped. Warnings are added to the result, unless
+    //they are errors (BadInput) in strict mode:
     CrystalSpec loadCrystal( const Document&, const CIFLoadCfg& );
 
     //Metadata of CIF data, as in CrystalSpec::sourceMetaData:

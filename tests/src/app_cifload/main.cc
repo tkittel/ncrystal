@@ -437,6 +437,58 @@ int main()
           cifData( "Fe1 Fe 0 0 0 1 0.01\n"
                    "Fe2 Fe 0.5 0.5 0.5 0.9996 0.010004\n" ),
           cfg );
+    //Chemical formula checks (proportions within 1%, isotopes as their
+    //elements, before any remapping):
+    cfg = defaultCfg();
+    cfg.tol_symprec = 0.0;
+    auto pcfg = defaultCfg();
+    pcfg.tol_symprec = 0.0;
+    pcfg.permissive = NCC::CIFPermissive::YES;
+    const std::string al2o3 = ( "Al1 Al 0.1 0.1 0.1 1 0.01\n"
+                                "Al2 Al 0.2 0.2 0.2 1 0.01\n"
+                                "O1 O 0.3 0.3 0.3 1 0.01\n"
+                                "O2 O 0.4 0.4 0.4 1 0.01\n"
+                                "O3 O 0.5 0.5 0.5 1 0.01\n" );
+    auto withFormula = [&al2o3]( const char * f, const char * block = "test",
+                                 const std::string& sites = "" )
+    {
+      auto d = cifData( sites.empty() ? al2o3 : sites,
+                        std::string( "_chemical_formula_sum '" ) + f + "'\n" );
+      return "data_" + std::string( block ) + d.substr( 9 );
+    };
+    for ( auto f : { "Al2 O3", "Al4O6", "O3 Al2", "Al2 O3.02", "Xq2",
+                     "Al2 O3.1", "Al2 O4", "Al2 Cr O3", "Al O" } ) {
+      const std::string descr = std::string( "formula \"" ) + f + "\"";
+      test( descr.c_str(), withFormula( f ), cfg );
+    }
+    test( "formula \"Al2 O4\" (permissive)", withFormula( "Al2 O4" ),
+          pcfg );
+    const std::string d2o = ( "D1 D 0.1 0.1 0.1 1 0.01\n"
+                              "D2 D 0.2 0.2 0.2 1 0.01\n"
+                              "O1 O 0.3 0.3 0.3 1 0.01\n" );
+    test( "formula \"H2 O\" with D sites",
+          withFormula( "H2 O", "test", d2o ), cfg );
+    const std::string brass = ( "Cu1 Cu 0 0 0 0.92 0.01\n"
+                                "Zn1 Zn 0 0 0 0.08 0.01\n" );
+    test( "formula \"Cu0.92 Zn0.08\" of a mixed site",
+          withFormula( "Cu0.92 Zn0.08", "test", brass ), cfg );
+    test( "formula \"Cu Zn\" of a mixed site (ignoring the occupancies)",
+          withFormula( "Cu Zn", "test", brass ), cfg );
+    test( "the same in block data_image0 (as written by ASE)",
+          withFormula( "Cu Zn", "image0", brass ), cfg );
+    test( "the same in block data_image0x",
+          withFormula( "Cu Zn", "image0x", brass ), cfg );
+    std::string al2o3half = al2o3;
+    al2o3half.replace( al2o3half.find( " 1 0.01" ), 7, " 0.5 0.01" );
+    test( "formula \"Al2 O3\" with an Al site half occupied",
+          withFormula( "Al2 O3", "image12", al2o3half ), cfg );
+    test( "formula \"Al1.5 O3\" with an Al site half occupied",
+          withFormula( "Al1.5 O3", "test", al2o3half ), cfg );
+    cfg.remap.emplace_back( "Al", NC::AtomComposition() );
+    cfg.remap.back().second.names.push_back( "Cr" );
+    cfg.remap.back().second.fractions.push_back( 1.0 );
+    test( "formula \"Al2 O3\" with Al remapped to Cr",
+          withFormula( "Al2 O3" ), cfg );
     //Many sites, which must be fast (not comparing all pairs): identical
     //ones, and ones with distinct occupancies:
     for ( int distinct : { 0, 1 } ) {

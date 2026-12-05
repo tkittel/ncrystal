@@ -521,6 +521,88 @@ namespace NCRYSTAL_NAMESPACE {
         return res;
       }
 
+      //Whether two formulas (counts by Z) have the same elements in the same
+      //proportions, within 1% (not tighter, to avoid false alarms):
+      bool sameProportions( const std::map<unsigned,double>& f1,
+                            const std::map<unsigned,double>& f2 )
+      {
+        if ( f1.size() != f2.size() || f1.empty() )
+          return f1.size() == f2.size();
+        const double scale = f1.begin()->second / f2.begin()->second;
+        auto it2 = f2.begin();
+        for ( auto& e1 : f1 ) {
+          if ( e1.first != it2->first )
+            return false;
+          const double v1 = e1.second;
+          const double v2 = ( it2++ )->second * scale;
+          const double d = ncabs( v1 - v2 );
+          if ( d > 1e-2 && d / ( ncabs( v1 ) + ncabs( v2 ) ) > 1e-2 )
+            return false;
+        }
+        return true;
+      }
+
+      //Check the chemical formula of the CIF data (_chemical_formula_sum, if
+      //present and decodable) against the roles (not remapped), with isotopes
+      //counting as their elements (cf. sameProportions). A formula matching
+      //only when ignoring the occupancies (each element of a role counting
+      //once per position, as in formulas written by ASE) gives a warning, and
+      //other mismatches an error (a warning if permissive):
+      void checkFormula( BlockView b, const Optional<Value>& formula,
+                         const std::vector<AtomRole>& roles,
+                         CIFPermissive permissive, const CIFWarnFct& warnfct )
+      {
+        if ( !formula.has_value() || isNull( formula.value() ) )
+          return;
+        const auto terms = tryDecodeChemicalFormula( formula.value().text );
+        if ( !terms.has_value() )
+          return;
+        std::map<unsigned,double> expected, actual, actualNoOccu;
+        for ( auto& t : terms.value() )
+          expected[ t.second.Z() ] += t.first;
+        NamedCounts named;
+        for ( auto& r : roles ) {
+          double npos = 0.0;
+          for ( auto& site : r.sites )
+            npos += site.multiplicity;
+          for ( auto i : ncrange( r.composition.names.size() ) ) {
+            const auto& nme = r.composition.names[i];
+            AtomSymbol sym( nme );
+            if ( !( sym.isElement() || sym.isIsotope() ) )
+              return;
+            const double n = npos * r.composition.fractions[i];
+            actual[ sym.Z() ] += n * r.occupancy;
+            actualNoOccu[ sym.Z() ] += npos;
+            named.emplace_back( nme, n * r.occupancy );
+          }
+        }
+        if ( sameProportions( expected, actual ) )
+          return;
+        const std::string msg
+          = ( "The chemical formula of the CIF data in "
+              + describeLocation( b, formula.value().line ) + " (\""
+              + formula.value().text.to_string() + "\")" );
+        const std::string loaded
+          = "the loaded structure (" + formatChemicalFormula( named ) + ")";
+        if ( sameProportions( expected, actualNoOccu ) ) {
+          const auto nm = b.name();
+          const bool ase = ( nm.startswith( "image" ) && nm.size() > 5
+                             && nm.substr( 5 ).contains_only( "0123456789" ) );
+          warnfct( msg + " only matches " + loaded + " when ignoring the site"
+                   " occupancies."
+                   + ( ase ? std::string( " This is typical for CIF data"
+                                          " written by ASE (which names its"
+                                          " data blocks like data_image0)." )
+                       : std::string() ) );
+          return;
+        }
+        if ( permissive != CIFPermissive::YES )
+          NCRYSTAL_THROW2( BadInput, msg << " does not match " << loaded
+                           << " (try permissive mode to ignore this)" );
+        warnfct( msg + " does not match " + loaded + " (ignored due to"
+                 " permissive mode)" );
+      }
+
       //Apply the remapping of the configuration to the roles, and return a
       //description like "D -> H, Cr -> 0.5 Fe 0.5 Ni" (empty if none):
       std::string applyRemap( std::vector<AtomRole>& roles,
@@ -717,6 +799,8 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
              : "The structure has space group 1 (P1), and was not checked for"
              " further symmetry. Be wary!" );
   res.roles = groupSites( std::move( sites ), cfg );
+  checkFormula( st.block( doc ), st.formulaSum, res.roles, cfg.permissive,
+                warnfct );
   if ( !refine )
     res.notices.push_back( "The crystal structure of the CIF data was used as"
                            " given (not refined further during the conversion"
