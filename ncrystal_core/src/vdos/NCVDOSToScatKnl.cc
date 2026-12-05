@@ -169,10 +169,25 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
 
   const double alpha_factor_floor = (vdoslux.isLegacy() ? -1.0 : 1e-100);//fixme tune? Or just 0?
 
-  //Now we loop and fill the S-table. First over phonon order, n, next over
-  //beta and finally alpha. We take care to keep as many calculations as
-  //possible in the outer loops, while avoiding unnecessarily repeating
-  //calculations or utilising enormous memory caches.
+  //Now we loop over phonon orders, n, and collect the alpha factors and Gn
+  //values of up to vdosScatKnlChunkSize orders in small tables (zero outside
+  //the windows of contributing entries), which are then added to the S-table
+  //in one call (see vdosScatKnlAccumulateChunk). This bounds memory usage,
+  //while avoiding a pass over the S-table for each order.
+  constexpr unsigned kChunk = vdosScatKnlChunkSize;
+  const std::size_t nalphaP = ( nalpha + 7 ) / 8 * 8;
+  const std::size_t nbetaP = ( nbeta + 3 ) / 4 * 4;
+  VectD chunk_af( kChunk * nalphaP );
+  VectD chunk_ge( kChunk * nbetaP );
+  std::vector<std::size_t> chunk_win( 4 * kChunk );
+  unsigned nchunk = 0;
+  auto flushChunk = [&]()
+  {
+    if ( nchunk )
+      vdosScatKnlAccumulateChunk( sab.data(), nalpha, nbeta, chunk_af.data(),
+                                  chunk_ge.data(), chunk_win.data(), nchunk );
+    nchunk = 0;
+  };
 
   for ( unsigned n = 1; n <= maxOrder; ++n) {
     const double contribScaleFactor = ( scaleGnContribFct
@@ -231,6 +246,11 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
       Gn_asym.evalMany( n, energies_mirrored, gneval_mirrored,
                         workbuf_gneval );
 
+    if ( ialphaB == ialphaE )
+      continue;
+    double * ge = chunk_ge.data() + nchunk * nbetaP;
+    std::size_t ibetaB = nbeta;
+    std::size_t ibetaE = 0;
     for ( std::size_t ibeta = 0; ibeta < nbeta; ++ibeta ) {
       //fixme: skip earlier if contribScaleFactor is 0
       const double gn
@@ -239,15 +259,31 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
             : vectAt( gneval_mirrored, nbeta - 1 - ibeta )
               * vectAt( expmbeta, ibeta - ipos ) );
       const double Gn_asym_eval = contribScaleFactor * gn;
-      if ( !(Gn_asym_eval>0.0) ) {
-        continue;
+      if ( Gn_asym_eval > 0.0 ) {
+        ge[ibeta] = Gn_asym_eval;
+        if ( ibetaB == nbeta )
+          ibetaB = ibeta;
+        ibetaE = ibeta + 1;
+      } else {
+        ge[ibeta] = 0.0;
       }
-      vdosScatKnlAccumulate( &sab[SAB::calcSABIdx( nalpha, ialphaB,
-                                                   ibeta )],
-                             alpha_factors.data() + ialphaB,
-                             Gn_asym_eval, ialphaE - ialphaB );
     }//beta loop
+    if ( ibetaB >= ibetaE )
+      continue;
+    std::fill( ge + nbeta, ge + nbetaP, 0.0 );
+    double * af = chunk_af.data() + nchunk * nalphaP;
+    std::fill( af, af + nalphaP, 0.0 );
+    std::copy( alpha_factors.begin() + ialphaB,
+               alpha_factors.begin() + ialphaE, af + ialphaB );
+    std::size_t * w = chunk_win.data() + 4 * nchunk;
+    w[0] = ialphaB;
+    w[1] = ialphaE;
+    w[2] = ibetaB;
+    w[3] = ibetaE;
+    if ( ++nchunk == kChunk )
+      flushChunk();
   }//phonon order loop
+  flushChunk();
 
   return sab;
 }
