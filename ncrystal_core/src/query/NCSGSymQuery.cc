@@ -454,7 +454,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
                   && cp.alpha == cell.alpha && cp.beta == cell.beta
                   && cp.gamma == cell.gamma ) )
             continue;
-          if ( !( checkStructureSymmetry( cand, positions ).maxDeviation
+          if ( !( checkStructureSymmetry( cand, positions, 1e-4 ).maxDeviation
                   <= 1e-4 ) )
             continue;
           if ( !firsthigher )

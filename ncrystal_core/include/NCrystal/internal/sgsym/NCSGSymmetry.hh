@@ -183,9 +183,12 @@ namespace NCRYSTAL_NAMESPACE {
                                            bool rhombohedral_axes,
                                            const std::vector<std::vector<Vector>>& positions );
 
-  //Same deviation, but for one given setting only:
+  //Same deviation, but for one given setting only. It is exact if at most
+  //bound, otherwise just some value above bound (much faster to get for
+  //positions far from the symmetry, if only a comparison is needed):
   SGStructureCheck checkStructureSymmetry( const SpaceGroup& setting,
-                                           const std::vector<std::vector<Vector>>& positions );
+                                           const std::vector<std::vector<Vector>>& positions,
+                                           double bound = kInfinity );
 
   //Whether two settings have the same rotation parts modulo sign, i.e. the
   //same symmetry-equivalent reflections (e.g. true for the orthorhombic
