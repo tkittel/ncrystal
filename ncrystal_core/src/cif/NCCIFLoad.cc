@@ -234,7 +234,8 @@ namespace NCRYSTAL_NAMESPACE {
       //linked sites are split at their largest gap (relative to the tolerance)
       //until their values spread no more than the tolerances. So the groups do
       //not depend on the order of the sites, and never join values too far
-      //apart. Each group is ordered by the CIF labels and positions:
+      //apart. Each group is ordered by the CIF labels and positions.
+      //NOTE: Keep in sync with _group_linked in _sgsymimpl.py.
       std::vector<std::vector<std::size_t>>
       siteGroups( const std::vector<LoadedSite>& sites,
                   const CIFLoadCfg& cfg )

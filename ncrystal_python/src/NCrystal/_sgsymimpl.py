@@ -304,20 +304,103 @@ def _eigclose( e1, e2, tol ):
     scale = max( max( abs( x ) for x in e1 ), max( abs( x ) for x in e2 ) )
     return all( abs( x1 - x2 ) <= tol * scale for x1, x2 in zip( e1, e2 ) )
 
-def _group_indices( items, same ):
-    #Partitions items into groups whose items are the same according to
-    #same(a,b), and returns the group index (0,1,2,... by first appearance) of
-    #each item. An item joins the first group whose first item is the same as
-    #it, so groups do not drift through chains of near-equal items.
-    reps, res = [], []
-    for it in items:
-        for i, r in enumerate( reps ):
-            if same( r, it ):
-                res.append( i )
-                break
-        else:
-            res.append( len( reps ) )
-            reps.append( it )
+def _group_linked( n, same, variables, cls = None ):
+    #Partitions items 0..n-1 into groups, returning the group index of each
+    #(0,1,2,... by smallest item). Items are linked if same(i,j), and groups of
+    #linked items are split at their largest gap until all pairs in each are
+    #the same, so the result does not depend on the order of the items.
+    #variables: (value,scale,tol), value(i) being None if absent. same(i,j)
+    #must be true exactly if cls(i)==cls(j) (cls None: always) and, for each
+    #variable present, |value(i)-value(j)|<=tol*max(scale(i),scale(j)). The
+    #gap between values a and b is |a-b|/(tol*max(scale)).
+    #NOTE: Keep in sync with siteGroups in NCCIFLoad.cc.
+    clsf = cls or ( lambda i : None )
+    #Items with equal cls and values (always in one group), by first item:
+    members = {}
+    for i in range( n ):
+        members.setdefault( ( clsf( i ), tuple( v( i ) for v, _, _
+                                                in variables ) ), [] ).append( i )
+    members = { m[0]: m for m in members.values() }
+    def present( g ):
+        return [ e for e in variables if e[0]( g[0] ) is not None ]
+    def components( g ):
+        #Linked entries of g, comparing each entry only with those within its
+        #own tolerance (tol*scale) in the variable with the fewest such pairs
+        #(each linked pair is found from its entry of larger scale):
+        import bisect
+        vs = present( g )
+        if len( g ) < 2 or not vs:
+            return [ g ]
+        best = None
+        for value, scale, tol in vs:
+            sg = sorted( g, key = value )
+            vals = [ value( i ) for i in sg ]
+            ranges = [ ( bisect.bisect_left( vals, x - tol * scale( i ) ),
+                         bisect.bisect_right( vals, x + tol * scale( i ) ) )
+                       for x, i in zip( vals, sg ) ]
+            npairs = sum( hi - lo for lo, hi in ranges )
+            if best is None or npairs < best[0]:
+                best = ( npairs, sg, ranges )
+        _, sg, ranges = best
+        parent = { i: i for i in g }
+        def root( i ):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for a, ( lo, hi ) in enumerate( ranges ):
+            for b in range( lo, hi ):
+                ra, rb = root( sg[a] ), root( sg[b] )
+                if ra != rb and same( sg[a], sg[b] ):
+                    parent[ra] = rb
+        res = {}
+        for i in g:
+            res.setdefault( root( i ), [] ).append( i )
+        return list( res.values() )
+    def all_same( g ):
+        #Whether all pairs of g are the same (deciding from the extreme values
+        #of each variable if possible):
+        vs = present( g )
+        within = True
+        for value, scale, tol in vs:
+            lo, hi = min( g, key = value ), max( g, key = value )
+            d = value( hi ) - value( lo )
+            if d > tol * max( scale( lo ), scale( hi ) ):
+                return False
+            within = within and d <= tol * min( scale( i ) for i in g )
+        return within or all( same( g[a], g[b] ) for a in range( len( g ) )
+                              for b in range( a + 1, len( g ) ) )
+    def largest_gap( g ):
+        best = None
+        for value, scale, tol in variables:
+            if value( g[0] ) is None:
+                continue
+            sg = sorted( g, key = value )
+            for k in range( 1, len( sg ) ):
+                a, b = sg[k-1], sg[k]
+                d = value( b ) - value( a )
+                sc = tol * max( scale( a ), scale( b ) )
+                gap = d / sc if d > 0.0 else 0.0
+                if best is None or gap > best[0]:
+                    best = ( gap, sg, k )
+        assert best is not None and best[0] > 0.0
+        return best[1], best[2]
+    classes = {}
+    for i in members:
+        classes.setdefault( clsf( i ), [] ).append( i )
+    groups, todo = [], list( classes.values() )
+    while todo:
+        for g in components( todo.pop() ):
+            if all_same( g ):
+                groups.append( g )
+                continue
+            sg, k = largest_gap( g )
+            todo += [ sg[k:], sg[:k] ]
+    groups = [ [ i for e in g for i in members[e] ] for g in groups ]
+    res = [ None ] * n
+    for ig, g in enumerate( sorted( groups, key = min ) ):
+        for i in g:
+            res[i] = ig
     return res
 
 ################################################################################

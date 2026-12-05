@@ -38,7 +38,7 @@ from ._sgsymimpl import (
     _cellparams_to_spglib_lattice,
     _compose_transforms,
     _eigclose,
-    _group_indices,
+    _group_linked,
     _identity_transform,
     _lattice_vectors_to_params,
     _np_is_identity,
@@ -327,11 +327,14 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
 
     return refined_cell, symdata
 
-def _find_site_orbits( cellsg, sites, tols ):
+def _find_site_orbits( cellsg, sites, tols, source = None ):
     #Orbits of the sites (SymSite objects, one per position) under the symmetry
     #found by spglib, in the basis of the cell cellsg. Sites are only
     #equivalent if their keys are equal and their occupancies, uiso values and
-    #tensor eigenvalues agree within tols (dict from _resolve_tolerances).
+    #tensor eigenvalues agree within tols (dict from _resolve_tolerances), as
+    #grouped by _group_linked. source: optional list with the source (e.g. the
+    #CIF site) of each site, sites of the same source being grouped as one
+    #(by the values of the first).
     #Returns dict with the space group number 'sgno', the 'types' (type index
     #of each site, equal for sites considered equivalent), and the 'orbits' as
     #list of dicts with 'members' (site indices, the first being the
@@ -359,7 +362,32 @@ def _find_site_orbits( cellsg, sites, tols ):
                                lambda a, b : _relclose( a, b, tu ) )
                  and opt_same( eigs[i], eigs[j],
                                lambda a, b : _eigclose( a, b, tu ) ) )
-    types = _group_indices( list( range( len( sites ) ) ), same )
+    def eigscale( i ):
+        return max( abs( e ) for e in eigs[i] )
+    variables = [ ( lambda i : sites[i].occu,
+                    lambda i : abs( sites[i].occu ), to ),
+                  ( lambda i : sites[i].uiso,
+                    lambda i : abs( sites[i].uiso ), tu ) ]
+    for k in range( 3 ):
+        variables.append( ( lambda i, k = k : ( None if eigs[i] is None
+                                                else eigs[i][k] ),
+                            eigscale, tu ) )
+    def cls( i ):
+        s = sites[i]
+        return ( s.key, s.occu is None, s.uiso is None, eigs[i] is None )
+    #Representative site of each source:
+    src = source if source is not None else range( len( sites ) )
+    first = {}
+    for i, e in enumerate( src ):
+        first.setdefault( e, i )
+    r = list( first.values() )
+    rtypes = _group_linked(
+        len( r ), lambda a, b : same( r[a], r[b] ),
+        [ ( lambda k, v = v : v( r[k] ), lambda k, sc = sc : sc( r[k] ), t )
+          for v, sc, t in variables ],
+        cls = lambda k : cls( r[k] ) )
+    rindex = { e: k for k, e in enumerate( first ) }
+    types = [ rtypes[ rindex[e] ] for e in src ]
     positions = [ tuple( float( x ) for x in s.pos ) for s in sites ]
     ds = _spglib_call( 'get_symmetry_dataset', ( lattice, positions, types ),
                        symprec = tols['symprec'] )
@@ -406,9 +434,9 @@ def _find_site_orbits( cellsg, sites, tols ):
         res.append( { 'members': members, 'aniso_ok': aniso_ok } )
     return { 'sgno': int( get('number') ), 'orbits': res, 'types': types }
 
-def _refine_sites( cellsg, sites, tols ):
+def _refine_sites( cellsg, sites, tols, source = None ):
     #Refine a structure with site data (sites as SymSite objects, one per
-    #position) with spglib. Returns dict with the refined cell parameters
+    #position, with source as in _find_site_orbits) with spglib. Returns dict with the refined cell parameters
     #('cellsg', with 'spacegroup' number), spglib messages ('warnings',
     #'msgs'), the space group symbol ('sgsymb_hm'), all refined positions
     #('allpos' as (site index of type representative, pos)), the site 'types'
@@ -420,7 +448,7 @@ def _refine_sites( cellsg, sites, tols ):
     #change could not be tracked.
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    orb = _find_site_orbits( cellsg, sites, tols )
+    orb = _find_site_orbits( cellsg, sites, tols, source )
     types = orb['types']
     lattice = _cellparams_to_spglib_lattice( cellsg )
     cell = ( lattice, [ tuple( float( v ) for v in s.pos ) for s in sites ],
@@ -536,7 +564,8 @@ def refine_structure( structure, options ):
                                ustd = ( dict( zip( _uij_keys, p['uij'] ) )
                                         if p['uij'] else None ),
                                tag = p['atom_idx'] ) )
-    r = _refine_sites( structure['cell'], sites, tols )
+    r = _refine_sites( structure['cell'], sites, tols,
+                       [ p['atom_idx'] for p in positions ] )
     if not opts['quiet']:
         for m in r['msgs']:
             infomsg( m )

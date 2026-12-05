@@ -22,6 +22,14 @@
 {'tol_uij': Fraction(1, 100)}                      -> occu=0.001, symprec=0.01, uij=0.01
 {'tol_symprec': 0.5, 'tol_uij': 0.05, 'tol_occu': 0.05} -> occu=0.05, symprec=0.5, uij=0.05
 compare OK
+[0, 1, 1]
 [0, 0, 1, 2, 0, 1]
+[0, 0, 0]
+[0, 0, 0]
 []
 [0, 1, 0]
+  [(1.0, 1.005, 1.008), (1.016, 1.02), (2.0,)]: same for 720 of 720 orders
+  [(0.4997, 0.5, 0.5), (0.5004,)]: same for 24 of 24 orders
+[0, 0, 1, 0]
+100000 identical items: 1 group
+100000 items with distinct uiso values: 100000 groups

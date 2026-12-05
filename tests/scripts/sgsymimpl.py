@@ -24,6 +24,7 @@
 
 import NCTestUtils.enable_fpe # noqa F401
 from NCTestUtils.common import ensure_error
+import itertools
 import NCrystalDev._sgsymimpl as sgs
 from NCrystalDev.exceptions import NCBadInput
 
@@ -85,16 +86,64 @@ def test_compare():
     print( 'compare OK' )
 
 def test_group():
-    g = sgs._group_indices
-    def close( a, b ):
-        return sgs._relclose( a, b, 0.01 )
-    #A chain 1.0, 1.008, 1.016: the third is compared with the
-    #representative (1.0) only, so it starts a new group:
-    print( g( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ], close ) )
-    print( g( [], close ) )
-    print( g( [ 'a', 'b', 'a' ], lambda a, b : a == b ) )
+    def g( vals, tol = 0.01 ):
+        #Groups of values, linked within tol:
+        return sgs._group_linked(
+            len( vals ),
+            lambda i, j : sgs._relclose( vals[i], vals[j], tol ),
+            [ ( lambda i : vals[i], lambda i : abs( vals[i] ), tol ) ] )
+    def check_orders( vals, tol = 0.01 ):
+        #Same groups (as values) for all orders of vals:
+        def groups( v ):
+            r = g( v, tol )
+            return sorted( tuple( sorted( x for x, ig in zip( v, r )
+                                          if ig == k ) )
+                           for k in set( r ) )
+        ref = groups( vals )
+        orders = list( itertools.permutations( vals ) )
+        n = sum( groups( list( o ) ) == ref for o in orders )
+        print( f'  {ref}: same for {n} of {len( orders )} orders' )
+        assert n == len( orders )
+    #A chain 1.0, 1.008, 1.016 (each within the tolerance of the next) is split
+    #at the largest relative gap (1.0 to 1.008):
+    print( g( [ 1.0, 1.008, 1.016 ] ) )
+    print( g( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ] ) )
+    print( g( [ 1.0, 1.009, 1.0095 ] ) )
+    print( g( [ 1.0, 1.0, 1.0 ] ) )
+    print( g( [] ) )
+    print( sgs._group_linked( 3, lambda i, j : 'aba'[i] == 'aba'[j], [],
+                              cls = lambda i : 'aba'[i] ) )
+    check_orders( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ] )
+    check_orders( [ 0.4997, 0.5, 0.5004, 0.5 ], 1e-3 )
+    #Two variables (each pair linked if both are within the tolerance), split
+    #at the largest gap of either:
+    v = [ ( 1.0, 2.0 ), ( 1.004, 2.0 ), ( 1.004, 2.03 ), ( 1.0, 2.012 ) ]
+    print( sgs._group_linked(
+        len( v ),
+        lambda i, j : all( sgs._relclose( a, b, 0.01 )
+                           for a, b in zip( v[i], v[j] ) ),
+        [ ( lambda i, k = k : v[i][k], lambda i, k = k : abs( v[i][k] ), 0.01 )
+          for k in range( 2 ) ] ) )
+
+def test_group_large():
+    #Many items, which must be fast (not comparing all pairs): identical ones,
+    #and ones with equal occupancies but distinct uiso values:
+    n = 100000
+    def run( occu, uiso ):
+        v = [ ( lambda i : occu( i ), lambda i : abs( occu( i ) ), 1e-3 ),
+              ( lambda i : uiso( i ), lambda i : abs( uiso( i ) ), 1e-3 ) ]
+        def same( i, j ):
+            return all( abs( f( i ) - f( j ) ) <= t * max( sc( i ), sc( j ) )
+                        for f, sc, t in v )
+        return sgs._group_linked( n, same, v )
+    r = run( lambda i : 1.0, lambda i : 0.01 )
+    print( f'{n} identical items: {len( set( r ) )} group' )
+    r = run( lambda i : 1.0, lambda i : 0.01 * 1.0011**i )
+    print( f'{n} items with distinct uiso values: {len( set( r ) )} groups' )
+    assert r == list( range( n ) )
 
 test_resolve()
 test_errors()
 test_compare()
 test_group()
+test_group_large()
