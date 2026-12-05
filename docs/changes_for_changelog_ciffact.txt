@@ -44,6 +44,8 @@ into the real CHANGELOG at release time, after which this file is dropped).
        data come when it is loaded.
      * The CIFLoader.atoms and CIFLoader.raw_cif_textdata properties are
        removed (cf. CIFLoader.sites and CIFSource.load_data()).
+     * The CIF loader checks the chemical formula of the CIF data against the
+       loaded structure (an error unless in permissive mode).
 
 ### NCMATComposer.transfer_dyninfo_objects
 
