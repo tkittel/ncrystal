@@ -2,6 +2,15 @@ Input for the CHANGELOG from the tk_ciffact branch (C++ CIF loading, structure
 refinement), in the same spirit as changes_for_changelog.txt (to be curated
 into the real CHANGELOG at release time, after which this file is dropped).
 
+### CIF occupancies above 1 and clearer tolerance messages
+
+     * CIF site occupancies (also totals at shared positions) up to
+       1+tol_occu are taken as 1 (was 1+1e-6). Larger ones on single sites
+       are taken as 1 with a warning in permissive mode.
+     * Errors about occupancies and about Uiso values inconsistent with
+       anisotropic displacements name the tolerance and its maximum (0.05),
+       and the latter give the relative difference.
+
 ### CIF files in cfg-strings
 
      * CIF files can be loaded directly in cfg-strings (e.g.
