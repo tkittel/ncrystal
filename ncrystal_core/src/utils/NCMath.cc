@@ -430,6 +430,26 @@ double NC::ncdawson( double x )
   return NCRYSTAL_APPLY_C_NAMESPACE(detail_ncdawson)( x );
 }
 
+double NC::ncellipkc( double mc )
+{
+  //K(m) = pi/(2*M(1,sqrt(1-m))), with M the arithmetic-geometric mean (Gauss,
+  //DLMF 19.8.5). The AGM iteration converges quadratically and only involves
+  //correctly rounded operations (+,*,sqrt), hence reproducible results. The
+  //bound of 1e-15*a on a-g gives full double precision, since the mean of the
+  //final pair then differs from M by O((a-g)^2/a).
+  nc_assert( mc >= 0.0 && mc <= 1.0 );
+  if ( !( mc > 0.0 ) )
+    return kInfinity;
+  double a = 1.0;
+  double g = std::sqrt( mc );
+  for ( int i = 0; i < 64 && a - g > 1e-15 * a; ++i ) {
+    const double an = 0.5 * ( a + g );
+    g = std::sqrt( a * g );
+    a = an;
+  }
+  return kPi / ( a + g );
+}
+
 double NC::stable_log( double x )
 {
   const double y0 = std::log(x);
