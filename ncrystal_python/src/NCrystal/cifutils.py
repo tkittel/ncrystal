@@ -307,6 +307,8 @@ class CIFLoader:
         composition, with occupancies and Uiso values agreeing within the
         tolerances, are given the same NCMAT label (unless nomerge=True). The
         defaults are tol_symprec=0.01 (Aa) and tol_uij=tol_occu=0.001.
+        Occupancies (also totals at shared positions) above 1 by at most
+        tol_occu are taken as 1. The maximum of tol_uij and tol_occu is 0.05.
 
         CIF data with inconsistent information (e.g. symmetry operations not
         matching the space group symbol, anisotropic displacements of

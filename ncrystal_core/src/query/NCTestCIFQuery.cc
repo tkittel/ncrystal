@@ -387,7 +387,7 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
                      << snapped.errorMsg.value() );
   //(no higher symmetry is looked for if the setting was given):
   const auto res = NCC::getAtoms( doc, r.structureItems, setting, perm,
-                                  cfg.tol_uij,
+                                  cfg.tol_uij, cfg.tol_occu,
                                   ( overrideSG.has_value() ? 0.0
                                     : cfg.tol_symprec ),
                                   warnfct );

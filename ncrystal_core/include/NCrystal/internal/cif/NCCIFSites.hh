@@ -53,7 +53,9 @@ namespace NCRYSTAL_NAMESPACE {
     //  * Sites with occupancy 0 (or below) are skipped, and the element of a
     //    site is taken from its type symbol, or else from its label checked
     //    against the chemical formula (cf. elementFromCIFTypeSymbol and
-    //    elementFromCIFLabel, with a warning).
+    //    elementFromCIFLabel, with a warning). Occupancies above 1 by at
+    //    most tolOccu are taken as 1 (larger ones are BadInput, or taken as 1
+    //    with a warning if permissive).
     //  * Sites are expanded into their orbits with lenient tolerances (cf.
     //    expandSiteToOrbit), with their tensors snapped to the site symmetry.
     //    Without Uiso (or Biso), the uiso is the Ueq of the tensor; with both,
@@ -62,9 +64,9 @@ namespace NCRYSTAL_NAMESPACE {
     //    with a warning if permissive), and the tensor is rescaled to it.
     //    Tensors with all components zero are treated as absent.
     //  * Sites at the same positions are merged (their displacements must be
-    //    identical, and their total occupancy at most 1), and the total
-    //    number of positions must agree with _atom_type_number_in_cell (1%)
-    //    if given.
+    //    identical, and their total occupancy at most 1 plus tolOccu, taken
+    //    as 1), and the total number of positions
+    //    must agree with _atom_type_number_in_cell (1%) if given.
     //  * If the cell and the atoms have the symmetry of a setting with more
     //    operations in the same coordinates (within tolSymprec, in Aa, along
     //    each axis; 0 to disable), that setting is used (the highest order,
@@ -82,7 +84,7 @@ namespace NCRYSTAL_NAMESPACE {
     };
     CIFAtoms getAtoms( const Document&, const StructureItems&,
                        const SpaceGroup&, CIFPermissive, double tolUij,
-                       double tolSymprec, const CIFWarnFct& );
+                       double tolOccu, double tolSymprec, const CIFWarnFct& );
   }
 }
 

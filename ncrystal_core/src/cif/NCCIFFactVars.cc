@@ -207,9 +207,10 @@ NCC::CIFFactVars::CIFFactVars()
     tol_symprec{ "cif", "tol_symprec", "Tolerance of positions for symmetry"
                  " checks.", 0.01, 0.0, 0.5, FactCfg::Bounds::OpenMin },
     tol_uij{ "cif", "tol_uij", "Relative tolerance of displacements (Uiso"
-             " included).", 1e-3, 0.0, 0.05, FactCfg::Bounds::OpenMin },
+             " included).", 1e-3, 0.0, CIFLoadCfg::tol_rel_max,
+             FactCfg::Bounds::OpenMin },
     tol_occu{ "cif", "tol_occu", "Relative tolerance of site occupancies.",
-              1e-3, 0.0, 0.05, FactCfg::Bounds::OpenMin },
+              1e-3, 0.0, CIFLoadCfg::tol_rel_max, FactCfg::Bounds::OpenMin },
     nomerge{ "cif", "nomerge", "Do not give equivalent sites a common NCMAT"
              " label.", false },
     remap{ "cif", "remap", "Replace elements or isotopes by compositions,"

@@ -1,6 +1,6 @@
 cs0481.cif:
-  default error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
-  permissive error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  default error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  permissive error: NCBadInput: CIF sites "Ca1" (line 33) and "Ca1G*" (line 221) in "cs0481.cif" (data_cs0481) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
 cs0482.cif:
   default warning: The chemical formula of the CIF data in "cs0482.cif" (data_cs0482, line 2) ("C4 H3 Mg O3 P") only matches the loaded structure (C8H6Mg2O5P2) when ignoring the site occupancies.
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.

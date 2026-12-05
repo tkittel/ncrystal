@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cif/NCCIFSites.hh"
+#include "NCrystal/internal/cif/NCCIFLoad.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
@@ -302,10 +303,11 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Sites at the same positions merged into atoms, with the composition
       //and total occupancy, checked against the expected number of positions
-      //(if not 0). The sites of each atom are added to groups:
+      //(if not 0). The total occupancy can exceed 1 by tolOccu. The sites of
+      //each atom are added to groups:
       std::vector<CIFAtom> mergeSites( BlockView b,
                                        const std::vector<Site>& sites,
-                                       double expectedCount,
+                                       double expectedCount, double tolOccu,
                                        const SGSymmetry& sym,
                                        const CellParameters& cell,
                                        Groups& groups )
@@ -370,14 +372,19 @@ namespace NCRYSTAL_NAMESPACE {
           if ( occupancy != 1.0 ) {
             for ( auto& f : a.composition.fractions )
               f /= occupancy;
-            if ( occupancy > 1.0 + 1e-6 ) {
+            if ( occupancy > 1.0 + tolOccu ) {
               std::string m = ( sitesRef( b, gsites ) + " are at the same"
-                                " positions with a total occupancy above 1 ("
+                                " positions with a total occupancy of "
                                 + dbl2shortstr( occupancy, "%g" ).to_string()
-                                + ")" );
+                                + ", " );
               if ( ncabs( std::floor( occupancy + 0.5 ) - occupancy ) < 1e-10 )
-                m += ( ", probably the same site listed twice (e.g. at"
+                m += ( "probably the same site listed twice (e.g. at"
                        " symmetry-equivalent coordinates)" );
+              else
+                m += ( "which is above 1 by more than tol_occu allows (try a"
+                       " larger tol_occu, at most "
+                       + dbl2shortstr( CIFLoadCfg::tol_rel_max,
+                                       "%g" ).to_string() + ")" );
               NCRYSTAL_THROW( BadInput, m );
             }
             occupancy = ncmin( 1.0, occupancy );
@@ -631,12 +638,14 @@ namespace NCRYSTAL_NAMESPACE {
 
 NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
                              const SpaceGroup& sg, CIFPermissive perm,
-                             double tolUij, double tolSymprec,
+                             double tolUij, double tolOccu,
+                             double tolSymprec,
                              const CIFWarnFct& warnfct )
 {
 #ifndef NDEBUG
   nc_assert_always( bool(warnfct) );
   nc_assert_always( tolUij > 0.0 && std::isfinite( tolUij ) );
+  nc_assert_always( tolOccu > 0.0 && std::isfinite( tolOccu ) );
   nc_assert_always( tolSymprec >= 0.0 && std::isfinite( tolSymprec ) );
 #endif
   const bool permissive = ( perm == CIFPermissive::YES );
@@ -666,9 +675,18 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     }
     if ( !( occ.first > 0.0 ) )
       continue;
-    if ( occ.first > 1.0 + 1e-6 )
-      NCRYSTAL_THROW2( BadInput, siteRef( b, site ) << " has an occupancy"
-                       " above 1 (" << fmt( occ.first ) << ")" );
+    //(rounding errors are not included: they cannot reach 1 from values
+    //printed above 1, and integers would get 0.5):
+    if ( occ.first > 1.0 + tolOccu ) {
+      const std::string msg = ( siteRef( b, site ) + " has an occupancy of "
+                                + occtext.to_string() + ", which is above 1"
+                                " by more than tol_occu allows" );
+      if ( !permissive )
+        NCRYSTAL_THROW2( BadInput, msg << " (try permissive mode to use 1,"
+                         " or a larger tol_occu, at most "
+                         << fmt( CIFLoadCfg::tol_rel_max ) << ")" );
+      warnfct( msg + " (using 1 due to permissive mode)" );
+    }
     double xyz[3];
     const ValueColumn* xyzcols[3] = { &cols.fractX, &cols.fractY,
                                       &cols.fractZ };
@@ -795,7 +813,7 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
   }
 
   Groups groups;
-  auto atoms = mergeSites( b, sites, expectedAtomCount( s ), sym, cell,
+  auto atoms = mergeSites( b, sites, expectedAtomCount( s ), tolOccu, sym, cell,
                            groups );
 
   //A higher symmetry of the atoms in the same coordinates is adopted, unless

@@ -55,7 +55,8 @@ namespace {
   }
 
   void test( const char * descr, const std::string& data,
-             Permissive perm = Permissive::NO, double tolSymprec = 0.01 )
+             Permissive perm = Permissive::NO, double tolSymprec = 0.01,
+             double tolOccu = 1e-3 )
   {
     std::vector<std::string> warnings;
     const NCC::CIFWarnFct warnfct = [&warnings]( const std::string& w )
@@ -72,7 +73,7 @@ namespace {
       const auto sg = NCC::chooseSetting( doc, items.structureItems, perm,
                                           NC::StrView(), warnfct );
       const auto res = NCC::getAtoms( doc, items.structureItems, sg, perm,
-                                      1e-3, tolSymprec, warnfct );
+                                      1e-3, tolOccu, tolSymprec, warnfct );
       const auto& atoms = res.atoms;
       if ( res.setting != sg )
         std::cout << " setting " << res.setting.toString();
@@ -133,6 +134,17 @@ int main()
         cifData( "Na1 Na 0.1 0.2 0.3 1.01 0.01\n" ) );
   test( "occupancy slightly above 1 (rounding)",
         cifData( "Na1 Na 0.1 0.2 0.3 1.0000004 0.01\n" ) );
+  test( "occupancy above 1 within tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.001 0.01\n" ) );
+  test( "occupancy above 1 beyond tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.0011 0.01\n" ) );
+  test( "occupancy above 1 beyond tol_occu, with uncertainty",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.002(5) 0.01\n" ) );
+  test( "occupancy above 1 beyond tol_occu (permissive)",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.002(5) 0.01\n" ), P );
+  test( "occupancy above 1 within a larger tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.002(5) 0.01\n" ), Permissive::NO,
+        0.01, 0.002 );
   test( "invalid coordinates",
         cifData( "Na1 Na 0.1 y 0.3 1 0.01\n" ) );
   test( "no sites with positive occupancy",
@@ -198,6 +210,14 @@ int main()
   test( "rounding of total occupancy slightly above 1",
         cifData( "A Al 0.1 0.2 0.3 0.5000004 0.01\n"
                  "B Cr 0.1 0.2 0.3 0.5000004 0.01\n" ) );
+  test( "total occupancy above 1 within tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.5004 0.01\n"
+                 "B Cr 0.1 0.2 0.3 0.5005 0.01\n" ) );
+  test( "total occupancy above 1 beyond tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.34 0.01\nB Cr 0.1 0.2 0.3 0.67 0.01\n" ) );
+  test( "total occupancy above 1 within a larger tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.34 0.01\nB Cr 0.1 0.2 0.3 0.67 0.01\n" ),
+        Permissive::NO, 0.01, 0.01 );
   test( "total occupancy above 1",
         cifData( "A Al 0.1 0.2 0.3 0.7 0.01\nB Cr 0.1 0.2 0.3 0.7 0.01\n" ) );
   test( "same site given twice (total occupancy 2)",

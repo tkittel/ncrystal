@@ -20,7 +20,7 @@ cs0019.cif: identical texts (default, no refinement, fallback Debye temperature,
 cs0022.cif: not loadable
 cs0023.cif: not loadable
 cs0024.cif: not loadable
-cs0025.cif: not loadable
+cs0025.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0032.cif: not loadable
 cs0035.cif: not loadable
 cs0039.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)

@@ -20,7 +20,7 @@ cs0019.cif: identical states (default, no refinement, nomerge, remapping, atom d
 cs0022.cif: not loadable
 cs0023.cif: not loadable
 cs0024.cif: not loadable
-cs0025.cif: not loadable
+cs0025.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 cs0032.cif: not loadable
 cs0035.cif: not loadable
 cs0039.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)

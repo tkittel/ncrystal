@@ -754,6 +754,7 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
   //(no higher symmetry is looked for if the setting was given, or if the
   //refiner looks for it):
   const auto atoms = getAtoms( doc, st, setting, cfg.permissive, cfg.tol_uij,
+                               cfg.tol_occu,
                                ( overrideSG.has_value() || refine
                                  ? 0.0 : cfg.tol_symprec ),
                                warnfct );

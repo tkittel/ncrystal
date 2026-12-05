@@ -90,6 +90,7 @@ namespace NCRYSTAL_NAMESPACE {
       double tol_symprec = 0.01;
       double tol_uij = 1e-3;
       double tol_occu = 1e-3;
+      static constexpr double tol_rel_max = 0.05;//(of tol_uij and tol_occu)
       //Do not give equivalent sites (same composition, occupancy and
       //displacements within the tolerances) a common atom role in NCMAT:
       bool nomerge = false;

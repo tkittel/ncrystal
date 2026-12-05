@@ -1324,8 +1324,8 @@ cs0290.cif:
       msd 0.0528 at_temperature 293
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0291.cif:
-  default error: NCBadInput: CIF sites "H(1)" (line 101), "H(2)" (line 102), "H(3)" (line 103), "H(4)" (line 104), "H(5)" (line 105), "H(6)" (line 106), "H(7)" (line 107), "H(8)" (line 108), "H(9)" (line 109), "H(10)" (line 110), "H(11)" (line 111), "H(12)" (line 112), "H(13)" (line 113), "H(14)" (line 114), "H(15)" (line 115), "H(16)" (line 116), "H(17)" (line 117), "H(18)" (line 118), "H(19)" (line 119), "H(20)" (line 120), "H(21)" (line 121), "H(22)" (line 122), "H(23)" (line 123), "H(24)" (line 124), "H(25)" (line 125), "H(26)" (line 126), "H(27)" (line 127), "H(28)" (line 128), "H(29)" (line 129), "H(30)" (line 130), "H(31)" (line 131), "H(32)" (line 132), "H(33)" (line 133), "H(34)" (line 134), "H(35)" (line 135), "H(36)" (line 136), "H(37)" (line 137) and "H(38)" (line 138) in "cs0291.cif" (data_cs0291) are at the same positions with a total occupancy above 1 (38), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
-  permissive error: NCBadInput: CIF sites "H(1)" (line 101), "H(2)" (line 102), "H(3)" (line 103), "H(4)" (line 104), "H(5)" (line 105), "H(6)" (line 106), "H(7)" (line 107), "H(8)" (line 108), "H(9)" (line 109), "H(10)" (line 110), "H(11)" (line 111), "H(12)" (line 112), "H(13)" (line 113), "H(14)" (line 114), "H(15)" (line 115), "H(16)" (line 116), "H(17)" (line 117), "H(18)" (line 118), "H(19)" (line 119), "H(20)" (line 120), "H(21)" (line 121), "H(22)" (line 122), "H(23)" (line 123), "H(24)" (line 124), "H(25)" (line 125), "H(26)" (line 126), "H(27)" (line 127), "H(28)" (line 128), "H(29)" (line 129), "H(30)" (line 130), "H(31)" (line 131), "H(32)" (line 132), "H(33)" (line 133), "H(34)" (line 134), "H(35)" (line 135), "H(36)" (line 136), "H(37)" (line 137) and "H(38)" (line 138) in "cs0291.cif" (data_cs0291) are at the same positions with a total occupancy above 1 (38), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  default error: NCBadInput: CIF sites "H(1)" (line 101), "H(2)" (line 102), "H(3)" (line 103), "H(4)" (line 104), "H(5)" (line 105), "H(6)" (line 106), "H(7)" (line 107), "H(8)" (line 108), "H(9)" (line 109), "H(10)" (line 110), "H(11)" (line 111), "H(12)" (line 112), "H(13)" (line 113), "H(14)" (line 114), "H(15)" (line 115), "H(16)" (line 116), "H(17)" (line 117), "H(18)" (line 118), "H(19)" (line 119), "H(20)" (line 120), "H(21)" (line 121), "H(22)" (line 122), "H(23)" (line 123), "H(24)" (line 124), "H(25)" (line 125), "H(26)" (line 126), "H(27)" (line 127), "H(28)" (line 128), "H(29)" (line 129), "H(30)" (line 130), "H(31)" (line 131), "H(32)" (line 132), "H(33)" (line 133), "H(34)" (line 134), "H(35)" (line 135), "H(36)" (line 136), "H(37)" (line 137) and "H(38)" (line 138) in "cs0291.cif" (data_cs0291) are at the same positions with a total occupancy of 38, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  permissive error: NCBadInput: CIF sites "H(1)" (line 101), "H(2)" (line 102), "H(3)" (line 103), "H(4)" (line 104), "H(5)" (line 105), "H(6)" (line 106), "H(7)" (line 107), "H(8)" (line 108), "H(9)" (line 109), "H(10)" (line 110), "H(11)" (line 111), "H(12)" (line 112), "H(13)" (line 113), "H(14)" (line 114), "H(15)" (line 115), "H(16)" (line 116), "H(17)" (line 117), "H(18)" (line 118), "H(19)" (line 119), "H(20)" (line 120), "H(21)" (line 121), "H(22)" (line 122), "H(23)" (line 123), "H(24)" (line 124), "H(25)" (line 125), "H(26)" (line 126), "H(27)" (line 127), "H(28)" (line 128), "H(29)" (line 129), "H(30)" (line 130), "H(31)" (line 131), "H(32)" (line 132), "H(33)" (line 133), "H(34)" (line 134), "H(35)" (line 135), "H(36)" (line 136), "H(37)" (line 137) and "H(38)" (line 138) in "cs0291.cif" (data_cs0291) are at the same positions with a total occupancy of 38, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
 cs0292.cif:
   default: SG-67 (67:abc), 4 sites, 3 atoms, 0 with uij
   material: 695 hkl families, dmax=9.868
@@ -1373,8 +1373,77 @@ cs0292.cif:
       debye_temp 300
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0293.cif:
-  default error: NCBadInput: CIF site "WatB" in "cs0293.cif" (data_cs0293, line 41) has an occupancy above 1 (1.25)
-  permissive error: NCBadInput: CIF site "WatB" in "cs0293.cif" (data_cs0293, line 41) has an occupancy above 1 (1.25)
+  default error: NCBadInput: CIF site "WatB" in "cs0293.cif" (data_cs0293, line 41) has an occupancy of 1.25000, which is above 1 by more than tol_occu allows (try permissive mode to use 1, or a larger tol_occu, at most 0.05)
+  permissive warning: CIF site "WatB" in "cs0293.cif" (data_cs0293, line 41) has an occupancy of 1.25000, which is above 1 by more than tol_occu allows (using 1 due to permissive mode)
+  permissive warning: The chemical formula of the CIF data in "cs0293.cif" (data_cs0293, line 2) ("Al C Fe2 K Mg Na O4 Si") does not match the loaded structure (C0.196667AlFe0.226667K0.84Mg0.08Na0.0233333O4Si0.0833333) (ignored due to permissive mode)
+  permissive: SG-158 (158), 8 sites, 5 atoms, 0 with uij
+  ncmat:
+    NCMAT v8
+    # Autogenerated by NCrystal
+    #
+    # C0.196667AlFe0.226667K0.84Mg0.08Na0.0233333O4Si0.0833333 (trigonal, SG-158)
+    #
+    # Atoms per unit cell: 6xAl+1.18xC+1.36xFe+5.04xK+0.48xMg+0.14xNa+24xO+0.5xSi
+    #
+    # Crystal structure from:
+    #
+    #   CIF data: cs0293.cif
+    #
+    # <<<SNIPPED WARNINGS BLOCK OF 10 LINES, MD5=f5589b723494>>>
+    #
+    # WARNING: Fallback (dummy) Debye temperature values were used for 5 atoms!
+    #
+    @CELL
+      lengths 17.6837 !! 5.4732
+      angles 90 90 120
+    @SPACEGROUP
+      158
+    @ATOMSITES
+      Al .21214 .15179 .79408
+      C 2/3 1/3 .21509
+      O .0798 .0834 .78962
+      O .33081 .58677 .12889
+      O .33711 .42062 .12795
+      O .48807 .37154 .69946
+      X1 0 0 .03762
+      X2 .32975 .32939 .50402
+    @ATOMOCCUPANCIES
+      X2 23/25
+      C .59
+    @ATOMDB
+      X1 is 0.68 Fe 0.25 Si 0.07 Na
+      X2 is 0.91304347826087 K 0.08695652173913 Mg
+    @DYNINFO
+      # WARNING: Using fallback Debye temperature value!
+      element X1
+      fraction .051679586563307
+      type vdosdebye
+      debye_temp 300
+    @DYNINFO
+      # WARNING: Using fallback Debye temperature value!
+      element X2
+      fraction .14263565891473
+      type vdosdebye
+      debye_temp 300
+    @DYNINFO
+      # WARNING: Using fallback Debye temperature value!
+      element Al
+      fraction .15503875968992
+      type vdosdebye
+      debye_temp 300
+    @DYNINFO
+      # WARNING: Using fallback Debye temperature value!
+      element C
+      fraction .030490956072351
+      type vdosdebye
+      debye_temp 300
+    @DYNINFO
+      # WARNING: Using fallback Debye temperature value!
+      element O
+      fraction .62015503875969
+      type vdosdebye
+      debye_temp 300
+  identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0294.cif:
   default warning: Some CIF sites in "cs0294.cif" (data_cs0294) have no _atom_site_type_symbol, so their elements were taken from their labels (K from K, V from V, Al from Al, F from F1)
   default: SG-15 (15:b1), 6 sites, 4 atoms, 0 with uij

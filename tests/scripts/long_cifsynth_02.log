@@ -2,8 +2,8 @@ cs0031.cif:
   default error: NCBadInput: The uij values of the site "Pb2" (0.54656, 0.53693, 0.21243) do not form a positive definite matrix
   permissive error: NCBadInput: The uij values of the site "Pb2" (0.54656, 0.53693, 0.21243) do not form a positive definite matrix
 cs0032.cif:
-  default error: NCBadInput: CIF sites "O" (line 21) and "F" (line 22) in "cs0032.cif" (data_cs0032) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
-  permissive error: NCBadInput: CIF sites "O" (line 21) and "F" (line 22) in "cs0032.cif" (data_cs0032) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  default error: NCBadInput: CIF sites "O" (line 21) and "F" (line 22) in "cs0032.cif" (data_cs0032) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  permissive error: NCBadInput: CIF sites "O" (line 21) and "F" (line 22) in "cs0032.cif" (data_cs0032) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
 cs0033.cif:
   default warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
   default: SG-139 (139), 3 sites, 3 atoms, 0 with uij
@@ -421,8 +421,8 @@ cs0041.cif:
       debye_temp 300
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0042.cif:
-  default error: NCBadInput: CIF sites "Si1" (line 56), "Fe1" (line 57), "V1" (line 58) and "Na1" (line 59) in "cs0042.cif" (data_cs0042) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
-  permissive error: NCBadInput: CIF sites "Si1" (line 56), "Fe1" (line 57), "V1" (line 58) and "Na1" (line 59) in "cs0042.cif" (data_cs0042) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  default error: NCBadInput: CIF sites "Si1" (line 56), "Fe1" (line 57), "V1" (line 58) and "Na1" (line 59) in "cs0042.cif" (data_cs0042) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  permissive error: NCBadInput: CIF sites "Si1" (line 56), "Fe1" (line 57), "V1" (line 58) and "Na1" (line 59) in "cs0042.cif" (data_cs0042) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
 cs0043.cif:
   default error: NCBadInput: CIF site "Si" in "cs0043.cif" (data_cs0043, line 61) has Uiso=0.00548 which differs from the Ueq=0.00551667 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
   permissive warning: Some CIF sites in "cs0043.cif" (data_cs0043) have no _atom_site_type_symbol, so their elements were taken from their labels (Mg from Mg, Si from Si, Al from Al, F from F, ...)
@@ -1175,8 +1175,8 @@ cs0058.cif:
       debye_temp 300
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0059.cif:
-  default error: NCBadInput: CIF sites "H18"" (line 111) and "H18"" (line 118) in "cs0059.cif" (data_cs0059) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
-  permissive error: NCBadInput: CIF sites "H18"" (line 111) and "H18"" (line 118) in "cs0059.cif" (data_cs0059) are at the same positions with a total occupancy above 1 (2), probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  default error: NCBadInput: CIF sites "H18"" (line 111) and "H18"" (line 118) in "cs0059.cif" (data_cs0059) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
+  permissive error: NCBadInput: CIF sites "H18"" (line 111) and "H18"" (line 118) in "cs0059.cif" (data_cs0059) are at the same positions with a total occupancy of 2, probably the same site listed twice (e.g. at symmetry-equivalent coordinates)
 cs0060.cif:
   default error: NCBadInput: The chemical formula of the CIF data in "cs0060.cif" (data_cs0060, line 2) ("Ca2 F3 O5 Th2") does not match the loaded structure (Ca2F6O8Th3) (try permissive mode to ignore this)
   permissive warning: The chemical formula of the CIF data in "cs0060.cif" (data_cs0060, line 2) ("Ca2 F3 O5 Th2") does not match the loaded structure (Ca2F6O8Th3) (ignored due to permissive mode)
