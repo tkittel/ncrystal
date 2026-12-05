@@ -65,6 +65,15 @@ composer. `ncrystal_cif2ncmat` has the same options, and adds validation
 plots of the generated cross sections. 5.0.0 made the import robust across
 all 230 space groups and many CIF styles (tested with synthetic CIF data).
 
+CIF files also load directly in cfg-strings (e.g.
+`"foo.cif;cif.refiner=spglib;temp=200K"`): the `stdcif` factory loads the
+crystal with the same C++ loader, with the `cif.*` variables (named like the
+options above), and loads its NCMAT text like an NCMAT file, so the result is
+that of `CIFLoader.create_ncmat()` with the same options. Unlike `CIFLoader`
+and `ncrystal_cif2ncmat`, the default there is no refinement, since spglib is
+only available via the Python module (which registers the "spglib" refiner
+when it loads the library).
+
 ## Phonon densities of states (`PhononDOSAnalyser`, `vdos2ncmat`)
 
 `PhononDOSAnalyser` is an immutable object reading DOS curves from raw
@@ -117,9 +126,11 @@ side.
 ## Validation
 
 - `tests/scripts/composer.py`, `composer2.py`, `cif2ncmat.py`,
-  `cif2ncmatgen.py`, `long_cif2ncmatgen.py`, `hfgpy.py`,
+  `cif2ncmatgen.py`, `long_cif2ncmatgen*.py`, `cifncmatwriter.py`,
+  `hfgpy.py`,
   `vdos2ncmat.py`, `analysevdos.py`, and the ncrystal-notebooks repository's
-  material-creation notebooks (the most complete user documentation).
+  material-creation notebooks (the most complete user documentation), and
+  `tests/src/app_ciffact` for CIF files in cfg-strings.
 
 ## Approximations and limitations
 
