@@ -134,6 +134,11 @@ namespace NCRYSTAL_NAMESPACE {
   //reproducible (within 1ULP of correctly rounded results):
   double ncdawson( double x );
 
+  //Complete elliptic integral of the first kind, K(m), as a function of the
+  //complementary parameter mc=1-m (0<=mc<=1), so it stays accurate for m->1.
+  //Returns infinity for mc=0. Fully cross platform reproducible.
+  double ncellipkc( double mc );
+
   //Evaluate erfc(a)-erfc(b) in a relatively numerically safe
   //manner and with as few actual erfc evaluations as possible:
   double erfcdiff(double a, double b);
