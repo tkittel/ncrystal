@@ -408,9 +408,12 @@ namespace {
     for ( auto i : NC::ncrange(ref_count) ) {
       const NC::PairDD refval = { ref_res_lower[i], ref_res_upper[i] };
       for ( auto acc : ref_acc ) {
+        //Never narrower, at most ~2*acc wider:
         const auto res = NC::VDOS::rangeXNexpMX(ref_n[i], ref_eps[i], acc);
-        nc_assert_always( NC::floateq( refval.first, res.first, acc, 1e-15 ) );
-        nc_assert_always( NC::floateq( refval.second, res.second, acc, 1e-15 ) );
+        REQUIRE( res.first <= refval.first );
+        REQUIRE( res.first >= refval.first*(1-3*acc) );
+        REQUIRE( res.second >= refval.second );
+        REQUIRE( res.second <= refval.second*(1+3*acc) );
       }
     }
   }
