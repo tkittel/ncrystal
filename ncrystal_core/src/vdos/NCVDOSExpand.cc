@@ -162,7 +162,8 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
   nc_assert_always( floateq( msd, alpha2x/(alpha2x_factor*kT) ) );
 
   GnExpansion res{ VDOSGn(vdoseval,vdosgn_cfg), alpha2x,
-                   NeutronEnergy{0.0}, Rectangle(), {} };
+                   NeutronEnergy{0.0}, Rectangle(), {},
+                   createConfig( vdoslux ) };
   auto& Gn_asym = res.Gn;
 
   Gn_asym.growMaxOrder(max_phonon_order);
@@ -211,12 +212,13 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
   }();
 
   const double x2alpha = 1.0 / res.alpha2x;
+  const double range_accuracy = res.cfg.range_accuracy;
   auto findAlphaBetaRangeOfOrder
-    = [&Gn_asym,x2alpha,invkT,relcontriblvl](unsigned n)
+    = [&Gn_asym,x2alpha,invkT,relcontriblvl,range_accuracy](unsigned n)
     {
       auto eRange = Gn_asym.eRange(n, relcontriblvl);
       PairDD betaRange( eRange.first * invkT, eRange.second * invkT  );
-      auto xRange = rangeXNexpMX( n, relcontriblvl );
+      auto xRange = rangeXNexpMX( n, relcontriblvl, range_accuracy );
       PairDD alphaRange( xRange.first * x2alpha, xRange.second * x2alpha  );
       return Rectangle(alphaRange,betaRange);
     };

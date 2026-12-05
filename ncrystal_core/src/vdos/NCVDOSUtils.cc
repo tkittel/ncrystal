@@ -33,7 +33,8 @@ NC::PairDD NC::VDOS::rangeXNexpMX(unsigned n, double eps, double accuracy ) {
   //could always use a high accuracy, and build up a cache of already returned
   //values.
 
-  nc_assert(eps>0.0&&eps<1.0&&eps>1e-200&&n>0&&accuracy>0&&accuracy<=1e-2);
+  nc_assert(eps>0.0&&eps<1.0&&eps>1e-200&&n>0);
+  nc_assert(accuracy>=1e-13&&accuracy<=1e-5);
 
   //The function f(x) = x^n*exp(-x) peaks at x=n and falls off on both
   //sides. Returns the two solutions to f(x)= f(n)*eps, describing the central
