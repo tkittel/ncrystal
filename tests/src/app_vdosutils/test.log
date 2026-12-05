@@ -10,8 +10,6 @@ Testing createConfig
   vdoslux=106 range_accuracy=1e-13 relcontriblvl=1e-13 max_gn_npts=100000000 grid=2000x4000 rmax=1.4
   vdoslux=1000 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4
   vdoslux=1005 range_accuracy=1e-13 relcontriblvl=1e-12 max_gn_npts=30000000 grid=770x1770 rmax=1.5
-Testing rangeXNexpMX
-Testing rangeXNexpMX... done
 Testing findABExtentWithinKB
   Finished 37 test cases
   Finished 20 test cases
