@@ -38,7 +38,7 @@ into the real CHANGELOG at release time, after which this file is dropped).
      * cifutils.CIFLoader loads crystals with the C++ CIF loader. Sites come
        in the order of their NCMAT labels, and sites refined with spglib
        carry the CIF labels of their own orbit.
-     * The uiso_temperature parameter moves from
+     * The uiso_temperature parameter (now uisotemp) moves from
        CIFLoader.create_ncmat_composer() and .create_ncmat() to the CIFLoader
        itself, so warnings and errors about the temperature fields of the CIF
        data come when it is loaded.
@@ -67,3 +67,32 @@ into the real CHANGELOG at release time, after which this file is dropped).
        no bibliographic data.
      * CIF data loaded without structure refinement gives a notice saying so
        in the NCMAT data, instead of a warning.
+
+### CIF options
+
+     * The options of cifutils.CIFLoader, NCMATComposer.from_cif and
+       ncrystal_cif2ncmat have the names of the cif.* cfg variables:
+       spacegroup, refiner ("spglib" or "none"), tol_symprec, tol_uij,
+       tol_occu, nomerge, remap, uisotemp, fallbackdt and atomdata. The old
+       names (override_spacegroup, uiso_temperature, merge_equiv,
+       refine_with_spglib, fallback_debye_temp and --debyetemp) still work,
+       with a deprecation warning.
+     * Temperatures accept units (e.g. uisotemp="50C"), and a plain number
+       is in kelvin.
+     * The remap and fallback_debye_temp parameters of
+       CIFLoader.create_ncmat_composer() and .create_ncmat() move to the
+       CIFLoader itself (as remap and fallbackdt). Their skip_dyninfo,
+       top_comments and no_formula_check parameters are removed, and quiet is
+       ignored.
+     * The mp_apikey parameter is removed (the key goes in the environment
+       variable MATERIALSPROJECT_USER_API_KEY).
+     * ncrystal_cif2ncmat: the --dynamics option is removed (cf.
+       NCMATComposer.transfer_dyninfo_objects), and --refiner is new.
+     * Atom data lines are checked when given, and written sorted by label,
+       with a later line for a label replacing an earlier one.
+
+### With-blocks
+
+     * CIFLoader and NCMATComposer objects can be used in with-blocks, after
+       which they can no longer be used.
+     * NCMATComposer.get_cache_key() is removed (it always failed).

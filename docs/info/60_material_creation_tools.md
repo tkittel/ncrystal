@@ -22,7 +22,8 @@ Code: `ncrystal_python/src/NCrystal/` (`ncmat.py`, `cifutils.py`,
 
 - Sources: `from_cif` (local files, `codid::<id>` and `mpid::<id>` online
   entries from the Crystallography Open Database and the Materials Project,
-  with `mp_apikey`), `from_ase`, `from_info` (any loaded material),
+  with the key in `MATERIALSPROJECT_USER_API_KEY`), `from_ase`, `from_info`
+  (any loaded material),
   `from_cfgstr`, `from_ncmat` (text), `from_hfg`.
 - Structure: `set_cellsg` / `set_cellsg_cubic`, `set_atompos`,
   `refine_crystal_structure` and `verify_crystal_structure` (spglib-based
@@ -54,14 +55,15 @@ Code: `ncrystal_python/src/NCrystal/` (`ncmat.py`, `cifutils.py`,
 ## CIF import (`cif2ncmat`, `cifutils`)
 
 `CIFLoader` reads CIF text, files or online entries with NCrystal's own C++
-CIF 1.1 parser (the `["cif","crystal",...]` JSON query), uses spglib
-to standardise and verify the structure, merges symmetry-equivalent atoms,
-handles isotropic displacement parameters (`Uiso`, converted to the v8 `msd`
-keyword through `set_dyninfo_uiso` with `--uisotemp`), and hands the result
-to the composer. `ncrystal_cif2ncmat` adds dynamics options (a Debye
-temperature, default 300 K, or VDOS data to attach) and validation plots
-of the generated cross sections. 5.0.0 made the import robust across all
-230 space groups and many CIF styles (tested with synthetic CIF data).
+CIF 1.1 parser (the `["cif","load",...]` JSON query), by default uses spglib
+(`refiner`) to standardise and verify the structure, merges
+symmetry-equivalent atoms (unless `nomerge`), handles isotropic displacement
+parameters (`Uiso`, converted to the v8 `msd` keyword, at the temperature
+`uisotemp` or from the CIF data), gives other atoms the fallback Debye
+temperature `fallbackdt` (default 300 K), and hands the result to the
+composer. `ncrystal_cif2ncmat` has the same options, and adds validation
+plots of the generated cross sections. 5.0.0 made the import robust across
+all 230 space groups and many CIF styles (tested with synthetic CIF data).
 
 ## Phonon densities of states (`PhononDOSAnalyser`, `vdos2ncmat`)
 
