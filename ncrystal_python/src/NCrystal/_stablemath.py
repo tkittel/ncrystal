@@ -56,22 +56,6 @@ def cos_deg( x ):
 def sin_deg( x ):
     return sincos_deg( x )[0]
 
-def acos_deg( x ):
-    #Returns acos(x) in degrees, reproducibly: libm acos (platforms differ in
-    #the last bits) rounded to 10 significant digits, then two Newton steps
-    #with cos_deg and sin_deg. Exact where cos_deg is (e.g. 90 and 120).
-    import math
-    x = float( x )
-    if not ( -1.0 <= x <= 1.0 ):
-        raise ValueError(f'acos_deg argument out of range: {x!r}')
-    t = float( f'{math.degrees( math.acos( x ) ):.10g}' )
-    for _ in range( 2 ):
-        s, c = sincos_deg( t )
-        if c == x or not s:
-            break
-        t += ( c - x ) / ( s * ( math.pi / 180.0 ) )
-    return t
-
 def snap_rational( x, maxden = 1000, tol = 1e-9 ):
     #Returns x as a Fraction: the nearest one with denominator at most maxden
     #if within tol, otherwise the exact value of x.

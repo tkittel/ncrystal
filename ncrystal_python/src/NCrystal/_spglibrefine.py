@@ -264,6 +264,8 @@ def _spglib_refine_cell( spglib_cell, symprec = 0.01 ):
     #(comparing in the same basis, since spglib might transform the cell):
     p_final = _lattice_vectors_to_params( *refined_cell[0], as_dict = True )
     _,p_final = _snap_lattice_params( p_final )
+    #Rounded, since spglib results differ in the last bits between platforms:
+    p_final = { k : float( f'{v:.12g}' ) for k, v in p_final.items() }
     sgno, sgsymb_hm = _spglib_extractsg( symdata )
     cell_cmp, same_basis = trackinfo['cell'], trackinfo['same_basis']
     if cell_cmp is None:

@@ -216,8 +216,8 @@ cs0424.cif:
     # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
     #
     @CELL
-      lengths 5.245 11.1048 37.480801307375
-      angles 90 94.338498671934 90
+      lengths 5.245 11.1048 37.4808013074
+      angles 90 94.3384986719 90
     @SPACEGROUP
       14:b1
     @ATOMSITES

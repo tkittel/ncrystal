@@ -71,7 +71,7 @@ cs0152.cif:
     # WARNING: Fallback (dummy) Debye temperature values were used for 2 atoms!
     #
     @CELL
-      lengths 4.6829463892814 !! 12.783012789845
+      lengths 4.68294638928 !! 12.7830127898
       angles 90 90 120
     @SPACEGROUP
       167:h
@@ -377,7 +377,7 @@ cs0158.cif:
     # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
     #
     @CELL
-      lengths 4.5274088344183 !! 11.946874606009
+      lengths 4.52740883442 !! 11.946874606
       angles 90 90 120
     @SPACEGROUP
       166:h
