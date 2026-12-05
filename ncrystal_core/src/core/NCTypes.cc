@@ -67,6 +67,25 @@ void NC::UijEigenvalues::validate() const
                      " ascending): " << l );
 }
 
+NC::UijShape NC::UijEigenvalues::toShape() const
+{
+  validate();
+  const auto& l = *this;
+  const double mean = ( l[0] + l[1] + l[2] ) / 3.0;
+  return UijShape{ l[0] / mean, l[1] / mean, l[2] / mean };
+}
+
+void NC::UijShape::validate() const
+{
+  const auto& l = *this;
+  constexpr double kkk = 1e-12;
+  const double dmean = ( l[0] + l[1] + l[2] ) / 3.0 - 1.0;
+  if ( !( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] && std::isfinite(l[2])
+          && dmean <= kkk && dmean >= -kkk ) )
+    NCRYSTAL_THROW2( BadInput, "Invalid UijShape (must be positive and"
+                     " ascending, with mean 1): " << l );
+}
+
 std::ostream& NC::operator<<( std::ostream& os, const OrientDir& od )
 {
   using Basis = OrientDir::CrysDir::Basis;
