@@ -2,6 +2,14 @@ Input for the CHANGELOG from the tk_ciffact branch (C++ CIF loading, structure
 refinement), in the same spirit as changes_for_changelog.txt (to be curated
 into the real CHANGELOG at release time, after which this file is dropped).
 
+### CIF files in cfg-strings
+
+     * CIF files can be loaded directly in cfg-strings (e.g.
+       "foo.cif;cif.refiner=spglib"), with the cif.* variables. The default
+       there is no structure refinement.
+     * The Python module registers the "spglib" structure refiner when it
+       loads the NCrystal library, so cfg-strings can use it.
+
 ### NCMAT v8 generic labels
 
      * NCMAT v8: the generic labels of the @ATOMDB section go up to X9999
