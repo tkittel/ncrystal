@@ -25,7 +25,7 @@
 # The NCMAT text of CIF data from the C++ writer and from the NCMATComposer of
 # the same CIFLoader must be identical (cf. NCTestUtils/cifncmat.py), for the
 # CIF files in tests/data and a selection of the synthetic ones (all of them
-# in long_cifncmatwriter.py).
+# in long_cifsynth_*.py).
 
 import NCTestUtils.cifncmat as cn
 import NCTestUtils.cifsynth as cs

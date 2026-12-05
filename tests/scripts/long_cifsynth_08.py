@@ -22,10 +22,10 @@
 
 # NEEDS: numpy spglib
 
-# Loads part 4 of 4 of the synthetic CIF files in tests/data/cifsynth (cf.
-# NCTestUtils/cifsynth.py).
+# Tests the synthetic CIF files cs0211 to cs0240 in tests/data/cifsynth
+# (cf. NCTestUtils/cifsynth.py).
 
 import NCTestUtils.cifsynth
 
 if __name__ == '__main__':
-    NCTestUtils.cifsynth.run_long( 3 )
+    NCTestUtils.cifsynth.run_long( 8 )

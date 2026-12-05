@@ -22,10 +22,10 @@
 
 # NEEDS: numpy spglib
 
-# As cifncmatwriter.py, for all the synthetic CIF files.
+# Tests the synthetic CIF files cs0451 to cs0480 in tests/data/cifsynth
+# (cf. NCTestUtils/cifsynth.py).
 
-import NCTestUtils.cifncmat as cn
-import NCTestUtils.cifsynth as cs
+import NCTestUtils.cifsynth
 
 if __name__ == '__main__':
-    cn.run( cs.all_files() )
+    NCTestUtils.cifsynth.run_long( 16 )
