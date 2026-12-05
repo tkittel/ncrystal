@@ -449,6 +449,8 @@ namespace NCRYSTAL_NAMESPACE {
     using StronglyTypedFixedVector::StronglyTypedFixedVector;
   };
 
+  class UijShape;
+
   class NCRYSTAL_API UijEigenvalues final
     : public StronglyTypedFixedVector<UijEigenvalues,double,3> {
     //Eigenvalues of the Cartesian displacement tensor of a site: the mean
@@ -457,6 +459,18 @@ namespace NCRYSTAL_NAMESPACE {
   public:
     using StronglyTypedFixedVector::StronglyTypedFixedVector;
     void validate() const;//throws BadInput unless positive and ascending
+    //The eigenvalues divided by their mean. Calls validate() first, so the
+    //result is a valid UijShape:
+    UijShape toShape() const;
+  };
+
+  class NCRYSTAL_API UijShape final
+    : public StronglyTypedFixedVector<UijShape,double,3> {
+    //UijEigenvalues divided by their mean (ascending, with mean 1): the
+    //anisotropy of the displacements of a site, without their size.
+  public:
+    using StronglyTypedFixedVector::StronglyTypedFixedVector;
+    void validate() const;//throws BadInput unless positive, ascending, mean 1
   };
 
   struct NCRYSTAL_API LCAxisState {
