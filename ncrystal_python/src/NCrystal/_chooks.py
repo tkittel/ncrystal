@@ -39,7 +39,14 @@ def _get_raw_cfcts():
             raise
         assert _rawfcts[0] is not None
         _namespace[0] = namespace or ''
+        _rawfcts[0]['register_structrefiner']( 'spglib', _spglib_refiner )
     return _rawfcts[0]
+
+def _spglib_refiner( values, options, labels ):
+    #The "spglib" structure refiner, registered when the library is loaded
+    #(with _spglibrefine and spglib only imported when used):
+    from ._spglibrefine import _refiner_fct
+    return _refiner_fct( values, options, labels )
 
 def _get_build_namespace():
     if _namespace[0] is None:

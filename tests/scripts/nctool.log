@@ -233,6 +233,18 @@ Parameters related to absorption processes:
 Special parameters:
   density
   phasechoice
+Parameters with prefix "cif." (provided by Info factory "stdcif"):
+  cif.atomdata
+  cif.fallbackdt
+  cif.nomerge
+  cif.permissive
+  cif.refiner
+  cif.remap
+  cif.spacegroup
+  cif.tol_occu
+  cif.tol_symprec
+  cif.tol_uij
+  cif.uisotemp
 NCrystal: NOTE: Condensed output generated. Specify --doc twice for more details.
 ===========================================
 ============= CLI >>--doc --doc<< ====================
@@ -579,6 +591,73 @@ Special parameters:
                  some child-phases themselves being multi-phased, the
                  phasechoice parameter can be specified more than once to
                  navigate deeper into the sub-phase tree.
+
+Parameters with prefix "cif." (provided by Info factory "stdcif"):
+
+  cif.atomdata:
+    Type: string
+    No default value.
+    Description: Atom data lines for NCMAT, e.g. "Si 28.09u 4.1491fm 0.004b
+                 0.171b" (several separated by "@").
+
+  cif.fallbackdt:
+    Type: floating point number
+    Allowed input units: K [default], C, F
+    Default value: 300 K
+    Description: Debye temperature for atoms without displacements.
+
+  cif.nomerge:
+    Type: boolean
+    Default value: 0
+    Description: Do not give equivalent sites a common NCMAT label.
+
+  cif.permissive:
+    Type: boolean
+    Default value: 0
+    Description: Permissive mode, in which some problems with the CIF data give
+                 warnings instead of errors.
+
+  cif.refiner:
+    Type: string
+    Default value: "none"
+    Description: Structure refiner, e.g. "spglib" ("none" or "0" for no
+                 refinement).
+
+  cif.remap:
+    Type: string
+    No default value.
+    Description: Replace elements or isotopes by compositions, e.g. "Cs is 0.75
+                 Rb 0.25 K" (several separated by "@").
+
+  cif.spacegroup:
+    Type: string
+    No default value.
+    Description: Space group setting to use instead of the one of the CIF data,
+                 with any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P
+                 62 2 (0 0 4)").
+
+  cif.tol_occu:
+    Type: floating point number
+    Default value: 0.001
+    Description: Relative tolerance of site occupancies.
+
+  cif.tol_symprec:
+    Type: floating point number
+    Allowed input units: Aa [default], nm, mu, mm, cm, m
+    Default value: 0.01 Aa
+    Description: Tolerance of positions for symmetry checks.
+
+  cif.tol_uij:
+    Type: floating point number
+    Default value: 0.001
+    Description: Relative tolerance of displacements (Uiso included).
+
+  cif.uisotemp:
+    Type: floating point number
+    Allowed input units: K [default], C, F
+    No default value.
+    Description: Temperature at which the Uiso values were measured (if not set:
+                 from the CIF data).
 ===========================================
 ============= CLI >>--extract dummyAl.ncmat<< ====================
 NCMAT v5

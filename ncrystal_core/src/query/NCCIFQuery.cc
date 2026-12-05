@@ -29,6 +29,7 @@
 #include "NCrystal/internal/cif/NCCIFTemperature.hh"
 #include "NCrystal/internal/cif/NCNCMATUtils.hh"
 #include "NCrystal/internal/cif_fact/NCCIFFact.hh"
+#include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
@@ -372,13 +373,24 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_ncmatfile = StrView::make("ncmatfile");
   constexpr auto sv_uisotemp = StrView::make("uisotemperature");
   constexpr auto sv_tolerances = StrView::make("tolerances");
+  constexpr auto sv_factoryncmat = StrView::make("factoryncmat");
   const auto& vars = CIF::cifFactVars();
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"cif\",\"list\"]");
     os << "[\"numbers\", \"elements\", \"uisotemperature\","
       " \"tolerances\", \"load\", \"crystal\", \"composerstate\","
-      " \"ncmatfile\"]";
+      " \"ncmatfile\", \"factoryncmat\"]";
+  } else if ( key == sv_factoryncmat ) {
+    //["cif","factoryncmat",CFGSTR]: the NCMAT text produced by the CIF
+    //factory for a cfg-string with CIF data (cf. factoryNCMAT), as
+    //{"text":..,"warnings":[..]} (warnings not emitted):
+    if ( nargs != 1 )
+      invalid( "correct usage: [\"cif\",\"factoryncmat\",CFGSTR]" );
+    const MatCfg cfg( arg(0).to_string() );
+    const auto r = CIF::factoryNCMAT( FactImpl::InfoRequest( cfg ) );
+    streamJSONDictEntry( os, "text", r.text, JSONDictPos::FIRST );
+    streamJSONDictEntry( os, "warnings", r.warnings, JSONDictPos::LAST );
   } else if ( key == sv_tolerances ) {
     //["cif","tolerances","RAWMODE",TOL_SYMPREC,TOL_UIJ,TOL_OCCU]: values of
     //the cfg variables cif.tol_symprec etc. ("_"+VALUE, or empty for the

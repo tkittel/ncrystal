@@ -117,9 +117,6 @@ def load_options( *, permissive, refiner, nomerge, tol_symprec, tol_uij,
         o['atomdata'] = _atomdata_arg( atomdata )
     if refiner is not None:
         o['refiner'] = str( refiner )
-        if o['refiner'].strip() == 'spglib':
-            from ._spglibrefine import register
-            register()
     return o
 
 def cifsrc_via_ase( cifsrc, *, quiet ):

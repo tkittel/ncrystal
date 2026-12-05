@@ -1801,10 +1801,8 @@ def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet ):
     #from occumap), and positions as (label,(x,y,z),uij or None). Returns the
     #query result, with the cell as dict (incl. the space group number) in
     #'cellsg', and the label of each site in 'site_labels':
-    from . import _spglibrefine
     from ._fmt import _hexdoubles
     from .misc import evaluate_query
-    _spglibrefine.register()
     keys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
     labels = sorted( { lbl for lbl, _, _ in positions } )
     lbl2idx = { lbl: i for i, lbl in enumerate( labels ) }

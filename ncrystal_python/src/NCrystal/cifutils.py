@@ -479,7 +479,7 @@ class CIFLoader:
 
     def create_ncmat( self, **kwargs ):
         """Return NCMAT data of the crystal. The NCMAT data is the same as
-        produced by ncrystal_cif2ncmat."""
+        produced by ncrystal_cif2ncmat and by cfg-strings with CIF data."""
         _check_composer_kwargs( kwargs, 'create_ncmat' )
         return self.__query( 'ncmatfile' )['text']
 

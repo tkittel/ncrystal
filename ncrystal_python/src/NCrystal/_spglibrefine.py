@@ -674,12 +674,3 @@ def _values_from_refined( res ):
 def _refiner_fct( values, options, labels ):
     res = refine_structure( _structure_from_values( values, labels ), options )
     return _values_from_refined( res ), res['warnings']
-
-def register():
-    #Register the refiner as "spglib" (if not already done):
-    if not _registered:
-        from ._chooks import _get_raw_cfcts
-        _get_raw_cfcts()['register_structrefiner']( 'spglib', _refiner_fct )
-        _registered.append( True )
-
-_registered = []

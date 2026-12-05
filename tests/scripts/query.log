@@ -226,7 +226,8 @@ Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000
  'load',
  'crystal',
  'composerstate',
- 'ncmatfile']
+ 'ncmatfile',
+ 'factoryncmat']
 
 >>> Sending query: ['cif', 'numbers', 'RAWDATA', '0.0283@2344@1.234e-2(6)@3400e-6@-0.000@0@0.000(2)@?@.@1,5@1.2(3)e-4@1e999']
 [[0.0283, 5e-05],

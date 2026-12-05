@@ -644,7 +644,92 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                                  'than once to navigate deeper into the '
                                  'sub-phase tree.',
                   'name': 'phasechoice',
-                  'type': 'special'}]}]
+                  'type': 'special'}]},
+ {'group_description': 'Parameters with prefix "cif." (provided by Info '
+                       'factory "stdcif")',
+  'parameters': [{'allowed_input_units': None,
+                  'default_value': None,
+                  'default_value_str': None,
+                  'description': 'Atom data lines for NCMAT, e.g. "Si 28.09u '
+                                 '4.1491fm 0.004b 0.171b" (several separated '
+                                 'by "@").',
+                  'name': 'cif.atomdata',
+                  'type': 'string'},
+                 {'allowed_input_units': 'K [default], C, F',
+                  'default_value': 300.0,
+                  'default_value_str': '300',
+                  'description': 'Debye temperature for atoms without '
+                                 'displacements.',
+                  'name': 'cif.fallbackdt',
+                  'type': 'floating point number',
+                  'unit': 'K'},
+                 {'allowed_input_units': None,
+                  'default_value': False,
+                  'default_value_str': '0',
+                  'description': 'Do not give equivalent sites a common NCMAT '
+                                 'label.',
+                  'name': 'cif.nomerge',
+                  'type': 'boolean'},
+                 {'allowed_input_units': None,
+                  'default_value': False,
+                  'default_value_str': '0',
+                  'description': 'Permissive mode, in which some problems with '
+                                 'the CIF data give warnings instead of '
+                                 'errors.',
+                  'name': 'cif.permissive',
+                  'type': 'boolean'},
+                 {'allowed_input_units': None,
+                  'default_value': 'none',
+                  'default_value_str': 'none',
+                  'description': 'Structure refiner, e.g. "spglib" ("none" or '
+                                 '"0" for no refinement).',
+                  'name': 'cif.refiner',
+                  'type': 'string'},
+                 {'allowed_input_units': None,
+                  'default_value': None,
+                  'default_value_str': None,
+                  'description': 'Replace elements or isotopes by '
+                                 'compositions, e.g. "Cs is 0.75 Rb 0.25 K" '
+                                 '(several separated by "@").',
+                  'name': 'cif.remap',
+                  'type': 'string'},
+                 {'allowed_input_units': None,
+                  'default_value': None,
+                  'default_value_str': None,
+                  'description': 'Space group setting to use instead of the '
+                                 'one of the CIF data, with any origin shift '
+                                 'after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 '
+                                 '(0 0 4)").',
+                  'name': 'cif.spacegroup',
+                  'type': 'string'},
+                 {'allowed_input_units': None,
+                  'default_value': 0.001,
+                  'default_value_str': '0.001',
+                  'description': 'Relative tolerance of site occupancies.',
+                  'name': 'cif.tol_occu',
+                  'type': 'floating point number'},
+                 {'allowed_input_units': 'Aa [default], nm, mu, mm, cm, m',
+                  'default_value': 0.01,
+                  'default_value_str': '0.01',
+                  'description': 'Tolerance of positions for symmetry checks.',
+                  'name': 'cif.tol_symprec',
+                  'type': 'floating point number',
+                  'unit': 'Aa'},
+                 {'allowed_input_units': None,
+                  'default_value': 0.001,
+                  'default_value_str': '0.001',
+                  'description': 'Relative tolerance of displacements (Uiso '
+                                 'included).',
+                  'name': 'cif.tol_uij',
+                  'type': 'floating point number'},
+                 {'allowed_input_units': 'K [default], C, F',
+                  'default_value': None,
+                  'default_value_str': None,
+                  'description': 'Temperature at which the Uiso values were '
+                                 'measured (if not set: from the CIF data).',
+                  'name': 'cif.uisotemp',
+                  'type': 'floating point number',
+                  'unit': 'K'}]}]
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; temp = 30 K')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  \\t\\t   \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='Al_sg225.ncmat;temp=30'

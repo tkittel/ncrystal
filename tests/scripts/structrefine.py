@@ -29,7 +29,6 @@
 import NCTestUtils.enable_fpe # noqa F401
 from NCrystalDev._chooks import _get_raw_cfcts
 from NCrystalDev._fmt import _hexdoubles
-from NCrystalDev._spglibrefine import register
 from NCrystalDev.exceptions import ( NCBadInput, NCCalcError, NCException,
                                      NCLogicError )
 from NCrystalDev.misc import evaluate_query
@@ -78,7 +77,6 @@ def refine_one_atom( name, options ):
                    [ ( 0, 0, 0, 0, None ) ] )
 
 def test_spglib():
-    register()
     print( 'Al (fcc in P1):' )
     show( refine( 'spglib', 'quiet=1', cubic, [ ( 'Al', 0, 1.0, None ) ],
                   [ ( 0, ) + p + ( None, ) for p in fcc ] ) )
