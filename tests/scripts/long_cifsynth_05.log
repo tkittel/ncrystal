@@ -485,16 +485,16 @@ cs0129.cif:
 cs0130.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
   permissive warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting, so the space group number 2 is used (accepted due to permissive mode)
-  permissive warning: CIF site "K1" in "cs0130.cif" (data_cs0130, line 49) has Uiso=0.00647 which differs from the Ueq=0.00651654 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "K3" in "cs0130.cif" (data_cs0130, line 50) has Uiso=0.00647 which differs from the Ueq=0.00655992 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "Si1" in "cs0130.cif" (data_cs0130, line 51) has Uiso=0.00571 which differs from the Ueq=0.00577455 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "Si2" in "cs0130.cif" (data_cs0130, line 52) has Uiso=0.00571 which differs from the Ueq=0.00555666 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "Si3" in "cs0130.cif" (data_cs0130, line 53) has Uiso=0.00538 which differs from the Ueq=0.005287 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "O2" in "cs0130.cif" (data_cs0130, line 55) has Uiso=0.01327 which differs from the Ueq=0.0133379 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "O3" in "cs0130.cif" (data_cs0130, line 56) has Uiso=0.01064 which differs from the Ueq=0.0104579 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "O7" in "cs0130.cif" (data_cs0130, line 58) has Uiso=0.01009 which differs from the Ueq=0.0100512 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "O8" in "cs0130.cif" (data_cs0130, line 59) has Uiso=0.01031 which differs from the Ueq=0.0103761 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "O9" in "cs0130.cif" (data_cs0130, line 60) has Uiso=0.00538 which differs from the Ueq=0.0055162 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "K1" in "cs0130.cif" (data_cs0130, line 49) has Uiso=0.00647 which differs from the Ueq=0.00651654 of its anisotropic displacements by 0.71%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "K3" in "cs0130.cif" (data_cs0130, line 50) has Uiso=0.00647 which differs from the Ueq=0.00655992 of its anisotropic displacements by 1.4%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "Si1" in "cs0130.cif" (data_cs0130, line 51) has Uiso=0.00571 which differs from the Ueq=0.00577455 of its anisotropic displacements by 1.1%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "Si2" in "cs0130.cif" (data_cs0130, line 52) has Uiso=0.00571 which differs from the Ueq=0.00555666 of its anisotropic displacements by 2.7%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "Si3" in "cs0130.cif" (data_cs0130, line 53) has Uiso=0.00538 which differs from the Ueq=0.005287 of its anisotropic displacements by 1.7%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "O2" in "cs0130.cif" (data_cs0130, line 55) has Uiso=0.01327 which differs from the Ueq=0.0133379 of its anisotropic displacements by 0.51%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "O3" in "cs0130.cif" (data_cs0130, line 56) has Uiso=0.01064 which differs from the Ueq=0.0104579 of its anisotropic displacements by 1.7%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "O7" in "cs0130.cif" (data_cs0130, line 58) has Uiso=0.01009 which differs from the Ueq=0.0100512 of its anisotropic displacements by 0.38%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "O8" in "cs0130.cif" (data_cs0130, line 59) has Uiso=0.01031 which differs from the Ueq=0.0103761 of its anisotropic displacements by 0.64%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "O9" in "cs0130.cif" (data_cs0130, line 60) has Uiso=0.00538 which differs from the Ueq=0.0055162 of its anisotropic displacements by 2.5%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0130.cif" (data_cs0130, line 2) ("K2 O7 Si3") does not match the loaded structure (K4O13Si6) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-2 (2), 12 sites, 10 atoms, 12 with uij
@@ -510,7 +510,7 @@ cs0130.cif:
     #
     #   CIF data: cs0130.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 63 LINES, MD5=1a7d763896b2>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 63 LINES, MD5=9527ac39bc0b>>>
     #
     @CELL
       lengths 7.665 9.069 14.598
@@ -1458,10 +1458,10 @@ cs0147.cif:
       debye_temp 300
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0148.cif:
-  default error: NCBadInput: CIF site "P3" in "cs0148.cif" (data_cs0148, line 55) has Uiso=0.02639 which differs from the Ueq=0.0258267 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
+  default error: NCBadInput: CIF site "P3" in "cs0148.cif" (data_cs0148, line 55) has Uiso=0.02639 which differs from the Ueq=0.0258267 of its anisotropic displacements by 2.1%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
   permissive warning: Some CIF sites in "cs0148.cif" (data_cs0148) have no _atom_site_type_symbol, so their elements were taken from their labels (Pb from Pb1, Bi from Bi3, Ni from Ni1, P from P1)
-  permissive warning: CIF site "P3" in "cs0148.cif" (data_cs0148, line 55) has Uiso=0.02639 which differs from the Ueq=0.0258267 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "P4" in "cs0148.cif" (data_cs0148, line 56) has Uiso=0.02895 which differs from the Ueq=0.02866 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "P3" in "cs0148.cif" (data_cs0148, line 55) has Uiso=0.02639 which differs from the Ueq=0.0258267 of its anisotropic displacements by 2.1%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "P4" in "cs0148.cif" (data_cs0148, line 56) has Uiso=0.02895 which differs from the Ueq=0.02866 of its anisotropic displacements by 1%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0148.cif" (data_cs0148, line 3) ("Bi2 Ni2 P5 Pb3") only matches the loaded structure (Bi0.236Ni0.224PPb0.564) when ignoring the site occupancies.
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-26 (26:abc), 12 sites, 10 atoms, 9 with uij
@@ -1478,7 +1478,7 @@ cs0148.cif:
     #
     #   CIF data: cs0148.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 24 LINES, MD5=46a49a94741e>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 24 LINES, MD5=653bf135c8c3>>>
     #
     @CELL
       lengths 3.9396 11.004 11.346

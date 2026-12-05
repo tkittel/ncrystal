@@ -45,11 +45,15 @@ label without formula: rejected: CIF site "CaM1" in "test.cif" (data_test, line 
 tensors (uiso from the Ueq, or the Uiso if consistent):
    Na1: 1 Na, occupancy 1, 2 positions (first 0.1 0.2 0.3), uiso 0.012, uij 0.012 0.009 0.015 0.002 -0.003 0.001
    Cl1: 1 Cl, occupancy 1, 2 positions (first 0.3 0.1 0.2), uiso 0.0101, uij 0.01 0.0101 0.0102 0 0 0
-Uiso inconsistent with the Ueq: rejected: CIF site "Cl1" in "test.cif" (data_test, line 18) has Uiso=0.0101 which differs from the Ueq=0.02 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
+Uiso inconsistent with the Ueq: rejected: CIF site "Cl1" in "test.cif" (data_test, line 18) has Uiso=0.0101 which differs from the Ueq=0.02 of its anisotropic displacements by 50%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
 Uiso inconsistent with the Ueq, permissive:
    Na1: 1 Na, occupancy 1, 2 positions (first 0.1 0.2 0.3)
    Cl1: 1 Cl, occupancy 1, 2 positions (first 0.3 0.1 0.2), uiso 0.0101, uij 0.0101 0.0101 0.0101 0 0 0
-   warning: CIF site "Cl1" in "test.cif" (data_test, line 18) has Uiso=0.0101 which differs from the Ueq=0.02 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+   warning: CIF site "Cl1" in "test.cif" (data_test, line 18) has Uiso=0.0101 which differs from the Ueq=0.02 of its anisotropic displacements by 50%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+Uiso 4% off the Ueq: rejected: CIF site "Cl1" in "test.cif" (data_test, line 18) has Uiso=0.0101 which differs from the Ueq=0.0105 of its anisotropic displacements by 3.8%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
+Uiso 4% off the Ueq, within a larger tol_uij:
+   Na1: 1 Na, occupancy 1, 2 positions (first 0.1 0.2 0.3)
+   Cl1: 1 Cl, occupancy 1, 2 positions (first 0.3 0.1 0.2), uiso 0.0101, uij 0.0101 0.0101 0.0101 0 0 0
 all-zero tensor (placeholder for none):
    Na1: 1 Na, occupancy 1, 2 positions (first 0.1 0.2 0.3)
    Cl1: 1 Cl, occupancy 1, 2 positions (first 0.3 0.1 0.2), uiso 0.0101

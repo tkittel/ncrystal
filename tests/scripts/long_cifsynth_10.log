@@ -801,8 +801,8 @@ cs0282.cif:
       msd 0.0034 at_temperature 293
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0283.cif:
-  default error: NCBadInput: CIF site "C8" in "cs0283.cif" (data_cs0283, line 54) has Uiso=0.07 which differs from the Ueq=0.0712218 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
-  permissive warning: CIF site "C8" in "cs0283.cif" (data_cs0283, line 54) has Uiso=0.07 which differs from the Ueq=0.0712218 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  default error: NCBadInput: CIF site "C8" in "cs0283.cif" (data_cs0283, line 54) has Uiso=0.07 which differs from the Ueq=0.0712218 of its anisotropic displacements by 1.7%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
+  permissive warning: CIF site "C8" in "cs0283.cif" (data_cs0283, line 54) has Uiso=0.07 which differs from the Ueq=0.0712218 of its anisotropic displacements by 1.7%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0283.cif" (data_cs0283, line 2) ("C7 F5 H10 N Ni") does not match the loaded structure (C13H19F9N2Ni) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-13 (13:b1), 24 sites, 19 atoms, 14 with uij
@@ -818,7 +818,7 @@ cs0283.cif:
     #
     #   CIF data: cs0283.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=24abe969bbd3>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=6f3dbcf19795>>>
     #
     @CELL
       lengths 8.5066 11.5592 9.2491669045605
@@ -946,8 +946,8 @@ cs0284.cif:
       msd 0.0545 at_temperature 293
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0285.cif:
-  default error: NCBadInput: CIF site "C1" in "cs0285.cif" (data_cs0285, line 59) has Uiso=0.0099 which differs from the Ueq=0.00933333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
-  permissive warning: CIF site "C1" in "cs0285.cif" (data_cs0285, line 59) has Uiso=0.0099 which differs from the Ueq=0.00933333 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  default error: NCBadInput: CIF site "C1" in "cs0285.cif" (data_cs0285, line 59) has Uiso=0.0099 which differs from the Ueq=0.00933333 of its anisotropic displacements by 5.7%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
+  permissive warning: CIF site "C1" in "cs0285.cif" (data_cs0285, line 59) has Uiso=0.0099 which differs from the Ueq=0.00933333 of its anisotropic displacements by 5.7%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0285.cif" (data_cs0285, line 3) ("C6 H4 Br8 Cd Mo6 N6 F2") does not match the loaded structure (C6Br8CdF2Mo6N6) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-74 (74:abc), 12 sites, 12 atoms, 12 with uij
@@ -963,7 +963,7 @@ cs0285.cif:
     #
     #   CIF data: cs0285.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=be16bcf145ad>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=dd73e9728b34>>>
     #
     @CELL
       lengths 10.8758 20.2088 14.151

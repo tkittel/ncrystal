@@ -56,7 +56,7 @@ namespace {
 
   void test( const char * descr, const std::string& data,
              Permissive perm = Permissive::NO, double tolSymprec = 0.01,
-             double tolOccu = 1e-3 )
+             double tolOccu = 1e-3, double tolUij = 1e-3 )
   {
     std::vector<std::string> warnings;
     const NCC::CIFWarnFct warnfct = [&warnings]( const std::string& w )
@@ -73,7 +73,7 @@ namespace {
       const auto sg = NCC::chooseSetting( doc, items.structureItems, perm,
                                           NC::StrView(), warnfct );
       const auto res = NCC::getAtoms( doc, items.structureItems, sg, perm,
-                                      1e-3, tolOccu, tolSymprec, warnfct );
+                                      tolUij, tolOccu, tolSymprec, warnfct );
       const auto& atoms = res.atoms;
       if ( res.setting != sg )
         std::cout << " setting " << res.setting.toString();
@@ -184,6 +184,11 @@ int main()
         cifData( twosites, aniso( "Cl1 0.02 0.02 0.02 0 0 0\n" ) ) );
   test( "Uiso inconsistent with the Ueq, permissive",
         cifData( twosites, aniso( "Cl1 0.02 0.02 0.02 0 0 0\n" ) ), P );
+  test( "Uiso 4% off the Ueq",
+        cifData( twosites, aniso( "Cl1 0.0105 0.0105 0.0105 0 0 0\n" ) ) );
+  test( "Uiso 4% off the Ueq, within a larger tol_uij",
+        cifData( twosites, aniso( "Cl1 0.0105 0.0105 0.0105 0 0 0\n" ) ),
+        Permissive::NO, 0.01, 1e-3, 0.05 );
   test( "all-zero tensor (placeholder for none)",
         cifData( twosites, aniso( "Cl1 0 0 0 0 0 0\n" ) ) );
   test( "invalid tensor values",

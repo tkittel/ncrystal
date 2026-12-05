@@ -231,11 +231,16 @@ namespace NCRYSTAL_NAMESPACE {
             = ( site + " has Uiso=" + dbl2shortstr( u.first, "%g" ).to_string()
                 + " which differs from the Ueq="
                 + dbl2shortstr( ueq.first, "%g" ).to_string()
-                + " of its anisotropic displacements by more than the"
-                " rounding errors of the printed values and tol_uij allow" );
+                + " of its anisotropic displacements by "
+                + dbl2shortstr( 100.0 * ncabs( ueq.first - u.first )
+                                / ncmax( ueq.first, u.first ),
+                                "%.2g" ).to_string()
+                + "%, which is more than the rounding errors of the printed"
+                " values and tol_uij allow" );
           if ( !permissive )
             NCRYSTAL_THROW2( BadInput, msg << " (try permissive mode to use"
-                             " the Uiso value, or a larger tol_uij)" );
+                             " the Uiso value, or a larger tol_uij, at most "
+                             << fmt( CIFLoadCfg::tol_rel_max ) << ")" );
           warnfct( msg + " (using the Uiso value due to permissive mode)" );
         }
         return u.first;

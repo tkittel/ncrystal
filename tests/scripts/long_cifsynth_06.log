@@ -886,10 +886,10 @@ cs0170.cif:
       debye_temp 300
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0171.cif:
-  default error: NCBadInput: CIF site "Tl5" in "cs0171.cif" (data_cs0171, line 52) has Uiso=0.02962 which differs from the Ueq=0.0295767 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
+  default error: NCBadInput: CIF site "Tl5" in "cs0171.cif" (data_cs0171, line 52) has Uiso=0.02962 which differs from the Ueq=0.0295767 of its anisotropic displacements by 0.15%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
   permissive warning: Some CIF sites in "cs0171.cif" (data_cs0171) have no _atom_site_type_symbol, so their elements were taken from their labels (Tl from Tl1, Cl from Cl1, F from F1)
-  permissive warning: CIF site "Tl5" in "cs0171.cif" (data_cs0171, line 52) has Uiso=0.02962 which differs from the Ueq=0.0295767 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
-  permissive warning: CIF site "F2" in "cs0171.cif" (data_cs0171, line 56) has Uiso=0.02962 which differs from the Ueq=0.02958 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "Tl5" in "cs0171.cif" (data_cs0171, line 52) has Uiso=0.02962 which differs from the Ueq=0.0295767 of its anisotropic displacements by 0.15%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  permissive warning: CIF site "F2" in "cs0171.cif" (data_cs0171, line 56) has Uiso=0.02962 which differs from the Ueq=0.02958 of its anisotropic displacements by 0.14%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-57 (57:abc), 9 sites, 9 atoms, 9 with uij
   ncmat:
@@ -904,7 +904,7 @@ cs0171.cif:
     #
     #   CIF data: cs0171.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 19 LINES, MD5=b5d27072ff8e>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 19 LINES, MD5=a48281214deb>>>
     #
     @CELL
       lengths 6.272 11.434 13.464

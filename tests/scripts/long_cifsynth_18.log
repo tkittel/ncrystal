@@ -74,8 +74,8 @@ cs0511.cif:
       msd 0.1098 at_temperature 293
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0512.cif:
-  default error: NCBadInput: CIF site "Cl00" in "cs0512.cif" (data_cs0512, line 91) has Uiso=0.043 which differs from the Ueq=0.0426 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
-  permissive warning: CIF site "Cl00" in "cs0512.cif" (data_cs0512, line 91) has Uiso=0.043 which differs from the Ueq=0.0426 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  default error: NCBadInput: CIF site "Cl00" in "cs0512.cif" (data_cs0512, line 91) has Uiso=0.043 which differs from the Ueq=0.0426 of its anisotropic displacements by 0.93%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
+  permissive warning: CIF site "Cl00" in "cs0512.cif" (data_cs0512, line 91) has Uiso=0.043 which differs from the Ueq=0.0426 of its anisotropic displacements by 0.93%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0512.cif" (data_cs0512, line 3) ("C2 Cl Dy F3 H2 N3") does not match the loaded structure (C8H8ClDy2F6.41N12) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-223 (223), 12 sites, 12 atoms, 9 with uij
@@ -92,7 +92,7 @@ cs0512.cif:
     #
     #   CIF data: cs0512.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=1fc1e89d8421>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 15 LINES, MD5=026ec8b6c183>>>
     #
     @CELL
       cubic 27.4449
@@ -390,8 +390,8 @@ cs0515.cif:
       msd 0.122 at_temperature 293
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0516.cif:
-  default error: NCBadInput: CIF site "C6" in "cs0516.cif" (data_cs0516, line 62) has Uiso=0.127 which differs from the Ueq=0.124 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij)
-  permissive warning: CIF site "C6" in "cs0516.cif" (data_cs0516, line 62) has Uiso=0.127 which differs from the Ueq=0.124 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+  default error: NCBadInput: CIF site "C6" in "cs0516.cif" (data_cs0516, line 62) has Uiso=0.127 which differs from the Ueq=0.124 of its anisotropic displacements by 2.4%, which is more than the rounding errors of the printed values and tol_uij allow (try permissive mode to use the Uiso value, or a larger tol_uij, at most 0.05)
+  permissive warning: CIF site "C6" in "cs0516.cif" (data_cs0516, line 62) has Uiso=0.127 which differs from the Ueq=0.124 of its anisotropic displacements by 2.4%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
   permissive warning: CIF site "H51" in "cs0516.cif" (data_cs0516, line 66) is a split site: 2 of its symmetry-equivalent positions are 0.22 Aa apart (occupancy 0.125). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive warning: CIF site "H54" in "cs0516.cif" (data_cs0516, line 67) is a split site: 2 of its symmetry-equivalent positions are 0.082 Aa apart (occupancy 0.125). NCrystal treats all vacancies as uncorrelated, so incoherent elastic scattering is overestimated for this material (accepted due to permissive mode)
   permissive warning: The chemical formula of the CIF data in "cs0516.cif" (data_cs0516, line 3) ("C4 H5 N O Zn") does not match the loaded structure (C15H15NO2Zn4) (ignored due to permissive mode)
@@ -412,7 +412,7 @@ NCrystal WARNING: Split site "H" (0.0867,0.4986,0.3394): 2 symmetry-equivalent p
     #
     #   CIF data: cs0516.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 27 LINES, MD5=8081f27087c3>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 27 LINES, MD5=05fc8f2c266d>>>
     #
     @CELL
       cubic 29.264

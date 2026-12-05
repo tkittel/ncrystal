@@ -1,6 +1,6 @@
 tensor with missing values: rejected: Invalid CIF data in "test.cif" (data_test, line 37): anisotropic displacements of "Si1" have components "?" or ".". Use permissive mode to ignore such entries.
 NCrystal WARNING: Ignoring anisotropic displacements of "Si1" in CIF data in "test.cif" (data_test, line 37), which have components "?" or "."
-NCrystal WARNING: CIF site "O1" in "test.cif" (data_test, line 25) has Uiso=0.0123 which differs from the Ueq=0.013201 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
+NCrystal WARNING: CIF site "O1" in "test.cif" (data_test, line 25) has Uiso=0.0123 which differs from the Ueq=0.013201 of its anisotropic displacements by 6.8%, which is more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
 monoclinic, listed operations, tensors:
    cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
    atom: ('O1',) ((1.0, 'O'),) occupancy 1.0 multiplicity 4 uiso 0.0123 uij 0.011181 0.00838575 0.0139762 0.0018635 -0.00279525 0.000931749
