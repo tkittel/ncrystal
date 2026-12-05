@@ -272,7 +272,9 @@ namespace NCRYSTAL_NAMESPACE {
         NamedCounts cf;
         for ( auto i : ncrange( counts.size() ) ) {
           const double c = counts[i];
-          if ( !( c > 0.0 && c <= 1e15 ) )
+          //(NaN check first, since ordered comparisons with NaN can raise
+          //FE_INVALID):
+          if ( ncisnan( c ) || !( c > 0.0 && c <= 1e15 ) )
             invalid("counts must be positive (at most 1e15)");
           if ( arg(i+1).empty() )
             invalid("names must be non-empty");
