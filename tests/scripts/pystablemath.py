@@ -57,6 +57,34 @@ def test_cos_sin():
         if exact( a + 360, Fraction( a ) + 360 ):
             assert sm.cos_deg( a + 360 ) == c and sm.sin_deg( a + 360 ) == s
 
+def test_acos_deg():
+    #Exact where cos_deg is:
+    for c, a in ( (1.0,0.0), (0.5,60.0), (0.0,90.0), (-0.5,120.0),
+                  (-1.0,180.0), (sm.cos_deg(30),30.0), (sm.cos_deg(45),45.0) ):
+        assert sm.acos_deg( c ) == a, c
+    #Inverse of cos_deg, insensitive to the last bits of libm acos, and
+    #printed (the reference log thus checks cross-platform reproducibility):
+    orig = math.acos
+    try:
+        for x in ( 0.9, 0.3333, 1e-7, -0.1, -0.4485860107327793, -0.99 ):
+            t = sm.acos_deg( x )
+            assert abs( sm.cos_deg( t ) - x ) < 1e-15
+            assert abs( t - math.degrees( orig( x ) ) ) < 1e-12
+            for k in ( -4, -1, 1, 4 ):
+                math.acos = lambda v, k=k: orig( v ) * ( 1.0 + k * 2.3e-16 )
+                assert sm.acos_deg( x ) == t, ( x, k )
+            math.acos = orig
+            print( f'acos_deg({x!r}) = {t!r}' )
+    finally:
+        math.acos = orig
+    for x in ( 1.0000000000000002, -1.5, float('nan') ):
+        try:
+            sm.acos_deg( x )
+        except ValueError:
+            pass
+        else:
+            assert False, x
+
 def test_snap_rational():
     for x, expect in ( ( 0.5, Fraction(1,2) ),
                        ( 1/3, Fraction(1,3) ),
@@ -100,6 +128,7 @@ def test_scale():
 
 def main():
     test_cos_sin()
+    test_acos_deg()
     test_snap_rational()
     test_transform_sym()
     test_scale()

@@ -66,7 +66,7 @@ def _lattice_vectors_to_params( vect_a, vect_b, vect_c, as_dict = True ):
     def dot( v1,v2 ):
         return math.fsum(e1*e2 for e1,e2 in zip(v1,v2))
     def ang( v1,v2 ):
-        return math.acos( dot(v1,v2)/(mag(v1)*mag(v2)) )*180/math.pi
+        return _nc_stablemath.acos_deg( dot(v1,v2)/(mag(v1)*mag(v2)) )
     a,b,c = mag(vect_a), mag(vect_b), mag(vect_c)
     alpha,beta,gamma = ang(vect_b,vect_c), ang(vect_a,vect_c), ang(vect_a,vect_b)
     if as_dict:
