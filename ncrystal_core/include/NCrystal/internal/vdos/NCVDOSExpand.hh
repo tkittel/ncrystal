@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
+#include "NCrystal/internal/vdos/NCVDOSCfg.hh"
 #include "NCrystal/internal/utils/NCRect.hh"
 
 namespace NCRYSTAL_NAMESPACE {
@@ -60,6 +61,10 @@ namespace NCRYSTAL_NAMESPACE {
       //diagnostics only? Make optional? Use for anything, or just future
       //plotting tools?).
       std::vector<Rectangle> abRanges;
+
+      //Settings from the vdoslux value of the expansion, to be used also when
+      //encoding it into kernels:
+      Cfg cfg;
     };
 
     //Perform Sjolander expansion. The targetEmax default value is given by

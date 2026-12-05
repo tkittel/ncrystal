@@ -502,8 +502,8 @@ NC::VDOS::setupE0ABGrid( const GnExpansion& gnexpn, unsigned npts )
       if ( betamax <= 0.0 )
         break;
       constexpr double relcontriblvl = 1e-8;
-      constexpr double accuracy = 1e-11;
-      auto xrange = rangeXNexpMX(n, relcontriblvl, accuracy );
+      auto xrange = rangeXNexpMX( n, relcontriblvl,
+                                  gnexpn.cfg.range_accuracy );
       if ( betamax < xrange.first * x2alpha )
         break;
     }
