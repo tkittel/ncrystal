@@ -74,32 +74,44 @@ def _nearest_distsq_fn( points ):
     #are binned into a periodic grid of n^3 cells, so usually only the 27
     #cells around the point are searched: a point within distance 0.99/n is
     #in one of them (with a margin for rounding errors).
+    #(the points remapped to [0,1] once, with the same arithmetic as in
+    #_unit_cell_point_distsq, so results are identical):
+    def remap( p ):
+        return tuple( x - math.floor( x ) for x in p )
+    fsum = math.fsum
+    def dsq_remapped( pr, qr ):
+        a, b, c = abs( pr[0] - qr[0] ), abs( pr[1] - qr[1] ), abs( pr[2] - qr[2] )
+        a, b, c = min( a, 1.0 - a ), min( b, 1.0 - b ), min( c, 1.0 - c )
+        return fsum( ( a * a, b * b, c * c ) )
+    allr = [ remap( q ) for q in points ]
     if len( points ) < 64:
         def nearest_scan( p ):
-            return min( _unit_cell_point_distsq( p, q ) for q in points )
+            pr = remap( p )
+            return min( dsq_remapped( pr, qr ) for qr in allr )
         return nearest_scan
     n = max( 3, int( len( points ) ** ( 1.0 / 3.0 ) ) )
     def cell( x ):
         return min( n - 1, int( ( x - math.floor( x ) ) * n ) )
     grid = {}
-    for q in points:
-        grid.setdefault( tuple( cell( x ) for x in q ), [] ).append( q )
+    for q, qr in zip( points, allr ):
+        grid.setdefault( tuple( cell( x ) for x in q ), [] ).append( qr )
     near = ( -1, 0, 1 )
     dsqlim = ( 0.99 / n ) ** 2
     def nearest( p ):
         c = [ cell( x ) for x in p ]
+        pr = remap( p )
         dsq = None
         for i in near:
             for j in near:
                 for k in near:
-                    for q in grid.get( ( ( c[0] + i ) % n, ( c[1] + j ) % n,
-                                         ( c[2] + k ) % n ), () ):
-                        d = _unit_cell_point_distsq( p, q )
+                    for qr in grid.get( ( ( c[0] + i ) % n, ( c[1] + j ) % n,
+                                          ( c[2] + k ) % n ), () ):
+                        d = dsq_remapped( pr, qr )
                         if dsq is None or d < dsq:
                             dsq = d
         if dsq is not None and dsq <= dsqlim:
             return dsq
-        return min( _unit_cell_point_distsq( p, q ) for q in points )
+        return min( dsq_remapped( pr, qr ) for qr in allr )
     return nearest
 
 def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
@@ -122,12 +134,12 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     def calc_maxdistsq( l1, nearest, shift, abort_above ):
         #Max over l1 (shifted) of the squared distance to the nearest point
         #(cf. _nearest_distsq_fn). Returns None as soon as it is known to be
-        #above abort_above.
+        #at least abort_above (so it can not improve on it).
         distsqmax = 0.0
         for e1 in l1:
             e1 = ( e1[0]+shift[0], e1[1]+shift[1], e1[2]+shift[2] )
             dsqmin_e1 = nearest( e1 )
-            if abort_above is not None and dsqmin_e1 > abort_above:
+            if abort_above is not None and dsqmin_e1 >= abort_above:
                 return None
             distsqmax = max( dsqmin_e1, distsqmax )
         return distsqmax
@@ -144,7 +156,10 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     nearest = { idx: _nearest_distsq_fn( ll[1] )
                 for idx, ll in bytype.items() }
     best = None
-    for q in l2r:
+    #(the nearest candidate first, usually giving a small best early, so the
+    #others are abandoned quickly):
+    for q in sorted( l2r, key = lambda q : _unit_cell_point_distsq( l1r[0],
+                                                                    q ) ):
         shift = tuple( e2-e1 for e1,e2 in zip(l1r[0],q) )
         worst = 0.0
         for idx, ( l1, _ ) in bytype.items():
@@ -445,9 +460,9 @@ def _find_site_orbits( cellsg, sites, tols, source = None ):
     for i, e in enumerate( get('equivalent_atoms') ):
         orbits.setdefault( int( e ), [] ).append( i )
     orbitlist = sorted( orbits.values(), key = lambda m : m[0] )
-    distsq = _periodic_distsq_fn( lattice )
     snapped = {}#rotations snapped to rationals, by index
-    def within( r, ur, i ):
+    dsqlim = 4.0 * tols['symprec'] * tols['symprec']
+    def within( r, ur, i, images ):
         #Whether tensor i is an image of tensor r (ur: as from
         #_rational_matrix) under an operation mapping position r onto
         #position i, within tu. The deviation is the largest (absolute)
@@ -460,24 +475,26 @@ def _find_site_orbits( cellsg, sites, tols, source = None ):
                 snapped[k] = _snap_matrix( rots[k] )
             d = _transform_ustar_rational( snapped[k], ur ) - ufrac[i]
             return max( abs( e ) for e in _ucart_eigenvalues( d, cellsg ) )
-        anynear, dmin = False, None
-        for k, ( R, t ) in enumerate( zip( rots, trans ) ):
-            dsq = distsq( np.dot( R, positions[r] ) + t, positions[i] )
-            if dmin is None or dsq < dmin[0]:
-                dmin = ( dsq, k )
-            if dsq <= 4.0 * tols['symprec'] * tols['symprec']:
-                anynear = True
-                if dev( k ) / scale <= tu:
-                    return True
+        #Squared Cartesian distances of the images (of position r under all
+        #operations) to position i, using the nearest periodic images:
+        d = images - np.asarray( positions[i], dtype = float )
+        d = np.dot( d - np.round( d ), lattice )
+        dsq = np.einsum( 'ij,ij->i', d, d )
+        near = np.flatnonzero( dsq <= dsqlim )
+        for k in near:
+            if dev( int( k ) ) / scale <= tu:
+                return True
         #Should not happen, but use the nearest image just in case:
-        return not anynear and dev( dmin[1] ) / scale <= tu
+        return not len( near ) and dev( int( np.argmin( dsq ) ) ) / scale <= tu
     res = []
     for members in orbitlist:
         r = members[0]
         aniso_ok = None
         if ufrac[r] is not None:
             ur = _rational_matrix( ufrac[r] )
-            aniso_ok = all( within( r, ur, i ) for i in members[1:] )
+            images = np.dot( rots, np.asarray( positions[r], dtype = float ) )
+            images += trans
+            aniso_ok = all( within( r, ur, i, images ) for i in members[1:] )
         res.append( { 'members': members, 'aniso_ok': aniso_ok } )
     return { 'sgno': int( get('number') ), 'orbits': res, 'types': types }
 
