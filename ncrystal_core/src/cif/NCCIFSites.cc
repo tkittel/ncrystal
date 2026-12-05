@@ -192,11 +192,15 @@ namespace NCRYSTAL_NAMESPACE {
                              " \"O(1)\")" );
           }
           sites[i].marker = marker( e.value() );
+          //(D and T as such in the message, not as H2 and H3):
+          const bool dt = ( e.value().Z == 1 && e.value().A >= 2 );
+          const std::string shown = ( dt ? ( e.value().A == 2 ? "D" : "T" )
+                                      : sites[i].marker );
           bool known = false;
           for ( auto& ex : examples )
-            known = known || ( ex.first == sites[i].marker );
+            known = known || ( ex.first == shown );
           if ( !known )
-            examples.emplace_back( sites[i].marker, lbl );
+            examples.emplace_back( shown, lbl );
         }
         if ( examples.empty() )
           return;

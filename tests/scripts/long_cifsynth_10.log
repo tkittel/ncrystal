@@ -735,7 +735,7 @@ cs0281.cif:
   identical texts of composer: default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data
 cs0282.cif:
   default error: NCBadInput: The chemical formula of the CIF data in "cs0282.cif" (data_cs0282, line 3) ("N16 H6 D12 C6 Ni2") does not match the loaded structure (C3D6H12N8Ni) (try permissive mode to ignore this)
-  permissive warning: Some CIF sites in "cs0282.cif" (data_cs0282) have no _atom_site_type_symbol, so their elements were taken from their labels (Ni from Ni(1), C from C(1), N from N(1), H2 from D(2), ...)
+  permissive warning: Some CIF sites in "cs0282.cif" (data_cs0282) have no _atom_site_type_symbol, so their elements were taken from their labels (Ni from Ni(1), C from C(1), N from N(1), D from D(2), ...)
   permissive warning: The chemical formula of the CIF data in "cs0282.cif" (data_cs0282, line 3) ("N16 H6 D12 C6 Ni2") does not match the loaded structure (C3D6H12N8Ni) (ignored due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-83 (83), 12 sites, 8 atoms, 0 with uij
@@ -751,7 +751,7 @@ cs0282.cif:
     #
     #   CIF data: cs0282.cif
     #
-    # <<<SNIPPED WARNINGS BLOCK OF 14 LINES, MD5=2f652764fb98>>>
+    # <<<SNIPPED WARNINGS BLOCK OF 14 LINES, MD5=ceb998fcccd6>>>
     #
     @CELL
       lengths 7.0708 !! 7.9338

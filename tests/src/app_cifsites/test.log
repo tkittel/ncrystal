@@ -39,6 +39,11 @@ from labels (without formula), several examples:
    Al: 1 Al, occupancy 1, 2 positions (first 0.1 0.4 0.4), uiso 0.01
    Na2: 1 Na, occupancy 1, 2 positions (first 0.2 0.1 0.4), uiso 0.01
    warning: Some CIF sites in "test.cif" (data_test) have no _atom_site_type_symbol, so their elements were taken from their labels (Na from Na1, Cl from Cl1, O from O(1), Fe from Fe2, ...)
+from labels, deuterium and tritium:
+   Mg: 1 Mg, occupancy 1, 2 positions (first 0.1 0.2 0.3), uiso 0.01
+   D: 1 D, occupancy 1, 2 positions (first 0.3 0.1 0.2), uiso 0.01
+   T1: 1 T, occupancy 1, 2 positions (first 0.2 0.3 0.1), uiso 0.01
+   warning: Some CIF sites in "test.cif" (data_test) have no _atom_site_type_symbol, so their elements were taken from their labels (Mg from Mg, D from D, T from T1)
 label not matching the formula: rejected: CIF site "Xx1" in "test.cif" (data_test, line 17) has no usable _atom_site_type_symbol, and its label does not unambiguously start with an element of the chemical formula ("Ca O")
 label without formula: rejected: CIF site "CaM1" in "test.cif" (data_test, line 17) has no usable _atom_site_type_symbol, and without a _chemical_formula_sum its label must be an element name followed by nothing but digits and parentheses (like "Al", "Fe2" or "O(1)")
 ==== Anisotropic displacements ====

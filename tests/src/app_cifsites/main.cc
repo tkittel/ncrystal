@@ -169,6 +169,10 @@ int main()
         cifData( "Na1 ? 0.1 0.2 0.3 1 0.01\nCl1 ? 0.3 0.1 0.2 1 0.01\n"
                  "O(1) ? 0.2 0.3 0.1 1 0.01\nFe2 ? 0.4 0.4 0.1 1 0.01\n"
                  "Al ? 0.1 0.4 0.4 1 0.01\nNa2 ? 0.2 0.1 0.4 1 0.01\n" ) );
+  test( "from labels, deuterium and tritium",
+        cifData( "Mg ? 0.1 0.2 0.3 1 0.01\nD ? 0.3 0.1 0.2 1 0.01\n"
+                 "T1 ? 0.2 0.3 0.1 1 0.01\n",
+                 "_chemical_formula_sum 'Mg D T'\n" ) );
   test( "label not matching the formula",
         cifData( "Xx1 ? 0.1 0.2 0.3 1 0.01\n",
                  "_chemical_formula_sum 'Ca O'\n" ) );
