@@ -224,6 +224,16 @@ two atoms joined by a refiner:
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
 3000 identical sites, number of roles: 1
 3000 sites with distinct occupancies, number of roles: 3000
+atoms joined by the higher symmetry:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Al1
+  role 1 O, occupancy 1, uiso 0.010003999999999999 at 300K
+    site 0.5 0.5 0 (multiplicity 3) from O1 O2
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 123). Setting 221 will be used instead.
 P1 structure:
   setting 1, cell 4 4 4 90 90 90
   role 1 Al, occupancy 1, uiso 0.01 at 300K

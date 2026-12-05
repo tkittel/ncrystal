@@ -455,6 +455,13 @@ int main()
                           : " identical sites" )
                 << ", number of roles: " << spec.roles.size() << '\n';
     }
+    //Atoms with 1 and 2 positions in P4/mmm joined into one orbit of the
+    //higher symmetry Pm-3m (the uiso weighted by the positions):
+    test( "atoms joined by the higher symmetry",
+          cifData( "Al1 Al 0 0 0 1 0.01\nO1 O 0.5 0.5 0 1 0.01\n"
+                   "O2 O 0 0.5 0.5 1 0.010006\n", "", "4 4 4",
+                   "P 4/m m m" ),
+          defaultCfg() );
   }
   {
     //P1 structure (no symmetry):

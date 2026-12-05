@@ -26,6 +26,7 @@
 #include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCCIFMerge.hh"
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -100,48 +101,6 @@ namespace NCRYSTAL_NAMESPACE {
         if ( x >= 1.0 && x < 2.0 )
           x -= 1.0;
         return x == 1.0 ? 0.0 : x;
-      }
-
-      //Occupancy and uiso of entries merged into one (as weighted means: the
-      //occupancy weighted by the number of positions, the uiso by the number
-      //of atoms). Values are kept exactly if all entries have the same:
-      struct MergeEntry final {
-        double occupancy;
-        Optional<double> uiso;//present for all entries or for none
-        double npos;
-      };
-      std::pair<double,Optional<double>>
-      mergedValues( const std::vector<MergeEntry>& v )
-      {
-#ifndef NDEBUG
-        nc_assert_always( !v.empty() );
-        for ( auto& e : v ) {
-          nc_assert_always( e.npos > 0.0 && e.occupancy > 0.0 );
-          nc_assert_always( e.uiso.has_value() == v.front().uiso.has_value() );
-        }
-#endif
-        auto mean = [&v]( auto value, auto weight )
-        {
-          const double v0 = value( v.front() );
-          bool same = true;
-          StableSum sv, sw;
-          for ( auto& e : v ) {
-            same = same && value( e ) == v0;
-            sv.add( value( e ) * weight( e ) );
-            sw.add( weight( e ) );
-          }
-          return same ? v0 : sv.sum() / sw.sum();
-        };
-        const double occu = mean( []( const MergeEntry& e )
-                                  { return e.occupancy; },
-                                  []( const MergeEntry& e )
-                                  { return e.npos; } );
-        if ( !v.front().uiso.has_value() )
-          return { occu, NullOpt };
-        return { occu, mean( []( const MergeEntry& e )
-                             { return e.uiso.value(); },
-                             []( const MergeEntry& e )
-                             { return e.npos * e.occupancy; } ) };
       }
 
       //A site, before grouping into roles:

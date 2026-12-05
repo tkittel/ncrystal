@@ -23,6 +23,7 @@
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCFMA.hh"
+#include "NCCIFMerge.hh"
 #include <unordered_map>
 
 namespace NC = NCrystal;
@@ -567,11 +568,16 @@ namespace NCRYSTAL_NAMESPACE {
                 res.inconsistency = sref + " have different Uiso values";
                 return res;
               }
-              StableSum sum;
-              for ( auto u : uisos )
-                sum.add( u );
-              a.uiso = ( *mm.first == *mm.second ? *mm.first
-                         : sum.sum() / static_cast<double>( uisos.size() ) );
+              //(weighted by the positions of each in the orbit):
+              std::vector<MergeEntry> me;
+              for ( auto io : olds ) {
+                const auto npos = std::count_if(
+                  orbit.begin(), orbit.end(),
+                  [&]( std::size_t m ) { return refs[m].first == io; } );
+                me.push_back( { atoms[io].occupancy, atoms[io].uiso,
+                                double( npos ) } );
+              }
+              a.uiso = mergedValues( me ).second;
             }
             if ( allUij && anyUij ) {
               std::vector<Vector> opos;
