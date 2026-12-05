@@ -27,58 +27,6 @@
 
 namespace NC=NCrystal;
 
-NC::PairDD NC::VDOS::rangeXNexpMX(unsigned n, double eps, double accuracy ) {
-  //FIXME: cache high-res results for lowest n=200 orders for a limited set of
-  //eps values? That would remove another source of irreproducibilities. Or, we
-  //could always use a high accuracy, and build up a cache of already returned
-  //values.
-
-  nc_assert(eps>0.0&&eps<1.0&&eps>1e-200&&n>0);
-  nc_assert(accuracy>=1e-13&&accuracy<=1e-5);
-
-  //f(x) = x^n*exp(-x) peaks at x=n. With y=x/n, f(x)=eps*f(n) becomes
-  //y*exp(-y)=k with log(k)=log(eps)/n-1. In d=log(y)-log(k) this is
-  //g(d)=d-exp(log(k)+d)=0 (g increasing for y<1, decreasing for y>1), solved
-  //by Newton safeguarded by bisection. Working with d avoids cancellation
-  //(d=y for small y) and gives the relative precision in x. The ends are
-  //moved outwards by the accuracy, so the interval is never narrower than the
-  //exact one.
-  const double n_dbl = static_cast<double>(n);
-  const double logk = std::log(eps) / n_dbl - 1.0;
-  auto solve = [logk,accuracy]( double da, double db )
-  {
-    //Root of g in [da,db] (g(da) and g(db) of opposite signs):
-    auto g = [logk]( double d ) { return d - std::exp( logk + d ); };
-    const bool ga_neg = g( da ) < 0.0;
-    double d = 0.5 * ( da + db );
-    for ( int i = 0; i < 200; ++i ) {
-      const double gd = g( d );
-      if ( gd == 0.0 )
-        break;
-      if ( ( gd < 0.0 ) == ga_neg )
-        da = d;
-      else
-        db = d;
-      const double gp = 1.0 - std::exp( logk + d );
-      double dn = ( gp != 0.0 ? d - gd / gp : 0.5 * ( da + db ) );
-      if ( !( dn > ncmin( da, db ) && dn < ncmax( da, db ) ) )
-        dn = 0.5 * ( da + db );
-      const double step = ncabs( dn - d );
-      d = dn;
-      if ( step < 0.01 * accuracy || ncabs( db - da ) < 0.01 * accuracy )
-        break;
-    }
-    return std::exp( logk + d );
-  };
-  //Lower root: y=k*exp(y), so d=y is in [0,1] (and y<1 means d<-log(k)).
-  //Upper root: y>1 (d>-log(k)), and y=-log(k)+log(y) < 2*(1-log(k)) since
-  //log(y)<y/2 for all y>0:
-  const double ylo = solve( 0.0, ncmin( 1.0, -logk ) );
-  const double yhi = solve( -logk, std::log( 2.0 * ( 1.0 - logk ) ) - logk );
-  return { n_dbl * ylo * ( 1.0 - accuracy ),
-           n_dbl * yhi * ( 1.0 + accuracy ) };
-}
-
 NC::Rectangle NC::VDOS::findABExtentWithinKB( const Rectangle& r,
                                               EDivKT e )
 {

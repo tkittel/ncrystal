@@ -34,7 +34,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct Cfg {
       //Relative precision of the ends of the x-range of each phonon order
-      //(cf. rangeXNexpMX in NCVDOSUtils.hh). Must be in [1e-13,1e-5].
+      //(cf. rangeXNexpMX in NCVDOSAniso.hh). Must be in [1e-13,1e-5].
       double range_accuracy = 1e-13;
 
       //The remaining fields are only used for next-gen expansions (legacy

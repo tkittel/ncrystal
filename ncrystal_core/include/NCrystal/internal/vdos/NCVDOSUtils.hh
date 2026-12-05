@@ -34,11 +34,6 @@ namespace NCRYSTAL_NAMESPACE {
     // Various utilities needed for VDOS processing. //
     ///////////////////////////////////////////////////
 
-    //Interval where f(x) = x^n*exp(-x) is above eps*fpeak, with the ends found
-    //to a relative precision of accuracy (in [1e-13,1e-5]). The interval may
-    //be slightly wider than needed, never narrower.
-    PairDD rangeXNexpMX( unsigned n, double eps, double accuracy );
-
     // Estimate where a spectrum on the grid x0+i*binwidth crosses yval,
     // given that spec[idxLo] and spec[idxLo+1] bracket yval. Based on a
     // windowed fit extending nExtra points beyond the bracket on each
