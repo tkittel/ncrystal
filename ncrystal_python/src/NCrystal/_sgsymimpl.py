@@ -249,12 +249,24 @@ def _transform_ustar( m, ustar ):
     #(m=R). Computed in rational arithmetic (cross-platform reproducible), with
     #the entries of m snapped to simple rationals (spglib gives them as
     #floats).
+    return _transform_ustar_rational( _snap_matrix( m ),
+                                      _rational_matrix( ustar ) )
+
+def _snap_matrix( m ):
+    #The entries of m snapped to simple rationals (cf. _transform_ustar):
+    sm = _nc_stablemath
+    return [ [ sm.snap_rational( float( v ) ) for v in row ] for row in m ]
+
+def _rational_matrix( u ):
+    #The (float) entries of u as exact rationals (cf. _transform_ustar):
+    from fractions import Fraction
+    return [ [ Fraction( float( v ) ) for v in row ] for row in u ]
+
+def _transform_ustar_rational( m, u ):
+    #_transform_ustar with m from _snap_matrix and u from _rational_matrix:
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    sm = _nc_stablemath
-    m = [ [ sm.snap_rational( float( v ) ) for v in row ] for row in m ]
-    u = [ [ float( v ) for v in row ] for row in ustar ]
-    return np.asarray( sm.transform_sym( m, u ), dtype = float )
+    return np.asarray( _nc_stablemath.transform_sym( m, u ), dtype = float )
 
 def _transformed_ustd( R, ustd, ustar, cellsg ):
     #ustd transformed by the matrix R (symmetry operation or basis change),

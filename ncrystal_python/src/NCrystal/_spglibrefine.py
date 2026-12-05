@@ -43,12 +43,15 @@ from ._sgsymimpl import (
     _lattice_vectors_to_params,
     _np_is_identity,
     _periodic_distsq_fn,
+    _rational_matrix,
     _relclose,
     _remap_fract_pos,
     _sgspec,
     _snap_lattice_params,
+    _snap_matrix,
     _transform_position,
     _transform_ustar,
+    _transform_ustar_rational,
     _ucart_eigenvalues,
     _unit_cell_point_distsq,
     _ustar_to_ustd,
@@ -64,6 +67,40 @@ def _reldiff_cellparams( c1, c2 ):
     def rdf( s ):
         return rd(c1[s],c2[s])
     return max( rdf(s) for s in ('a','b','c','alpha','beta','gamma') )
+
+def _nearest_distsq_fn( points ):
+    #Function giving the smallest squared distance (cf.
+    #_unit_cell_point_distsq) from a point to the points, exactly. Many points
+    #are binned into a periodic grid of n^3 cells, so usually only the 27
+    #cells around the point are searched: a point within distance 0.99/n is
+    #in one of them (with a margin for rounding errors).
+    if len( points ) < 64:
+        def nearest_scan( p ):
+            return min( _unit_cell_point_distsq( p, q ) for q in points )
+        return nearest_scan
+    n = max( 3, int( len( points ) ** ( 1.0 / 3.0 ) ) )
+    def cell( x ):
+        return min( n - 1, int( ( x - math.floor( x ) ) * n ) )
+    grid = {}
+    for q in points:
+        grid.setdefault( tuple( cell( x ) for x in q ), [] ).append( q )
+    near = ( -1, 0, 1 )
+    dsqlim = ( 0.99 / n ) ** 2
+    def nearest( p ):
+        c = [ cell( x ) for x in p ]
+        dsq = None
+        for i in near:
+            for j in near:
+                for k in near:
+                    for q in grid.get( ( ( c[0] + i ) % n, ( c[1] + j ) % n,
+                                         ( c[2] + k ) % n ), () ):
+                        d = _unit_cell_point_distsq( p, q )
+                        if dsq is None or d < dsq:
+                            dsq = d
+        if dsq is not None and dsq <= dsqlim:
+            return dsq
+        return min( _unit_cell_point_distsq( p, q ) for q in points )
+    return nearest
 
 def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     #input in spglib cell format, returns largest dist between positions, or
@@ -82,13 +119,14 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     if sorted(idxlist1) != sorted(idxlist2) or len(idxlist1)!=len(idxlist2):
         return None
 
-    def calc_maxdistsq( l1, l2, shift, abort_above ):
-        #Max over l1 (shifted) of the squared distance to the nearest point in
-        #l2. Returns None as soon as it is known to be above abort_above.
+    def calc_maxdistsq( l1, nearest, shift, abort_above ):
+        #Max over l1 (shifted) of the squared distance to the nearest point
+        #(cf. _nearest_distsq_fn). Returns None as soon as it is known to be
+        #above abort_above.
         distsqmax = 0.0
         for e1 in l1:
             e1 = ( e1[0]+shift[0], e1[1]+shift[1], e1[2]+shift[2] )
-            dsqmin_e1 = min( _unit_cell_point_distsq(e1,e2) for e2 in l2 )
+            dsqmin_e1 = nearest( e1 )
             if abort_above is not None and dsqmin_e1 > abort_above:
                 return None
             distsqmax = max( dsqmin_e1, distsqmax )
@@ -103,12 +141,14 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     #Candidate shifts: those mapping one atom of the least abundant type onto
     #an atom of the same type:
     l1r, l2r = min( bytype.values(), key = lambda ll : len(ll[0]) )
+    nearest = { idx: _nearest_distsq_fn( ll[1] )
+                for idx, ll in bytype.items() }
     best = None
     for q in l2r:
         shift = tuple( e2-e1 for e1,e2 in zip(l1r[0],q) )
         worst = 0.0
-        for l1, l2 in bytype.values():
-            d = calc_maxdistsq( l1, l2, shift, best )
+        for idx, ( l1, _ ) in bytype.items():
+            d = calc_maxdistsq( l1, nearest[idx], shift, best )
             if d is None:
                 break
             worst = max( worst, d )
@@ -404,33 +444,38 @@ def _find_site_orbits( cellsg, sites, tols, source = None ):
         orbits.setdefault( int( e ), [] ).append( i )
     orbitlist = sorted( orbits.values(), key = lambda m : m[0] )
     distsq = _periodic_distsq_fn( lattice )
-    def deviation( r, i ):
-        #Smallest deviation of tensor i from the images of tensor r under the
-        #operations mapping position r onto position i, as the largest
-        #(absolute) Cartesian eigenvalue of the difference relative to the
-        #largest eigenvalue of tensor r. Basis independent, and bounding the
+    snapped = {}#rotations snapped to rationals, by index
+    def within( r, ur, i ):
+        #Whether tensor i is an image of tensor r (ur: as from
+        #_rational_matrix) under an operation mapping position r onto
+        #position i, within tu. The deviation is the largest (absolute)
+        #Cartesian eigenvalue of the difference relative to the largest
+        #eigenvalue of tensor r. Basis independent, and bounding the
         #eigenvalue differences.
         scale = max( abs( e ) for e in eigs[r] )
-        def dev( R ):
-            d = _transform_ustar( R, ufrac[r] ) - ufrac[i]
+        def dev( k ):
+            if k not in snapped:
+                snapped[k] = _snap_matrix( rots[k] )
+            d = _transform_ustar_rational( snapped[k], ur ) - ufrac[i]
             return max( abs( e ) for e in _ucart_eigenvalues( d, cellsg ) )
-        devs, dmin = [], None
-        for R, t in zip( rots, trans ):
+        anynear, dmin = False, None
+        for k, ( R, t ) in enumerate( zip( rots, trans ) ):
             dsq = distsq( np.dot( R, positions[r] ) + t, positions[i] )
             if dmin is None or dsq < dmin[0]:
-                dmin = ( dsq, R )
+                dmin = ( dsq, k )
             if dsq <= 4.0 * tols['symprec'] * tols['symprec']:
-                devs.append( dev( R ) )
-        if not devs:
-            #Should not happen, but use the nearest image just in case:
-            devs.append( dev( dmin[1] ) )
-        return min( devs ) / scale
+                anynear = True
+                if dev( k ) / scale <= tu:
+                    return True
+        #Should not happen, but use the nearest image just in case:
+        return not anynear and dev( dmin[1] ) / scale <= tu
     res = []
     for members in orbitlist:
         r = members[0]
         aniso_ok = None
         if ufrac[r] is not None:
-            aniso_ok = all( deviation( r, i ) <= tu for i in members[1:] )
+            ur = _rational_matrix( ufrac[r] )
+            aniso_ok = all( within( r, ur, i ) for i in members[1:] )
         res.append( { 'members': members, 'aniso_ok': aniso_ok } )
     return { 'sgno': int( get('number') ), 'orbits': res, 'types': types }
 
