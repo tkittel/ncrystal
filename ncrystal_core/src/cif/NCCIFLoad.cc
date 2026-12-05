@@ -102,6 +102,48 @@ namespace NCRYSTAL_NAMESPACE {
         return x == 1.0 ? 0.0 : x;
       }
 
+      //Occupancy and uiso of entries merged into one (as weighted means: the
+      //occupancy weighted by the number of positions, the uiso by the number
+      //of atoms). Values are kept exactly if all entries have the same:
+      struct MergeEntry final {
+        double occupancy;
+        Optional<double> uiso;//present for all entries or for none
+        double npos;
+      };
+      std::pair<double,Optional<double>>
+      mergedValues( const std::vector<MergeEntry>& v )
+      {
+#ifndef NDEBUG
+        nc_assert_always( !v.empty() );
+        for ( auto& e : v ) {
+          nc_assert_always( e.npos > 0.0 && e.occupancy > 0.0 );
+          nc_assert_always( e.uiso.has_value() == v.front().uiso.has_value() );
+        }
+#endif
+        auto mean = [&v]( auto value, auto weight )
+        {
+          const double v0 = value( v.front() );
+          bool same = true;
+          StableSum sv, sw;
+          for ( auto& e : v ) {
+            same = same && value( e ) == v0;
+            sv.add( value( e ) * weight( e ) );
+            sw.add( weight( e ) );
+          }
+          return same ? v0 : sv.sum() / sw.sum();
+        };
+        const double occu = mean( []( const MergeEntry& e )
+                                  { return e.occupancy; },
+                                  []( const MergeEntry& e )
+                                  { return e.npos; } );
+        if ( !v.front().uiso.has_value() )
+          return { occu, NullOpt };
+        return { occu, mean( []( const MergeEntry& e )
+                             { return e.uiso.value(); },
+                             []( const MergeEntry& e )
+                             { return e.npos * e.occupancy; } ) };
+      }
+
       //A site, before grouping into roles:
       struct LoadedSite final : private MoveOnly {
         AtomComposition composition;
@@ -202,8 +244,15 @@ namespace NCRYSTAL_NAMESPACE {
           const auto& src = vectAt( atoms, rs.sourceAtoms.front() );
           LoadedSite s;
           s.composition = src.composition;
-          s.occupancy = src.occupancy;
-          s.uiso = src.uiso;
+          std::vector<MergeEntry> me;
+          for ( auto isrc : rs.sourceAtoms ) {
+            const auto& a = vectAt( atoms, isrc );
+            me.push_back( { a.occupancy, a.uiso,
+                            static_cast<double>( a.positions.size() ) } );
+          }
+          auto mv = mergedValues( me );
+          s.occupancy = mv.first;
+          s.uiso = mv.second;
           s.site.position = Vector{ remapFract( rs.position[0] ),
                                     remapFract( rs.position[1] ),
                                     remapFract( rs.position[2] ) };
@@ -220,36 +269,233 @@ namespace NCRYSTAL_NAMESPACE {
         return res;
       }
 
-      //Group sites into atom roles (equivalent sites in a common role unless
-      //nomerge), in a stable order:
-      std::vector<AtomRole> groupSites( std::vector<LoadedSite>&& sites,
-                                        const CIFLoadCfg& cfg )
+      //Groups of sites (indices) for a common atom role. Sites with equal
+      //compositions and presence of uij and uiso are linked if their
+      //occupancies and uiso values are within the tolerances, and groups of
+      //linked sites are split at their largest gap (relative to the tolerance)
+      //until their values spread no more than the tolerances. So the groups do
+      //not depend on the order of the sites, and never join values too far
+      //apart. Each group is ordered by the CIF labels and positions:
+      std::vector<std::vector<std::size_t>>
+      siteGroups( const std::vector<LoadedSite>& sites,
+                  const CIFLoadCfg& cfg )
       {
-        auto same = [&cfg]( const LoadedSite& a, const LoadedSite& b )
+        auto tieLess = [&sites]( std::size_t i, std::size_t j )
         {
-          return ( a.composition == b.composition
-                   && a.site.uij.has_value() == b.site.uij.has_value()
-                   && relClose( a.occupancy, b.occupancy, cfg.tol_occu )
-                   && a.uiso.has_value() == b.uiso.has_value()
-                   && ( !a.uiso.has_value()
-                        || relClose( a.uiso.value(), b.uiso.value(),
-                                     cfg.tol_uij ) ) );
+          const auto& a = sites[i].site;
+          const auto& b = sites[j].site;
+          if ( a.sourceLabels != b.sourceLabels )
+            return a.sourceLabels < b.sourceLabels;
+          for ( auto k : ncrange( 3 ) )
+            if ( a.position[k] != b.position[k] )
+              return a.position[k] < b.position[k];
+          return i < j;
         };
-        //Groups, each joining the first group whose first site is the same:
-        std::vector<std::vector<std::size_t>> groups;
-        for ( auto i : ncrange( sites.size() ) ) {
-          bool found = false;
-          if ( !cfg.nomerge ) {
-            for ( auto& g : groups ) {
-              if ( same( sites[g.front()], sites[i] ) ) {
-                g.push_back( i );
-                found = true;
-                break;
+        auto occu = [&sites]( std::size_t i ) { return sites[i].occupancy; };
+        auto uiso = [&sites]( std::size_t i )
+        {
+          return sites[i].uiso.has_value() ? sites[i].uiso.value() : 0.0;
+        };
+        auto close = [&]( std::size_t i, std::size_t j )
+        {
+          return ( relClose( occu( i ), occu( j ), cfg.tol_occu )
+                   && relClose( uiso( i ), uiso( j ), cfg.tol_uij ) );
+        };
+        //Connected components of linked sites, comparing each site only with
+        //those within its own tolerance in the variable (occupancy or uiso)
+        //with the fewest such pairs (each linked pair is found from its site
+        //of larger value):
+        auto components = [&]( const std::vector<std::size_t>& idx )
+        {
+          using Range = std::pair<std::size_t,std::size_t>;
+          std::vector<std::size_t> best;
+          std::vector<Range> bestRanges;
+          std::size_t bestPairs = 0;
+          for ( int ivar : { 0, 1 } ) {
+            auto val = [&]( std::size_t i )
+            {
+              return ivar == 0 ? occu( i ) : uiso( i );
+            };
+            const double tol = ( ivar == 0 ? cfg.tol_occu : cfg.tol_uij );
+            auto sg = idx;
+            std::sort( sg.begin(), sg.end(),
+                       [&val]( std::size_t i, std::size_t j )
+                       { return val( i ) < val( j ); } );
+            VectD vals;
+            for ( auto i : sg )
+              vals.push_back( val( i ) );
+            std::vector<Range> ranges;
+            std::size_t npairs = 0;
+            for ( auto x : vals ) {
+              const double w = tol * ncabs( x );
+              auto lo = std::lower_bound( vals.begin(), vals.end(), x - w );
+              auto hi = std::upper_bound( vals.begin(), vals.end(), x + w );
+              ranges.emplace_back( lo - vals.begin(), hi - vals.begin() );
+              npairs += ranges.back().second - ranges.back().first;
+            }
+            if ( best.empty() || npairs < bestPairs ) {
+              best = std::move( sg );
+              bestRanges = std::move( ranges );
+              bestPairs = npairs;
+            }
+          }
+          //Union-find over positions in best:
+          std::vector<std::size_t> parent( best.size() );
+          for ( auto k : ncrange( best.size() ) )
+            parent[k] = k;
+          auto root = [&parent]( std::size_t k )
+          {
+            while ( parent[k] != k )
+              k = parent[k] = parent[parent[k]];
+            return k;
+          };
+          for ( auto a : ncrange( best.size() ) ) {
+            const auto& r = bestRanges[a];
+            for ( auto b = r.first; b < r.second; ++b ) {
+              const auto ra = root( a );
+              const auto rb = root( b );
+              if ( ra != rb && close( best[a], best[b] ) )
+                parent[ra] = rb;
+            }
+          }
+          std::map<std::size_t,std::vector<std::size_t>> comps;
+          for ( auto k : ncrange( best.size() ) )
+            comps[root( k )].push_back( best[k] );
+          std::vector<std::vector<std::size_t>> res;
+          for ( auto& e : comps )
+            res.push_back( std::move( e.second ) );
+          return res;
+        };
+        //Largest gap (relative to the tolerance) of a variable of group g
+        //spreading more than the tolerance, as g sorted by that variable and
+        //the position of the gap in it (empty if no variable spreads more):
+        auto largestGap = [&]( const std::vector<std::size_t>& g )
+        {
+          double bestgap = -1.0;
+          std::pair<std::vector<std::size_t>,std::size_t> best;
+          for ( int ivar : { 0, 1 } ) {
+            auto val = [&]( std::size_t i )
+            {
+              return ivar == 0 ? occu( i ) : uiso( i );
+            };
+            const double tol = ( ivar == 0 ? cfg.tol_occu : cfg.tol_uij );
+            auto sg = g;
+            std::stable_sort( sg.begin(), sg.end(),
+                              [&val]( std::size_t i, std::size_t j )
+                              { return val( i ) < val( j ); } );
+            if ( relClose( val( sg.front() ), val( sg.back() ), tol ) )
+              continue;
+            for ( auto k : ncrange( std::size_t(1), sg.size() ) ) {
+              const double a = val( sg[k-1] );
+              const double b = val( sg[k] );
+              const double gap = ( b - a ) / ( tol * ncmax( ncabs( a ),
+                                                            ncabs( b ) ) );
+              if ( gap > bestgap ) {
+                bestgap = gap;
+                best = { sg, k };
               }
             }
           }
-          if ( !found )
-            groups.push_back( { i } );
+          return best;
+        };
+        //Split idx into groups (appended to res):
+        std::vector<std::vector<std::size_t>> res;
+        auto split = [&]( std::vector<std::size_t> idx )
+        {
+          std::vector<std::vector<std::size_t>> todo;
+          todo.push_back( std::move( idx ) );
+          while ( !todo.empty() ) {
+            auto cur = std::move( todo.back() );
+            todo.pop_back();
+            for ( auto& g : components( std::move( cur ) ) ) {
+              auto lg = largestGap( g );
+              auto& sg = lg.first;
+              if ( sg.empty() ) {
+                res.push_back( std::move( g ) );
+                continue;
+              }
+              const auto mid = sg.begin() + lg.second;
+              todo.emplace_back( mid, sg.end() );
+              todo.emplace_back( sg.begin(), mid );
+            }
+          }
+        };
+        //Sites which may share a role (equal compositions and presence of uij
+        //and uiso), and among them the sites with equal occupancy and uiso
+        //(always in one group), found by sorting:
+        auto classLess = [&sites]( std::size_t i, std::size_t j )
+        {
+          const auto& a = sites[i];
+          const auto& b = sites[j];
+          const auto& na = a.composition.names;
+          const auto& nb = b.composition.names;
+          if ( !std::equal( na.begin(), na.end(), nb.begin(), nb.end() ) )
+            return std::lexicographical_compare( na.begin(), na.end(),
+                                                 nb.begin(), nb.end() );
+          const auto& fa = a.composition.fractions;
+          const auto& fb = b.composition.fractions;
+          if ( !std::equal( fa.begin(), fa.end(), fb.begin(), fb.end() ) )
+            return std::lexicographical_compare( fa.begin(), fa.end(),
+                                                 fb.begin(), fb.end() );
+          if ( a.site.uij.has_value() != b.site.uij.has_value() )
+            return b.site.uij.has_value();
+          return !a.uiso.has_value() && b.uiso.has_value();
+        };
+        auto entryLess = [&]( std::size_t i, std::size_t j )
+        {
+          if ( classLess( i, j ) || classLess( j, i ) )
+            return classLess( i, j );
+          if ( occu( i ) != occu( j ) )
+            return occu( i ) < occu( j );
+          return uiso( i ) < uiso( j );
+        };
+        std::vector<std::size_t> order( sites.size() );
+        for ( auto i : ncrange( sites.size() ) )
+          order[i] = i;
+        std::sort( order.begin(), order.end(), entryLess );
+        //Entries (representatives, with their sites) of each class:
+        std::map<std::size_t,std::vector<std::size_t>> members;
+        std::vector<std::vector<std::size_t>> classes;
+        for ( auto k : ncrange( order.size() ) ) {
+          const auto i = order[k];
+          const auto prev = ( k ? order[k-1] : i );
+          if ( !k || cfg.nomerge || entryLess( prev, i ) ) {
+            if ( !k || cfg.nomerge || classLess( prev, i ) )
+              classes.emplace_back();
+            classes.back().push_back( i );
+            members[i].push_back( i );
+          } else {
+            members[classes.back().back()].push_back( i );
+          }
+        }
+        for ( auto& c : classes )
+          split( std::move( c ) );
+        //The sites of the entries of each group:
+        for ( auto& g : res ) {
+          std::vector<std::size_t> v;
+          for ( auto e : g )
+            for ( auto i : members[e] )
+              v.push_back( i );
+          std::sort( v.begin(), v.end(), tieLess );
+          g = std::move( v );
+        }
+        return res;
+      }
+
+      //Group sites into atom roles (cf. siteGroups, each site its own role if
+      //nomerge), with occupancy and uiso of each role averaged as in
+      //mergedValues, in a stable order:
+      std::vector<AtomRole> groupSites( std::vector<LoadedSite>&& sites,
+                                        const CIFLoadCfg& cfg )
+      {
+        const auto groups = siteGroups( sites, cfg );
+        std::vector<std::pair<double,Optional<double>>> values;
+        for ( auto& g : groups ) {
+          std::vector<MergeEntry> me;
+          for ( auto i : g )
+            me.push_back( { sites[i].occupancy, sites[i].uiso,
+                            double( sites[i].site.multiplicity ) } );
+          values.push_back( mergedValues( me ) );
         }
         //Sort key: composition (as ascending (fraction,name) pairs), number of
         //positions, uiso (-1 if none), CIF labels and representative positions
@@ -275,7 +521,8 @@ namespace NCRYSTAL_NAMESPACE {
             k.compos.emplace_back( s0.composition.fractions[i],
                                    s0.composition.names[i] );
           std::sort( k.compos.begin(), k.compos.end() );
-          k.uiso = s0.uiso.has_value() ? s0.uiso.value() : -1.0;
+          const auto& gv = values[ig].second;
+          k.uiso = gv.has_value() ? gv.value() : -1.0;
           k.npos = 0;
           for ( auto i : g ) {
             const auto& site = sites[i].site;
@@ -300,11 +547,12 @@ namespace NCRYSTAL_NAMESPACE {
           const auto& g = groups[k.second];
           AtomRole role;
           auto& s0 = sites[g.front()];
+          const auto& gv = values[k.second];
           role.composition = s0.composition;
-          role.occupancy = s0.occupancy;
-          if ( s0.uiso.has_value() ) {
+          role.occupancy = gv.first;
+          if ( gv.second.has_value() ) {
             role.displacement.emplace();
-            role.displacement.value().uiso = s0.uiso.value();
+            role.displacement.value().uiso = gv.second.value();
           }
           for ( auto i : g )
             role.sites.push_back( std::move( sites[i].site ) );

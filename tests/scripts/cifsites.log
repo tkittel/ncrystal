@@ -17,7 +17,7 @@
    Ti1_1                    mult=2 occu=0.54 uiso=0.00533333 aniso=0.0065 0.0055 0.004 0 0 0
 == rutile, P1, Ti occupancies 1/0.9997, tol_occu=None: sg=136 nsites=2
    O1_0,O1_1,O1_2,O1_3      mult=4 occu=1 uiso=0.008 aniso=0.009 0.009 0.006 -0.003 0 0
-   Ti1_0,Ti1_1              mult=2 occu=1 uiso=0.00533333 aniso=0.006 0.006 0.004 0.0005 0 0
+   Ti1_0,Ti1_1              mult=2 occu=0.99985 uiso=0.00533333 aniso=0.006 0.006 0.004 0.0005 0 0
 == rutile, P1, Ti occupancies 1/0.9997, tol_occu=0.0001: sg=65 nsites=4
    O1_0,O1_1                mult=4 occu=1 uiso=0.008 aniso=0.012 0.006 0.006 0 0 0
    O1_2,O1_3                mult=4 occu=1 uiso=0.008 aniso=0.006 0.012 0.006 0 0 0

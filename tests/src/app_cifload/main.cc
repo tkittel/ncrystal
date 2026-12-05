@@ -20,12 +20,14 @@
 
 #include "NCrystal/internal/cif/NCCIFLoad.hh"
 #include "NCrystal/internal/cif/NCCIFFactVars.hh"
+#include "NCrystal/internal/cif/NCCIFToNCMAT.hh"
 #include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include <iostream>
 
-//Tests of CIF::loadCrystal: sites grouped into atom roles, remapping, uiso
-//temperatures, refinement with a registered refiner, and warnings. Also of
-//the configurations made from CIF variables (CIFFactVars).
+//Tests of CIF::loadCrystal: sites grouped into atom roles (with averaged
+//values), remapping, uiso temperatures, refinement with a registered refiner,
+//and warnings. Also of the configurations made from CIF variables
+//(CIFFactVars).
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -85,19 +87,76 @@ namespace {
       std::cout << "  warning: " << w << '\n';
   }
 
-  void test( const char * descr, const std::string& data,
-             const NCC::CIFLoadCfg& cfg )
+  NCC::CrystalSpec load( const std::string& data,
+                         const NCC::CIFLoadCfg& cfg )
   {
-    std::cout << descr << ":\n";
     auto doc = NCC::Document::parse(
       NC::makeSO<const NC::TextData>( NC::RawStrData( std::string( data ) ),
                                       NC::TextData::DataType{ "cif" },
                                       NC::DataSourceName( "test.cif" ) ) );
+    return NCC::loadCrystal( doc, cfg );
+  }
+
+  void test( const char * descr, const std::string& data,
+             const NCC::CIFLoadCfg& cfg )
+  {
+    std::cout << descr << ":\n";
     try {
-      show( NCC::loadCrystal( doc, cfg ) );
+      show( load( data, cfg ) );
     } catch ( NC::Error::BadInput& e ) {
       std::cout << "  BadInput: " << e.what() << '\n';
     }
+  }
+
+  //As test, also showing the @ATOMOCCUPANCIES and msd lines of the NCMAT
+  //data, and checking that the roles do not depend on the order of the
+  //sites (all orders of the lines of sites are tried):
+  void testMerged( const char * descr, const NC::VectS& sitelines,
+                   const NCC::CIFLoadCfg& cfg, const char * sg = "P 1" )
+  {
+    auto data = [&]( const NC::VectS& lines )
+    {
+      std::string s;
+      for ( auto& l : lines )
+        s += l + "\n";
+      return cifData( s, "", "4 4 4", sg );
+    };
+    test( descr, data( sitelines ), cfg );
+    const auto spec = load( data( sitelines ), cfg );
+    std::istringstream ss( NCC::writeNCMAT( spec, cfg ) );
+    std::string line;
+    bool inocc = false;
+    while ( std::getline( ss, line ) ) {
+      if ( !line.empty() && line[0] == '@' )
+        inocc = ( line == "@ATOMOCCUPANCIES" );
+      if ( inocc || line.find( " msd " ) != std::string::npos )
+        std::cout << "  ncmat: " << line << '\n';
+    }
+    auto rolesStr = []( const NCC::CrystalSpec& c )
+    {
+      std::ostringstream os;
+      for ( auto& r : c.roles ) {
+        os << NC::fmt( r.occupancy ) << ' ';
+        if ( r.displacement.has_value() )
+          os << NC::fmt( r.displacement.value().uiso );
+        for ( auto& st : r.sites )
+          for ( auto& l : st.sourceLabels )
+            os << ' ' << l;
+        os << ';';
+      }
+      return os.str();
+    };
+    const auto ref = rolesStr( spec );
+    auto lines = sitelines;
+    std::sort( lines.begin(), lines.end() );
+    unsigned norders = 0, nsame = 0;
+    do {
+      ++norders;
+      if ( rolesStr( load( data( lines ), cfg ) ) == ref )
+        ++nsame;
+    } while ( std::next_permutation( lines.begin(), lines.end() ) );
+    std::cout << "  same roles for " << nsame << " of " << norders
+              << " orders of the sites\n";
   }
 
   NCC::CIFLoadCfg defaultCfg()
@@ -308,6 +367,94 @@ int main()
     cfg.refiner = "none";
     test( "cell misfitting P 6/m m m without refinement",
           cifData( hex, "", "4 4 4", "P 6/m m m", "121" ), cfg );
+  }
+  {
+    //Grouping of sites into roles (P1 sites, without the symmetry search,
+    //are grouped by their values only), and averaged values:
+    auto cfg = defaultCfg();
+    cfg.tol_symprec = 0.0;
+    //(each value within the tolerance of the next, but not of all):
+    const NC::VectS chain{ "A1 Al 0.1 0.1 0.1 0.5 0.01",
+                       "A2 Al 0.2 0.2 0.2 0.5004 0.01",
+                       "A3 Al 0.3 0.3 0.3 0.5009 0.01" };
+    testMerged( "chain of occupancies (split at the largest gap)", chain, cfg );
+    const NC::VectS chain2{ "A1 Al 0.1 0.1 0.1 0.5 0.01",
+                        "A2 Al 0.2 0.2 0.2 0.5005 0.01",
+                        "A3 Al 0.3 0.3 0.3 0.5007 0.01" };
+    testMerged( "chain of occupancies (split at another gap)", chain2, cfg );
+    const NC::VectS chainu{ "A1 Al 0.1 0.1 0.1 1 0.01",
+                        "A2 Al 0.2 0.2 0.2 1 0.010006",
+                        "A3 Al 0.3 0.3 0.3 1 0.010012",
+                        "A4 Al 0.4 0.4 0.4 1 0.010014" };
+    testMerged( "chain of uiso values", chainu, cfg );
+    const NC::VectS same3{ "A1 Al 0.1 0.1 0.1 0.35 0.01",
+                       "A2 Al 0.2 0.2 0.2 0.35 0.01",
+                       "A3 Al 0.3 0.3 0.3 0.35 0.01" };
+    testMerged( "identical values (kept exactly)", same3, cfg );
+    auto cfg2 = defaultCfg();
+    cfg2.tol_symprec = 0.0;
+    cfg2.nomerge = true;
+    testMerged( "chain of occupancies without merging", chain, cfg2 );
+    //(the occupancy weighted by positions, the uiso by atoms):
+    testMerged( "sites with 1 and 3 positions",
+                { "A1 Al 0 0 0 1 0.01", "A2 Al 0.5 0 0 0.9996 0.010008" },
+                defaultCfg(), "P m -3 m" );
+    //Refiner joining all atoms of each composition into one site (of the
+    //multiplicity of all their positions) in Im-3m:
+    NC::registerStructureRefiner(
+      "test_join",
+      []( const NC::RefinableStructure& s, const std::string& )
+      {
+        NC::RefinementResult r;
+        r.cell = s.cell;
+        r.setting = NC::SpaceGroup( "229", NC::SpaceGroupParseMode::Strict )
+          .settingIdx();
+        for ( auto i : NC::ncrange( s.atoms.size() ) ) {
+          auto it = std::find_if( r.sites.begin(), r.sites.end(),
+                                  [&]( const NC::RefinementResult::Site& e )
+                                  {
+                                    return ( s.atoms[e.sourceAtoms.front()].tag
+                                             == s.atoms[i].tag );
+                                  } );
+          if ( it == r.sites.end() ) {
+            r.sites.emplace_back();
+            it = std::prev( r.sites.end() );
+          }
+          for ( auto& p : s.positions ) {
+            if ( p.atom_idx != i )
+              continue;
+            if ( !it->multiplicity )
+              it->position = p.xyz;
+            ++it->multiplicity;
+          }
+          it->sourceAtoms.push_back( static_cast<unsigned>( i ) );
+        }
+        return r;
+      } );
+    cfg = defaultCfg();
+    cfg.refiner = "test_join";
+    test( "two atoms joined by a refiner",
+          cifData( "Fe1 Fe 0 0 0 1 0.01\n"
+                   "Fe2 Fe 0.5 0.5 0.5 0.9996 0.010004\n" ),
+          cfg );
+    //Many sites, which must be fast (not comparing all pairs): identical
+    //ones, and ones with distinct occupancies:
+    for ( int distinct : { 0, 1 } ) {
+      const int n = 3000;
+      std::ostringstream ss;
+      for ( auto i : NC::ncrange( n ) )
+        ss << "A" << i << " Al " << NC::fmt( ( i % 59 ) / 59.0 ) << ' '
+           << NC::fmt( ( i % 61 ) / 61.0 ) << ' '
+           << NC::fmt( ( i % 67 ) / 67.0 ) << ' '
+           << NC::fmt( distinct ? std::pow( 1.0011, -i ) : 1.0 )
+           << " 0.01\n";
+      cfg = defaultCfg();
+      cfg.tol_symprec = 0.0;
+      const auto spec = load( cifData( ss.str(), "", "100 100 100" ), cfg );
+      std::cout << n << ( distinct ? " sites with distinct occupancies"
+                          : " identical sites" )
+                << ", number of roles: " << spec.roles.size() << '\n';
+    }
   }
   {
     //P1 structure (no symmetry):
