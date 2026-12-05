@@ -21,6 +21,7 @@
 #include "NCrystal/internal/vdos/NCVDOSExpand.hh"
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
 #include "NCrystal/internal/vdos/NCVDOSUtils.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/interfaces/NCSABData.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"

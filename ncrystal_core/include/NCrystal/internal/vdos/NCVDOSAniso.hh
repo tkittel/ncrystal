@@ -42,6 +42,11 @@ namespace NCRYSTAL_NAMESPACE {
       std::vector<Entry> m_entries;
     };
 
+    //Interval where f(x) = x^n*exp(-x) is above eps*fpeak, with the ends found
+    //to a relative precision of accuracy (in [1e-13,1e-5]). The interval may
+    //be slightly wider than needed, never narrower.
+    PairDD rangeXNexpMX( unsigned n, double eps, double accuracy );
+
     //Interval of x outside of which the phonon order n (n>=1) weight of each
     //of the given displacement shapes is below eps times its own peak value
     //(i.e. the union of the intervals of the individual shapes). The
