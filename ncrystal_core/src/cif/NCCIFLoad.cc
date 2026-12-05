@@ -813,7 +813,7 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
   for ( auto& r : res.roles )
     anyUiso = anyUiso || r.displacement.has_value();
   if ( anyUiso ) {
-    auto tv = [&st]( const Optional<Value>& v )
+    auto tv = []( const Optional<Value>& v )
     {
       return v.has_value() ? v.value().text : StrView( NullOpt );
     };
