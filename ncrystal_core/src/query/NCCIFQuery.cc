@@ -28,6 +28,7 @@
 #include "NCrystal/internal/cif/NCCIFToNCMAT.hh"
 #include "NCrystal/internal/cif/NCCIFTemperature.hh"
 #include "NCrystal/internal/cif/NCNCMATUtils.hh"
+#include "NCrystal/internal/cif_fact/NCCIFFact.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC = NCrystal;
@@ -318,12 +319,6 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-const NC::CIF::CIFFactVars& NC::CIFQuery::cifFactVars()
-{
-  static const CIF::CIFFactVars vars;
-  return vars;
-}
-
 void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
 {
   auto invalid = [&query](const char * reason){
@@ -377,7 +372,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_ncmatfile = StrView::make("ncmatfile");
   constexpr auto sv_uisotemp = StrView::make("uisotemperature");
   constexpr auto sv_tolerances = StrView::make("tolerances");
-  const auto& vars = cifFactVars();
+  const auto& vars = CIF::cifFactVars();
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"cif\",\"list\"]");

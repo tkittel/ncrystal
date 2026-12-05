@@ -48,7 +48,7 @@ namespace NCRYSTAL_NAMESPACE {
       FactCfg::VarTemp fallbackdt;
       FactCfg::VarCustom atomdata;//lines separated by '@'
 
-      //FIXME: We must ultimately check whether this is used:
+      //Definitions of all the variables (for registration):
       FactCfg::VarDefList defs() const;
 
       //Raw string values (as in cfg-strings), without value for the
