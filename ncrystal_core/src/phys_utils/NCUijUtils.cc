@@ -56,13 +56,19 @@ NCU::CellMetric NCU::cellMetric( double a, double b, double c,
   m.g = { a*a, a*b*cg, a*c*cb,
           a*b*cg, b*b, b*c*ca,
           a*c*cb, b*c*ca, c*c };
-  //Reciprocal lengths from the diagonal of G^-1 (cofactors over det):
+  //Reciprocal lengths from the diagonal of G^-1 (cofactors over det), with
+  //explicit FMA for results independent of FP contraction:
   const auto& g = m.g;
-  const double c00 = g[4]*g[8] - g[5]*g[7];
-  const double c11 = g[0]*g[8] - g[2]*g[6];
-  const double c22 = g[0]*g[4] - g[1]*g[3];
-  const double det = g[0]*c00 - g[1]*( g[3]*g[8] - g[5]*g[6] )
-    + g[2]*( g[3]*g[7] - g[4]*g[6] );
+  auto dd = []( double x1, double x2, double x3, double x4 )
+  {
+    return ncfma( x1, x2, -( x3 * x4 ) );//x1*x2-x3*x4
+  };
+  const double c00 = dd( g[4], g[8], g[5], g[7] );
+  const double c11 = dd( g[0], g[8], g[2], g[6] );
+  const double c22 = dd( g[0], g[4], g[1], g[3] );
+  const double det = ncfma( g[0], c00,
+                            ncfma( -g[1], dd( g[3], g[8], g[5], g[6] ),
+                                   g[2] * dd( g[3], g[7], g[4], g[6] ) ) );
   if ( !( det > 0.0 ) )
     invalid();//(e.g. alpha=beta=gamma=150)
   m.recilen = { std::sqrt( c00 / det ), std::sqrt( c11 / det ),
