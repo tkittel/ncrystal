@@ -232,7 +232,8 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       //Total cross section from the merged table plus the remaining components
-      //(dir==nullptr for isotropic evaluation):
+      //(dir==nullptr for isotropic evaluation). Only used when there are such
+      //remaining components, otherwise the table is evaluated directly:
       static double crossSectionWithTable( const ProcComposition* THIS,
                                            CachePtr& cacheptr,
                                            NeutronEnergy ekin,
@@ -426,6 +427,7 @@ double NCPI::ProcComposition::Impl::crossSectionWithTable( const ProcComposition
                                                            const NeutronDirection* dir )
 {
   nc_assert( THIS->m_tabulatedXS != nullptr );
+  nc_assert( !THIS->m_untabulated.empty() );
   auto& cache = initAndAccessCache( THIS, cacheptr );
   if ( cache.tab_key_ekin == ekin && ( !dir || cache.tab_key_dir == *dir ) )
     return cache.tab_tot_xs;
@@ -455,7 +457,11 @@ std::size_t NCPI::ProcComposition::Impl::pickWithTable( const ProcComposition* T
                                                         const NeutronDirection* dir,
                                                         double& tot_xs )
 {
-  tot_xs = crossSectionWithTable( THIS, cacheptr, ekin, dir );
+  //(with all components in the merged table, the total is not cached: a
+  //table lookup costs about the same as the cache handling it would replace)
+  tot_xs = ( THIS->m_untabulated.empty()
+             ? THIS->m_tabulatedXS->eval( ekin.dbl() )
+             : crossSectionWithTable( THIS, cacheptr, ekin, dir ) );
   auto& cache = initAndAccessCache( THIS, cacheptr );
   const double target = rng.generate() * tot_xs;
   double sum = 0.0;
@@ -548,10 +554,13 @@ NC::CrossSect NCPI::ProcComposition::crossSection( CachePtr& cacheptr,
 {
   if ( ! m_domain.contains(ekin) )
     return CrossSect{ 0.0 };
-  if ( m_tabulatedXS )
+  if ( m_tabulatedXS ) {
+    if ( m_untabulated.empty() )
+      return CrossSect{ m_tabulatedXS->eval( ekin.dbl() ) };//no cache needed
     return CrossSect{ Impl::crossSectionWithTable( this, cacheptr, ekin,
                                                    ( m_materialType == MaterialType::Anisotropic
                                                      ? &dir : nullptr ) ) };
+  }
   auto& cache = ( m_materialType == MaterialType::Anisotropic
                   ? Impl::updateCacheAnisotropic( this, cacheptr, ekin, dir )
                   : Impl::updateCacheIsotropic( this, cacheptr, ekin ) );
@@ -565,8 +574,11 @@ NC::CrossSect NCPI::ProcComposition::crossSectionIsotropic( CachePtr& cacheptr,
   if (!m_domain.contains(ekin))
     return CrossSect{ 0.0 };
   nc_assert( m_materialType == MaterialType::Isotropic );
-  if ( m_tabulatedXS )
+  if ( m_tabulatedXS ) {
+    if ( m_untabulated.empty() )
+      return CrossSect{ m_tabulatedXS->eval( ekin.dbl() ) };//no cache needed
     return CrossSect{ Impl::crossSectionWithTable( this, cacheptr, ekin, nullptr ) };
+  }
   auto& cache = Impl::updateCacheIsotropic( this, cacheptr, ekin );
   nc_assert( cache.tot_xs >= 0.0 );
   return CrossSect{cache.tot_xs};
