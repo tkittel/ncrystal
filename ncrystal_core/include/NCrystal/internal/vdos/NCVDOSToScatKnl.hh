@@ -35,6 +35,31 @@ namespace NCRYSTAL_NAMESPACE {
     // full-blown scattering kernel.                                //
     //////////////////////////////////////////////////////////////////
 
+    //Scale factors for the contributions of phonon orders: ranges of orders
+    //[low,high] (no high: all orders from low) with one factor each, and 1
+    //for all other orders. Ranges must not overlap. Ranges with factor 1 are
+    //dropped, the rest sorted.
+    class PhononOrderScaling final {
+    public:
+      struct Range {
+        unsigned low;
+        Optional<unsigned> high;
+        double factor;
+      };
+      PhononOrderScaling() = default;//all factors are 1
+      explicit PhononOrderScaling( std::vector<Range> );//BadInput if invalid
+      bool isTrivial() const { return m_ranges.empty(); }
+      const std::vector<Range>& ranges() const { return m_ranges; }
+      double factor( unsigned order ) const;
+      bool operator<( const PhononOrderScaling& ) const;
+      bool operator==( const PhononOrderScaling& ) const;
+      bool operator!=( const PhononOrderScaling& o ) const { return !(*this==o); }
+      //Format like "2-5:0.5;7-:0" (empty if trivial):
+      std::string toString() const;
+    private:
+      std::vector<Range> m_ranges;
+    };
+
     using ScaleGnContributionFct = std::function<double(unsigned)>;
     SAB::ScatKnlData
     createScatteringKernel( const VDOSData&,
