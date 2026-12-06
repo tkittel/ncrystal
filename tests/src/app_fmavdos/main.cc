@@ -485,9 +485,9 @@ namespace {
                                                    NC::AtomMass{c.mass} );
       const NCV::VDOSLux lux( c.lux );
       auto gnexpn = NCV::expandVDOSToGnFcts( vd, lux );
-      auto dim = NCV::gridDimFromLux( lux );
+      const auto& cfg = gnexpn.cfg;
       auto ab = NCV::determineAlphaBetaGridFromGn(
-        gnexpn, dim.first, dim.second, NCV::gridMaxAlphaRatioFromLux( lux ) );
+        gnexpn, cfg.grid_nalpha, cfg.grid_nbeta, cfg.grid_max_alpha_ratio );
       return Res{ gnexpn.Gn.maxOrder().value(), gnexpn.sabRange,
                   ab.first, ab.second,
                   NCV::setupE0ABGrid( gnexpn, 20 ).first };
@@ -558,10 +558,9 @@ namespace {
     auto e0 = NCV::setupE0ABGrid( gnexpn, 20 );
     prtgrid( "E0 grid", e0.first );
 
-    unsigned nalpha, nbeta;
-    std::tie( nalpha, nbeta ) = NCV::gridDimFromLux( lux );
+    const auto& cfg = gnexpn.cfg;
     auto ab = NCV::determineAlphaBetaGridFromGn(
-      gnexpn, nalpha, nbeta, NCV::gridMaxAlphaRatioFromLux( lux ) );
+      gnexpn, cfg.grid_nalpha, cfg.grid_nbeta, cfg.grid_max_alpha_ratio );
     prtgrid( "Alpha grid", ab.first );
     prtgrid( "Beta grid", ab.second );
 

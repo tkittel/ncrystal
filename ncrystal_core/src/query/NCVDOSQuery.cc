@@ -131,11 +131,11 @@ namespace NCRYSTAL_NAMESPACE {
 
         auto combinedGnFct = VDOS::getCombinedGnFct( gnexpn );
 
-        unsigned nalpha, nbeta;
-        std::tie(nalpha, nbeta) = VDOS::gridDimFromLux( vdos.vdoslux );
-        const double rmax = VDOS::gridMaxAlphaRatioFromLux( vdos.vdoslux );
-        auto abgrid = VDOS::determineAlphaBetaGridFromGn( gnexpn, nalpha,
-                                                          nbeta, rmax );
+        const auto& cfg = gnexpn.cfg;
+        auto abgrid
+          = VDOS::determineAlphaBetaGridFromGn( gnexpn, cfg.grid_nalpha,
+                                                cfg.grid_nbeta,
+                                                cfg.grid_max_alpha_ratio );
 
         //fixme make complete:
         os << "{\"input\":{\"cfgstr\":";
