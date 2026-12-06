@@ -83,7 +83,8 @@ namespace NCRYSTAL_NAMESPACE {
 NC::VDOS::GnExpansion
 NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
                               VDOSLux vdoslux,
-                              Optional<NeutronEnergy> targetEmax_requested )
+                              Optional<NeutronEnergy> targetEmax_requested,
+                              Optional<DisplacementShapesPtr> shapes )
 {
   static bool s_verbose = ncgetenv_bool("DEBUG_PHONON");
 
@@ -164,7 +165,7 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
 
   GnExpansion res{ VDOSGn(vdoseval,vdosgn_cfg), alpha2x,
                    NeutronEnergy{0.0}, Rectangle(), {},
-                   createConfig( vdoslux ) };
+                   createConfig( vdoslux ), std::move( shapes ) };
   auto& Gn_asym = res.Gn;
 
   Gn_asym.growMaxOrder(max_phonon_order);
@@ -201,12 +202,17 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
 
   const double x2alpha = 1.0 / res.alpha2x;
   const double range_accuracy = res.cfg.range_accuracy;
+  const DisplacementShapes* shapesp
+    = ( res.shapes.has_value() ? &res.shapes.value().shapes() : nullptr );
   auto findAlphaBetaRangeOfOrder
-    = [&Gn_asym,x2alpha,invkT,relcontriblvl,range_accuracy](unsigned n)
+    = [&Gn_asym,x2alpha,invkT,relcontriblvl,range_accuracy,shapesp](unsigned n)
     {
       auto eRange = Gn_asym.eRange(n, relcontriblvl);
       PairDD betaRange( eRange.first * invkT, eRange.second * invkT  );
-      auto xRange = rangeXNexpMX( n, relcontriblvl, range_accuracy );
+      auto xRange = ( shapesp
+                      ? rangeOfOrder( *shapesp, n, relcontriblvl,
+                                      range_accuracy )
+                      : rangeXNexpMX( n, relcontriblvl, range_accuracy ) );
       PairDD alphaRange( xRange.first * x2alpha, xRange.second * x2alpha  );
       return Rectangle(alphaRange,betaRange);
     };

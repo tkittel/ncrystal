@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
+#include "NCrystal/internal/vdos/NCVDOSCache.hh"
 #include "NCrystal/internal/vdos/NCVDOSCfg.hh"
 #include "NCrystal/internal/utils/NCRect.hh"
 
@@ -65,17 +66,22 @@ namespace NCRYSTAL_NAMESPACE {
       //Settings from the vdoslux value of the expansion, to be used also when
       //encoding it into kernels:
       Cfg cfg;
+
+      //Anisotropic displacement shapes of the atom (NullOpt if isotropic):
+      Optional<DisplacementShapesPtr> shapes;
     };
 
     //Perform Sjolander expansion. The targetEmax default value is given by
     //vdoslux, but can be overridden. If not overridden, the expansion might end
     //up with a lower suggestedEmax if reaching targetEmax would require
     //excessive resources. A CalcError is thrown in all cases if unable to reach
-    //a suitable Emax:
+    //a suitable Emax. With anisotropic displacement shapes, the phonon order
+    //weights are their direction averages:
     GnExpansion
     expandVDOSToGnFcts( const VDOSData&,
                         VDOSLux vdoslux = VDOSLux(),
-                        Optional<NeutronEnergy> targetEmax = NullOpt);
+                        Optional<NeutronEnergy> targetEmax = NullOpt,
+                        Optional<DisplacementShapesPtr> shapes = NullOpt );
 
   }
 
