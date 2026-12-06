@@ -1139,10 +1139,21 @@ class Info(RCBase):
             self.__vdosegrid_expanded = None
 
         def vdosData(self):
-            """Access the idealised VDOS as ([egrid_min,egrid_max],vdos_density)"""
+            """Access the idealised VDOS as ([egrid_min,egrid_max],
+            vdos_density). For atoms with anisotropic displacements, this is
+            the average of the Debye spectra of the principal axes of the
+            displacement tensors (each with the Debye temperature giving the
+            mean squared displacement along the axis)."""
             if self.__vdosdata is None:
-                from .vdos import createVDOSDebye
-                self.__vdosdata = createVDOSDebye(self.debyeTemperature())
+                _info = self._info_wr()
+                axes = ( _info._query('debyeaxes').get( str(self._atomidx) )
+                         if _info is not None else None )
+                if axes:
+                    from .vdos import _createVDOSDebyeAxes
+                    self.__vdosdata = _createVDOSDebyeAxes( axes )
+                else:
+                    from .vdos import createVDOSDebye
+                    self.__vdosdata = createVDOSDebye(self.debyeTemperature())
             return self.__vdosdata
 
         def debyeTemperature(self):
