@@ -60,26 +60,22 @@ namespace NCRYSTAL_NAMESPACE {
       std::vector<Range> m_ranges;
     };
 
-    using ScaleGnContributionFct = std::function<double(unsigned)>;
     SAB::ScatKnlData
     createScatteringKernel( const VDOSData&,
                             VDOSLux vdoslux = VDOSLux(),
                             Optional<NeutronEnergy> targetEmax = NullOpt,
-                            ScaleGnContributionFct = nullptr,
+                            const PhononOrderScaling& = {},
                             Optional<DisplacementShapesPtr> shapes = NullOpt );
 
     // If targetEmax is unset, a suitable value depending on the vdoslux level
     // will be chosen. An error occurs in case an explicit requested could not
     // be satisfied.
 
-    // The ScaleGnContributionFct argument can be used to apply a scale factor
-    // to the Gn contribution, at the point where it is used to add a
-    // contribution into S(alpha,beta). This can for instance be used in the
-    // scenario where the coherent single-phonon contribution is modelled
-    // elsewhere, and therefore the G1 contribution should be reduced to take
-    // out sigma_coherent. In this case, the scaling function should return
-    // sigma_incoh/(sigma_coh+sigma_incoh) for the argument n==1, and 1.0 for
-    // n>1.
+    // The PhononOrderScaling argument scales the contributions of the Gn
+    // functions to S(alpha,beta). For instance, if the coherent single-phonon
+    // contribution is modelled elsewhere, the factor of order 1 should be
+    // sigma_incoh/(sigma_coh+sigma_incoh). The suggestedEmax of the result is
+    // 0 if the factor of the highest order used is 0.
 
   }
 }
