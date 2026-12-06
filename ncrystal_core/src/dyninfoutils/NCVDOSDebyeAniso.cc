@@ -1,0 +1,164 @@
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
+#include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
+#include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
+
+namespace NC = NCrystal;
+namespace NCDI = NCrystal::DynInfoUtils;
+
+std::vector<NCDI::DebyeAxis>
+NCDI::createDebyeAxes( DebyeTemperature td, Temperature temp, AtomMass mass,
+                       const VDOS::DisplacementShapes& shapes )
+{
+  td.validate();
+  temp.validate();
+  mass.validate();
+  const double msd = debyeIsotropicMSD( td, temp, mass );
+  //(weight,eigenvalue) per axis, equal eigenvalues merged:
+  std::vector<PairDD> wl;
+  double wtot = 0.0;
+  for ( const auto& e : shapes.entries() ) {
+    wtot += e.weight;
+    for ( auto l : e.l )
+      wl.emplace_back( e.weight, l );
+  }
+  std::sort( wl.begin(), wl.end(), []( const PairDD& a, const PairDD& b )
+                                   { return a.second > b.second; } );
+  std::vector<DebyeAxis> res;
+  double lprev = -1.0;
+  for ( auto& e : wl ) {
+    const double w = e.first / ( 3.0 * wtot );
+    if ( e.second == lprev ) {
+      res.back().weight += w;
+    } else {
+      //(largest eigenvalue first, i.e. lowest Debye temperature)
+      res.push_back( { w, e.second == 1.0 ? td
+                       : debyeTempFromIsotropicMSD( e.second * msd,
+                                                    temp, mass ),
+                       e.second } );
+      lprev = e.second;
+    }
+  }
+  return res;
+}
+
+NC::VDOSData NCDI::createVDOSDebyeAxes( Span<const DebyeAxis> axes,
+                                        Temperature temperature,
+                                        SigmaBound boundXS,
+                                        AtomMass elementMassAMU )
+{
+  nc_assert_always( !axes.empty() );
+  if ( axes.size() == 1 )
+    return createVDOSDebye( axes.front().debyeTemperature, temperature,
+                            boundXS, elementMassAMU );
+  //Grid points i*h with h=emax/1000.5 as in createVDOSDebye, starting 10
+  //points below the lowest Debye energy, so the parabola below the first
+  //point is exact. The cliff of each axis becomes a linear ramp over the
+  //bin it is in (centred on the cliff for the highest one):
+  double emin = kInfinity, emax = 0.0;
+  for ( auto& a : axes ) {
+    const double e = constant_boltzmann * a.debyeTemperature.get();
+    emin = ncmin( emin, e );
+    emax = ncmax( emax, e );
+  }
+  const double h = emax / 1000.5;
+  const int i0 = ncmax( 1, static_cast<int>( std::floor( emin / h ) ) - 10 );
+  VectD vdos_density;
+  vdos_density.reserve( 1002 - i0 );
+  for ( int i = i0; i <= 1001; ++i ) {
+    const double e = i * h;
+    double v = 0.0;
+    for ( auto& a : axes ) {
+      const double ed = constant_boltzmann * a.debyeTemperature.get();
+      if ( e < ed )
+        v += a.weight * 3.0 * e * e / ( ed * ed * ed );
+    }
+    vdos_density.push_back( v * emax );
+  }
+  nc_assert_always( vdos_density.back() == 0.0 );
+  return VDOSData( PairDD( i0 * h, 1001.0 * h ),
+                   std::move( vdos_density ),
+                   temperature, boundXS, elementMassAMU );
+}
+
+NC::Temperature
+NCDI::calcDebyeAxesEffectiveTemperature( Span<const DebyeAxis> axes,
+                                         Temperature temperature )
+{
+  //(linear in the spectrum)
+  StableSum s;
+  for ( auto& a : axes )
+    s.add( a.weight * debyeEffectiveTemperature( a.debyeTemperature,
+                                                 temperature ).dbl() );
+  return Temperature{ DoValidate, s.sum() };
+}
+
+std::vector<NC::IsoXSTable>
+NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
+                                   AtomMass mass,
+                                   const VDOS::DisplacementShapes& shapes )
+{
+  //Directions enter via a Gauss rule over the factor lambda of the msd (more
+  //than 4 nodes change the result by less than 1e-3, also for eigenvalue
+  //ratios of 10, while 3 nodes are 10% faster but off by a few times 1e-3):
+  constexpr unsigned kNodes = 4;
+  const auto axes = createDebyeAxes( td, temp, mass, shapes );
+  const auto rule = VDOS::createRelativeMsdRule( shapes, kNodes );
+  const double msd = debyeIsotropicMSD( td, temp, mass );
+  using XS = VDOS::VDOSDebyeXS;
+  using Parts = std::vector<std::pair<double,const IsoXSTable*>>;
+  //Multi-phonon part:
+  IsoXSTable multi;
+  {
+    std::vector<IsoXSTable> tables;
+    tables.reserve( rule.size() );
+    Parts parts;
+    for ( auto& r : rule ) {
+      const auto tdk = ( r.first == 1.0 ? td
+                         : debyeTempFromIsotropicMSD( r.first * msd, temp,
+                                                      mass ) );
+      tables.push_back( XS( XS::MultiPhononOnly_t{}, tdk, temp, mass )
+                        .createXSTabulation() );
+      parts.emplace_back( r.second, &tables.back() );
+    }
+    multi = mergeIsoXSTables( parts );
+  }
+  //One-phonon part of each axis: its Debye-Waller factor is that of the
+  //directions, exp(-lambda*W*alpha) (W being the Debye-Waller rate of the
+  //isotropic msd), averaged with their squared component along the axis:
+  std::vector<IsoXSTable> res;
+  res.reserve( axes.size() );
+  for ( auto& a : axes ) {
+    std::vector<PairDD> dwterms;
+    for ( auto& r : VDOS::createRelativeMsdRule( shapes, kNodes,
+                                                 a.relativeMsd ) )
+      dwterms.emplace_back( r.second, r.first );
+    const auto one = XS( XS::OnePhononOnly_t{}, a.debyeTemperature, temp,
+                         mass, td, dwterms ).createXSTabulation();
+    const Parts parts = { { 1.0, &one }, { 1.0, &multi } };
+    res.push_back( mergeIsoXSTables( parts ) );
+  }
+  return res;
+}
