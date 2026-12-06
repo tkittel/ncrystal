@@ -115,21 +115,33 @@ for descr, dev in ( ( 'one entry', xs_ani['vdosdebye',3]
     print( f'vdosdebye ({descr}): grouped and separate cross sections agree'
            ' within 1%' )
 
-#DynamicInfo.extract_custom_knl uses the site shapes like the library (for
-#VDOSDebye loadKernel differs anyway, also when isotropic):
+#DynamicInfo.extract_custom_knl uses the site shapes like the library, and
+#for VDOSDebye also the averaged spectrum of the principal axes:
 def kernel_arrays( k ):
     return [ np.asarray( k[e] ) for e in ( 'alpha', 'beta', 'sab' ) ]
-info_ani = NC.createInfo( 'ani_vdos.ncmat;vdoslux=3' )
-info_iso = NC.createInfo( 'iso_vdos.ncmat;vdoslux=3' )
-di_ani, di_iso = info_ani.dyninfos[0], info_iso.dyninfos[0]
-sites = info_ani.atominfos[0].sites
-assert len( sites ) == 1 and len( sites[0]['uij_eigenvalues'] ) == 3
-assert info_iso.atominfos[0].sites[0]['uij_eigenvalues'] is None
-k_ani = di_ani.extract_custom_knl( vdoslux = 3 )
-assert all( np.array_equal( a, b ) for a, b in
-            zip( kernel_arrays( k_ani ),
-                 kernel_arrays( di_ani.loadKernel( vdoslux = 3 ) ) ) )
-k_iso = di_iso.extract_custom_knl( vdoslux = 3 )
-assert not all( np.array_equal( a, b ) for a, b in
-                zip( kernel_arrays( k_ani ), kernel_arrays( k_iso ) ) )
+for dname in dyns:
+    lux = 1 if dname == 'vdosdebye' else 3
+    info_ani = NC.createInfo( f'ani_{dname}.ncmat' )
+    info_iso = NC.createInfo( f'iso_{dname}.ncmat' )
+    di_ani, di_iso = info_ani.dyninfos[0], info_iso.dyninfos[0]
+    sites = info_ani.atominfos[0].sites
+    assert len( sites ) == 1 and len( sites[0]['uij_eigenvalues'] ) == 3
+    assert info_iso.atominfos[0].sites[0]['uij_eigenvalues'] is None
+    k_ani = di_ani.extract_custom_knl( vdoslux = lux )
+    for a, b in zip( kernel_arrays( k_ani ),
+                     kernel_arrays( di_ani.loadKernel( vdoslux = lux ) ) ):
+        #(the VDOSDebye spectrum is set up separately in Python)
+        assert np.allclose( a, b, rtol = ( 1e-6 if dname == 'vdosdebye' else 0.0 ),
+                            atol = ( 1e-9 * np.max( np.abs( b ) )
+                                     if dname == 'vdosdebye' else 0.0 ) )
+    k_iso = di_iso.extract_custom_knl( vdoslux = lux )
+    assert not all( np.array_equal( a, b ) for a, b in
+                    zip( kernel_arrays( k_ani ), kernel_arrays( k_iso ) ) )
+    if dname == 'vdosdebye':
+        #Axes: softer (lower Debye temperature) along the larger displacements:
+        axes = info_ani._query( 'debyeaxes' )['0']
+        assert len( axes ) == 2 and axes[0][1] < 300.0 < axes[1][1]
+        assert abs( axes[0][0] - 1 / 3 ) < 1e-12 and abs( axes[1][0] - 2 / 3 ) < 1e-12
+        assert len( info_iso._query( 'debyeaxes' ) ) == 0
+        assert len( di_ani.vdosData()[1] ) > len( di_iso.vdosData()[1] )
 print( 'extract_custom_knl with site shapes OK' )
