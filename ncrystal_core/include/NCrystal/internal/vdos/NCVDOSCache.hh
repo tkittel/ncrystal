@@ -23,6 +23,7 @@
 
 #include "NCrystal/interfaces/NCInfoTypes.hh"
 #include "NCrystal/interfaces/NCSABData.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -88,6 +89,28 @@ namespace NCRYSTAL_NAMESPACE {
     //of derived objects. This might fail if the internal cache size is
     //exceeded.
     VDOSDataHashPtr getCachedVDOSDataHashPtr( VDOSData&& );
+
+    //DisplacementShapes in a shared object with a unique ID:
+    class DisplacementShapesPtr final {
+    public:
+      struct Holder {
+        DisplacementShapes shapes;
+        UniqueID uid;
+      };
+      explicit DisplacementShapesPtr( std::shared_ptr<const Holder> h )
+        : m_h( std::move( h ) ) {}
+      const DisplacementShapes& shapes() const { return m_h->shapes; }
+      UniqueIDValue getUniqueID() const { return m_h->uid.getUniqueID(); }
+    private:
+      std::shared_ptr<const Holder> m_h;
+    };
+
+    //Returns a DisplacementShapesPtr for the shapes, normally a previously
+    //returned one if it has identical shapes, so identical shapes share the
+    //unique ID (a basis for caching derived objects). Only the 1000 most
+    //recently used shapes are kept (users might create many while fitting),
+    //and clearCaches() empties the list.
+    DisplacementShapesPtr getCachedDisplacementShapes( DisplacementShapes&& );
 
     //Specialisation of DI_VDOS which supports keeping and accessing the
     //VDOSData as a VDOSDataHashPtr, and the energy grid as an EnergyGridPtr:

@@ -84,6 +84,84 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    HashValue displacementShapesHash( const VDOS::DisplacementShapes& sh )
+    {
+      HashValue hash = calcHash( sh.entries().size() );
+      for ( const auto& e : sh.entries() ) {
+        hash_combine( hash, e.weight );
+        for ( auto l : e.l )
+          hash_combine( hash, l );
+      }
+      return hash;
+    }
+    bool identicalShapes( const VDOS::DisplacementShapes& a,
+                          const VDOS::DisplacementShapes& b )
+    {
+      const auto ea = a.entries(), eb = b.entries();
+      if ( ea.size() != eb.size() )
+        return false;
+      for ( std::size_t i = 0; i < ea.size(); ++i )
+        if ( ea[i].weight != eb[i].weight || ea[i].l != eb[i].l )
+          return false;
+      return true;
+    }
+    struct ShapesCacheEntry {
+      HashValue hash;
+      std::shared_ptr<const VDOS::DisplacementShapesPtr::Holder> holder;
+      std::size_t last_accessed;
+    };
+    struct ShapesCacheDB {
+      std::mutex mtx;
+      std::size_t call_count = 0;
+      std::vector<ShapesCacheEntry> cache;
+    };
+    ShapesCacheDB& getShapesCacheDB()
+    {
+      static ShapesCacheDB db;
+      static const bool dummy = []()
+      {
+        registerCacheCleanupFunction([](){
+          auto& db2 = getShapesCacheDB();
+          NCRYSTAL_LOCK_GUARD(db2.mtx);
+          db2.cache.clear();
+        });
+        return false;
+      }();
+      (void) dummy;
+      return db;
+    }
+  }
+}
+
+NC::VDOS::DisplacementShapesPtr
+NC::VDOS::getCachedDisplacementShapes( DisplacementShapes&& shapes )
+{
+  const HashValue hash = displacementShapesHash( shapes );
+  auto& db = getShapesCacheDB();
+  NCRYSTAL_LOCK_GUARD(db.mtx);
+  ++db.call_count;
+  for ( auto& e : db.cache ) {
+    if ( e.hash == hash && identicalShapes( e.holder->shapes, shapes ) ) {
+      e.last_accessed = db.call_count;
+      return DisplacementShapesPtr( e.holder );
+    }
+  }
+  //Not found: add, first trimming the list to the 900 most recently used
+  //entries if it would exceed 1000:
+  if ( db.cache.size() + 1 > 1000 ) {
+    std::sort( db.cache.begin(), db.cache.end(),
+               []( const ShapesCacheEntry& a, const ShapesCacheEntry& b )
+               { return a.last_accessed > b.last_accessed; } );
+    db.cache.resize( 900 );
+  }
+  auto holder = std::make_shared<const DisplacementShapesPtr::Holder>
+    ( DisplacementShapesPtr::Holder{ std::move( shapes ), UniqueID() } );
+  db.cache.push_back( { hash, holder, db.call_count } );
+  return DisplacementShapesPtr( std::move( holder ) );
+}
+
 NC::VDOS::VDOSDataHashPtr::VDOSDataHashPtr( shared_obj<const VDOSData> data )
   : m_data( std::move(data) ),
     m_hash( vdosDataHash(m_data) )

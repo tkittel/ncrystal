@@ -1,5 +1,6 @@
 DisplacementShapes ok
 isotropic ranges ok
+DisplacementShapes cache ok
 uniaxialOrderWeights ok
 shapeOrderWeights ok
 AlphaWeights vdoslux=0: 3100 weights ok
