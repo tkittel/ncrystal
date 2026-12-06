@@ -929,109 +929,32 @@ void ncrystal_raw_vdos2gn( const double* vdos_egrid,
   } NCCATCH;
 }
 
-void ncrystal_raw_vdos2knl( const double* vdos_egrid,
-                            const double* vdos_density,
-                            unsigned vdos_egrid_npts,
-                            unsigned vdos_density_npts,
-                            double scattering_xs,
-                            double mass_amu,
-                            double temperature,
-                            unsigned vdoslux,
-                            double (*order_weight_fct)( unsigned order ),
-                            unsigned* nalpha,
-                            unsigned* nbeta,
-                            double** alpha,
-                            double** beta,
+void ncrystal_raw_vdos2knl( const double*, const double*, unsigned, unsigned,
+                            double, double, double, unsigned,
+                            double (*)( unsigned ), unsigned* nalpha,
+                            unsigned* nbeta, double** alpha, double** beta,
                             double** sab )
 {
-  //obsolete fct:
+  *nalpha = *nbeta = 0;
+  *alpha = *beta = *sab = nullptr;
   try {
-    static NC::Msg::WarnFirstTime wf;
-    wf("The ncrystal_raw_vdos2knl function is obsolete. Please use"
-       " the ncrystal_raw_vdos2kernel function instead.");
+    NCRYSTAL_THROW(LogicError,"The ncrystal_raw_vdos2knl function is"
+                   " obsolete and should no longer be used.");
   } NCCATCH;
-  double target_emax = 0.0;
-  double suggested_emax;
-  ncrystal_raw_vdos2kernel( vdos_egrid,
-                            vdos_density,
-                            vdos_egrid_npts,
-                            vdos_density_npts,
-                            scattering_xs,
-                            mass_amu,
-                            temperature,
-                            vdoslux,
-                            order_weight_fct,
-                            nalpha,
-                            nbeta,
-                            alpha,
-                            beta,
-                            sab,
-                            target_emax,
-                            &suggested_emax );
 }
 
-void ncrystal_raw_vdos2kernel( const double* vdos_egrid,
-                               const double* vdos_density,
-                               unsigned vdos_egrid_npts,
-                               unsigned vdos_density_npts,
-                               double scattering_xs,
-                               double mass_amu,
-                               double temperature,
-                               unsigned vdoslux_raw,
-                               double (*order_weight_fct)( unsigned order ),
-                               unsigned* nalpha,
-                               unsigned* nbeta,
-                               double** alpha,
-                               double** beta,
-                               double** sab,
-                               double target_emax_raw,
-                               double* suggested_emax )
+void ncrystal_raw_vdos2kernel( const double*, const double*, unsigned,
+                               unsigned, double, double, double, unsigned,
+                               double (*)( unsigned ), unsigned* nalpha,
+                               unsigned* nbeta, double** alpha, double** beta,
+                               double** sab, double, double* suggested_emax )
 {
   *nalpha = *nbeta = 0;
   *alpha = *beta = *sab = nullptr;
   *suggested_emax = 0.0;
   try {
-    NC::VDOS::VDOSLux vdoslux(vdoslux_raw);
-    auto vdosData = NC::VDOS::createVDOSDataFromRaw(
-      NC::VectD( vdos_egrid, vdos_egrid + vdos_egrid_npts ),
-      NC::VectD( vdos_density, vdos_density + vdos_density_npts ),
-      NC::Temperature{ temperature }, NC::SigmaBound{ scattering_xs },
-      NC::AtomMass{ mass_amu } );
-    NC::Optional<NC::NeutronEnergy> target_emax;
-    if ( target_emax_raw != 0.0 )
-      target_emax = NC::NeutronEnergy{target_emax_raw};
-
-    auto knldata = NC::VDOS::createScatteringKernel( vdosData, vdoslux,
-                                                     target_emax,
-                                                     order_weight_fct );
-    auto sabdata = NC::SAB::transformKernelToStdFormat( std::move(knldata) );
-    if ( !order_weight_fct ) {
-      // Only set suggested_emax if not using order_weight_fct, since it makes
-      // it unpredictable:
-      *suggested_emax = sabdata.suggestedEmax();
-    }
-    //Use unique_ptr for exception safety:
-    auto na = sabdata.alphaGrid().size();
-    auto nb = sabdata.betaGrid().size();
-    auto ns = sabdata.sab().size();
-    nc_assert_always( static_cast<std::uint64_t>(na)
-                      <= std::numeric_limits<unsigned>::max() );
-    nc_assert_always( static_cast<std::uint64_t>(nb)
-                      <= std::numeric_limits<unsigned>::max() );
-    nc_assert_always( ns == na*nb );
-    auto arr_a = NC::ncmake_unique_array_noinit<double>( na );
-    auto arr_b = NC::ncmake_unique_array_noinit<double>( nb );
-    auto arr_s = NC::ncmake_unique_array_noinit<double>( ns );
-    std::copy( sabdata.alphaGrid().begin(), sabdata.alphaGrid().end(),
-               arr_a.get() );
-    std::copy( sabdata.betaGrid().begin(), sabdata.betaGrid().end(),
-               arr_b.get() );
-    std::copy( sabdata.sab().begin(), sabdata.sab().end(), arr_s.get() );
-    *alpha = arr_a.release();
-    *beta = arr_b.release();
-    *sab = arr_s.release();
-    *nalpha = static_cast<unsigned>(na);
-    *nbeta = static_cast<unsigned>(nb);
+    NCRYSTAL_THROW(LogicError,"The ncrystal_raw_vdos2kernel function is"
+                   " obsolete and should no longer be used.");
   } NCCATCH;
 }
 
