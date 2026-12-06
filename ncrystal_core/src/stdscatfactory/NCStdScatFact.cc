@@ -22,6 +22,7 @@
 #include "NCrystal/internal/extd_utils/NCPlaneProvider.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeGroup.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
 #include "NCrystal/interfaces/NCInfo.hh"
@@ -497,11 +498,16 @@ namespace NCRYSTAL_NAMESPACE {
 
           //At vdoslux 0-5, VDOSDebye entries with the same mass and
           //temperature form a group (see addVDOSDebyeGroups), other entries
-          //are handled below:
+          //(also those with anisotropic displacements, which the group
+          //treatment does not support) are handled below:
           DebyeGroups debyeGroups;
           for ( auto& di : info.getDynamicInfoList() ) {
             auto dd = dynamic_cast<const DI_VDOSDebye*>( di.get() );
-            if ( dd && dd->atomData().scatteringXS().dbl() > 0.0 )
+            const AtomInfo* dd_ai = ( dd ? dd->correspondingAtomInfo()
+                                      : nullptr );
+            if ( dd && dd->atomData().scatteringXS().dbl() > 0.0
+                 && !( dd_ai && VDOS::extractDisplacementShapes( *dd_ai )
+                       .has_value() ) )
               debyeGroups[{ dd->atomData().averageMassAMU().dbl(),
                             dd->temperature().dbl() }]
                 .push_back( { dd, info.displayLabel( dd->atom().index ),
@@ -604,7 +610,8 @@ namespace NCRYSTAL_NAMESPACE {
           DebyeGroups debyeGroups;
           for ( auto& ai : info.getAtomInfos() ) {
             nc_assert_always( ai.debyeTemp().has_value() );
-            if ( ai.atomData().scatteringXS().dbl() > 0.0 )
+            if ( ai.atomData().scatteringXS().dbl() > 0.0
+                 && !VDOS::extractDisplacementShapes( ai ).has_value() )
               debyeGroups[{ ai.atomData().averageMassAMU().dbl(),
                             info.getTemperature().dbl() }]
                 .push_back( { &ai, info.displayLabel( ai.atom().index ),
@@ -624,11 +631,19 @@ namespace NCRYSTAL_NAMESPACE {
               ProcImpl::ProcComposition::ComponentList complist;
               auto& ai = *ai_ptr;
               nc_assert_always( ai.debyeTemp().has_value() );
+              Optional<VDOS::DisplacementShapesPtr> shapes;
+              {
+                auto sh = VDOS::extractDisplacementShapes( ai );
+                if ( sh.has_value() )
+                  shapes.emplace( VDOS::getCachedDisplacementShapes(
+                                    std::move( sh.value() ) ) );
+              }
               auto sabdata =  NCDI::extractSABDataFromVDOSDebyeModel( ai.debyeTemp().value(),
                                                                       info.getTemperature(),
                                                                       ai.atomData().scatteringXS(),
                                                                       ai.atomData().averageMassAMU(),
-                                                                      vdoslux );
+                                                                      vdoslux, true,
+                                                                      std::move( shapes ) );
               const double scale = ai.averageNumberOfAtoms() / ntot;
               if ( knllux == -1 ) {
                 //legacy:
