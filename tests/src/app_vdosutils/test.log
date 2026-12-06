@@ -1,15 +1,15 @@
 Testing createConfig
-  vdoslux=0 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4
-  vdoslux=1 range_accuracy=1e-13 relcontriblvl=1e-7 max_gn_npts=2000000 grid=110x240 rmax=3
-  vdoslux=2 range_accuracy=1e-13 relcontriblvl=1e-8 max_gn_npts=3000000 grid=170x400 rmax=2.5
-  vdoslux=3 range_accuracy=1e-13 relcontriblvl=1e-9 max_gn_npts=5000000 grid=280x650 rmax=2
-  vdoslux=4 range_accuracy=1e-13 relcontriblvl=1e-11 max_gn_npts=10000000 grid=470x1080 rmax=1.7
-  vdoslux=5 range_accuracy=1e-13 relcontriblvl=1e-12 max_gn_npts=30000000 grid=770x1770 rmax=1.5
-  vdoslux=6 range_accuracy=1e-13 relcontriblvl=1e-13 max_gn_npts=100000000 grid=2000x4000 rmax=1.4
-  vdoslux=100 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4
-  vdoslux=106 range_accuracy=1e-13 relcontriblvl=1e-13 max_gn_npts=100000000 grid=2000x4000 rmax=1.4
-  vdoslux=1000 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4
-  vdoslux=1005 range_accuracy=1e-13 relcontriblvl=1e-12 max_gn_npts=30000000 grid=770x1770 rmax=1.5
+  vdoslux=0 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4 fill_cut_factor=0.001/1e-12
+  vdoslux=1 range_accuracy=1e-13 relcontriblvl=1e-7 max_gn_npts=2000000 grid=110x240 rmax=3 fill_cut_factor=0.001/1e-12
+  vdoslux=2 range_accuracy=1e-13 relcontriblvl=1e-8 max_gn_npts=3000000 grid=170x400 rmax=2.5 fill_cut_factor=0.001/1e-12
+  vdoslux=3 range_accuracy=1e-13 relcontriblvl=1e-9 max_gn_npts=5000000 grid=280x650 rmax=2 fill_cut_factor=0.001/1e-12
+  vdoslux=4 range_accuracy=1e-13 relcontriblvl=1e-11 max_gn_npts=10000000 grid=470x1080 rmax=1.7 fill_cut_factor=0.001/1e-12
+  vdoslux=5 range_accuracy=1e-13 relcontriblvl=1e-12 max_gn_npts=30000000 grid=770x1770 rmax=1.5 fill_cut_factor=0.001/1e-12
+  vdoslux=6 range_accuracy=1e-13 relcontriblvl=1e-13 max_gn_npts=100000000 grid=2000x4000 rmax=1.4 fill_cut_factor=0.001/1e-12
+  vdoslux=100 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4 fill_cut_factor=0.001/1e-12
+  vdoslux=106 range_accuracy=1e-13 relcontriblvl=1e-13 max_gn_npts=100000000 grid=2000x4000 rmax=1.4 fill_cut_factor=0.001/1e-12
+  vdoslux=1000 range_accuracy=1e-13 relcontriblvl=1e-6 max_gn_npts=1000000 grid=60x130 rmax=4 fill_cut_factor=0.001/1e-12
+  vdoslux=1005 range_accuracy=1e-13 relcontriblvl=1e-12 max_gn_npts=30000000 grid=770x1770 rmax=1.5 fill_cut_factor=0.001/1e-12
 Testing findABExtentWithinKB
   Finished 37 test cases
   Finished 20 test cases

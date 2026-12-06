@@ -53,6 +53,12 @@ namespace NCRYSTAL_NAMESPACE {
       unsigned grid_nalpha = 280;
       unsigned grid_nbeta = 650;
       double grid_max_alpha_ratio = 2.0;
+
+      //In the S table, the weights of order n are zero outside its x-range
+      //for fill_cut_factor*relcontriblvl (fill_cut_factor_g12 for orders 1
+      //and 2, whose low-alpha tails dominate at the lowest energies):
+      double fill_cut_factor = 1e-3;
+      double fill_cut_factor_g12 = 1e-12;
     };
 
     Cfg createConfig( VDOSLux );
