@@ -193,23 +193,10 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
 
   //Now increase order dynamically until the last order only has contributions
   //to S(alpha,beta) outside the kinematic reach of Emax:
-  const double relcontriblvl = [&vdoslux]()
-  {
-    if ( vdoslux.isLegacy() ) {
-      //e.g.: 1e-3 for vdoslux 0, 1e-9 for vdoslux 3, 1e-13 for vdoslux 5
-      return std::pow(10.0,-(3.0+2.0*vdoslux.lvl()));
-    }
-    switch ( vdoslux.lvl() ) {
-    case 0: return 1e-6;
-    case 1: return 1e-7;
-    case 2: return 1e-8;
-    default:
-    case 3: return 1e-9;
-    case 4: return 1e-11;
-    case 5: return 1e-12;
-    case 6: return 1e-13;
-    }
-  }();
+  //Legacy: e.g. 1e-3 for vdoslux 0, 1e-9 for vdoslux 3, 1e-13 for vdoslux 5.
+  const double relcontriblvl
+    = ( vdoslux.isLegacy() ? std::pow(10.0,-(3.0+2.0*vdoslux.lvl()))
+        : res.cfg.relcontriblvl );
 
   const double x2alpha = 1.0 / res.alpha2x;
   const double range_accuracy = res.cfg.range_accuracy;
@@ -225,24 +212,11 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
 
   //Expansions stop adding orders if it would need excessive resources. CPU and
   //memory usage both scale with the number of points in the Gn spectra (~0.2us
-  //and 8 bytes per point), which is limited depending on vdoslux. Additionally
+  //and 8 bytes per point), which is limited by cfg.max_gn_npts. Additionally
   //the number of points in a single convolution is limited, since the FFT
   //buffers need ~64 bytes per point.
   constexpr std::uint64_t max_conv_npts = 5000000;
-  const std::uint64_t max_gn_npts = [&vdoslux]() -> std::uint64_t
-  {
-    switch ( vdoslux.lvl() ) {
-    case 0: return   1000000;
-    case 1: return   2000000;
-    case 2: return   3000000;
-    case 3: return   5000000;
-    case 4: return  10000000;
-    case 5: return  30000000;
-    default:
-      nc_assert_always(false);
-    case 6: return 100000000;
-    }
-  }();
+  const std::uint64_t max_gn_npts = res.cfg.max_gn_npts;
   std::uint64_t gn_npts = 0;//points in orders 1..gn_npts_norders
   unsigned gn_npts_norders = 0;
 

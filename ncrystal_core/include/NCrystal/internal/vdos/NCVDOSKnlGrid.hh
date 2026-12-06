@@ -32,13 +32,6 @@ namespace NCRYSTAL_NAMESPACE {
 
   namespace VDOS {
 
-    //Determine (nalpha,nbeta) based on vdoslux:
-    std::pair<unsigned,unsigned> gridDimFromLux( VDOSLux );
-
-    //Largest allowed ratio of neighbouring alpha grid points (apart from the
-    //first two) based on vdoslux:
-    double gridMaxAlphaRatioFromLux( VDOSLux );
-
     //Determine full alpha and beta grids based on an existing expansion,
     //grid dimensions and the largest allowed alpha ratio:
     std::pair<VectD,VectD>

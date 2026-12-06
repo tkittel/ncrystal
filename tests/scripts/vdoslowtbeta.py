@@ -38,7 +38,7 @@ def check( cfgstr ):
         k = di.loadKernel( vdoslux = 1 )
         b = k['beta']
         s = k['sab'].reshape( len(b), len(k['alpha']) )
-        assert len(b) == 240#from VDOS::gridDimFromLux
+        assert len(b) == 240#grid_nbeta from VDOS::createConfig
         assert s[-1].any() and s[0].any()
         print(f'{cfgstr} {di.atomData.displayLabel()}: nbeta={len(b)}'
               f' betamax={b[-1]:.4g}')
