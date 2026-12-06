@@ -120,10 +120,11 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
                                    AtomMass mass,
                                    const VDOS::DisplacementShapes& shapes )
 {
-  //Directions enter via a Gauss rule over the factor lambda of the msd (more
-  //than 4 nodes change the result by less than 1e-3, also for eigenvalue
-  //ratios of 10, while 3 nodes are 10% faster but off by a few times 1e-3):
-  constexpr unsigned kNodes = 4;
+  //Directions enter via Gauss rules over the factor lambda of the msd. Two
+  //nodes are used: a third in the one-phonon part changes the cross sections
+  //by ~1e-3 (1e-2 for hydrogen at an eigenvalue ratio of 4), below the
+  //accuracy of the multi-phonon part, and costs 15-20% more time:
+  constexpr unsigned kNodes = 2;
   const auto axes = createDebyeAxes( td, temp, mass, shapes );
   const auto rule = VDOS::createRelativeMsdRule( shapes, kNodes );
   const double msd = debyeIsotropicMSD( td, temp, mass );
