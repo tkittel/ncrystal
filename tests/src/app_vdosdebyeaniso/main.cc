@@ -291,9 +291,11 @@ namespace {
             ref[ie] += v / nmu;
           }
         }
+        //(the tables use few directions: less accurate for extreme shapes)
+        const double tol = ( lz > 2.0 ? 3e-2 : 2e-3 );
         for ( auto ie : NC::ncrange( energies.size() ) )
           REQUIRE( NC::floateq( tableXS( axes, tables, energies[ie] ),
-                                ref[ie], 3e-3, 0.0 ) );
+                                ref[ie], tol, 0.0 ) );
       }
     }
     std::cout << "createVDOSDebyeAxesXSTables ok" << std::endl;
