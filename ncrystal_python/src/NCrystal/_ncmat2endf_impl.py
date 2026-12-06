@@ -297,7 +297,7 @@ class NuclearData:
         if cacheobj is not None:
             return cacheobj
 
-        from .vdos import extractKnl
+        from .vdos import _displacement_shapes_of_dyninfo, extractKnl
         #Note: Using the extractKnl function rather than di.loadKernel means
         #that there will be no reduction of vdoslux for VDOSDebye objects, even
         #in legacy vdos expansion mode. This is why we use this function here,
@@ -309,7 +309,8 @@ class NuclearData:
                    'mass_amu': di.atomData.averageMassAMU(),
                    'temperature': di.temperature,
                    'scatxs': 1.0,# seems to be the right thing
-                   'vdoslux': self.__loaded['vdoslux'] }
+                   'vdoslux': self.__loaded['vdoslux'],
+                   'displacement_shapes': _displacement_shapes_of_dyninfo(di) }
 
         k = extractKnl( target_emax = None, **kwargs )
         emax0 = k.get('suggested_emax',0.0)
