@@ -19,10 +19,29 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/vdos/NCVDOSCfg.hh"
+#include "NCrystal/internal/utils/NCString.hh"
 
 namespace NC=NCrystal;
 
-NC::VDOS::Cfg NC::VDOS::createConfig( VDOSLux )
+NC::VDOS::Cfg NC::VDOS::createConfig( VDOSLux vdoslux )
 {
-  return Cfg{};
+  constexpr double relcontriblvl[7]
+    = { 1e-6, 1e-7, 1e-8, 1e-9, 1e-11, 1e-12, 1e-13 };
+  constexpr std::uint64_t max_gn_npts[7]
+    = { 1000000, 2000000, 3000000, 5000000, 10000000, 30000000, 100000000 };
+  constexpr unsigned nalpha[7] = { 60, 110, 170, 280, 470, 770, 2000 };
+  constexpr unsigned nbeta[7] = { 130, 240, 400, 650, 1080, 1770, 4000 };
+  constexpr double rmax[7] = { 4.0, 3.0, 2.5, 2.0, 1.7, 1.5, 1.4 };
+  const unsigned lvl = vdoslux.lvl();
+  nc_assert_always( lvl <= 6 );
+  Cfg cfg;
+  cfg.relcontriblvl = relcontriblvl[lvl];
+  cfg.max_gn_npts = max_gn_npts[lvl];
+  cfg.grid_nalpha = nalpha[lvl];
+  cfg.grid_nbeta = nbeta[lvl];
+  cfg.grid_max_alpha_ratio = rmax[lvl];
+  const unsigned override_nbins = ncgetenv_int("HACK_NBINS");
+  if ( override_nbins )
+    cfg.grid_nalpha = cfg.grid_nbeta = override_nbins;
+  return cfg;
 }
