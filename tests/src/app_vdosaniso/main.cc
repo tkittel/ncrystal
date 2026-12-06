@@ -31,6 +31,8 @@
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
+#include "NCrystal/factories/NCDataSources.hh"
+#include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/vdos/NCVDOSUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
@@ -770,9 +772,52 @@ namespace {
   }
 }
 
+namespace {
+  //extractDisplacementShapes and the uijEigenvalues of the Info sites, for a
+  //hexagonal material with a uniaxial site (U33 = 2*U11) and a cubic one
+  //(isotropic by symmetry):
+  void testShapesOfSites()
+  {
+    NC::DataSources::registerInMemoryFileData( "zzaniso_hex.ncmat",
+                                               "NCMAT v8\n"
+                                               "@CELL\n"
+                                               "  lengths 3.2 3.2 5.2\n"
+                                               "  angles 90 90 120\n"
+                                               "@SPACEGROUP\n"
+                                               "  194\n"
+                                               "@ATOMSITES\n"
+                                               "  Mg 1/3 2/3 1/4 uij 0.01 0.01"
+                                               " 0.02 0.005 0 0\n"
+                                               "@DYNINFO\n"
+                                               "  element Mg\n"
+                                               "  fraction 1\n"
+                                               "  type vdosdebye\n"
+                                               "  debye_temp 300\n" );
+    auto info = NC::FactImpl::createInfo( "zzaniso_hex.ncmat;dcutoff=1" );
+    const auto& ai = info->getAtomInfos().front();
+    const auto& site = ai.sites().front();
+    REQUIRE( site.uijEigenvalues.has_value() );
+    const auto& ev = site.uijEigenvalues.value();
+    REQUIRE( NC::floateq( ( ev[0] + ev[1] + ev[2] ) / 3.0,
+                          ai.msd().value(), 1e-12, 0.0 ) );
+    REQUIRE( NC::floateq( ev[0], ev[1], 1e-12, 0.0 ) );
+    REQUIRE( NC::floateq( ev[2], 2.0 * ev[0], 1e-12, 0.0 ) );
+    auto sh = NCV::extractDisplacementShapes( ai );
+    REQUIRE( sh.has_value() && sh.value().entries().size() == 1 );
+    REQUIRE( NC::floateq( sh.value().entries()[0].l[2], 1.5, 1e-12, 0.0 ) );
+    //Without uij: no shapes:
+    auto info2 = NC::FactImpl::createInfo( "stdlib::Al_sg225.ncmat" );
+    REQUIRE( !NCV::extractDisplacementShapes( info2->getAtomInfos().front() )
+             .has_value() );
+    std::cout << "extractDisplacementShapes ok (eigenvalues " << ev[0] << " "
+              << ev[1] << " " << ev[2] << ")" << std::endl;
+  }
+}
+
 int main()
 {
   testShapes();
+  testShapesOfSites();
   testShapesCache();
   testUniaxialWeights();
   testShapeWeights();
