@@ -69,6 +69,13 @@ namespace NCRYSTAL_NAMESPACE {
     void uniaxialOrderWeights( double x, double lp, double lz, Span<double> out,
                                UniaxialWeightsWork& );
 
+    //Phonon order weights fbar(x,n) for n=1..out.size() at one x>0, as
+    //uniaxialOrderWeights, but for any shape l (eigenvalues of U/Ueq as in
+    //DisplacementShapes::Entry). Triaxial shapes average the uniaxial weights
+    //over the azimuthal angle (same relative precision, ~1e-12).
+    void shapeOrderWeights( double x, const UijShape& l,
+                            Span<double> out, UniaxialWeightsWork& );
+
   }
 }
 

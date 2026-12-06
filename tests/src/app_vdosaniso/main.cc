@@ -654,10 +654,49 @@ namespace {
   }
 }
 
+namespace {
+  //shapeOrderWeights against the independent reference, for isotropic,
+  //uniaxial and triaxial shapes:
+  void testShapeWeights()
+  {
+    NCV::UniaxialWeightsWork wk;
+    for ( auto raw : std::vector<L3>{ {1.0,1.0,1.0}, {1.0,1.0,3.0},
+                                      {0.4,0.9,1.7}, {0.05,0.35,2.6},
+                                      {0.6,1.0,1.4}, {0.5,0.5001,2.0},
+                                      {0.2,1.39,1.41} } ) {
+      const auto sh = mk( { { 1.0, raw } } );
+      const L3 l = sh.entries()[0].l;
+      for ( double x : { 1e-3, 0.3, 25.0, 90.0 } ) {
+        const bool tri = ( l[0] != l[1] && l[1] != l[2] );
+        if ( x > 50.0 && tri && std::fabs( l[1] - 0.9 * 3.0 / 3.0 ) > 0.01 )
+          continue;//one large-x triaxial shape is enough (slow reference)
+        const unsigned nmax = static_cast<unsigned>( 3.0 * x * l[2] ) + 40;
+        std::vector<double> w( nmax );
+        NCV::shapeOrderWeights( x, l, w, wk );
+        for ( unsigned n = 1; n <= nmax; n += ( n < 8 ? 1 : 1 + n / 3 ) ) {
+          const double nd = n;
+          const double lref = refShape( x, nd, l )
+            + nd * std::log( nd ) - nd - std::lgamma( nd + 1.0 );
+          if ( lref < std::log( 1e-250 ) )
+            continue;
+          const double rel = std::fabs( w[n-1] / std::exp( lref ) - 1.0 );
+          if ( !( rel < 1e-9 ) )
+            std::cout << "shapeOrderWeights FAIL l=" << l[0] << "," << l[1]
+                      << "," << l[2] << " x=" << x << " n=" << n
+                      << " rel=" << rel << std::endl;
+          REQUIRE( rel < 1e-9 );
+        }
+      }
+    }
+    std::cout << "shapeOrderWeights ok" << std::endl;
+  }
+}
+
 int main()
 {
   testShapes();
   testUniaxialWeights();
+  testShapeWeights();
   testRangeXNexpMX();
   std::cout << "rangeXNexpMX ok" << std::endl;
   const std::vector<std::vector<NCV::DisplacementShapes::Entry>> shapes = {
