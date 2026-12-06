@@ -1,0 +1,173 @@
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+#include "NCrystal/internal/vdos/NCVDOSDirSpectra.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
+#include "NCrystal/internal/utils/NCGaussLegendre.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
+
+namespace NC = NCrystal;
+namespace NCV = NCrystal::VDOS;
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+
+      //For a density given by its values d_i at the points of a spectrum grid
+      //(linear in between, a parabola from 0 below the first point): weights
+      //with sum(d_i*norm_i) its integral and sum(d_i*msd_i) proportional to
+      //its msd at temperature kT.
+      struct NodalWeights { VectD norm, msd; };
+      NodalWeights nodalWeights( const PairDD& egrid, std::size_t n, double kT )
+      {
+        const double e0 = egrid.first;
+        const double de = ( egrid.second - e0 ) / ( n - 1 );
+        auto msdw = [kT]( double e )
+        {
+          return 1.0 / ( e * std::tanh( e / ( 2.0 * kT ) ) );
+        };
+        NodalWeights res;
+        res.norm.assign( n, de );
+        res.msd.assign( n, 0.0 );
+        res.norm.front() = 0.5 * de + e0 / 3.0;
+        res.norm.back() = 0.5 * de;
+        res.msd.front() = integrateGaussLegendre8( [&]( double e )
+        {
+          const double u = e / e0;
+          return u * u * msdw( e );
+        }, 0.0, e0 );
+        for ( std::size_t i = 0; i + 1 < n; ++i ) {
+          const double a = e0 + i * de;
+          vectAt( res.msd, i ) += integrateGaussLegendre8( [&]( double e )
+          {
+            return ( a + de - e ) / de * msdw( e );
+          }, a, a + de );
+          vectAt( res.msd, i + 1 ) += integrateGaussLegendre8( [&]( double e )
+          {
+            return ( e - a ) / de * msdw( e );
+          }, a, a + de );
+        }
+        return res;
+      }
+    }
+  }
+}
+
+NCV::DirectionalSpectra
+NCV::createDirectionalSpectra( const VDOSData& vd,
+                               const DisplacementShapes& shapes )
+{
+#ifndef NDEBUG
+  nc_assert_always( vd.vdos_density().size() >= 2 );
+  nc_assert_always( vd.vdos_egrid().first > 0.0 );
+  nc_assert_always( vd.vdos_egrid().second > vd.vdos_egrid().first );
+#endif
+  //Three directions: within 0.2% of many for two equal axes (2% with two):
+  constexpr unsigned kNodes = 3;
+  const auto rule = createRelativeMsdRule( shapes, kNodes );
+  const VectD& rho = vd.vdos_density();
+  auto spectrum = [&vd]( VectD density )
+  {
+    return VDOSData( vd.vdos_egrid(), std::move( density ), vd.temperature(),
+                     vd.boundXS(), vd.elementMassAMU() );
+  };
+  DirectionalSpectra res;
+  if ( rule.size() == 1 ) {
+    res.entries.push_back( { 1.0, 1.0, spectrum( VectD( rho ) ) } );
+    return res;
+  }
+  double lam_lo = kInfinity, lam_hi = 0.0;
+  for ( auto& e : shapes.entries() ) {
+    for ( auto l : e.l ) {
+      lam_lo = ncmin( lam_lo, l );
+      lam_hi = ncmax( lam_hi, l );
+    }
+  }
+  nc_assert( lam_lo < 1.0 && lam_hi > 1.0 );
+  //Fraction of all modes in the softest direction's spectrum, when the
+  //spectra of all directions are written as a mix of it and the stiffest:
+  const double frac = ( 1.0 - lam_lo ) / ( lam_hi - lam_lo );
+
+  const auto n = rho.size();
+  const double kT = constant_boltzmann * vd.temperature().dbl();
+  const auto w = nodalWeights( vd.vdos_egrid(), n, kT );
+  StableSum sum_norm, sum_msd;
+  for ( auto i : ncrange( n ) ) {
+    sum_norm.add( vectAt( rho, i ) * vectAt( w.norm, i ) );
+    sum_msd.add( vectAt( rho, i ) * vectAt( w.msd, i ) );
+  }
+  const double norm = sum_norm.sum();
+  const double msd = sum_msd.sum();
+
+  //The softest direction gets the share s_i=h of the modes at points i<j,
+  //h*phi at point j, and 0 above. The edge (j,phi) is where the modes below
+  //it have a given msd per mode (highest with only the lowest modes, falling
+  //as more are included), or a given norm:
+  struct Edge { std::size_t j; double phi, norm_below; };
+  auto findEdge = [&]( bool by_norm, double target )
+  {
+    double a = 0.0, c = 0.0;
+    for ( auto i : ncrange( n ) ) {
+      const double b = vectAt( rho, i ) * vectAt( w.msd, i );
+      const double d = vectAt( rho, i ) * vectAt( w.norm, i );
+      if ( !( d > 0.0 ) )
+        continue;
+      if ( by_norm ? c + d > target : a + b < target * ( c + d ) ) {
+        const double phi = ncclamp( by_norm ? ( target - c ) / d
+                                    : ( target * c - a ) / ( b - target * d ),
+                                    0.0, 1.0 );
+        return Edge{ i, phi, c + phi * d };
+      }
+      a += b;
+      c += d;
+    }
+    return Edge{ n, 0.0, c };
+  };
+  const double norm_needed = frac * norm;
+  auto edge = findEdge( false, lam_hi * msd / norm );
+  double h = 1.0;
+  if ( edge.norm_below >= norm_needed ) {
+    h = norm_needed / edge.norm_below;
+  } else {
+    //Not enough modes below the edge: all modes up to where the softest
+    //direction is normalised.
+    res.msdFactorsReached = false;
+    edge = findEdge( true, norm_needed );
+  }
+
+  //t(E) at the grid points, and the spectra of the nodes:
+  VectD t( n );
+  for ( auto i : ncrange( n ) ) {
+    const double share = ( i < edge.j ? h
+                           : ( i == edge.j ? h * edge.phi : 0.0 ) );
+    vectAt( t, i ) = ( share / frac - 1.0 ) / ( lam_hi - 1.0 );
+  }
+  res.entries.reserve( rule.size() );
+  for ( auto& node : rule ) {
+    VectD density( n );
+    for ( auto i : ncrange( n ) )
+      vectAt( density, i ) = ncmax( 0.0, vectAt( rho, i )
+                                    * ( 1.0 + ( node.first - 1.0 )
+                                        * vectAt( t, i ) ) );
+    res.entries.push_back( { node.second, node.first,
+                             spectrum( std::move( density ) ) } );
+  }
+  return res;
+}
