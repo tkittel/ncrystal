@@ -2,5 +2,8 @@ DisplacementShapes ok
 isotropic ranges ok
 uniaxialOrderWeights ok
 shapeOrderWeights ok
+AlphaWeights vdoslux=0: 3100 weights ok
+AlphaWeights vdoslux=3: 3379 weights ok
+AlphaWeights vdoslux=6: 3696 weights ok
 rangeXNexpMX ok
 checked 373 edge cases against the reference

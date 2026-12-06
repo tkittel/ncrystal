@@ -928,3 +928,70 @@ void NC::VDOS::shapeOrderWeights( double x, const UijShape& l,
       out[j] += tmp[j] * invK;
   }
 }
+
+NC::VDOS::AlphaWeights::AlphaWeights( const DisplacementShapes& shapes,
+                                      Span<const double> x_vals,
+                                      unsigned norders, const Cfg& cfg )
+{
+  const std::size_t nx = x_vals.size();
+#ifndef NDEBUG
+  nc_assert_always( norders >= 1 );
+  for ( std::size_t i = 0; i < nx; ++i ) {
+    nc_assert_always( x_vals[i] >= 0.0 && std::isfinite( x_vals[i] ) );
+    nc_assert_always( i == 0 || x_vals[i] > x_vals[i-1] );
+  }
+#endif
+  //Windows of points inside the range of each order:
+  m_ib.resize( norders );
+  m_ie.resize( norders );
+  m_offset.resize( norders + 1 );
+  m_offset[0] = 0;
+  for ( unsigned n = 1; n <= norders; ++n ) {
+    const double cutfact = ( n <= 2 ? cfg.fill_cut_factor_g12
+                             : cfg.fill_cut_factor );
+    const auto r = rangeOfOrder( shapes, n, cfg.relcontriblvl * cutfact,
+                                 cfg.range_accuracy );
+    std::size_t ib = 0, ie = nx;
+    while ( ib < ie && x_vals[ib] < r.first )
+      ++ib;
+    while ( ie > ib && x_vals[ie-1] > r.second )
+      --ie;
+    m_ib[n-1] = ib;
+    m_ie[n-1] = ie;
+    m_offset[n] = m_offset[n-1] + ( ie - ib );
+  }
+  m_data.assign( m_offset.back(), 0.0 );
+  //Per point, all orders up to the highest one whose window contains it are
+  //needed (the weights of all orders at one x are computed together):
+  UniaxialWeightsWork wk;
+  VectD w;
+  for ( std::size_t i = 0; i < nx; ++i ) {
+    unsigned nhi = 0;
+    for ( unsigned n = norders; n >= 1; --n ) {
+      if ( m_ib[n-1] <= i && i < m_ie[n-1] ) {
+        nhi = n;
+        break;
+      }
+    }
+    if ( !nhi )
+      continue;
+    w.resize( nhi );
+    for ( const auto& e : shapes.entries() ) {
+      shapeOrderWeights( x_vals[i], e.l, w, wk );
+      for ( unsigned n = 1; n <= nhi; ++n ) {
+        if ( m_ib[n-1] <= i && i < m_ie[n-1] )
+          m_data[ m_offset[n-1] + ( i - m_ib[n-1] ) ] += e.weight * w[n-1];
+      }
+    }
+  }
+}
+
+NC::VDOS::AlphaWeights::Window
+NC::VDOS::AlphaWeights::window( unsigned n ) const
+{
+  nc_assert( n >= 1 && n <= m_ib.size() );
+  const std::size_t o = m_offset[n-1];
+  return { m_ib[n-1], m_ie[n-1],
+           Span<const double>( m_data.data() + o,
+                               m_data.data() + m_offset[n] ) };
+}
