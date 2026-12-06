@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/utils/NCSpan.hh"
 #include "NCrystal/internal/vdos/NCVDOSCfg.hh"
+#include "NCrystal/interfaces/NCInfoTypes.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -42,6 +43,12 @@ namespace NCRYSTAL_NAMESPACE {
     private:
       std::vector<Entry> m_entries;
     };
+
+    //The displacement shapes of the sites of an atom (eigenvalues of the
+    //Cartesian displacement tensors, weighted by the site multiplicities), or
+    //NullOpt if there are no anisotropic displacements (no uij, or all
+    //sites isotropic):
+    Optional<DisplacementShapes> displacementShapesOfSites( const AtomInfo& );
 
     //Interval where f(x) = x^n*exp(-x) is above eps*fpeak, with the ends found
     //to a relative precision of accuracy (in [1e-13,1e-5]). The interval may

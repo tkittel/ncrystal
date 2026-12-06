@@ -1,5 +1,6 @@
 DisplacementShapes ok
 isotropic ranges ok
+displacementShapesOfSites ok (eigenvalues 0.0150481 0.0150481 0.0300961)
 DisplacementShapes cache ok
 uniaxialOrderWeights ok
 shapeOrderWeights ok
