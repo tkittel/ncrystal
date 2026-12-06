@@ -147,6 +147,12 @@ namespace NCRYSTAL_NAMESPACE {
     //
     std::pair<VectD,VectD> regulariseVDOSGrid( const VectD& egrid, const VectD& density );
 
+    //VDOSData from a raw VDOS curve (egrid and density as accepted by
+    //checkAndStandardiseInput with FinalZero::Append), after standardising and
+    //regularising it:
+    VDOSData createVDOSDataFromRaw( VectD egrid, VectD density, Temperature,
+                                    SigmaBound, AtomMass );
+
     //Check if grid is already regular within stated tolerance. If it is,
     //returns high-precision corrected emax value, otherwise returns 0.0.
     double checkIsRegularVDOSGrid( const VectD& egrid, const VectD& density, double tolerance=1e-6 );

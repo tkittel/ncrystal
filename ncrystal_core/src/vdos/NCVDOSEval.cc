@@ -855,3 +855,19 @@ std::pair<NC::VectD,NC::VectD> NC::VDOS::regulariseVDOSGrid( const VectD& orig_e
                     && newDensity[newDensity.size()-2] != 0.0 );
   return { newEgrid, newDensity };
 }
+
+NC::VDOSData NC::VDOS::createVDOSDataFromRaw( VectD egrid, VectD density,
+                                              Temperature temperature,
+                                              SigmaBound boundXS,
+                                              AtomMass mass )
+{
+  //NB: The following code should remain similar to the equivalent code in
+  //NCLoadNCMAT.cc.
+  VDOSEval::checkAndStandardiseInput( egrid, density,
+                                      VDOSEval::FinalZero::Append );
+  VectD egrid_reg, density_reg;
+  std::tie( egrid_reg, density_reg ) = regulariseVDOSGrid( egrid, density );
+  nc_assert_always( egrid_reg.size() == 2 );
+  return VDOSData( PairDD( egrid_reg.front(), egrid_reg.back() ),
+                   std::move( density_reg ), temperature, boundXS, mass );
+}

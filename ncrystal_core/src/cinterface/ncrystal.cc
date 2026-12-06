@@ -890,37 +890,6 @@ void ncrystal_dyninfo_base( ncrystal_info_t ci,
   *atomdataindex = *ditypeid = 0;
 }
 
-namespace NCRYSTAL_NAMESPACE {
-  namespace NCCInterface {
-    VDOSData createVDOSDataFromRaw( const double* vdos_egrid,
-                                    const double* vdos_density,
-                                    unsigned vdos_egrid_npts,
-                                    unsigned vdos_density_npts,
-                                    double scatteringXS,
-                                    double mass_amu,
-                                    double temperature )
-    {
-      //NB: The following code should remain similar to the equivalent code in
-      //NCLoadNCMAT.cc.
-
-      VectD vdos_egrid_orig( vdos_egrid, vdos_egrid + vdos_egrid_npts );
-      VectD vdos_density_orig( vdos_density, vdos_density + vdos_density_npts );
-      VDOS::VDOSEval::checkAndStandardiseInput( vdos_egrid_orig,
-                                                vdos_density_orig,
-                                                VDOS::VDOSEval::FinalZero::Append );
-      VectD vdos_egrid_reg, vdos_density_reg;
-      std::tie(vdos_egrid_reg, vdos_density_reg) = VDOS::regulariseVDOSGrid( vdos_egrid_orig, vdos_density_orig);
-      nc_assert_always(vdos_egrid_reg.size()==2);
-      PairDD vdos_egrid_pair(vdos_egrid_reg.front(),vdos_egrid_reg.back());
-      return VDOSData( vdos_egrid_pair,
-                       std::move(vdos_density_reg),
-                       Temperature{ temperature },
-                       SigmaBound{ scatteringXS },
-                       AtomMass{ mass_amu } );
-    }
-  }
-}
-
 void ncrystal_raw_vdos2gn( const double* vdos_egrid,
                            const double* vdos_density,
                            unsigned vdos_egrid_npts,
@@ -939,9 +908,11 @@ void ncrystal_raw_vdos2gn( const double* vdos_egrid,
     *res_gn_xmax = 0.0;
     *res_gn_npts = 0;
     *res_gn_vals = nullptr;
-    auto vdosData = ncc::createVDOSDataFromRaw( vdos_egrid, vdos_density,
-                                                vdos_egrid_npts, vdos_density_npts,
-                                                scattering_xs, mass_amu, temperature );
+    auto vdosData = NC::VDOS::createVDOSDataFromRaw(
+      NC::VectD( vdos_egrid, vdos_egrid + vdos_egrid_npts ),
+      NC::VectD( vdos_density, vdos_density + vdos_density_npts ),
+      NC::Temperature{ temperature }, NC::SigmaBound{ scattering_xs },
+      NC::AtomMass{ mass_amu } );
     NC::VDOS::VDOSEval vdosEval( vdosData );
     NC::VDOS::VDOSGn vdosGn( vdosEval );
     NC::VDOS::VDOSGn::Order order{nvalue};
@@ -1021,9 +992,11 @@ void ncrystal_raw_vdos2kernel( const double* vdos_egrid,
   *suggested_emax = 0.0;
   try {
     NC::VDOS::VDOSLux vdoslux(vdoslux_raw);
-    auto vdosData = ncc::createVDOSDataFromRaw( vdos_egrid, vdos_density,
-                                                vdos_egrid_npts, vdos_density_npts,
-                                                scattering_xs, mass_amu, temperature );
+    auto vdosData = NC::VDOS::createVDOSDataFromRaw(
+      NC::VectD( vdos_egrid, vdos_egrid + vdos_egrid_npts ),
+      NC::VectD( vdos_density, vdos_density + vdos_density_npts ),
+      NC::Temperature{ temperature }, NC::SigmaBound{ scattering_xs },
+      NC::AtomMass{ mass_amu } );
     NC::Optional<NC::NeutronEnergy> target_emax;
     if ( target_emax_raw != 0.0 )
       target_emax = NC::NeutronEnergy{target_emax_raw};
