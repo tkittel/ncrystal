@@ -759,3 +759,80 @@ NC::VectD NCV::detail::setupLegacyBetaGrid( const VDOSGn& Gn,
   nc_assert( nc_is_grid(grid) );
   return grid;
 }
+
+NCV::PhononOrderScaling::PhononOrderScaling( std::vector<Range> v )
+{
+  for ( auto& r : v ) {
+    if ( !( r.low >= 1 ) || ( r.high.has_value() && r.high.value() < r.low ) )
+      NCRYSTAL_THROW2( BadInput, "Invalid phonon order range: "
+                       << r.low << "-"
+                       << ( r.high.has_value() ? std::to_string( r.high.value() )
+                            : std::string() ) );
+    if ( !( r.factor >= 0.0 ) || !std::isfinite( r.factor ) )
+      NCRYSTAL_THROW2( BadInput, "Invalid phonon order scale factor: "
+                       << r.factor );
+  }
+  std::sort( v.begin(), v.end(), []( const Range& a, const Range& b )
+                                 { return a.low < b.low; } );
+  for ( std::size_t i = 1; i < v.size(); ++i ) {
+    const auto& prev = v[i-1];
+    if ( !prev.high.has_value() || prev.high.value() >= v[i].low )
+      NCRYSTAL_THROW( BadInput, "Overlapping phonon order ranges" );
+  }
+  v.erase( std::remove_if( v.begin(), v.end(),
+                           []( const Range& r ) { return r.factor == 1.0; } ),
+           v.end() );
+  m_ranges = std::move( v );
+}
+
+double NCV::PhononOrderScaling::factor( unsigned n ) const
+{
+  for ( auto& r : m_ranges )
+    if ( n >= r.low && ( !r.high.has_value() || n <= r.high.value() ) )
+      return r.factor;
+  return 1.0;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      std::tuple<unsigned,bool,unsigned,double>
+      rangeTuple( const PhononOrderScaling::Range& r )
+      {
+        return std::make_tuple( r.low, r.high.has_value(),
+                                r.high.has_value() ? r.high.value() : 0u,
+                                r.factor );
+      }
+    }
+  }
+}
+
+bool NCV::PhononOrderScaling::operator<( const PhononOrderScaling& o ) const
+{
+  return std::lexicographical_compare( m_ranges.begin(), m_ranges.end(),
+                                       o.m_ranges.begin(), o.m_ranges.end(),
+                                       []( const Range& a, const Range& b )
+                                       { return rangeTuple(a) < rangeTuple(b); } );
+}
+
+bool NCV::PhononOrderScaling::operator==( const PhononOrderScaling& o ) const
+{
+  return std::equal( m_ranges.begin(), m_ranges.end(),
+                     o.m_ranges.begin(), o.m_ranges.end(),
+                     []( const Range& a, const Range& b )
+                     { return rangeTuple(a) == rangeTuple(b); } );
+}
+
+std::string NCV::PhononOrderScaling::toString() const
+{
+  std::ostringstream ss;
+  for ( auto& r : m_ranges ) {
+    if ( &r != &m_ranges.front() )
+      ss << ';';
+    ss << r.low << '-';
+    if ( r.high.has_value() )
+      ss << r.high.value();
+    ss << ':' << fmt( r.factor );
+  }
+  return ss.str();
+}
