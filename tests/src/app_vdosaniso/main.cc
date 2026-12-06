@@ -29,6 +29,8 @@
 // shapes, the range is the union of the ranges of the individual shapes.
 
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
+#include "NCrystal/internal/vdos/NCVDOSCache.hh"
+#include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/vdos/NCVDOSUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
@@ -730,9 +732,42 @@ namespace {
   }
 }
 
+namespace {
+  //getCachedDisplacementShapes: identical shapes share the unique ID, until
+  //trimmed away (1000 entries) or cleared by clearCaches():
+  void testShapesCache()
+  {
+    auto mkShapes = []( double r )
+    {
+      return mk( { { 1.0, { 1.0, 1.0, r } } } );
+    };
+    auto p1 = NCV::getCachedDisplacementShapes( mkShapes( 2.0 ) );
+    auto p2 = NCV::getCachedDisplacementShapes( mkShapes( 2.0 ) );
+    auto p3 = NCV::getCachedDisplacementShapes( mkShapes( 3.0 ) );
+    REQUIRE( p1.getUniqueID() == p2.getUniqueID() );
+    REQUIRE( p1.getUniqueID() != p3.getUniqueID() );
+    REQUIRE( &p1.shapes() == &p2.shapes() );
+    NC::clearCaches();
+    auto p4 = NCV::getCachedDisplacementShapes( mkShapes( 2.0 ) );
+    REQUIRE( p4.getUniqueID() != p1.getUniqueID() );
+    REQUIRE( p1.shapes().entries()[0].l == p4.shapes().entries()[0].l );
+    //Fill with 1000 other shapes; then p4's shapes were used longest ago:
+    for ( int i = 0; i < 1000; ++i )
+      NCV::getCachedDisplacementShapes( mkShapes( 4.0 + i * 0.01 ) );
+    auto p5 = NCV::getCachedDisplacementShapes( mkShapes( 2.0 ) );
+    REQUIRE( p5.getUniqueID() != p4.getUniqueID() );
+    auto p6 = NCV::getCachedDisplacementShapes( mkShapes( 4.0 + 999 * 0.01 ) );
+    auto p7 = NCV::getCachedDisplacementShapes( mkShapes( 4.0 + 999 * 0.01 ) );
+    REQUIRE( p6.getUniqueID() == p7.getUniqueID() );
+    NC::clearCaches();
+    std::cout << "DisplacementShapes cache ok" << std::endl;
+  }
+}
+
 int main()
 {
   testShapes();
+  testShapesCache();
   testUniaxialWeights();
   testShapeWeights();
   testAlphaWeights();
