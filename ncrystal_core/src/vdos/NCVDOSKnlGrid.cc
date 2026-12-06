@@ -445,38 +445,6 @@ NC::VDOS::determineAlphaBetaGridFromGn( const GnExpansion& gnexpn,
   return {avals, bvals};
 }
 
-double NC::VDOS::gridMaxAlphaRatioFromLux( VDOSLux vdoslux )
-{
-  constexpr double rmax[7] = { 4.0, 3.0, 2.5, 2.0, 1.7, 1.5, 1.4 };
-  nc_assert_always( vdoslux.lvl() <= 6 );
-  return rmax[vdoslux.lvl()];
-}
-
-std::pair<unsigned,unsigned> NC::VDOS::gridDimFromLux( VDOSLux vdoslux )
-{
-  const unsigned override_nbins = ncgetenv_int("HACK_NBINS");
-  if ( override_nbins )
-    return { override_nbins, override_nbins };
-
-  if ( vdoslux.isLegacy() ) {
-    nc_assert_always( vdoslux.lvl() <= 5 );
-    return { 50*(1<<vdoslux.lvl()), 100*(1<<vdoslux.lvl()) };
-  }
-
-  nc_assert_always( vdoslux.lvl() <= 6 );
-
-  switch ( vdoslux.lvl() ) {
-  case 0u: return {   60,  130 };//was 50x100 in legacy scheme
-  case 1u: return {  110,  240 };//was 100x200 in legacy scheme
-  case 2u: return {  170,  400 };//was 200x400 in legacy scheme
-  default:
-  case 3u: return {  280,  650 };//was 400x800 in legacy scheme
-  case 4u: return {  470, 1080 };//was 800x1600 in legacy scheme
-  case 5u: return {  770, 1770 };//was 1600x3200 in legacy scheme
-  case 6u: return { 2000, 4000 };//not present in legacy scheme
-  }
-}
-
 std::pair<NC::VectD,NC::VectD>
 NC::VDOS::setupE0ABGrid( const GnExpansion& gnexpn, unsigned npts )
 {

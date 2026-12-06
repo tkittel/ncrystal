@@ -304,10 +304,10 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
 
   VectD alphaGrid, betaGrid;
 
-  unsigned nalpha, nbeta;
-  std::tie(nalpha, nbeta) = VDOS::gridDimFromLux( vdoslux );
-
   if ( vdoslux.isLegacy() ) {
+    nc_assert_always( vdoslux.lvl() <= 5 );
+    const unsigned nalpha = 50u << vdoslux.lvl();
+    const unsigned nbeta = 100u << vdoslux.lvl();
     const double betaMin = gnexpn.sabRange.y0()*1.01;
     if ( !( betaMin < 0.0 ) ) {
       NCRYSTAL_THROW2(CalcError,"Beta range does not extend to negative beta. "
@@ -320,9 +320,9 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                                               gnexpn.sabRange.x1()*1.01, nalpha );
   } else {
     std::tie( alphaGrid, betaGrid )
-      = VDOS::determineAlphaBetaGridFromGn( gnexpn, nalpha, nbeta,
-                                            VDOS::gridMaxAlphaRatioFromLux(
-                                              vdoslux ) );
+      = VDOS::determineAlphaBetaGridFromGn( gnexpn, gnexpn.cfg.grid_nalpha,
+                                            gnexpn.cfg.grid_nbeta,
+                                            gnexpn.cfg.grid_max_alpha_ratio );
   }
 
   nc_assert_always(nc_is_grid(alphaGrid));
