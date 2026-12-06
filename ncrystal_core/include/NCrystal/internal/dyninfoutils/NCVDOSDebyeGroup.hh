@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/sab/NCSABExtended.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
+#include "NCrystal/internal/vdos/NCVDOSCache.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -34,7 +35,10 @@ namespace NCRYSTAL_NAMESPACE {
     //samplings from a few Debye models. The entries are split into clusters
     //with similar msd values, and each cluster is sampled by a Debye model
     //(phonon expansion) with their mean msd. This keeps initialisation time
-    //and memory usage in check for materials with many entries.
+    //and memory usage in check for materials with many entries. Entries with
+    //anisotropic displacements first become one entry per axis (see
+    //splitEntries), with cross sections which are not exact
+    //(createVDOSDebyeAxesXSTables).
     //
     //FIXME: The cross sections of the grouped treatment (VDOSDebyeXS) and of
     //the phonon expansions (vdoslux=6 and 100-106) differ by up to ~2e-3, so
@@ -42,10 +46,12 @@ namespace NCRYSTAL_NAMESPACE {
     //expansions would remove them.
 
     //A VDOSDebye entry with its scale (fraction times bound cross section,
-    //possibly relative to that of other entries):
+    //possibly relative to that of other entries), and its shapes if it has
+    //anisotropic displacements (the model of NCVDOSDebyeAniso.hh):
     struct DebyeTempAndScale {
       double scale;
       DebyeTemperature debyeTemperature;
+      Optional<VDOS::DisplacementShapesPtr> shapes = NullOpt;
     };
 
     class VDOSDebyeGroupData final : private MoveOnly {
@@ -78,6 +84,18 @@ namespace NCRYSTAL_NAMESPACE {
       using VecEntries = std::vector<DebyeTempAndScale>;
       static double effectiveNumberOfEntries( const VecEntries& );
 
+      //Entries with shapes are split into one entry per axis of their model
+      //(createDebyeAxes, the scale split by the axis weights), each with the
+      //cross section of the vibrations along that axis
+      //(createVDOSDebyeAxesXSTables)
+      //and sampled like an isotropic entry with the Debye temperature of the
+      //axis. So their outgoing energies follow the spectra of their axes, but
+      //the scattering angles those of isotropic displacements. This function
+      //returns the split entries (others are kept), which is what the
+      //functions above and below must be given:
+      static VecEntries splitEntries( const VecEntries&, Temperature,
+                                      AtomMass );
+
       //Clusters of entries (as indices into the input) with contiguous
       //log(msd) values (no cuts between equal values): the fewest clusters
       //with E <= tolerance^2 * sum(scale), where E = sum of
@@ -91,7 +109,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       //A cluster of entries with its Debye model:
       struct Cluster {
-        std::size_t n;//number of entries
+        std::size_t n;//number of entries (after splitEntries)
         double scale;//summed scale of its entries
         DebyeTemperature debyeTemperature;//from their mean msd
         //Summed cross sections of its entries (thinned table, within ~5e-5
@@ -107,6 +125,8 @@ namespace NCRYSTAL_NAMESPACE {
 
       Temperature temperature() const noexcept { return m_temp; }
       AtomMass mass() const noexcept { return m_mass; }
+      //Number of entries (before splitEntries), and the range of the Debye
+      //temperatures (after it):
       std::size_t nEntries() const noexcept { return m_n; }
       PairDD debyeTempRange() const noexcept { return m_tdrange; }
 
