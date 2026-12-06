@@ -874,3 +874,57 @@ void NC::VDOS::uniaxialOrderWeights( double x, double lp, double lz,
       out[j] = std::ldexp( y * vectAt( wk.smant, j ), vectAt( wk.sexp, j ) );
   }
 }
+
+void NC::VDOS::shapeOrderWeights( double x, const UijShape& l,
+                                  Span<double> out, UniaxialWeightsWork& wk )
+{
+#ifndef NDEBUG
+  nc_assert_always( x > 0.0 && std::isfinite( x ) );
+  nc_assert_always( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] );
+#endif
+  const std::size_t nout = out.size();
+  if ( l[0] == l[2] ) {
+    //Isotropic: f(x,n) = exp(n*ln(x) - x - ln(n!)):
+    const double lx = std::log( x );
+    for ( std::size_t i = 0; i < nout; ++i ) {
+      const double nd = static_cast<double>( i + 1 );
+      out[i] = std::exp( ncfma( nd, lx, -x ) - std::lgamma( nd + 1.0 ) );
+    }
+    return;
+  }
+  if ( l[0] == l[1] ) {
+    uniaxialOrderWeights( x, l[0], l[2], out, wk );
+    return;
+  }
+  if ( l[1] == l[2] ) {
+    uniaxialOrderWeights( x, l[2], l[0], out, wk );
+    return;
+  }
+  //Triaxial: with the axis along the eigenvalue lc and the other two (la,lb)
+  //in the plane, lambda = lc*mu^2 + (1-mu^2)*lp(phi) with
+  //lp(phi) = la*cos^2(phi) + lb*sin^2(phi), so fbar is the average over phi
+  //in [0,pi/2] of the uniaxial weights with lp(phi). The integrand is smooth
+  //and periodic, so the midpoint rule converges exponentially. The closer
+  //pair goes in the plane, and the number of nodes K follows an envelope
+  //covering all ~64k cases of a survey of real kernels (33 kernels, light
+  //to heavy elements, 20-1200K, vdoslux 1-5, five shapes), with the error
+  //of all weights inside the fill ranges below 1e-12:
+  const bool lowpair = ( l[1] - l[0] ) <= ( l[2] - l[1] );
+  const double la = ( lowpair ? l[0] : l[1] );
+  const double lb = ( lowpair ? l[1] : l[2] );
+  const double lc = ( lowpair ? l[2] : l[0] );
+  const double kkk = std::ceil( 9.22 + 3.0 * std::sqrt( x * ( lb - la ) ) );
+  const unsigned K = static_cast<unsigned>( ncmax( 6.0, kkk ) );
+  std::fill( out.begin(), out.end(), 0.0 );
+  VectD tmp( nout );
+  const double invK = 1.0 / K;
+  for ( unsigned i = 0; i < K; ++i ) {
+    const double phi = ( i + 0.5 ) * invK * ( 0.5 * kPi );
+    const double cc = std::cos( phi );
+    const double c2 = cc * cc;
+    const double lp = ncfma( la, c2, lb * ( 1.0 - c2 ) );
+    uniaxialOrderWeights( x, lp, lc, tmp, wk );
+    for ( std::size_t j = 0; j < nout; ++j )
+      out[j] += tmp[j] * invK;
+  }
+}

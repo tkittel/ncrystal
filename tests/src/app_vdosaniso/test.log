@@ -1,5 +1,6 @@
 DisplacementShapes ok
 isotropic ranges ok
 uniaxialOrderWeights ok
+shapeOrderWeights ok
 rangeXNexpMX ok
 checked 373 edge cases against the reference
