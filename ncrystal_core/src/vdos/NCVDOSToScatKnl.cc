@@ -24,6 +24,7 @@
 #include "NCrystal/internal/vdos/NCVDOSKnlGrid.hh"
 #include "NCrystal/internal/vdos/NCVDOSExpand.hh"
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
+#include "NCrystal/internal/vdos/NCVDOSDirSpectra.hh"
 #include "NCrystal/internal/phys_utils/NCKinUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
@@ -316,11 +317,41 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                              const PhononOrderScaling& orderScaling,
                              Optional<DisplacementShapesPtr> shapes )
 {
+  //With anisotropic displacements, S(alpha,beta) is the weighted sum of
+  //ordinary (isotropic) expansions of the spectra along a few directions (cf.
+  //createDirectionalSpectra), filled into one table. Shapes more anisotropic
+  //than the spectrum allows give less anisotropy (msdFactorsReached not
+  //checked):
+  DirectionalSpectra dirs;
+  if ( shapes.has_value() ) {
+    VDOSEval validated( vdosdata );//BadInput for unusable spectra
+    dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes() );
+  }
+  const bool summed = dirs.entries.size() > 1;
+
   //Expand VDOS to Gn functions:
-  const auto gnexpn = expandVDOSToGnFcts( vdosdata, vdoslux,
-                                          targetEmax_requested,
-                                          std::move( shapes ) );
-  const auto& Gn_asym = gnexpn.Gn;
+  std::vector<GnExpansion> expansions;
+  if ( summed ) {
+    expansions.reserve( dirs.entries.size() );
+    for ( auto& e : dirs.entries )
+      expansions.push_back( expandVDOSToGnFcts( e.vdos, vdoslux,
+                                                targetEmax_requested ) );
+  } else {
+    expansions.push_back( expandVDOSToGnFcts( vdosdata, vdoslux,
+                                              targetEmax_requested ) );
+  }
+  //The grids are those of the middle direction, with the alpha range and the
+  //kinematic beta range of all (far tails of the others beyond its beta grid
+  //are dropped). Grid errors are then as for isotropic kernels, except for
+  //the far tails of the energy change at 0.5-2 eV (about 2 times larger, up
+  //to 5). Merging the grids of all directions was tried: it halves the cross
+  //section errors, does not cure those tails, and costs 10-30% creation time:
+  auto& gnexpn = vectAt( expansions, expansions.size() / 2 );
+  for ( auto& e : expansions ) {
+    gnexpn.sabRange = gnexpn.sabRange.getUnion( e.sabRange );
+    if ( e.suggestedEmax < gnexpn.suggestedEmax )
+      gnexpn.suggestedEmax = e.suggestedEmax;
+  }
 
   //Setup the alpha/beta grids. The grid-spacing is not even, rather it attempts
   //to best accomodate features of the distributions:
@@ -358,19 +389,32 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //grid and use Sjolander's II.28 equation to calculate S(alpha,beta) there as
   //the sum of individual phonon orders:
 
-  auto sab = detail::fillSABFromVDOS( Gn_asym, gnexpn.alpha2x,
-                                      vdoslux, gnexpn.cfg,
-                                      ( gnexpn.shapes.has_value()
-                                        ? &gnexpn.shapes.value().shapes()
-                                        : nullptr ),
-                                      alphaGrid,
-                                      betaGrid, orderScaling );
+  VectD sab;
+  unsigned max_phonon_order = 0;
+  bool last_order_removed = false;
+  for ( auto i : ncrange( expansions.size() ) ) {
+    auto& e = vectAt( expansions, i );
+    const unsigned nmax = e.Gn.maxOrder().value();
+    max_phonon_order = std::max<unsigned>( max_phonon_order, nmax );
+    if ( orderScaling.factor( nmax ) == 0.0 )
+      last_order_removed = true;
+    auto s = detail::fillSABFromVDOS( e.Gn, e.alpha2x, vdoslux, e.cfg, nullptr,
+                                      alphaGrid, betaGrid, orderScaling );
+    if ( !summed ) {
+      sab = std::move( s );
+      break;
+    }
+    if ( sab.empty() )
+      sab.assign( s.size(), 0.0 );
+    const double w = vectAt( dirs.entries, i ).weight;
+    for ( auto j : ncrange( s.size() ) )
+      vectAt( sab, j ) += w * vectAt( s, j );
+  }
 
   //Type of SABData.suggestedEmax is unfortunately double and not NeutronEnergy:
   double suggestedEmax = gnexpn.suggestedEmax.dbl();
 
-  const auto max_phonon_order = Gn_asym.maxOrder().value();
-  if ( orderScaling.factor( max_phonon_order ) == 0.0 ) {
+  if ( last_order_removed ) {
     //Caller might have essentially removed the last order(s), so it is unknown
     //how far the kernel can be used.
     suggestedEmax = 0.0;

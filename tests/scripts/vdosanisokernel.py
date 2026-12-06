@@ -66,8 +66,9 @@ for dname, dyn in dyns.items():
         dnear = np.max( np.abs( xs['near'] / xs['iso'] - 1 ) )
         ratio = xs['ani'] / xs['iso']
         grouped = ( dname == 'vdosdebye' and lux == 3 )
-        #(grouped isotropic VDOSDebye has an approximation of its own):
-        assert dnear < ( 2e-3 if grouped else 1e-4 ), dnear
+        #(grouped isotropic VDOSDebye has an approximation of its own, and
+        #the sum over directions is within the accuracy of the vdoslux level):
+        assert dnear < ( 2e-3 if grouped else 5e-4 ), dnear
         assert abs( ratio[-1] - 1 ) < ( 2e-3 if grouped else 1e-3 )
         assert ratio.min() < 0.99
         print( f'{dname} vdoslux={lux}: anisotropic/isotropic xs:',

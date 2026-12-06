@@ -71,11 +71,15 @@ namespace NCRYSTAL_NAMESPACE {
     // will be chosen. An error occurs in case an explicit requested could not
     // be satisfied.
 
+    // With displacement shapes (anisotropic displacements), the kernel is the
+    // weighted sum of the kernels of the spectra along a few directions (cf.
+    // NCVDOSDirSpectra.hh).
+
     // The PhononOrderScaling argument scales the contributions of the Gn
     // functions to S(alpha,beta). For instance, if the coherent single-phonon
     // contribution is modelled elsewhere, the factor of order 1 should be
     // sigma_incoh/(sigma_coh+sigma_incoh). The suggestedEmax of the result is
-    // 0 if the factor of the highest order used is 0.
+    // 0 if the factor of the highest order used (of any direction) is 0.
 
   }
 }
