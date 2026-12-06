@@ -70,3 +70,22 @@ for dname, dyn in dyns.items():
         assert ratio.min() < 0.99
         print( f'{dname} vdoslux={lux}: anisotropic/isotropic xs:',
                ' '.join( f'{r:.3f}' for r in ratio ) )
+
+#DynamicInfo.extract_custom_knl uses the site shapes like the library (for
+#VDOSDebye loadKernel differs anyway, also when isotropic):
+def kernel_arrays( k ):
+    return [ np.asarray( k[e] ) for e in ( 'alpha', 'beta', 'sab' ) ]
+info_ani = NC.createInfo( 'ani_vdos.ncmat;vdoslux=3' )
+info_iso = NC.createInfo( 'iso_vdos.ncmat;vdoslux=3' )
+di_ani, di_iso = info_ani.dyninfos[0], info_iso.dyninfos[0]
+sites = info_ani.atominfos[0].sites
+assert len( sites ) == 1 and len( sites[0]['uij_eigenvalues'] ) == 3
+assert info_iso.atominfos[0].sites[0]['uij_eigenvalues'] is None
+k_ani = di_ani.extract_custom_knl( vdoslux = 3 )
+assert all( np.array_equal( a, b ) for a, b in
+            zip( kernel_arrays( k_ani ),
+                 kernel_arrays( di_ani.loadKernel( vdoslux = 3 ) ) ) )
+k_iso = di_iso.extract_custom_knl( vdoslux = 3 )
+assert not all( np.array_equal( a, b ) for a, b in
+                zip( kernel_arrays( k_ani ), kernel_arrays( k_iso ) ) )
+print( 'extract_custom_knl with site shapes OK' )
