@@ -27,6 +27,8 @@
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
 #include "NCrystal/internal/vdos/NCVDOSKnlGrid.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
+#include "NCrystal/internal/sab/NCSABUtils.hh"
 #include "NCVDOSQuery.hh"
 namespace NC = NCrystal;
 
@@ -204,6 +206,113 @@ namespace NCRYSTAL_NAMESPACE {
           res.push_back( str2dbl( e, "Invalid number in VDOS JSON query" ) );
         return res;
       }
+
+      unsigned parseOrder( StrView sv )
+      {
+        const auto v = str2uint64( sv, "Invalid phonon order in VDOS JSON query" );
+        if ( v > std::numeric_limits<unsigned>::max() )
+          NCRYSTAL_THROW2( BadInput, "Phonon order too large: " << sv );
+        return static_cast<unsigned>( v );
+      }
+
+      //Ranges like "2-5:0.5;7-:0" (empty: no scaling):
+      PhononOrderScaling parseOrderScaling( StrView sv )
+      {
+        std::vector<PhononOrderScaling::Range> v;
+        for ( auto& e : sv.trimmed().split<4>(';') ) {
+          if ( e.trimmed().empty() )
+            continue;
+          auto bad = [&e]()
+          {
+            NCRYSTAL_THROW2( BadInput, "Invalid phonon order range in VDOS"
+                             " JSON query: \"" << e << "\" (expected format"
+                             " LOW-HIGH:FACTOR or LOW-:FACTOR)" );
+          };
+          const auto parts = e.split<2>(':');
+          if ( parts.size() != 2 )
+            bad();
+          const auto bounds = parts.front().split<2>('-');
+          if ( bounds.size() != 2 )
+            bad();
+          PhononOrderScaling::Range r;
+          r.low = parseOrder( bounds.front() );
+          if ( !bounds.back().trimmed().empty() )
+            r.high = parseOrder( bounds.back() );
+          r.factor = str2dbl( parts.back(), "Invalid scale factor in VDOS"
+                              " JSON query" );
+          v.push_back( r );
+        }
+        return PhononOrderScaling( std::move( v ) );
+      }
+
+      //Shapes like "2:1,1,3;1:0.7,1,1.3" (empty: isotropic):
+      Optional<DisplacementShapesPtr> parseShapes( StrView sv )
+      {
+        std::vector<DisplacementShapes::Entry> v;
+        for ( auto& e : sv.trimmed().split<4>(';') ) {
+          if ( e.trimmed().empty() )
+            continue;
+          const auto parts = e.split<2>(':');
+          const VectD l = ( parts.size() == 2 ? parseCommaSepDbls( parts.back() )
+                            : VectD() );
+          if ( l.size() != 3 )
+            NCRYSTAL_THROW2( BadInput, "Invalid displacement shape in VDOS JSON"
+                             " query: \"" << e << "\" (expected format"
+                             " WEIGHT:L1,L2,L3)" );
+          //(eigenvalues in any order and scale)
+          UijEigenvalues ev{ l[0], l[1], l[2] };
+          std::sort( ev.begin(), ev.end() );
+          v.push_back( { str2dbl( parts.front(), "Invalid shape weight in VDOS"
+                                  " JSON query" ), ev.toShape() } );
+        }
+        if ( v.empty() )
+          return NullOpt;
+        DisplacementShapes shapes( std::move( v ) );
+        if ( shapes.isotropic() )
+          return NullOpt;
+        return getCachedDisplacementShapes( std::move( shapes ) );
+      }
+
+      void query_impl_kernel( std::ostream& os, StrView s_egrid,
+                              StrView s_density, StrView s_xs, StrView s_mass,
+                              StrView s_temp, StrView s_lux, StrView s_emax,
+                              StrView s_orders, StrView s_shapes )
+      {
+        const char * errmsg = "Invalid number in VDOS JSON query";
+        auto vdosdata = createVDOSDataFromRaw( parseCommaSepDbls( s_egrid ),
+                                               parseCommaSepDbls( s_density ),
+                                               Temperature{ str2dbl( s_temp, errmsg ) },
+                                               SigmaBound{ str2dbl( s_xs, errmsg ) },
+                                               AtomMass{ str2dbl( s_mass, errmsg ) } );
+        const VDOSLux lux( str2int( s_lux, "Invalid vdoslux in VDOS JSON query" ) );
+        const double emax = str2dbl( s_emax, errmsg );
+        if ( !std::isfinite( emax ) || emax < 0.0 )
+          NCRYSTAL_THROW2( BadInput, "Invalid target Emax in VDOS JSON query: "
+                           << s_emax );
+        Optional<NeutronEnergy> targetEmax;
+        if ( emax != 0.0 )
+          targetEmax = NeutronEnergy{ emax };
+        const auto scaling = parseOrderScaling( s_orders );
+        ScaleGnContributionFct scaleFct;
+        if ( !scaling.isTrivial() )
+          scaleFct = [&scaling]( unsigned n ) { return scaling.factor( n ); };
+        auto sabdata = SAB::transformKernelToStdFormat
+          ( createScatteringKernel( vdosdata, lux, targetEmax, scaleFct,
+                                    parseShapes( s_shapes ) ) );
+        os << "{\"alpha\":";
+        streamJSON( os, sabdata.alphaGrid() );
+        os << ",\"beta\":";
+        streamJSON( os, sabdata.betaGrid() );
+        os << ",\"sab\":";
+        streamJSON( os, sabdata.sab() );
+        //Unknown how far the kernel can be used when orders are scaled:
+        os << ",\"suggested_emax\":";
+        if ( scaling.isTrivial() )
+          streamJSON( os, sabdata.suggestedEmax() );
+        else
+          os << "null";
+        os << '}';
+      }
     }
   }
 }
@@ -231,6 +340,7 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
 
   constexpr auto sv_list = StrView::make("list");
   constexpr auto sv_expand = StrView::make("expand");
+  constexpr auto sv_kernel = StrView::make("kernel");
 
   constexpr auto sv_standardise = StrView::make("standardise");
   if ( key == sv_standardise ) {
@@ -265,10 +375,21 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
       lbl = arg(1).trimmed().to_string();
     query_impl_expand( os, argstr(0), lbl );
 
+  } else if ( key == sv_kernel ) {
+    //Scattering kernel from a raw VDOS curve:
+    if ( nargs != 9 )
+      invalid("correct usage: [\"vdos\",\"kernel\",EGRID,DENSITY,SCATXS,"
+              "MASS,TEMP,VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] (EGRID and"
+              " DENSITY comma-separated numbers, TARGETEMAX 0 for the default,"
+              " ORDERSCALING like \"2-5:0.5;7-:0\" and SHAPES like"
+              " \"2:1,1,3;1:0.7,1,1.3\", both possibly empty)");
+    query_impl_kernel( os, arg(0), arg(1), arg(2), arg(3), arg(4), arg(5),
+                       arg(6), arg(7), arg(8) );
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"vdos\",\"list\"]");
-    streamJSON( os, std::array<StrView,2>{ sv_expand, sv_standardise } );
+    streamJSON( os, std::array<StrView,3>{ sv_expand, sv_kernel,
+                                           sv_standardise } );
   } else {
     invalid(nullptr);
   }
