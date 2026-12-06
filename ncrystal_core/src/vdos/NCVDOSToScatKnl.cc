@@ -40,7 +40,8 @@ namespace NCRYSTAL_NAMESPACE {
     namespace detail {
       static inline double stirlingsSeriesSum9thOrder(double);
       static VectD fillSABFromVDOS( const VDOSGn&, const double, const VDOSLux&,
-                                    const Cfg&, const VectD&, const VectD&,
+                                    const Cfg&, const DisplacementShapes*,
+                                    const VectD&, const VectD&,
                                     ScaleGnContributionFct );
 
       namespace {
@@ -97,6 +98,7 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
                               const double alpha2x,
                               const VDOSLux& vdoslux,
                               const Cfg& cfg,
+                              const DisplacementShapes* shapes,
                               const VectD& alphaGrid,
                               const VectD& betaGrid,
                               ScaleGnContributionFct scaleGnContribFct )
@@ -190,6 +192,10 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
     nchunk = 0;
   };
 
+  Optional<AlphaWeights> alphaWeights;
+  if ( shapes )
+    alphaWeights.emplace( *shapes, x_vals, maxOrder, cfg );
+
   for ( unsigned n = 1; n <= maxOrder; ++n) {
     const double contribScaleFactor = ( scaleGnContribFct
                                         ? scaleGnContribFct(n) : 1.0 );
@@ -198,51 +204,61 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
     //Prepare for Gn(beta)-evaluations:
     const double invn = 1.0/n;
 
-    //Window [ialphaB,ialphaE) of alpha points inside the x-range of the order
-    //(for fill_cut_factor*relcontriblvl, see Cfg); outside it the weights
-    //are zero (legacy mode: no window):
     std::size_t ialphaB = 0;
     std::size_t ialphaE = nalpha;
-    if ( !vdoslux.isLegacy() ) {
-      const double cutfact = ( n <= 2 ? cfg.fill_cut_factor_g12
-                               : cfg.fill_cut_factor );
-      const auto xr = rangeXNexpMX( n, cfg.relcontriblvl * cutfact,
-                                    cfg.range_accuracy );
-      while ( ialphaB != ialphaE && vectAt(x_vals,ialphaB) < xr.first )
-        ++ialphaB;
-      while ( ialphaB != ialphaE && vectAt(x_vals,ialphaE-1) > xr.second )
-        --ialphaE;
-    }
-
-    //Preparation of f(x)=exp(-x)*x^n/n! is more tricky, due to reasons of
-    //efficiency and numerical issues. As explained above, for orders below
-    //stirling_threshold, we build up recursively, and above we use
-    //Stirling's formula:
-    if ( n < stirling_threshold ) {
-      //for reasonably low orders we can build up slowly and cheaply (leaving
-      //out of fxn_cache a final factor of expmhalfx for numerical stability):
-      for (auto x : enumerate(x_vals) )
-        vectAt(fxn_cache,x.idx) *= x.val*invn;
-      for (auto fxn : enumerate(fxn_cache) )
-        vectAt(alpha_factors,fxn.idx) = fxn.val * vectAt(expmhalfx_vals,fxn.idx) * kT;
+    if ( alphaWeights.has_value() ) {
+      //Anisotropic displacements: the weights inside the window of the order
+      //come from AlphaWeights:
+      const auto win = alphaWeights.value().window( n );
+      ialphaB = win.ibegin;
+      ialphaE = win.iend;
+      for ( std::size_t i = ialphaB; i < ialphaE; ++i )
+        vectAt( alpha_factors, i ) = win.values[i-ialphaB] * kT;
     } else {
-      //Very high order phonons, f(x) is non-zero at very high values of x, but
-      //exp(-0.5*x) becomes 0, precluding the direct/cheap evaluation. Instead
-      //we evaluate directly, with the help of Stirling's series for the
-      //factorial, n!. Everything is suitably rearranged so cancellations happen
-      //before the exponential is evaluated.
-      const double gn = stirlingsSeriesSum9thOrder(invn);
-      const double fact= kT * kInvSqrt2Pi/(std::sqrt(n)*gn);
-      if (!fact)
-        continue;//nothing can contribute at this order (should not happen?)
-      const double logn = std::log(n);
-      const double nAsDbl = static_cast<double>(n);
-      for ( std::size_t i = ialphaB; i < ialphaE; ++i ) {
-        const double exparg = ncfma( nAsDbl,
-                                        vectAt(logx_vals,i) - logn + 1.0,
-                                        -vectAt(x_vals,i) );
-        nc_assert_always(exparg <= 708.0);
-        vectAt(alpha_factors,i) = fact * std::exp(exparg);
+      //Window [ialphaB,ialphaE) of alpha points inside the x-range of the order
+      //(for fill_cut_factor*relcontriblvl, see Cfg); outside it the weights
+      //are zero (legacy mode: no window):
+      if ( !vdoslux.isLegacy() ) {
+        const double cutfact = ( n <= 2 ? cfg.fill_cut_factor_g12
+                                 : cfg.fill_cut_factor );
+        const auto xr = rangeXNexpMX( n, cfg.relcontriblvl * cutfact,
+                                      cfg.range_accuracy );
+        while ( ialphaB != ialphaE && vectAt(x_vals,ialphaB) < xr.first )
+          ++ialphaB;
+        while ( ialphaB != ialphaE && vectAt(x_vals,ialphaE-1) > xr.second )
+          --ialphaE;
+      }
+
+      //Preparation of f(x)=exp(-x)*x^n/n! is more tricky, due to reasons of
+      //efficiency and numerical issues. As explained above, for orders below
+      //stirling_threshold, we build up recursively, and above we use
+      //Stirling's formula:
+      if ( n < stirling_threshold ) {
+        //for reasonably low orders we can build up slowly and cheaply (leaving
+        //out of fxn_cache a final factor of expmhalfx for numerical stability):
+        for (auto x : enumerate(x_vals) )
+          vectAt(fxn_cache,x.idx) *= x.val*invn;
+        for (auto fxn : enumerate(fxn_cache) )
+          vectAt(alpha_factors,fxn.idx) = fxn.val * vectAt(expmhalfx_vals,fxn.idx) * kT;
+      } else {
+        //Very high order phonons, f(x) is non-zero at very high values of x, but
+        //exp(-0.5*x) becomes 0, precluding the direct/cheap evaluation. Instead
+        //we evaluate directly, with the help of Stirling's series for the
+        //factorial, n!. Everything is suitably rearranged so cancellations happen
+        //before the exponential is evaluated.
+        const double gn = stirlingsSeriesSum9thOrder(invn);
+        const double fact= kT * kInvSqrt2Pi/(std::sqrt(n)*gn);
+        if (!fact)
+          continue;//nothing can contribute at this order (should not happen?)
+        const double logn = std::log(n);
+        const double nAsDbl = static_cast<double>(n);
+        for ( std::size_t i = ialphaB; i < ialphaE; ++i ) {
+          const double exparg = ncfma( nAsDbl,
+                                          vectAt(logx_vals,i) - logn + 1.0,
+                                          -vectAt(x_vals,i) );
+          nc_assert_always(exparg <= 708.0);
+          vectAt(alpha_factors,i) = fact * std::exp(exparg);
+        }
       }
     }
 
@@ -344,7 +360,11 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //the sum of individual phonon orders:
 
   auto sab = detail::fillSABFromVDOS( Gn_asym, gnexpn.alpha2x,
-                                      vdoslux, gnexpn.cfg, alphaGrid,
+                                      vdoslux, gnexpn.cfg,
+                                      ( gnexpn.shapes.has_value()
+                                        ? &gnexpn.shapes.value().shapes()
+                                        : nullptr ),
+                                      alphaGrid,
                                       betaGrid, scaleGnContributionFct );
 
   //Type of SABData.suggestedEmax is unfortunately double and not NeutronEnergy:

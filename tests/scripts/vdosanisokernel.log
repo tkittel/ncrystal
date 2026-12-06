@@ -1,0 +1,4 @@
+vdosdebye vdoslux=3: anisotropic/isotropic xs: 0.998 0.998 0.998 0.997 0.994 0.986 0.993 0.999 1.000
+vdosdebye vdoslux=103: anisotropic/isotropic xs: 0.999 0.999 0.999 0.998 0.994 0.986 0.992 0.999 1.000
+vdos vdoslux=3: anisotropic/isotropic xs: 0.999 0.999 0.999 0.998 0.995 0.987 0.991 0.999 1.000
+vdos vdoslux=103: anisotropic/isotropic xs: 0.999 0.999 0.999 0.998 0.995 0.987 0.991 0.999 1.000
