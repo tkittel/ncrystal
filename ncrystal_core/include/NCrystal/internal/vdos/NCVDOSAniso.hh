@@ -55,6 +55,18 @@ namespace NCRYSTAL_NAMESPACE {
     PairDD rangeOfOrder( const DisplacementShapes&, unsigned n, double eps,
                          double accuracy );
 
+    //Phonon order weights of a uniaxial shape at one x>0: out[n-1] is set to
+    //fbar(x,n) for n=1..out.size(), fbar(x,n) being the direction average of
+    //f(x*lambda,n), f(t,n)=exp(-t)t^n/n!, with lambda=lp in a plane and lz
+    //along the axis. The relative precision is ~1e-12 (values below ~1e-300
+    //underflow to 0). The work object only avoids reallocations.
+    struct UniaxialWeightsWork {
+      VectD ipiv, rhs, smant;
+      std::vector<int> sexp;
+    };
+    void uniaxialOrderWeights( double x, double lp, double lz, Span<double> out,
+                               UniaxialWeightsWork& );
+
   }
 }
 
