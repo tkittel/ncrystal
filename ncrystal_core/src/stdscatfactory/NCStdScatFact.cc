@@ -22,6 +22,7 @@
 #include "NCrystal/internal/extd_utils/NCPlaneProvider.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeGroup.hh"
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
@@ -643,7 +644,7 @@ namespace NCRYSTAL_NAMESPACE {
                                                                       ai.atomData().scatteringXS(),
                                                                       ai.atomData().averageMassAMU(),
                                                                       vdoslux, true,
-                                                                      std::move( shapes ) );
+                                                                      shapes );
               const double scale = ai.averageNumberOfAtoms() / ntot;
               if ( knllux == -1 ) {
                 //legacy:
@@ -651,8 +652,16 @@ namespace NCRYSTAL_NAMESPACE {
                 complist.emplace_back(scale,makeSO<SABLegacy::SABScatterLegacy>(std::move(scathelper)));
                 return complist;
               }
-              const auto teff = NCDI::debyeEffectiveTemperature( ai.debyeTemp().value(),
-                                                                 info.getTemperature() );
+              const auto teff
+                = ( shapes.has_value()
+                    ? NCDI::calcDebyeAxesEffectiveTemperature
+                    ( NCDI::createDebyeAxes( ai.debyeTemp().value(),
+                                             info.getTemperature(),
+                                             ai.atomData().averageMassAMU(),
+                                             shapes.value().shapes() ),
+                      info.getTemperature() )
+                    : NCDI::debyeEffectiveTemperature
+                    ( ai.debyeTemp().value(), info.getTemperature() ) );
               auto sabext = SAB::createSABExtendedWithCache( knllux, sabdata,
                                                              teff, nullptr );
               complist.emplace_back(scale,makeSO<SABScatter>(std::move(sabext),
