@@ -82,7 +82,7 @@ class divdos_methods:
     def _extract_custom_knl():
         def extract_custom_knl( _self,
                                 vdoslux = 3,
-                                order_weight_fct = None,
+                                order_weights = None,
                                 without_xsect = False,
                                 plot = False,
                                 **plotkwargs ):
@@ -100,7 +100,7 @@ class divdos_methods:
                                mass_amu = _self.atomData.averageMassAMU(),
                                temperature = _self.temperature,
                                scatxs = 1.0 if without_xsect else _self.atomData.scatteringXS(),
-                               order_weight_fct = order_weight_fct,
+                               order_weights = order_weights,
                                plot = plot, **plotkwargs )
 
         return extract_custom_knl
