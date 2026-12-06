@@ -345,7 +345,8 @@ namespace NCRYSTAL_NAMESPACE {
       //symmetry (averaged over the operations leaving the site position
       //invariant), must then be positive definite, and are finally each
       //scaled so their equivalent isotropic displacement equals the msd (the
-      //uij only define the shapes). Clear breaks of the site symmetry
+      //uij only define the shapes), also giving the eigenvalues of the
+      //Cartesian tensors. Clear breaks of the site symmetry
       //(deviations above 5% of the largest component, lenient enough for
       //rounded input values) are rejected:
       void processSiteUij( const StructureInfo& si, AtomInfo& ai )
@@ -385,6 +386,10 @@ namespace NCRYSTAL_NAMESPACE {
           site.uij = snapped;
           for ( auto& e : site.uij.value() )
             e *= scale;
+          auto ev = UijUtils::calcUcartEigenvalues( ufsnap, metric );
+          for ( auto& e : ev )
+            e *= scale;
+          site.uijEigenvalues = ev;
         }
       }
 

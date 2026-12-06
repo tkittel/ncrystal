@@ -182,6 +182,9 @@ namespace NCRYSTAL_NAMESPACE {
       //the symmetry of the site, and their equivalent isotropic displacement is
       //msd():
       Optional<std::array<double,6>> uij;
+      //Eigenvalues (ascending, in angstrom^2) of the Cartesian displacement
+      //tensor of the site, given exactly when uij is. Their mean is msd():
+      Optional<UijEigenvalues> uijEigenvalues;
     };
     using AtomSites = std::vector<Site>;
     const AtomSites& sites() const noexcept { return m_sites; }
