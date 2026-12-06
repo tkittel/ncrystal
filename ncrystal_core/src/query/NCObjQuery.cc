@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/query/NCQuery.hh"
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCQueryImpl.hh"
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
@@ -118,6 +119,52 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    void queryimpl_debyeaxes( std::ostream& os, const Info& info )
+    {
+      //["debyeaxes"]: the axes (see createDebyeAxes in NCVDOSDebyeAniso.hh) of
+      //the VDOSDebye entries with anisotropic displacements, as a dict from
+      //the atom index to a list of [weight,TDebye]:
+      os << '{';
+      bool first = true;
+      if ( info.hasDynamicInfo() ) {
+        for ( auto& di : info.getDynamicInfoList() ) {
+          auto dd = dynamic_cast<const DI_VDOSDebye*>( di.get() );
+          const AtomInfo* ai = dd ? dd->correspondingAtomInfo() : nullptr;
+          if ( !ai )
+            continue;
+          const auto shapes = VDOS::extractDisplacementShapes( *ai );
+          if ( !shapes.has_value() )
+            continue;
+          if ( !first )
+            os << ',';
+          first = false;
+          os << '"' << dd->atom().index.get() << "\":[";
+          bool first_axis = true;
+          const auto axes
+            = DynInfoUtils::createDebyeAxes( dd->debyeTemperature(),
+                                             dd->temperature(),
+                                             dd->atomData().averageMassAMU(),
+                                             shapes.value() );
+          for ( auto& a : axes ) {
+            if ( !first_axis )
+              os << ',';
+            first_axis = false;
+            os << '[';
+            streamJSON( os, a.weight );
+            os << ',';
+            streamJSON( os, a.debyeTemperature.dbl() );
+            os << ']';
+          }
+          os << ']';
+        }
+      }
+      os << '}';
+    }
+  }
+}
+
 void NC::JSONQueryInfo( std::ostream& os, const Info& info,
                         const Query& query )
 {
@@ -127,17 +174,20 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
   constexpr auto sv_structure = StrView::make("structure");
   constexpr auto sv_sites = StrView::make("sites");
   constexpr auto sv_occupancies = StrView::make("occupancies");
+  constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
   if ( query.size() != 1 )
     NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
                     " should follow key \""<<key<<"\")");
   if ( key == sv_list ) {
-    os << "[\"structure\",\"sites\",\"occupancies\"]";
+    os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\"]";
   } else if ( key == sv_structure ) {
     queryimpl_structure( os, info );
   } else if ( key == sv_sites ) {
     queryimpl_sites( os, info );
   } else if ( key == sv_occupancies ) {
     queryimpl_occupancies( os, info );
+  } else if ( key == sv_debyeaxes ) {
+    queryimpl_debyeaxes( os, info );
   } else {
     NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query key: \""<<key<<'"');
   }
