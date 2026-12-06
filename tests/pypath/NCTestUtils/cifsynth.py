@@ -59,7 +59,7 @@ long_nparts = 18
 
 def all_files():
     d = pathlib.Path( get_named_test_data_dir( 'cifsynth' ) )
-    return sorted( d.glob( 'cs*.cif' ) )
+    return sorted( d.glob( 'cs*.cif' ), key = lambda p : p.name )
 
 def _errmsg( e ):
     msg = f'{e.__class__.__name__}: {e}'
