@@ -720,11 +720,13 @@ class Info(RCBase):
         def sites(self):
             """The crystallographic sites of this atom: one per orbit of the space
             group setting, as a list like
-            [{'position':(x,y,z),'multiplicity':n,'uij':uij},...] where
-            'position' is one position of the orbit in fractional coordinates
-            and the multiplicities add up to .numberOfPositions. The 'uij' are
-            the anisotropic displacements at that position (Aa^2, CIF
-            convention: U11,U22,U33,U12,U13,U23), or None if not available.
+            [{'position':(x,y,z),'multiplicity':n,'uij':uij,
+            'uij_eigenvalues':(l1,l2,l3)},...] where 'position' is one position
+            of the orbit in fractional coordinates and the multiplicities add
+            up to .numberOfPositions. The 'uij' are the anisotropic
+            displacements at that position (Aa^2, CIF convention:
+            U11,U22,U33,U12,U13,U23), and 'uij_eigenvalues' the eigenvalues of
+            the Cartesian tensor (Aa^2, ascending), both None if not available.
             The list is None if no sites are available."""
             _info = self._info_wr()
             nc_assert(_info is not None,
