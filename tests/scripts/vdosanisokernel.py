@@ -51,6 +51,7 @@ dyns = { 'vdosdebye' : '  type vdosdebye\n  debye_temp 300\n',
          'vdos' : ( '  type vdos\n  vdos_egrid 0.005 0.05\n'
                     '  vdos_density 0.1 0.4 1.0 0.7 0.2 0\n' ) }
 energies = np.geomspace( 1e-5, 5.0, 9 )
+xs_ani = {}
 for dname, dyn in dyns.items():
     material( f'iso_{dname}.ncmat', None, dyn )
     material( f'near_{dname}.ncmat', '0.01 0.01 0.010001 0.005 0 0', dyn )
@@ -61,6 +62,7 @@ for dname, dyn in dyns.items():
             sc = NC.createScatter( f'{k}_{dname}.ncmat;comp=inelas;'
                                    f'vdoslux={lux}' )
             xs[k] = sc.crossSectionIsotropic( energies )
+        xs_ani[dname,lux] = xs['ani']
         dnear = np.max( np.abs( xs['near'] / xs['iso'] - 1 ) )
         ratio = xs['ani'] / xs['iso']
         grouped = ( dname == 'vdosdebye' and lux == 3 )
@@ -81,6 +83,37 @@ for lux in ( 1, 101 ):
     assert 1.2 < xa / xi < 1.45, xa / xi
     print( f'vdosdebye vdoslux={lux} at 20K: anisotropic/isotropic xs'
            f' at 0.1meV: {xa/xi:.2f}' )
+
+#The grouped treatment of VDOSDebye entries (vdoslux 0-5) agrees with phonon
+#expansions per entry (vdoslux 100-105), also for many anisotropic entries
+#of the same mass:
+def manysites( n ):
+    def lbl( i ):
+        return 'X' if i == 0 else f'X{i}'
+    def f( i, k ):
+        return ( 0.6180339887 * ( 3 * i + k + 1 ) ) % 1.0
+    ll = [ 'NCMAT v8', '@CELL', '  lengths 10 11 12', '  angles 90 90 90',
+           '@SPACEGROUP', '  1', '@ATOMDB' ]
+    ll += [ f'  {lbl(i)} is C' for i in range(n) ]
+    ll += [ '@ATOMSITES' ]
+    for i in range(n):
+        u = [ 0.004 + 0.008 * f( i, k ) for k in range(3) ]
+        ll.append( f'  {lbl(i)} {f(i,0):.5f} {f(i,1):.5f} {f(i,2):.5f}'
+                   f' uij {u[0]:.5f} {u[1]:.5f} {u[2]:.5f} 0 0 0' )
+    for i in range(n):
+        ll += [ '@DYNINFO', f'  element {lbl(i)}', f'  fraction 1/{n}',
+                '  type vdosdebye',
+                f'  debye_temp {300+500*((0.4142135624*(i+1))%1.0):.1f}' ]
+    return '\n'.join( ll ) + '\n'
+NC.registerInMemoryFileData( 'many_vdosdebye.ncmat', manysites( 8 ) )
+xg, xu = ( NC.createScatter( f'many_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' )
+           .crossSectionIsotropic( energies ) for lux in ( 1, 101 ) )
+for descr, dev in ( ( 'one entry', xs_ani['vdosdebye',3]
+                      / xs_ani['vdosdebye',103] ),
+                    ( '8 entries', xg / xu ) ):
+    assert np.max( np.abs( dev - 1 ) ) < 1e-2, dev
+    print( f'vdosdebye ({descr}): grouped and separate cross sections agree'
+           ' within 1%' )
 
 #DynamicInfo.extract_custom_knl uses the site shapes like the library (for
 #VDOSDebye loadKernel differs anyway, also when isotropic):

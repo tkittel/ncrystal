@@ -20,6 +20,7 @@
 
 
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeGroup.hh"
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/sabscatter/NCVDOSDebyeGroupScatter.hh"
 #include "NCrystal/internal/sabscatter/NCSABScatter.hh"
@@ -368,10 +369,80 @@ namespace {
     std::cout << "Small groups (n<=3): no merging or lowering in " << ncheck
               << " checks" << std::endl;
   }
+
+  void testShapes()
+  {
+    //Entries with anisotropic displacements are split into one entry per
+    //axis, with the cross sections of createVDOSDebyeAxesXSTables:
+    //(from eigenvalues in any scale)
+    auto mkShapes = []( NC::UijEigenvalues ev )
+    {
+      return NC::VDOS::getCachedDisplacementShapes
+        ( NC::VDOS::DisplacementShapes( { { 1.0, ev.toShape() } } ) );
+    };
+    Entries v = testEntries();
+    v.resize( 6 );
+    v[1].shapes = mkShapes( { 1.0, 1.0, 2.0 } );//2 axes
+    v[4].shapes = mkShapes( { 0.5, 1.0, 1.5 } );//3 axes
+    const Entries split = GD::splitEntries( v, temp, mass );
+    REQUIRE( split.size() == v.size() + 1 + 2 );
+    double wsum = 0.0, wsplit = 0.0;
+    for ( auto& e : v )
+      wsum += e.scale;
+    for ( auto& e : split ) {
+      REQUIRE( !e.shapes.has_value() );
+      wsplit += e.scale;
+    }
+    REQUIRE( NC::floateq( wsum, wsplit, 1e-13, 0.0 ) );
+    const NC::VDOS::VDOSLux lux3( 3 );
+    auto d = NCDI::createVDOSDebyeGroupData( v, temp, mass, lux3, 3 );
+    REQUIRE( d->nEntries() == v.size() );
+    std::size_t ntot = 0;
+    for ( auto& c : d->clusters() )
+      ntot += c.n;
+    REQUIRE( ntot == split.size() );
+    //Cross sections: the scaled sum of those of the entries, and of the
+    //clusters:
+    for ( double ekin : NC::logspace( -5.0, 1.0, 25 ) ) {
+      double ref = 0.0;
+      for ( auto& e : v ) {
+        if ( !e.shapes.has_value() ) {
+          ref += e.scale * NC::VDOS::VDOSDebyeXS( e.debyeTemperature, temp, mass )
+            .sigma( NC::NeutronEnergy{ ekin } );
+          continue;
+        }
+        const auto& sh = e.shapes.value().shapes();
+        const auto axes = NCDI::createDebyeAxes( e.debyeTemperature, temp,
+                                                 mass, sh );
+        const auto tables = NCDI::createVDOSDebyeAxesXSTables( e.debyeTemperature,
+                                                              temp, mass, sh );
+        for ( auto i : NC::ncrange( axes.size() ) )
+          ref += e.scale * axes[i].weight
+            * NC::IsoXSEvaluator::oneShotEval( tables[i], ekin );
+      }
+      const double xs = d->xs().eval( ekin );
+      REQUIRE( NC::floateq( xs, ref / wsum, 3e-4, 0.0 ) );
+      double xssum = 0.0;
+      for ( auto& c : d->clusters() )
+        xssum += c.xs.value().eval( ekin );
+      REQUIRE( NC::floateq( xssum, xs, 1e-12, 0.0 ) );
+    }
+    //Cache: same shapes hit, other shapes (or none) miss:
+    Entries v2( v.rbegin(), v.rend() );
+    REQUIRE( &*d == &*NCDI::createVDOSDebyeGroupData( v2, temp, mass, lux3, 3 ) );
+    v2[1].shapes = mkShapes( { 0.5, 1.0, 1.6 } );
+    REQUIRE( &*d != &*NCDI::createVDOSDebyeGroupData( v2, temp, mass, lux3, 3 ) );
+    v2[1].shapes = NC::NullOpt;
+    REQUIRE( &*d != &*NCDI::createVDOSDebyeGroupData( v2, temp, mass, lux3, 3 ) );
+    std::cout << "Entries with shapes: " << split.size() << " split entries in "
+              << d->clusters().size() << " clusters, cross sections OK"
+              << std::endl;
+  }
 }
 
 int main()
 {
+  testShapes();
   testSettings();
   testClusters();
   testData();
