@@ -114,10 +114,25 @@ namespace NCRYSTAL_NAMESPACE {
         double vdos2sabExcludeScaleFactor = 0.0;
         VDOSLux vdoslux;
         std::uint32_t vdos2sabExcludeFlag = 0;
+        Optional<VDOS::DisplacementShapesPtr> shapes;
       };
+
+      //Anisotropic displacement shapes of the atom of a dyninfo (NullOpt if
+      //isotropic or unknown):
+      Optional<VDOS::DisplacementShapesPtr> shapesOfDynInfo( const DynamicInfo& di )
+      {
+        const AtomInfo* ai = di.correspondingAtomInfo();
+        if ( !ai )
+          return NullOpt;
+        auto sh = VDOS::extractDisplacementShapes( *ai );
+        if ( !sh.has_value() )
+          return NullOpt;
+        return VDOS::getCachedDisplacementShapes( std::move( sh.value() ) );
+      }
 
       struct VDOSExpandCacheKey {
         UniqueIDValue uid_vdosdata = {0};
+        UniqueIDValue uid_shapes = {0};//0: isotropic
         Optional<NeutronEnergy> requestedEMax;
         double vdos2sabExcludeScaleFactor = 0.0;
         std::uint32_t vdos2sabExcludeFlag = 0;
@@ -126,6 +141,8 @@ namespace NCRYSTAL_NAMESPACE {
         {
           if ( uid_vdosdata != o.uid_vdosdata )
             return uid_vdosdata < o.uid_vdosdata;
+          if ( uid_shapes != o.uid_shapes )
+            return uid_shapes < o.uid_shapes;
           if ( requestedEMax != o.requestedEMax )
             return requestedEMax < o.requestedEMax;
           if ( vdos2sabExcludeFlag != o.vdos2sabExcludeFlag )
@@ -141,6 +158,9 @@ namespace NCRYSTAL_NAMESPACE {
           vdos2sabExcludeFlag = i.vdos2sabExcludeFlag;
           vdoslux = i.vdoslux;
           requestedEMax = i.requestedEMax;
+          uid_shapes = ( i.shapes.has_value()
+                         ? i.shapes.value().getUniqueID()
+                         : UniqueIDValue{0} );
         }
       };
 
@@ -190,7 +210,8 @@ namespace NCRYSTAL_NAMESPACE {
           ( createScatteringKernel( vd,
                                     input.vdoslux,
                                     input.requestedEMax,
-                                    scaleGnFct ) );
+                                    scaleGnFct,
+                                    input.shapes ) );
         return std::make_shared<const SABData>(std::move(sabdata));
       }
 
@@ -225,6 +246,8 @@ namespace NCRYSTAL_NAMESPACE {
           std::ostringstream ss;
           ss<<"(VDOSData id="<<k.uid_vdosdata.value
             <<";vdoslux="<<k.vdoslux.raw();
+          if ( k.uid_shapes.value )
+            ss<<";shapes id="<<k.uid_shapes.value;
           if ( k.requestedEMax.has_value() )
             ss<<";requestedEMax="<<k.requestedEMax.value();
           if ( k.vdos2sabExcludeFlag ) {
@@ -252,6 +275,7 @@ namespace NCRYSTAL_NAMESPACE {
         input.vdosdata = &vd;
         input.requestedEMax = requestedEMaxFromEgrid( di_vdos.energyGrid() );
         input.vdoslux = vdoslux;
+        input.shapes = shapesOfDynInfo( di_vdos );
         if ( vdos2sabExcludeFlag%4 ) {
           const auto& ad = di_vdos.atomData();
           if ( ad.scatteringXS() != vd.boundXS() )
@@ -291,9 +315,34 @@ namespace NCRYSTAL_NAMESPACE {
         return s_vdos2sabfactory.create(cachekey);
       }
 
+      //VDOSDebye cache key with the displacement shapes (only their unique ID
+      //is used for lookups):
+      struct VDOSDebyeKeyThick {
+        VDOSDebyeKey base;
+        Optional<VDOS::DisplacementShapesPtr> shapes;
+      };
+      using VDOSDebyeKeyThin = std::pair<VDOSDebyeKey,std::uint64_t>;
+      struct VDOSDebyeKeyThinner {
+        using key_type = VDOSDebyeKeyThick;
+        using thinned_key_type = VDOSDebyeKeyThin;
+        template <class TMap>
+        static typename TMap::mapped_type&
+        cacheMapLookup( TMap& map, const key_type& key,
+                        Optional<thinned_key_type>& tkey )
+        {
+          if ( !tkey.has_value() )
+            tkey = VDOSDebyeKeyThin( key.base,
+                                     ( key.shapes.has_value()
+                                       ? key.shapes.value().getUniqueID().value
+                                       : 0 ) );
+          return map[tkey.value()];
+        }
+      };
+
       shared_obj<const SABData>
-      extractFromDIVDOSDebyeNoCache( const VDOSDebyeKey& key )
+      extractFromDIVDOSDebyeNoCache( const VDOSDebyeKeyThick& keythick )
       {
+        const auto& key = keythick.base;
         auto param = debyekey2params( key );
         //Setup VDOS data from Debye Model. We only specify points in the upper
         //50% of [0,debye_energy], to benefit from the quadratic scaling below
@@ -304,34 +353,39 @@ namespace NCRYSTAL_NAMESPACE {
                                                param.boundXS,
                                                param.elementMass );
         SABData sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, param.vdoslux ) );
+          ( createScatteringKernel( vdosdata, param.vdoslux, NullOpt, nullptr,
+                                    keythick.shapes ) );
         return std::make_shared<const SABData>(std::move(sabdata));
       }
 
       class VDOSDebye2SABFactory
-        : public CachedFactoryBase<VDOSDebyeKey,SABData,10> {
+        : public CachedFactoryBase<VDOSDebyeKeyThick,SABData,10,
+                                   VDOSDebyeKeyThinner> {
       public:
         const char* factoryName() const final { return "VDOSDebye2SABFactory"; }
-        std::string keyToString( const VDOSDebyeKey& key ) const final
+        std::string keyToString( const VDOSDebyeKeyThick& keythick ) const final
         {
-          auto p = debyekey2params( key );
+          auto p = debyekey2params( keythick.base );
           std::ostringstream ss;
           ss<<"(vdoslux="<<p.vdoslux.raw()
             <<";M="<<p.elementMass
             <<";T="<<p.temperature
             <<";TDebye="<<p.debyeTemperature
-            <<";boundXS="<<p.boundXS<<")";
+            <<";boundXS="<<p.boundXS;
+          if ( keythick.shapes.has_value() )
+            ss<<";shapes id="<<keythick.shapes.value().getUniqueID().value;
+          ss<<")";
           return ss.str();
         }
       protected:
-        virtual ShPtr actualCreate( const VDOSDebyeKey& key ) const final
+        virtual ShPtr actualCreate( const VDOSDebyeKeyThick& key ) const final
         {
           return extractFromDIVDOSDebyeNoCache(key);
         }
       };
 
       shared_obj<const SABData>
-      extractFromDIVDOSDebye( const VDOSDebyeKey& key )
+      extractFromDIVDOSDebye( const VDOSDebyeKeyThick& key )
       {
         static VDOSDebye2SABFactory s_vdosdebye2sabfactory;
         return s_vdosdebye2sabfactory.create(key);
@@ -346,10 +400,13 @@ NCDI::extractSABDataFromVDOSDebyeModel( DebyeTemperature debT,
                                         SigmaBound boundXS,
                                         AtomMass elementMassAMU,
                                         VDOS::VDOSLux vdoslux,
-                                        bool useCache )
+                                        bool useCache,
+                                        Optional<VDOS::DisplacementShapesPtr> shapes )
 {
-  auto key = DICache::getDebyeKey(vdoslux,temperature,
-                                  debT,boundXS,elementMassAMU);
+  DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(vdoslux,temperature,
+                                                       debT,boundXS,
+                                                       elementMassAMU),
+                                  std::move( shapes ) };
   if (!useCache)
     return DICache::extractFromDIVDOSDebyeNoCache(key);
   return DICache::extractFromDIVDOSDebye(key);
@@ -366,7 +423,8 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
   //==> VDOSDebye
   auto di_vdosdebye = dynamic_cast<const DI_VDOSDebye*>(di);
   if (di_vdosdebye) {
-    auto key = DICache::getDebyeKey(vdoslux,*di_vdosdebye);
+    DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(vdoslux,*di_vdosdebye),
+                                    DICache::shapesOfDynInfo( *di_vdosdebye ) };
     if (!useCache)
       return DICache::extractFromDIVDOSDebyeNoCache(key);
     return DICache::extractFromDIVDOSDebye(key);

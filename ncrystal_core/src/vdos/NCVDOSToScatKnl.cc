@@ -298,11 +298,13 @@ NC::SAB::ScatKnlData
 NCV::createScatteringKernel( const VDOSData& vdosdata,
                              VDOSLux vdoslux,
                              Optional<NeutronEnergy> targetEmax_requested,
-                             ScaleGnContributionFct scaleGnContributionFct )
+                             ScaleGnContributionFct scaleGnContributionFct,
+                             Optional<DisplacementShapesPtr> shapes )
 {
   //Expand VDOS to Gn functions:
   const auto gnexpn = expandVDOSToGnFcts( vdosdata, vdoslux,
-                                          targetEmax_requested);
+                                          targetEmax_requested,
+                                          std::move( shapes ) );
   const auto& Gn_asym = gnexpn.Gn;
 
   //Setup the alpha/beta grids. The grid-spacing is not even, rather it attempts
