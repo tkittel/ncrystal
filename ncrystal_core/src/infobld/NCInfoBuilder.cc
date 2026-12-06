@@ -138,25 +138,38 @@ namespace NCRYSTAL_NAMESPACE {
 
       }
 
-      void setupAtomInfoDynInfoLinks( AtomInfoList& atomlist, DynamicInfoList& dynamics )
+      //Index in atomlist of the entry with the same atom index as each entry
+      //of dynamics (throws BadInput if the lists do not match one-to-one):
+      std::vector<std::size_t> matchAtomInfoDynInfo( const AtomInfoList& atomlist,
+                                                     const DynamicInfoList& dynamics )
       {
         nc_assert_always(!atomlist.empty());
         nc_assert_always(!dynamics.empty());
         if ( dynamics.size() != atomlist.size() )
           NCRYSTAL_THROW2(BadInput,"incompatible unit cell and dynamics info provided"
                           " (the two lists have a different number of atoms)");
-        std::size_t nlinks(0);
-        for ( auto& ai : atomlist ) {
-          for ( auto& di : dynamics ) {
-            if ( di->atom().index == ai.atom().index ) {
-              ++nlinks;
-              ai.detail_setupLink(di.get());//will throw if link has already been setup.
-            }
-          }
+        std::vector<std::size_t> res;
+        res.reserve( dynamics.size() );
+        for ( auto& di : dynamics ) {
+          auto it = std::find_if( atomlist.begin(), atomlist.end(),
+                                  [&di]( const AtomInfo& ai )
+                                  { return ai.atom().index == di->atom().index; } );
+          if ( it == atomlist.end() )
+            NCRYSTAL_THROW2(BadInput,"incompatible unit cell and dynamics info provided"
+                            " (the two lists do not have the same IndexedAtomData fields present)");
+          res.push_back( static_cast<std::size_t>( it - atomlist.begin() ) );
         }
-        if ( nlinks != atomlist.size() )
-          NCRYSTAL_THROW2(BadInput,"incompatible unit cell and dynamics info provided"
-                          " (the two lists do not have the same IndexedAtomData fields present)");
+        return res;
+      }
+
+      //The links are raw pointers, so this must only be called once the lists
+      //are in their final location (moving a SmallVector with inline storage
+      //moves its elements):
+      void setupAtomInfoDynInfoLinks( AtomInfoList& atomlist, DynamicInfoList& dynamics )
+      {
+        const auto idx = matchAtomInfoDynInfo( atomlist, dynamics );
+        for ( auto i : ncrange( dynamics.size() ) )
+          atomlist[vectAt(idx,i)].detail_setupLink( vectAt(dynamics,i).get() );
       }
 
       void validateAndCompleteUnitCellAndDynamics( Optional<InfoBuilder::UnitCell>& unitcell,
@@ -167,21 +180,20 @@ namespace NCRYSTAL_NAMESPACE {
         if ( dynamics.has_value() )
           validateAndCompleteDynamics( dynamics.value() );
         if ( unitcell.has_value() && unitcell.value().atomlist.has_value() && dynamics.has_value() ) {
-          //Both dynamics and atomlist are present. First setup links:
-          setupAtomInfoDynInfoLinks( unitcell.value().atomlist.value(), dynamics.value() );
-          //Next, verify fractions are compatible and snap values to those
-          //calculated from the unit cell (which can be calculated to full
-          //machine precision). Also verify that Debye temperatures match up
-          //where appropriate. This is easily done with the links once we know
-          //the total number of atoms in the unit cell:
+          //Both dynamics and atomlist are present. Verify fractions are
+          //compatible and snap values to those calculated from the unit cell
+          //(which can be calculated to full machine precision). Also verify
+          //that Debye temperatures match up where appropriate (the links are
+          //set up later, once the lists are in their final location):
           //(occupancy-weighted, i.e. average numbers of atoms):
           const auto& uc_atomlist = unitcell.value().atomlist.value();
+          const auto idx = matchAtomInfoDynInfo( uc_atomlist, dynamics.value() );
           totalNumberOfAtomsInUnitCell( uc_atomlist );//validates
           const double ntot = unitcell.value().structinfo.n_atoms_average;
           nc_assert_always( ntot > 0.0 );
-          for ( auto & di : dynamics.value() ) {
-            auto ai = di->correspondingAtomInfo();
-            nc_assert(ai!=nullptr);
+          for ( auto i : ncrange( dynamics.value().size() ) ) {
+            auto& di = vectAt( dynamics.value(), i );
+            const AtomInfo* ai = &uc_atomlist[vectAt(idx,i)];
             const double calc_frac
               = ai->averageNumberOfAtoms() / ntot;
             if ( ! floateq( calc_frac, di->fraction(), 1e-6, 1e-6 ) )
@@ -477,6 +489,8 @@ namespace NCRYSTAL_NAMESPACE {
         }
         if ( in.dynamics.has_value() )
           out.dyninfolist = std::move( in.dynamics.value() );
+        if ( !out.atomlist.empty() && !out.dyninfolist.empty() )
+          setupAtomInfoDynInfoLinks( out.atomlist, out.dyninfolist );
 
         out.composition = std::move( in.composition.value() );
         if ( in.customData.has_value() )
