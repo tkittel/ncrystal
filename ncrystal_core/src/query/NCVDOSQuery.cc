@@ -287,11 +287,8 @@ namespace NCRYSTAL_NAMESPACE {
         if ( emax != 0.0 )
           targetEmax = NeutronEnergy{ emax };
         const auto scaling = parseOrderScaling( s_orders );
-        ScaleGnContributionFct scaleFct;
-        if ( !scaling.isTrivial() )
-          scaleFct = [&scaling]( unsigned n ) { return scaling.factor( n ); };
         auto sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, lux, targetEmax, scaleFct,
+          ( createScatteringKernel( vdosdata, lux, targetEmax, scaling,
                                     parseShapes( s_shapes ) ) );
         os << "{\"alpha\":";
         streamJSON( os, sabdata.alphaGrid() );
