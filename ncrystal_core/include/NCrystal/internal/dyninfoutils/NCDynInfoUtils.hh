@@ -24,6 +24,7 @@
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/interfaces/NCSABData.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
+#include "NCrystal/internal/vdos/NCVDOSCache.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -63,7 +64,9 @@ namespace NCRYSTAL_NAMESPACE {
     extractSABDataFromVDOSDebyeModel( DebyeTemperature, Temperature,
                                       SigmaBound, AtomMass,
                                       VDOS::VDOSLux = {},
-                                      bool useCache = true );
+                                      bool useCache = true,
+                                      Optional<VDOS::DisplacementShapesPtr>
+                                      shapes = NullOpt );
 
     //Idealised VDOS based only on Debye temperature:
     VDOSData createVDOSDebye( DebyeTemperature, Temperature,

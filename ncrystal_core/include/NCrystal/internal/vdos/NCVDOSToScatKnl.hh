@@ -24,6 +24,7 @@
 #include "NCrystal/internal/sab/NCScatKnlData.hh"
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
+#include "NCrystal/internal/vdos/NCVDOSCache.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -39,7 +40,8 @@ namespace NCRYSTAL_NAMESPACE {
     createScatteringKernel( const VDOSData&,
                             VDOSLux vdoslux = VDOSLux(),
                             Optional<NeutronEnergy> targetEmax = NullOpt,
-                            ScaleGnContributionFct = nullptr);
+                            ScaleGnContributionFct = nullptr,
+                            Optional<DisplacementShapesPtr> shapes = NullOpt );
 
     // If targetEmax is unset, a suitable value depending on the vdoslux level
     // will be chosen. An error occurs in case an explicit requested could not

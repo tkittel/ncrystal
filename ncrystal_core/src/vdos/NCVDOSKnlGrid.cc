@@ -471,8 +471,12 @@ NC::VDOS::setupE0ABGrid( const GnExpansion& gnexpn, unsigned npts )
       if ( betamax <= 0.0 )
         break;
       constexpr double relcontriblvl = 1e-8;
-      auto xrange = rangeXNexpMX( n, relcontriblvl,
-                                  gnexpn.cfg.range_accuracy );
+      auto xrange = ( gnexpn.shapes.has_value()
+                      ? rangeOfOrder( gnexpn.shapes.value().shapes(), n,
+                                      relcontriblvl,
+                                      gnexpn.cfg.range_accuracy )
+                      : rangeXNexpMX( n, relcontriblvl,
+                                      gnexpn.cfg.range_accuracy ) );
       if ( betamax < xrange.first * x2alpha )
         break;
     }
