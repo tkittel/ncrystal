@@ -123,6 +123,27 @@ namespace {
     nc_assert_always( ncrystal_error() );
     ncrystal_clearerror();
     nc_assert_always( sub.internal == nullptr && fraction == -1.0 );
+    //Obsolete functions always fail:
+    const double eg[2] = { 0.01, 0.05 };
+    const double dens[3] = { 0.5, 1.0, 0.0 };
+    unsigned na(1), nb(1);
+    double dummy(1.0);
+    double *a(&dummy), *b(&dummy), *sab(&dummy);
+    double emax(1.0);
+    ncrystal_raw_vdos2kernel( eg, dens, 2, 3, 1.0, 1.0, 300.0, 3, nullptr,
+                              &na, &nb, &a, &b, &sab, 0.0, &emax );
+    nc_assert_always( ncrystal_error() );
+    std::cout << "Error message: " << ncrystal_lasterror() << std::endl;
+    ncrystal_clearerror();
+    nc_assert_always( na == 0 && nb == 0 && !a && !b && !sab && emax == 0.0 );
+    na = nb = 1;
+    a = b = sab = &dummy;
+    ncrystal_raw_vdos2knl( eg, dens, 2, 3, 1.0, 1.0, 300.0, 3, nullptr,
+                           &na, &nb, &a, &b, &sab );
+    nc_assert_always( ncrystal_error() );
+    std::cout << "Error message: " << ncrystal_lasterror() << std::endl;
+    ncrystal_clearerror();
+    nc_assert_always( na == 0 && nb == 0 && !a && !b && !sab );
     std::cout << "Output parameters well defined after error" << std::endl;
   }
 
