@@ -42,7 +42,7 @@ namespace NCRYSTAL_NAMESPACE {
       static VectD fillSABFromVDOS( const VDOSGn&, const double, const VDOSLux&,
                                     const Cfg&, const DisplacementShapes*,
                                     const VectD&, const VectD&,
-                                    ScaleGnContributionFct );
+                                    const PhononOrderScaling& );
 
       namespace {
         bool s_verbose()
@@ -101,7 +101,7 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
                               const DisplacementShapes* shapes,
                               const VectD& alphaGrid,
                               const VectD& betaGrid,
-                              ScaleGnContributionFct scaleGnContribFct )
+                              const PhononOrderScaling& orderScaling )
 {
   // Evaluate S(alpha,beta) from Sjolander's II.28, recast to alpha/beta
   // and excluding sigma*kT/4E from the definition of S.
@@ -197,8 +197,7 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
     alphaWeights.emplace( *shapes, x_vals, maxOrder, cfg );
 
   for ( unsigned n = 1; n <= maxOrder; ++n) {
-    const double contribScaleFactor = ( scaleGnContribFct
-                                        ? scaleGnContribFct(n) : 1.0 );
+    const double contribScaleFactor = orderScaling.factor( n );
     nc_assert(contribScaleFactor>=0.0);
 
     //Prepare for Gn(beta)-evaluations:
@@ -314,7 +313,7 @@ NC::SAB::ScatKnlData
 NCV::createScatteringKernel( const VDOSData& vdosdata,
                              VDOSLux vdoslux,
                              Optional<NeutronEnergy> targetEmax_requested,
-                             ScaleGnContributionFct scaleGnContributionFct,
+                             const PhononOrderScaling& orderScaling,
                              Optional<DisplacementShapesPtr> shapes )
 {
   //Expand VDOS to Gn functions:
@@ -365,14 +364,13 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                                         ? &gnexpn.shapes.value().shapes()
                                         : nullptr ),
                                       alphaGrid,
-                                      betaGrid, scaleGnContributionFct );
+                                      betaGrid, orderScaling );
 
   //Type of SABData.suggestedEmax is unfortunately double and not NeutronEnergy:
   double suggestedEmax = gnexpn.suggestedEmax.dbl();
 
   const auto max_phonon_order = Gn_asym.maxOrder().value();
-  if ( scaleGnContributionFct!=nullptr
-       && scaleGnContributionFct(max_phonon_order) == 0.0 ) {
+  if ( orderScaling.factor( max_phonon_order ) == 0.0 ) {
     //Caller might have essentially removed the last order(s), so it is unknown
     //how far the kernel can be used.
     suggestedEmax = 0.0;

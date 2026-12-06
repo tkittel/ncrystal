@@ -111,9 +111,8 @@ namespace NCRYSTAL_NAMESPACE {
       struct VDOSExpandInput {
         const VDOSData* vdosdata = nullptr;
         Optional<NeutronEnergy> requestedEMax;
-        double vdos2sabExcludeScaleFactor = 0.0;
         VDOSLux vdoslux;
-        std::uint32_t vdos2sabExcludeFlag = 0;
+        VDOS::PhononOrderScaling orderScaling;
         Optional<VDOS::DisplacementShapesPtr> shapes;
       };
 
@@ -134,8 +133,7 @@ namespace NCRYSTAL_NAMESPACE {
         UniqueIDValue uid_vdosdata = {0};
         UniqueIDValue uid_shapes = {0};//0: isotropic
         Optional<NeutronEnergy> requestedEMax;
-        double vdos2sabExcludeScaleFactor = 0.0;
-        std::uint32_t vdos2sabExcludeFlag = 0;
+        VDOS::PhononOrderScaling orderScaling;
         VDOSLux vdoslux;
         bool operator<(const VDOSExpandCacheKey& o ) const
         {
@@ -145,17 +143,14 @@ namespace NCRYSTAL_NAMESPACE {
             return uid_shapes < o.uid_shapes;
           if ( requestedEMax != o.requestedEMax )
             return requestedEMax < o.requestedEMax;
-          if ( vdos2sabExcludeFlag != o.vdos2sabExcludeFlag )
-            return vdos2sabExcludeFlag < o.vdos2sabExcludeFlag;
-          if ( vdos2sabExcludeScaleFactor != o.vdos2sabExcludeScaleFactor )
-            return vdos2sabExcludeScaleFactor < o.vdos2sabExcludeScaleFactor;
+          if ( orderScaling != o.orderScaling )
+            return orderScaling < o.orderScaling;
           return vdoslux < o.vdoslux;
         }
 
         void adopt( const VDOSExpandInput& i )
         {
-          vdos2sabExcludeScaleFactor = i.vdos2sabExcludeScaleFactor;
-          vdos2sabExcludeFlag = i.vdos2sabExcludeFlag;
+          orderScaling = i.orderScaling;
           vdoslux = i.vdoslux;
           requestedEMax = i.requestedEMax;
           uid_shapes = ( i.shapes.has_value()
@@ -183,34 +178,12 @@ namespace NCRYSTAL_NAMESPACE {
         nc_assert(input.vdosdata);
         const VDOSData& vd = *input.vdosdata;
 
-        VDOS::ScaleGnContributionFct scaleGnFct = nullptr;
-        if ( input.vdos2sabExcludeFlag > 0 ) {
-          //vdos2sabExcludeFlag = MODE + 4*LOW + 40000*HIGH
-          unsigned high = input.vdos2sabExcludeFlag / 40000;
-          unsigned low = (input.vdos2sabExcludeFlag / 4)%10000;
-          unsigned mode = input.vdos2sabExcludeFlag % 4;
-          if (low>=9999)
-            low = std::numeric_limits<unsigned>::max();
-          if (high>=9999)
-            high = std::numeric_limits<unsigned>::max();
-          nc_assert_always(high>=low);
-          nc_assert_always(low>=1);
-          nc_assert_always(mode>0);
-          //Must reduce contribution of selected Gn functions (Gnlow,...,Gnhigh)
-          //with scale factor dependening on mode.
-          const double scalefact = input.vdos2sabExcludeScaleFactor;
-          nc_assert_always( scalefact>=0.0 && scalefact<=1.0 );
-          scaleGnFct = [scalefact,low,high](unsigned n)
-          {
-            return ( n >= low && n<= high ) ? scalefact : 1.0;
-          };
-        }
         SABData sabdata
           = SAB::transformKernelToStdFormat
           ( createScatteringKernel( vd,
                                     input.vdoslux,
                                     input.requestedEMax,
-                                    scaleGnFct,
+                                    input.orderScaling,
                                     input.shapes ) );
         return std::make_shared<const SABData>(std::move(sabdata));
       }
@@ -250,12 +223,8 @@ namespace NCRYSTAL_NAMESPACE {
             ss<<";shapes id="<<k.uid_shapes.value;
           if ( k.requestedEMax.has_value() )
             ss<<";requestedEMax="<<k.requestedEMax.value();
-          if ( k.vdos2sabExcludeFlag ) {
-            ss<<";vdos2sabExcludeFlag="<<k.vdos2sabExcludeFlag;
-            ss<<";vdos2sabScaleFactor="<<k.vdos2sabExcludeScaleFactor;
-          } else {
-            nc_assert_always(k.vdos2sabExcludeScaleFactor==0.0);
-          }
+          if ( !k.orderScaling.isTrivial() )
+            ss<<";orderScaling="<<k.orderScaling.toString();
           ss<<")";
           return ss.str();
         }
@@ -282,10 +251,11 @@ namespace NCRYSTAL_NAMESPACE {
             NCRYSTAL_THROW(LogicError,"VDOSData from DI_VDOS has boundXS which"
                            " is not consistent with total scatteringXS of"
                            " associated atom");
-          input.vdos2sabExcludeFlag = vdos2sabExcludeFlag;
           double scalefact = 0.0;
           //vdos2sabExcludeFlag = MODE + 4*LOW + 40000*HIGH
-          unsigned mode = input.vdos2sabExcludeFlag % 4;
+          const unsigned mode = vdos2sabExcludeFlag % 4;
+          const unsigned low = ( vdos2sabExcludeFlag / 4 ) % 10000;
+          const unsigned high = vdos2sabExcludeFlag / 40000;
           if ( mode == 1 ) {
             //exclude sigma_coh
             scalefact = ad.incoherentXS().dbl() / ad.scatteringXS().dbl();
@@ -297,7 +267,11 @@ namespace NCRYSTAL_NAMESPACE {
             scalefact = 0.0;//exclude both sigma_coh and sigma_incoh
           }
           nc_assert_always( scalefact>=0.0 && scalefact<=1.0 );
-          input.vdos2sabExcludeScaleFactor = scalefact;
+          Optional<unsigned> optHigh;
+          if ( high < 9999 )
+            optHigh = high;
+          input.orderScaling = VDOS::PhononOrderScaling( { { low, optHigh,
+                                                             scalefact } } );
         }
         const VDOS::DI_VDOSShPtr* di_vdosshptr
           = ( try_use_cache
@@ -353,7 +327,7 @@ namespace NCRYSTAL_NAMESPACE {
                                                param.boundXS,
                                                param.elementMass );
         SABData sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, param.vdoslux, NullOpt, nullptr,
+          ( createScatteringKernel( vdosdata, param.vdoslux, NullOpt, {},
                                     keythick.shapes ) );
         return std::make_shared<const SABData>(std::move(sabdata));
       }
