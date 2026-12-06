@@ -995,3 +995,21 @@ NC::VDOS::AlphaWeights::window( unsigned n ) const
            Span<const double>( m_data.data() + o,
                                m_data.data() + m_offset[n] ) };
 }
+
+NC::Optional<NC::VDOS::DisplacementShapes>
+NC::VDOS::extractDisplacementShapes( const AtomInfo& ai )
+{
+  std::vector<DisplacementShapes::Entry> v;
+  for ( const auto& site : ai.sites() ) {
+    if ( !site.uijEigenvalues.has_value() )
+      return NullOpt;//uij given for all or none of the sites
+    v.push_back( { static_cast<double>( site.multiplicity ),
+                   site.uijEigenvalues.value().toShape() } );
+  }
+  if ( v.empty() )
+    return NullOpt;
+  DisplacementShapes res( std::move( v ) );
+  if ( res.isotropic() )
+    return NullOpt;
+  return res;
+}
