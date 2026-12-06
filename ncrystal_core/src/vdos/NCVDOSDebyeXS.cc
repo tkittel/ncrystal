@@ -171,12 +171,47 @@ NC::VDOS::VDOSDebyeXS::VDOSDebyeXS( DebyeTemperature td,
   m_sigUmax = sigma1( m_umax * m_ktheta / m_kT ) + sigmaMP( m_umax );
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //Integral over s=sqrt(e+b) of f(s) for b in [max(-x,-e),x] (split at
+    //b=0, i.e. at the energy loss/gain boundary), with breakpoints at b = 0,
+    //+-x*2^-k, down to the smallest feature scale: the exp(-b) fall-off
+    //(width ~1) and the alpha band near b=0, where lam*alpha- is O(1) for
+    //|b| ~ 2*sqrt(e*A/lam), lamA being lam/A:
+    template <class Func>
+    double integrateOnePhonon( const Func& f, double e, double x, double lamA )
+    {
+      const double blo = -ncmin( x, e );
+      const double bmin = ncmin( 0.5, 2.0 * std::sqrt( e / lamA ) + 1e-300 );
+      const int kmax = ncmin( 20, ncmax( 2, static_cast<int>( std::ceil( std::log2( x / bmin ) ) ) ) );
+      //Energy gain beyond b=40 is negligible (exp(-40) relative):
+      const double bhi = ncmin( x, 40.0 );
+      VectD bpts = { blo, 0.0, bhi };
+      for ( int k = 1; k <= kmax; ++k ) {
+        const double b = std::ldexp( x, -k );
+        if ( b < bhi )
+          bpts.push_back( b );
+        if ( -b > blo )
+          bpts.push_back( -b );
+      }
+      std::sort( bpts.begin(), bpts.end() );
+      StableSum s;
+      double sprev = std::sqrt( ncmax( 0.0, e + bpts.front() ) );
+      for ( auto it = std::next( bpts.begin() ); it != bpts.end(); ++it ) {
+        const double snext = std::sqrt( e + *it );
+        s.add( integrateGaussLegendre8( f, sprev, snext ) );
+        sprev = snext;
+      }
+      return s.sum();
+    }
+  }
+}
+
 double NC::VDOS::VDOSDebyeXS::sigma1( double e ) const
 {
   //One-phonon part, e=E/kT: A/(4e) int_{max(-x,-e)}^x G1(b) W1(b) db with
   //G1(b) = 3/(x^3 lam) b/(exp(b)-1), lam*W1 = P(2,lam*alpha+)-P(2,lam*alpha-)
-  //and alpha+- = (sqrt(e)+-sqrt(e+b))^2/A, integrated in s=sqrt(e+b) (split
-  //at b=0, i.e. at the energy loss/gain boundary):
+  //and alpha+- = (sqrt(e)+-sqrt(e+b))^2/A, integrated in s=sqrt(e+b):
   const double se = std::sqrt( e );
   const double lamA = m_lam / m_A;
   auto f = [se,e,lamA]( double s )
@@ -185,31 +220,32 @@ double NC::VDOS::VDOSDebyeXS::sigma1( double e ) const
     const double g = ncabs( b ) > 1e-12 ? b / std::expm1( b ) : 1.0 - 0.5 * b;
     return 2.0 * s * g * p2diff( lamA * ncsquare( se - s ), lamA * ncsquare( se + s ) );
   };
-  //Breakpoints at b = 0, +-x*2^-k, down to the smallest feature scale: the
-  //exp(-b) fall-off (width ~1) and the alpha band near b=0, where
-  //lam*alpha- is O(1) for |b| ~ 2*sqrt(e*A/lam):
-  const double blo = -ncmin( m_x, e );
-  const double bmin = ncmin( 0.5, 2.0 * std::sqrt( e / lamA ) + 1e-300 );
-  const int kmax = ncmin( 20, ncmax( 2, static_cast<int>( std::ceil( std::log2( m_x / bmin ) ) ) ) );
-  //Energy gain beyond b=40 is negligible (exp(-40) relative):
-  const double bhi = ncmin( m_x, 40.0 );
-  VectD bpts = { blo, 0.0, bhi };
-  for ( int k = 1; k <= kmax; ++k ) {
-    const double b = std::ldexp( m_x, -k );
-    if ( b < bhi )
-      bpts.push_back( b );
-    if ( -b > blo )
-      bpts.push_back( -b );
-  }
-  std::sort( bpts.begin(), bpts.end() );
-  StableSum s;
-  double sprev = std::sqrt( ncmax( 0.0, e + bpts.front() ) );
-  for ( auto it = std::next( bpts.begin() ); it != bpts.end(); ++it ) {
-    const double snext = std::sqrt( e + *it );
-    s.add( integrateGaussLegendre8( f, sprev, snext ) );
-    sprev = snext;
-  }
-  return m_A / ( 4.0 * e ) * 3.0 / ( m_x * m_x * m_x * m_lam * m_lam ) * s.sum();
+  return m_A / ( 4.0 * e ) * 3.0 / ( m_x * m_x * m_x * m_lam * m_lam )
+    * integrateOnePhonon( f, e, m_x, lamA );
+}
+
+double NC::VDOS::VDOSDebyeXS::sigma1Terms( double e ) const
+{
+  //As sigma1, but for exp(-lam*alpha) replaced by a sum of terms
+  //c_k*exp(-W_k*alpha), each giving
+  //c_k/W_k^2*(P(2,W_k*alpha+)-P(2,W_k*alpha-)):
+  const double se = std::sqrt( e );
+  const auto& dw = m_dw;
+  auto f = [se,e,&dw]( double s )
+  {
+    const double b = s * s - e;
+    const double g = ncabs( b ) > 1e-12 ? b / std::expm1( b ) : 1.0 - 0.5 * b;
+    const double am = ncsquare( se - s ), ap = ncsquare( se + s );
+    double v = 0.0;
+    for ( auto& t : dw )
+      v += t.first * p2diff( t.second * am, t.second * ap );
+    return 2.0 * s * g * v;
+  };
+  double lamAmax = 0.0;
+  for ( auto& t : dw )
+    lamAmax = ncmax( lamAmax, t.second );
+  return m_A / ( 4.0 * e ) * 3.0 / ( m_x * m_x * m_x )
+    * integrateOnePhonon( f, e, m_x, lamAmax );
 }
 
 double NC::VDOS::VDOSDebyeXS::sigmaMP( double u ) const
@@ -241,13 +277,45 @@ NC::PairDD NC::VDOS::VDOSDebyeXS::sigmaParts( NeutronEnergy ekin ) const
 {
   if ( !( ekin.dbl() > 0.0 ) )
     return { 0.0, 0.0 };
-  const double s1 = sigma1( ekin.dbl() / m_kT );
+  if ( m_mode == Mode::OnePhonon )
+    return { sigma1Terms( ekin.dbl() / m_kT ), 0.0 };
   const double u = ekin.dbl() / m_ktheta;
-  if ( u <= m_umax )
-    return { s1, sigmaMP( u ) };
+  if ( m_mode == Mode::MultiPhonon && u <= m_umax )
+    return { 0.0, sigmaMP( u ) };
+  const double s1 = sigma1( ekin.dbl() / m_kT );
   //Above umax the total approaches the exact limit as sigma_free + c/E, with
   //c matching at umax:
-  return { s1, m_sigfree + ( m_sigUmax - m_sigfree ) * ( m_umax / u ) - s1 };
+  const double smp = ( u <= m_umax ? sigmaMP( u )
+                       : ( m_sigfree + ( m_sigUmax - m_sigfree )
+                           * ( m_umax / u ) - s1 ) );
+  if ( m_mode == Mode::MultiPhonon )
+    return { 0.0, smp };
+  return { s1, smp };
+}
+
+NC::VDOS::VDOSDebyeXS::VDOSDebyeXS( MultiPhononOnly_t, DebyeTemperature td,
+                                    Temperature temp, AtomMass mass )
+  : VDOSDebyeXS( td, temp, mass )
+{
+  m_mode = Mode::MultiPhonon;
+}
+
+NC::VDOS::VDOSDebyeXS::VDOSDebyeXS( OnePhononOnly_t, DebyeTemperature td,
+                                    Temperature temp, AtomMass mass,
+                                    DebyeTemperature dwRef,
+                                    Span<const PairDD> dwTerms )
+  : VDOSDebyeXS( td, temp, mass )
+{
+  dwRef.validate();
+  nc_assert_always( !dwTerms.empty() );
+  m_mode = Mode::OnePhonon;
+  const double wref = debyeLambda( dwRef.dbl() / temp.dbl() );
+  m_dw.reserve( dwTerms.size() );
+  for ( auto& t : dwTerms ) {
+    nc_assert_always( t.first >= 0.0 && t.second > 0.0 );
+    const double w = t.second * wref;
+    m_dw.emplace_back( t.first / ( w * w ), w / m_A );
+  }
 }
 
 double NC::VDOS::VDOSDebyeXS::sigma( NeutronEnergy ekin ) const
@@ -327,7 +395,17 @@ NC::IsoXSTable NC::VDOS::VDOSDebyeXS::createXSTabulation() const
   res.tail[1] = 2.0 * se0 * slopeFrom( 0, true );
   res.tail[0] = g.front() - res.tail[1] * se0;
   //Above the grid: the same form as used by sigma(..):
-  res.tail[3] = m_sigfree;
-  res.tail[2] = ( m_sigUmax - m_sigfree ) * m_umax * m_ktheta;
+  if ( m_mode == Mode::Total ) {
+    res.tail[3] = m_sigfree;
+    res.tail[2] = ( m_sigUmax - m_sigfree ) * m_umax * m_ktheta;
+  } else {
+    //The one-phonon part falls like c/E, the multi-phonon part is the rest:
+    const double emax = m_umax * m_ktheta;
+    const double s1 = ( m_mode == Mode::OnePhonon ? sigma1Terms( emax / m_kT )
+                        : sigma1( emax / m_kT ) );
+    const bool one = ( m_mode == Mode::OnePhonon );
+    res.tail[3] = one ? 0.0 : m_sigfree;
+    res.tail[2] = ( one ? s1 : m_sigUmax - m_sigfree - s1 ) * emax;
+  }
   return res;
 }

@@ -22,6 +22,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/core/NCTypes.hh"
+#include "NCrystal/internal/utils/NCSpan.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -41,6 +42,19 @@ namespace NCRYSTAL_NAMESPACE {
       //maxTOverTDebye()*TDebye or for masses outside massRange():
       VDOSDebyeXS( DebyeTemperature, Temperature, AtomMass );
 
+      //Variants providing parts of the cross section, for models of
+      //anisotropic displacements (sigmaParts gives 0 for the other part, and
+      //the same ranges are supported):
+      //The multi-phonon part alone:
+      struct MultiPhononOnly_t {};
+      VDOSDebyeXS( MultiPhononOnly_t, DebyeTemperature, Temperature, AtomMass );
+      //The one-phonon part alone, with the Debye-Waller factor exp(-W*alpha)
+      //replaced by sum_k(c_k*exp(-r_k*Wref*alpha)), for dwTerms (c_k,r_k) and
+      //Wref the Debye-Waller rate W of the Debye temperature dwRef:
+      struct OnePhononOnly_t {};
+      VDOSDebyeXS( OnePhononOnly_t, DebyeTemperature, Temperature, AtomMass,
+                   DebyeTemperature dwRef, Span<const PairDD> dwTerms );
+
       //Supported range:
       static std::pair<AtomMass,AtomMass> massRange();//[0.95,260]*m_neutron
       static double maxTOverTDebye();//1000
@@ -55,6 +69,11 @@ namespace NCRYSTAL_NAMESPACE {
 
     private:
       double m_x, m_A, m_kT, m_ktheta, m_lam, m_sigfree, m_umax, m_sigUmax;
+      enum class Mode { Total, MultiPhonon, OnePhonon };
+      Mode m_mode = Mode::Total;
+      //OnePhonon mode: (c_k/W_k^2,W_k/A) for the rates W_k=r_k*Wref:
+      std::vector<PairDD> m_dw;
+      double sigma1Terms( double e ) const;
       //Per fit piece: weight in x and u-series coefficients (x and A parts
       //already summed):
       struct Series { double wx; VectD c; };
