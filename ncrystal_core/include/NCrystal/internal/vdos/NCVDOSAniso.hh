@@ -22,6 +22,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/utils/NCSpan.hh"
+#include "NCrystal/internal/vdos/NCVDOSCfg.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -73,6 +74,30 @@ namespace NCRYSTAL_NAMESPACE {
     //over the azimuthal angle (same relative precision, ~1e-12).
     void shapeOrderWeights( double x, const std::array<double,3>& l,
                             Span<double> out, UniaxialWeightsWork& );
+
+    //Phonon order weights of an element with the given shapes, for the S
+    //table: for order n=1..norders, the weight-averaged fbar(x,n) of the
+    //shapes at the points x_vals (increasing, >=0), but only inside the
+    //x-range of the order (rangeOfOrder for cfg.relcontriblvl times
+    //cfg.fill_cut_factor, or cfg.fill_cut_factor_g12 for orders 1 and 2), and
+    //zero outside.
+    class AlphaWeights final : private MoveOnly {
+    public:
+      AlphaWeights( const DisplacementShapes&, Span<const double> x_vals,
+                    unsigned norders, const Cfg& );
+
+      //Points [ibegin,iend) inside the range of order n, with the weights
+      //values[i-ibegin]:
+      struct Window {
+        std::size_t ibegin, iend;
+        Span<const double> values;
+      };
+      Window window( unsigned n ) const;
+
+    private:
+      std::vector<std::size_t> m_ib, m_ie, m_offset;
+      VectD m_data;
+    };
 
   }
 }

@@ -686,11 +686,56 @@ namespace {
   }
 }
 
+namespace {
+  //AlphaWeights: windows agree with rangeOfOrder at the fill cutoffs, and
+  //the values are the weighted sums of shapeOrderWeights:
+  void testAlphaWeights()
+  {
+    auto sh = mk( { { 0.7, { 1.0, 1.0, 3.0 } }, { 0.3, { 0.4, 0.9, 1.7 } } } );
+    std::vector<double> x;
+    x.push_back( 0.0 );
+    for ( double v = 1e-3; v < 300.0; v *= 1.15 )
+      x.push_back( v );
+    const unsigned norders = 120;
+    for ( int lux : { 0, 3, 6 } ) {
+      const auto cfg = NCV::createConfig( NCV::VDOSLux( lux ) );
+      NCV::AlphaWeights aw( sh, x, norders, cfg );
+      NCV::UniaxialWeightsWork wk;
+      std::size_t ntot = 0;
+      for ( unsigned n = 1; n <= norders; ++n ) {
+        const auto win = aw.window( n );
+        const double cf = ( n <= 2 ? cfg.fill_cut_factor_g12
+                            : cfg.fill_cut_factor );
+        const auto r = NCV::rangeOfOrder( sh, n, cfg.relcontriblvl * cf,
+                                          cfg.range_accuracy );
+        REQUIRE( win.values.size() == win.iend - win.ibegin );
+        for ( std::size_t i = 0; i < x.size(); ++i ) {
+          const bool inside = ( i >= win.ibegin && i < win.iend );
+          REQUIRE( inside == ( x[i] >= r.first && x[i] <= r.second ) );
+          if ( !inside )
+            continue;
+          ++ntot;
+          double ref = 0.0;
+          std::vector<double> w( n );
+          for ( auto& e : sh.entries() ) {
+            NCV::shapeOrderWeights( x[i], e.l, w, wk );
+            ref += e.weight * w[n-1];
+          }
+          REQUIRE( NC::floateq( win.values[i-win.ibegin], ref, 1e-12, 0.0 ) );
+        }
+      }
+      std::cout << "AlphaWeights vdoslux=" << lux << ": " << ntot
+                << " weights ok" << std::endl;
+    }
+  }
+}
+
 int main()
 {
   testShapes();
   testUniaxialWeights();
   testShapeWeights();
+  testAlphaWeights();
   testRangeXNexpMX();
   std::cout << "rangeXNexpMX ok" << std::endl;
   const std::vector<std::vector<NCV::DisplacementShapes::Entry>> shapes = {
