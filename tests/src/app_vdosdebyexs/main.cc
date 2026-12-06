@@ -270,4 +270,58 @@ int main()
   }
   nc_assert_always( threw );
   std::cout << "Out of range inputs give CalcError" << std::endl;
+
+  //The variants giving one part each (the one-phonon variant with its own
+  //Debye-Waller terms, here equivalent to the usual factor), incl. their
+  //tabulations (both tails):
+  using XS = NC::VDOS::VDOSDebyeXS;
+  double maxparts = 0.0;
+  for ( double td : { 100.0, 300.0, 1000.0 } ) {
+    for ( double t : { 20.0, 300.0 } ) {
+      for ( double m : { 9.0, 207.0 } ) {
+        const NC::DebyeTemperature tdebye{ td };
+        const NC::Temperature temp{ t };
+        const NC::AtomMass mass{ m };
+        const XS xs( tdebye, temp, mass );
+        const XS xsm( XS::MultiPhononOnly_t{}, tdebye, temp, mass );
+        const std::vector<NC::PairDD> one = { { 1.0, 1.0 } };
+        const std::vector<NC::PairDD> split = { { 0.25, 1.0 }, { 0.75, 1.0 } };
+        const XS xs1( XS::OnePhononOnly_t{}, tdebye, temp, mass, tdebye, one );
+        const XS xs1s( XS::OnePhononOnly_t{}, tdebye, temp, mass, tdebye, split );
+        const auto tbl = xs.createXSTabulation();
+        const auto tbl1 = xs1.createXSTabulation();
+        const auto tblm = xsm.createXSTabulation();
+        for ( auto u : NC::geomspace( 1e-6, 1e4, 301 ) ) {
+          const NC::NeutronEnergy e{ u * NC::constant_boltzmann * td };
+          const auto p = xs.sigmaParts( e );
+          const auto p1 = xs1.sigmaParts( e );
+          const auto pm = xsm.sigmaParts( e );
+          nc_assert_always( pm.first == 0.0 && pm.second == p.second );
+          nc_assert_always( p1.second == 0.0 );
+          nc_assert_always( NC::floateq( p1.first, p.first, 1e-12, 0.0 ) );
+          nc_assert_always( NC::floateq( xs1s.sigmaParts( e ).first, p.first,
+                                         1e-12, 0.0 ) );
+          const double tab = NC::IsoXSEvaluator::oneShotEval( tbl, e.dbl() );
+          const double tabsum = NC::IsoXSEvaluator::oneShotEval( tbl1, e.dbl() )
+            + NC::IsoXSEvaluator::oneShotEval( tblm, e.dbl() );
+          maxparts = NC::ncmax( maxparts, NC::ncabs( tabsum / tab - 1.0 ) );
+        }
+      }
+    }
+  }
+  nc_assert_always( maxparts < 2e-4 );
+  //A larger Debye-Waller rate lowers the one-phonon part at high energies:
+  {
+    const NC::DebyeTemperature tdebye{ 300.0 };
+    const NC::Temperature temp{ 300.0 };
+    const NC::AtomMass mass{ 27.0 };
+    const std::vector<NC::PairDD> t1 = { { 1.0, 1.0 } }, t2 = { { 1.0, 2.0 } };
+    const NC::NeutronEnergy e{ 0.2 };
+    nc_assert_always( XS( XS::OnePhononOnly_t{}, tdebye, temp, mass, tdebye, t2 )
+                      .sigma( e )
+                      < XS( XS::OnePhononOnly_t{}, tdebye, temp, mass, tdebye, t1 )
+                      .sigma( e ) );
+  }
+  std::cout << "One- and multi-phonon variants OK (tabulations sum to the"
+            << " total within 2e-4)" << std::endl;
 }
