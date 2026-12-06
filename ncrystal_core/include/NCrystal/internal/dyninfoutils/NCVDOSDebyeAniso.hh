@@ -33,9 +33,9 @@ namespace NCRYSTAL_NAMESPACE {
     //along each principal axis of the displacement tensor of each site follow
     //a Debye spectrum, with the Debye temperature giving the msd of that axis
     //(its eigenvalue of U/Ueq times the isotropic msd of the entry). The
-    //spectrum of the entry is the average over the axes, and the
-    //Debye-Waller factor depends on the direction as for other spectra (see
-    //AlphaWeights in NCVDOSAniso.hh).
+    //spectrum of the entry is the average over the axes, from which kernels
+    //are made as for other spectra with anisotropic displacements (see
+    //NCVDOSDirSpectra.hh).
 
     //The axes of the model: weights (summing to 1), Debye temperatures
     //(ascending, equal ones merged) and relative msd values (eigenvalues of
