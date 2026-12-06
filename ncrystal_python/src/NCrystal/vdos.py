@@ -189,6 +189,15 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
     return k
 
 
+def _displacement_shapes_of_dyninfo( di ):
+    #Site shapes of the atom of di, in the displacement_shapes format of
+    #extractKnl (None if not available for all sites):
+    ai = di.atominfo
+    sites = ai.sites if ai else None
+    if not sites or any( s['uij_eigenvalues'] is None for s in sites ):
+        return None
+    return [ ( s['multiplicity'], s['uij_eigenvalues'] ) for s in sites ]
+
 class PhononDOSAnalyser:
 
     """Immutable class which reads and facilitates interpretation of phonon DOS information.

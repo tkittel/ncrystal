@@ -89,18 +89,20 @@ class divdos_methods:
             """Extract (and optionally plot) a scattering kernel based on the
             VDOS curve. See the NCrystal.vdos.extractKnl function for a
             description of the arguments, the only difference being that the
-            mass_amu, temperature, and scatxs parameters do not need to be
-            provided here, and the without_xsects parameter can be used to avoid
-            having the kernel include a factor of the bound scattering cross
-            section.
+            mass_amu, temperature, scatxs, and displacement_shapes parameters
+            do not need to be provided here, and the without_xsects parameter
+            can be used to avoid having the kernel include a factor of the
+            bound scattering cross section.
             """
-            from .vdos import extractKnl
+            from .vdos import _displacement_shapes_of_dyninfo, extractKnl
             return extractKnl( _self,
                                vdoslux = vdoslux,
                                mass_amu = _self.atomData.averageMassAMU(),
                                temperature = _self.temperature,
                                scatxs = 1.0 if without_xsect else _self.atomData.scatteringXS(),
                                order_weights = order_weights,
+                               displacement_shapes
+                               = _displacement_shapes_of_dyninfo( _self ),
                                plot = plot, **plotkwargs )
 
         return extract_custom_knl
