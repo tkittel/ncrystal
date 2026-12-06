@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeGroup.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
 #include "NCrystal/internal/sab/NCSABFactory.hh"
@@ -89,10 +90,23 @@ namespace NCRYSTAL_NAMESPACE {
         }
       }
 
-      //Cache key: vdoslux, knllux, T, M, and (TDebye,normalised scale) of
-      //each entry, sorted:
+      //Cache key: vdoslux, knllux, T, M, and (TDebye,normalised scale,shapes)
+      //of each entry, sorted:
+      struct VDGKeyEntry {
+        double td, scale;
+        Optional<VDOS::DisplacementShapesPtr> shapes;
+        std::uint64_t uid() const
+        {
+          return shapes.has_value() ? shapes.value().getUniqueID().value : 0;
+        }
+        bool operator<( const VDGKeyEntry& o ) const
+        {
+          return std::make_tuple( td, scale, uid() )
+            < std::make_tuple( o.td, o.scale, o.uid() );
+        }
+      };
       using VDGKey = std::tuple<int,int,double,double,
-                                std::vector<std::pair<double,double>>>;
+                                std::vector<VDGKeyEntry>>;
 
       shared_obj<const VDOSDebyeGroupData> createNoCache( const VDGKey& key )
       {
@@ -100,10 +114,19 @@ namespace NCRYSTAL_NAMESPACE {
         const int knllux = std::get<1>( key );
         const Temperature temp{ std::get<2>( key ) };
         const AtomMass mass{ std::get<3>( key ) };
-        std::vector<DebyeTempAndScale> entries;
-        for ( auto& e : std::get<4>( key ) )
-          entries.push_back( { e.second, DebyeTemperature{ e.first } } );
         using GD = VDOSDebyeGroupData;
+        //The entries after splitting those with shapes (orig_entries[i]
+        //becoming those from first_idx[i]):
+        std::vector<DebyeTempAndScale> orig_entries, entries;
+        std::vector<std::size_t> first_idx;
+        for ( auto& e : std::get<4>( key ) ) {
+          orig_entries.push_back( { e.scale, DebyeTemperature{ e.td },
+                                    e.shapes } );
+          first_idx.push_back( entries.size() );
+          for ( auto& se : GD::splitEntries( { orig_entries.back() }, temp,
+                                             mass ) )
+            entries.push_back( se );
+        }
         const double tol
           = GD::tolerance( vdoslux, GD::effectiveNumberOfEntries( entries ) );
         const auto clusters = GD::clusterEntries( entries, temp, mass, tol );
@@ -137,13 +160,25 @@ namespace NCRYSTAL_NAMESPACE {
         std::vector<std::shared_ptr<const SAB::SABExtended>> sabexts( nc );
         {
           FactoryJobs jobs;
-          for ( auto i : ncrange( entries.size() ) ) {
-            const auto tdi = entries[i].debyeTemperature;
-            IsoXSTable * out = &tables[i];
-            jobs.queue( [out,tdi,temp,mass,thin_reltol]()
+          for ( auto i : ncrange( orig_entries.size() ) ) {
+            const auto tdi = orig_entries[i].debyeTemperature;
+            IsoXSTable * out = &tables[first_idx[i]];
+            if ( !orig_entries[i].shapes.has_value() ) {
+              jobs.queue( [out,tdi,temp,mass,thin_reltol]()
+              {
+                *out = thinIsoXSTable( VDOS::VDOSDebyeXS( tdi, temp, mass )
+                                       .createXSTabulation(), thin_reltol );
+              } );
+              continue;
+            }
+            //One table per axis, i.e. per split entry:
+            const auto shapes = orig_entries[i].shapes.value();
+            jobs.queue( [out,tdi,temp,mass,thin_reltol,shapes]()
             {
-              *out = thinIsoXSTable( VDOS::VDOSDebyeXS( tdi, temp, mass )
-                                     .createXSTabulation(), thin_reltol );
+              auto axtables = createVDOSDebyeAxesXSTables( tdi, temp, mass,
+                                                          shapes.shapes() );
+              for ( auto j : ncrange( axtables.size() ) )
+                out[j] = thinIsoXSTable( axtables[j], thin_reltol );
             } );
           }
           //Levels used for all clusters (see lowersLevels):
@@ -206,7 +241,8 @@ namespace NCRYSTAL_NAMESPACE {
           tdrange.first = ncmin( tdrange.first, e.debyeTemperature.dbl() );
           tdrange.second = ncmax( tdrange.second, e.debyeTemperature.dbl() );
         }
-        return makeSO<VDOSDebyeGroupData>( temp, mass, entries.size(), tdrange,
+        return makeSO<VDOSDebyeGroupData>( temp, mass, orig_entries.size(),
+                                           tdrange,
                                            std::move( total ),
                                            std::move( cls ) );
       }
@@ -365,6 +401,24 @@ NCDI::VDOSDebyeGroupData::VDOSDebyeGroupData( Temperature temp, AtomMass mass,
 #endif
 }
 
+NCDI::VDOSDebyeGroupData::VecEntries
+NCDI::VDOSDebyeGroupData::splitEntries( const VecEntries& entries,
+                                        Temperature temp, AtomMass mass )
+{
+  VecEntries res;
+  res.reserve( entries.size() );
+  for ( auto& e : entries ) {
+    if ( !e.shapes.has_value() ) {
+      res.push_back( e );
+      continue;
+    }
+    for ( auto& a : createDebyeAxes( e.debyeTemperature, temp, mass,
+                                     e.shapes.value().shapes() ) )
+      res.push_back( { e.scale * a.weight, a.debyeTemperature } );
+  }
+  return res;
+}
+
 NC::ScatterOutcomeIsotropic
 NCDI::VDOSDebyeGroupData::sampleScatter( RNG& rng, NeutronEnergy ekin ) const
 {
@@ -394,17 +448,17 @@ NCDI::createVDOSDebyeGroupData( std::vector<DebyeTempAndScale> entries,
     NCRYSTAL_THROW2( BadInput, "VDOSDebyeGroupData: not supported for vdoslux="
                      << vdoslux.raw() << " and knllux=" << knllux );
   //Canonical key: sorted entries, scales normalised:
-  std::vector<std::pair<double,double>> v;
+  std::vector<VDGKeyEntry> v;
   v.reserve( entries.size() );
   for ( auto& e : entries )
-    v.emplace_back( e.debyeTemperature.dbl(), e.scale );
+    v.push_back( { e.debyeTemperature.dbl(), e.scale, e.shapes } );
   std::sort( v.begin(), v.end() );
   StableSum stot;
   for ( auto& e : v )
-    stot.add( e.second );
+    stot.add( e.scale );
   const double inv = 1.0 / stot.sum();
   for ( auto& e : v )
-    e.second *= inv;
+    e.scale *= inv;
   static VDGFactory s_fact;
   return s_fact.create( VDGKey{ vdoslux.raw(), knllux, temp.dbl(), mass.dbl(),
                                 std::move( v ) } );
