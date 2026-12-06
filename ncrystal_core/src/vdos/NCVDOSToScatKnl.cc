@@ -23,6 +23,7 @@
 #include "NCrystal/internal/vdos/NCVDOSGn.hh"
 #include "NCrystal/internal/vdos/NCVDOSKnlGrid.hh"
 #include "NCrystal/internal/vdos/NCVDOSExpand.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/phys_utils/NCKinUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
@@ -39,7 +40,7 @@ namespace NCRYSTAL_NAMESPACE {
     namespace detail {
       static inline double stirlingsSeriesSum9thOrder(double);
       static VectD fillSABFromVDOS( const VDOSGn&, const double, const VDOSLux&,
-                                    const VectD&, const VectD&,
+                                    const Cfg&, const VectD&, const VectD&,
                                     ScaleGnContributionFct );
 
       namespace {
@@ -95,6 +96,7 @@ NC::VectD
 NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
                               const double alpha2x,
                               const VDOSLux& vdoslux,
+                              const Cfg& cfg,
                               const VectD& alphaGrid,
                               const VectD& betaGrid,
                               ScaleGnContributionFct scaleGnContribFct )
@@ -167,7 +169,6 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
   VectD alpha_factors;
   alpha_factors.resize(x_vals.size());
 
-  const double alpha_factor_floor = (vdoslux.isLegacy() ? -1.0 : 1e-100);//fixme tune? Or just 0?
 
   //Now we loop over phonon orders, n, and collect the alpha factors and Gn
   //values of up to vdosScatKnlChunkSize orders in small tables (zero outside
@@ -197,6 +198,22 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
     //Prepare for Gn(beta)-evaluations:
     const double invn = 1.0/n;
 
+    //Window [ialphaB,ialphaE) of alpha points inside the x-range of the order
+    //(for fill_cut_factor*relcontriblvl, see Cfg); outside it the weights
+    //are zero (legacy mode: no window):
+    std::size_t ialphaB = 0;
+    std::size_t ialphaE = nalpha;
+    if ( !vdoslux.isLegacy() ) {
+      const double cutfact = ( n <= 2 ? cfg.fill_cut_factor_g12
+                               : cfg.fill_cut_factor );
+      const auto xr = rangeXNexpMX( n, cfg.relcontriblvl * cutfact,
+                                    cfg.range_accuracy );
+      while ( ialphaB != ialphaE && vectAt(x_vals,ialphaB) < xr.first )
+        ++ialphaB;
+      while ( ialphaB != ialphaE && vectAt(x_vals,ialphaE-1) > xr.second )
+        --ialphaE;
+    }
+
     //Preparation of f(x)=exp(-x)*x^n/n! is more tricky, due to reasons of
     //efficiency and numerical issues. As explained above, for orders below
     //stirling_threshold, we build up recursively, and above we use
@@ -220,25 +237,14 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
         continue;//nothing can contribute at this order (should not happen?)
       const double logn = std::log(n);
       const double nAsDbl = static_cast<double>(n);
-      for (auto x : enumerate(x_vals) ) {
+      for ( std::size_t i = ialphaB; i < ialphaE; ++i ) {
         const double exparg = ncfma( nAsDbl,
-                                        vectAt(logx_vals,x.idx) - logn + 1.0,
-                                        -x.val );
+                                        vectAt(logx_vals,i) - logn + 1.0,
+                                        -vectAt(x_vals,i) );
         nc_assert_always(exparg <= 708.0);
-        vectAt(alpha_factors,x.idx) = fact * std::exp(exparg);
-        //fixme: break if the alpha_factor just calculated is below
-        //alpha_factor_floor and x>n, since the rest will just be zero??
+        vectAt(alpha_factors,i) = fact * std::exp(exparg);
       }
     }
-
-    std::size_t ialphaB = 0;
-    std::size_t ialphaE = nalpha;
-    while ( ialphaB != ialphaE
-            && vectAt(alpha_factors,ialphaB) <= alpha_factor_floor  )
-      ++ialphaB;
-    while ( ialphaB != ialphaE
-            && vectAt(alpha_factors,ialphaE-1) <= alpha_factor_floor  )
-      --ialphaE;
 
     //Evaluate Gn function (see above):
     Gn_asym.evalMany( n, energies_nonpos, gneval_nonpos, workbuf_gneval );
@@ -336,7 +342,7 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //the sum of individual phonon orders:
 
   auto sab = detail::fillSABFromVDOS( Gn_asym, gnexpn.alpha2x,
-                                      vdoslux, alphaGrid,
+                                      vdoslux, gnexpn.cfg, alphaGrid,
                                       betaGrid, scaleGnContributionFct );
 
   //Type of SABData.suggestedEmax is unfortunately double and not NeutronEnergy:

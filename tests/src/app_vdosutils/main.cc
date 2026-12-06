@@ -1159,7 +1159,9 @@ namespace {
                 << NC::fmt( cfg.relcontriblvl ) << " max_gn_npts="
                 << cfg.max_gn_npts << " grid=" << cfg.grid_nalpha << "x"
                 << cfg.grid_nbeta << " rmax="
-                << NC::fmt( cfg.grid_max_alpha_ratio ) << std::endl;
+                << NC::fmt( cfg.grid_max_alpha_ratio ) << " fill_cut_factor="
+                << NC::fmt( cfg.fill_cut_factor ) << "/"
+                << NC::fmt( cfg.fill_cut_factor_g12 ) << std::endl;
     }
   }
 }
