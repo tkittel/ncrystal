@@ -1013,3 +1013,161 @@ NC::VDOS::extractDisplacementShapes( const AtomInfo& ai )
     return NullOpt;
   return res;
 }
+
+std::vector<NC::PairDD>
+NC::VDOS::createRelativeMsdRule( const DisplacementShapes& shapes, unsigned n,
+                                 Optional<double> axis )
+{
+  nc_assert_always( n >= 1 && n <= 8 );
+  //The distribution of lambda as a discrete measure (x,w) with the same
+  //moments up to order 15: Gauss-Legendre points in the polar cosine mu
+  //(16 points are exact for even polynomials in mu up to degree 30, and 20
+  //up to degree 38 as needed with the two extra degrees of n_i^2) and, for
+  //triaxial shapes, 16 midpoints in the azimuthal angle over a quarter turn.
+  VectD x, w;
+  const auto gl = gaussLegendreRule( axis.has_value() ? 20 : 16 );
+  constexpr unsigned nphi = 16;
+  //Weight factor of a direction with n_i^2 values n2 along the axes with
+  //eigenvalues lax:
+  auto factor = [&axis]( const UijShape& lax,
+                         const std::array<double,3>& n2 )
+  {
+    if ( !axis.has_value() )
+      return 1.0;
+    double f = 0.0;
+    for ( unsigned i = 0; i < 3; ++i )
+      if ( lax[i] == axis.value() )
+        f += n2[i];
+    return f;
+  };
+  auto add = [&x,&w]( double lam, double weight )
+  {
+    if ( weight > 0.0 ) {
+      x.push_back( lam );
+      w.push_back( weight );
+    }
+  };
+  for ( const auto& e : shapes.entries() ) {
+    const auto& l = e.l;
+    if ( l[0] == l[2] ) {
+      add( 1.0, e.weight * factor( l, { 1.0, 0.0, 0.0 } ) );
+      continue;
+    }
+    const bool uniaxial = ( l[0] == l[1] || l[1] == l[2] );
+    //Polar axis along the eigenvalue which differs (if uniaxial):
+    const double lz = ( l[0] == l[1] ? l[2] : l[0] );
+    const double la = ( l[0] == l[1] ? l[0] : l[1] );
+    const double lb = ( l[0] == l[1] ? l[1] : l[2] );
+    for ( unsigned i = 0; i < gl.nhalf; ++i ) {
+      const double mu2 = gl.x[i] * gl.x[i];
+      if ( uniaxial ) {
+        add( la + ( lz - la ) * mu2,
+             e.weight * gl.w[i]
+             * factor( { lz, la, lb }, { mu2, 1.0 - mu2, 0.0 } ) );
+        continue;
+      }
+      for ( unsigned j = 0; j < nphi; ++j ) {
+        const double c = std::cos( ( j + 0.5 ) * ( kPiHalf / nphi ) );
+        const double c2 = c * c;
+        add( ( 1.0 - mu2 ) * ( la * c2 + lb * ( 1.0 - c2 ) ) + lz * mu2,
+             e.weight * gl.w[i] / nphi
+             * factor( { lz, la, lb }, { mu2, ( 1.0 - mu2 ) * c2,
+                                         ( 1.0 - mu2 ) * ( 1.0 - c2 ) } ) );
+      }
+    }
+  }
+  const std::size_t npts = x.size();
+  nc_assert_always( npts >= 1 );
+  double wtot = 0.0;
+  for ( auto e : w )
+    wtot += e;
+  for ( auto& e : w )
+    e /= wtot;
+  //Three-term recurrence pi_{k+1} = (x-a_k)*pi_k - b_k*pi_{k-1} of the
+  //orthogonal polynomials of the measure (discrete Stieltjes procedure),
+  //with their squared norms h_k. Stops early if the measure has fewer than
+  //n points of support:
+  VectD a, b, h;
+  {
+    VectD p0( npts, 0.0 ), p1( npts, 1.0 );
+    double hprev = 1.0;
+    for ( unsigned k = 0; k < n; ++k ) {
+      StableSum sh, sxh;
+      for ( std::size_t i = 0; i < npts; ++i ) {
+        const double t = w[i] * p1[i] * p1[i];
+        sh.add( t );
+        sxh.add( t * x[i] );
+      }
+      const double hk = sh.sum();
+      if ( k > 0 && !( hk > 1e-26 * hprev ) )
+        break;
+      a.push_back( sxh.sum() / hk );
+      b.push_back( k > 0 ? hk / hprev : 0.0 );
+      h.push_back( hk );
+      for ( std::size_t i = 0; i < npts; ++i ) {
+        const double p2 = ( x[i] - a.back() ) * p1[i] - b.back() * p0[i];
+        p0[i] = p1[i];
+        p1[i] = p2;
+      }
+      hprev = hk;
+    }
+  }
+  const unsigned m = static_cast<unsigned>( a.size() );
+  //pi_k(t) for k=0..m:
+  auto polys = [&a,&b,m]( double t, double * out )
+  {
+    out[0] = 1.0;
+    double pm = 0.0;
+    for ( unsigned k = 0; k < m; ++k ) {
+      const double pn = ( t - a[k] ) * out[k] - b[k] * pm;
+      pm = out[k];
+      out[k+1] = pn;
+    }
+  };
+  //The roots of pi_j interlace those of pi_{j-1} within the support, so
+  //they are found degree by degree, by bisection:
+  const auto xrange = std::minmax_element( x.begin(), x.end() );
+  const double xlo = *xrange.first, xhi = *xrange.second;
+  const double pad = 1e-9 * ( 1.0 + ncabs( xlo ) + ncabs( xhi ) );
+  VectD roots = { a.front() };
+  double buf[10];
+  for ( unsigned j = 2; j <= m; ++j ) {
+    VectD edges = { xlo - pad };
+    for ( auto r : roots )
+      edges.push_back( r );
+    edges.push_back( xhi + pad );
+    VectD next;
+    for ( unsigned i = 0; i + 1 < edges.size(); ++i ) {
+      double lo = edges[i], hi = edges[i+1];
+      polys( lo, buf );
+      const bool neg_lo = buf[j] < 0.0;
+      for ( int it = 0; it < 200; ++it ) {
+        const double mid = 0.5 * ( lo + hi );
+        if ( !( mid > lo && mid < hi ) )
+          break;
+        polys( mid, buf );
+        if ( ( buf[j] < 0.0 ) == neg_lo )
+          lo = mid;
+        else
+          hi = mid;
+      }
+      next.push_back( 0.5 * ( lo + hi ) );
+    }
+    roots = std::move( next );
+  }
+  //Weights (Christoffel numbers) 1/sum_{k<m}(pi_k^2/h_k):
+  std::vector<PairDD> res;
+  res.reserve( m );
+  double ptot = 0.0;
+  for ( auto r : roots ) {
+    polys( r, buf );
+    double s = 0.0;
+    for ( unsigned k = 0; k < m; ++k )
+      s += buf[k] * buf[k] / h[k];
+    res.emplace_back( r, 1.0 / s );
+    ptot += 1.0 / s;
+  }
+  for ( auto& e : res )
+    e.second /= ptot;
+  return res;
+}
