@@ -752,3 +752,125 @@ NC::PairDD NC::VDOS::rangeXNexpMX(unsigned n, double eps, double accuracy ) {
   return { n_dbl * ylo * ( 1.0 - accuracy ),
            n_dbl * yhi * ( 1.0 + accuracy ) };
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      //Positive double kept as mantissa*2^exponent, so long products neither
+      //underflow nor overflow:
+      struct ScaledDbl {
+        double m = 1.0;
+        int e = 0;
+        void mul( double f )
+        {
+          int de;
+          m = std::frexp( m * f, &de );
+          e += de;
+        }
+        void setLog( double lnval )
+        {
+          constexpr double kInvLn2 = 1.442695040888963407359924681001892137;
+          const double l2 = lnval * kInvLn2;
+          const double fl = std::floor( l2 );
+          m = std::exp2( l2 - fl );
+          e = static_cast<int>( fl );
+        }
+        double get() const { return std::ldexp( m, e ); }
+      };
+    }
+  }
+}
+
+void NC::VDOS::uniaxialOrderWeights( double x, double lp, double lz,
+                                     Span<double> out,
+                                     UniaxialWeightsWork& wk )
+{
+#ifndef NDEBUG
+  nc_assert_always( x > 0.0 && std::isfinite( x ) );
+  nc_assert_always( lp > 0.0 && lz > 0.0 && lp != lz );
+#endif
+  //With a=x*lp, b=x*lz, F_n=fbar(x,n) is the integral over mu in [0,1] of
+  //f(a+(b-a)mu^2,n). Integration by parts (using df/dt=f(t,n-1)-f(t,n),
+  //t*f(t,n-1)=n*f(t,n)) gives the three-term recurrence
+  //
+  //  2(n+1)F_{n+1} = (1+2a+2n)F_n - 2a*F_{n-1} - f(b,n),
+  //
+  //and F_0 = exp(-a)*int_0^1 exp(-(b-a)mu^2) dmu (erf or Dawson). It is
+  //solved as a boundary value problem (F_0 given, F=0 above a top order nt
+  //far enough above the requested orders), for y_n=F_n/s_n with the scaling
+  //s_0=exp(-c), s_{n+1}=s_n*t_n/(n+1), t_n=clamp(n,c,m), c=min(a,b),
+  //m=max(a,b). The scaled system is diagonally dominant, so the plain
+  //Thomas algorithm is stable.
+  const unsigned nout = static_cast<unsigned>( out.size() );
+  if ( !nout )
+    return;
+  const double a = x * lp, b = x * lz, d = b - a;
+  const double c = ncmin( a, b ), m = ncmax( a, b );
+  //y_0 = F_0/s_0:
+  double y0;
+  {
+    const double sd = std::sqrt( ncabs( d ) );
+    y0 = ( d > 0.0
+           ? 0.5 * std::sqrt( kPi ) * ncerf( sd ) / sd
+           : ncdawson( sd ) / sd );
+  }
+  //Top order: beyond max(nout,m), where f(m,n) has dropped by exp(-40)
+  //relative to its value at that order (the solution error from the top
+  //boundary dies out at least as fast):
+  unsigned nt = ncmax( nout, static_cast<unsigned>( m ) + 1 );
+  {
+    double ldrop = 0.0;
+    while ( ldrop > -40.0 ) {
+      ldrop += std::log( m / ( nt + 1.0 ) );
+      ++nt;
+    }
+  }
+  wk.ipiv.resize( nt );
+  wk.rhs.resize( nt );
+  wk.sexp.resize( nt );
+  //Forward elimination for rows n=1..nt (index j=n-1). Row n reads
+  //  A*y_{n-1} + B*y_n + C*y_{n+1} = f(b,n)/s_n,
+  //with A=-2a*n/t_{n-1}, B=1+2a+2n, C=-2t_n:
+  //s_n and r_n=f(b,n)/s_n, starting from s_0=exp(-c), r_0=exp(c-b):
+  ScaledDbl sg, rh;
+  sg.setLog( -c );
+  rh.setLog( c - b );
+  double tprev = c;
+  double ipivprev = 0.0, Cprev = 0.0, Rprev = 0.0;
+  wk.smant.resize( nt );
+  for ( unsigned j = 0; j < nt; ++j ) {
+    const double n = j + 1.0;
+    sg.mul( tprev / n );
+    rh.mul( b / tprev );
+    const double t = ncclamp( n, c, m );
+    const double A = -2.0 * a * n / tprev;
+    double B = 1.0 + 2.0 * a + 2.0 * n;
+    double R = rh.get();
+    if ( j == 0 ) {
+      R -= A * y0;
+    } else {
+      const double w = A * ipivprev;
+      B -= w * Cprev;
+      R -= w * Rprev;
+    }
+    const double ip = 1.0 / B;
+    vectAt( wk.ipiv, j ) = ip;
+    vectAt( wk.rhs, j ) = R;
+    vectAt( wk.smant, j ) = sg.m;
+    vectAt( wk.sexp, j ) = sg.e;
+    ipivprev = ip;
+    Cprev = -2.0 * t;
+    Rprev = R;
+    tprev = t;
+  }
+  //Back substitution (y_{nt+1}=0) and unscaling:
+  double ynext = 0.0;
+  for ( unsigned j = nt; j-- > 0; ) {
+    const double t = ncclamp( j + 1.0, c, m );
+    const double y = ( vectAt( wk.rhs, j ) + 2.0 * t * ynext )
+      * vectAt( wk.ipiv, j );
+    ynext = y;
+    if ( j < nout )
+      out[j] = std::ldexp( y * vectAt( wk.smant, j ), vectAt( wk.sexp, j ) );
+  }
+}

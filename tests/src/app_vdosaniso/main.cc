@@ -616,9 +616,48 @@ namespace {
   }
 }
 
+namespace {
+  //uniaxialOrderWeights against the independent reference (all orders up to
+  //20 and a sparse selection above, wherever the weight is above 1e-250):
+  void testUniaxialWeights()
+  {
+    NCV::UniaxialWeightsWork wk;
+    double worst = 0.0;
+    for ( auto lplz : { std::make_pair( 0.5, 2.0 ), std::make_pair( 1.4, 0.2 ),
+                        std::make_pair( 1.0 - 1e-7, 1.0 + 2e-7 ),
+                        std::make_pair( 0.03, 2.94 ),
+                        std::make_pair( 1.49, 0.02 ) } ) {
+      const double lp = lplz.first, lz = lplz.second;
+      for ( double x : { 1e-3, 0.05, 1.0, 7.3, 40.0, 150.0, 600.0 } ) {
+        const unsigned nmax = static_cast<unsigned>( 3.0 * x
+                                                     * std::max( lp, lz ) )
+          + 60;
+        std::vector<double> w( nmax );
+        NCV::uniaxialOrderWeights( x, lp, lz, w, wk );
+        for ( unsigned n = 1; n <= nmax; n += ( n < 20 ? 1 : 1 + n / 8 ) ) {
+          const double nd = n;
+          const double lref = refUniaxial( x, nd, lp, lz )
+            + nd * std::log( nd ) - nd - std::lgamma( nd + 1.0 );
+          if ( lref < std::log( 1e-250 ) )
+            continue;
+          const double rel = std::fabs( w[n-1] / std::exp( lref ) - 1.0 );
+          worst = std::max( worst, rel );
+          if ( !( rel < 1e-10 ) )
+            std::cout << "uniaxialOrderWeights FAIL lp=" << lp << " lz=" << lz
+                      << " x=" << x << " n=" << n << " rel=" << rel
+                      << std::endl;
+          REQUIRE( rel < 1e-10 );
+        }
+      }
+    }
+    std::cout << "uniaxialOrderWeights ok" << std::endl;
+  }
+}
+
 int main()
 {
   testShapes();
+  testUniaxialWeights();
   testRangeXNexpMX();
   std::cout << "rangeXNexpMX ok" << std::endl;
   const std::vector<std::vector<NCV::DisplacementShapes::Entry>> shapes = {
