@@ -71,7 +71,19 @@ namespace NCRYSTAL_NAMESPACE {
       double fraction;
       SigmaBound boundXS;
       DebyeTemperature debyeTemperature;
+      Optional<VDOS::DisplacementShapesPtr> shapes;//if anisotropic
     };
+
+    //The shapes of the anisotropic displacements of an atom, if any:
+    Optional<VDOS::DisplacementShapesPtr> shapesOfAtom( const AtomInfo* ai )
+    {
+      if ( !ai )
+        return NullOpt;
+      auto sh = VDOS::extractDisplacementShapes( *ai );
+      if ( !sh.has_value() )
+        return NullOpt;
+      return VDOS::getCachedDisplacementShapes( std::move( sh.value() ) );
+    }
     using DebyeGroups = std::map<std::pair<double,double>,
                                  std::vector<DebyeEntry>>;
 
@@ -110,7 +122,14 @@ namespace NCRYSTAL_NAMESPACE {
           continue;
         }
         for ( auto& e : entries ) {
-          const double tt = temp.dbl() / e.debyeTemperature.dbl();
+          //(with shapes: the lowest Debye temperature of the axes)
+          const double tdmin
+            = ( e.shapes.has_value()
+                ? NCDI::createDebyeAxes( e.debyeTemperature, temp, mass,
+                                         e.shapes.value().shapes() )
+                  .front().debyeTemperature.dbl()
+                : e.debyeTemperature.dbl() );
+          const double tt = temp.dbl() / tdmin;
           if ( tt > VDOS::VDOSDebyeXS::maxTOverTDebye() )
             NCRYSTAL_THROW2(CalcError,"The VDOSDebye entry for "<<e.label
                             <<" (TDebye="<<e.debyeTemperature<<") at T="
@@ -140,7 +159,7 @@ namespace NCRYSTAL_NAMESPACE {
         StableSum ftot, stot;
         for ( auto& e : entries ) {
           scales.push_back( { e.fraction * ( e.boundXS.dbl() / sbmax ),
-                              e.debyeTemperature } );
+                              e.debyeTemperature, e.shapes } );
           ftot.add( e.fraction );
           stot.add( scales.back().scale );
           handled.insert( e.id );
@@ -499,21 +518,17 @@ namespace NCRYSTAL_NAMESPACE {
 
           //At vdoslux 0-5, VDOSDebye entries with the same mass and
           //temperature form a group (see addVDOSDebyeGroups), other entries
-          //(also those with anisotropic displacements, which the group
-          //treatment does not support) are handled below:
+          //are handled below:
           DebyeGroups debyeGroups;
           for ( auto& di : info.getDynamicInfoList() ) {
             auto dd = dynamic_cast<const DI_VDOSDebye*>( di.get() );
-            const AtomInfo* dd_ai = ( dd ? dd->correspondingAtomInfo()
-                                      : nullptr );
-            if ( dd && dd->atomData().scatteringXS().dbl() > 0.0
-                 && !( dd_ai && VDOS::extractDisplacementShapes( *dd_ai )
-                       .has_value() ) )
+            if ( dd && dd->atomData().scatteringXS().dbl() > 0.0 )
               debyeGroups[{ dd->atomData().averageMassAMU().dbl(),
                             dd->temperature().dbl() }]
                 .push_back( { dd, info.displayLabel( dd->atom().index ),
                               dd->fraction(), dd->atomData().scatteringXS(),
-                              dd->debyeTemperature() } );
+                              dd->debyeTemperature(),
+                              shapesOfAtom( dd->correspondingAtomInfo() ) } );
           }
           const auto inDebyeGroup
             = addVDOSDebyeGroups( components, std::move( debyeGroups ),
@@ -611,14 +626,14 @@ namespace NCRYSTAL_NAMESPACE {
           DebyeGroups debyeGroups;
           for ( auto& ai : info.getAtomInfos() ) {
             nc_assert_always( ai.debyeTemp().has_value() );
-            if ( ai.atomData().scatteringXS().dbl() > 0.0
-                 && !VDOS::extractDisplacementShapes( ai ).has_value() )
+            if ( ai.atomData().scatteringXS().dbl() > 0.0 )
               debyeGroups[{ ai.atomData().averageMassAMU().dbl(),
                             info.getTemperature().dbl() }]
                 .push_back( { &ai, info.displayLabel( ai.atom().index ),
                               ai.averageNumberOfAtoms() / ntot,
                               ai.atomData().scatteringXS(),
-                              ai.debyeTemp().value() } );
+                              ai.debyeTemp().value(),
+                              shapesOfAtom( &ai ) } );
           }
           const auto inDebyeGroup
             = addVDOSDebyeGroups( components, std::move( debyeGroups ),
@@ -632,13 +647,7 @@ namespace NCRYSTAL_NAMESPACE {
               ProcImpl::ProcComposition::ComponentList complist;
               auto& ai = *ai_ptr;
               nc_assert_always( ai.debyeTemp().has_value() );
-              Optional<VDOS::DisplacementShapesPtr> shapes;
-              {
-                auto sh = VDOS::extractDisplacementShapes( ai );
-                if ( sh.has_value() )
-                  shapes.emplace( VDOS::getCachedDisplacementShapes(
-                                    std::move( sh.value() ) ) );
-              }
+              const auto shapes = shapesOfAtom( &ai );
               auto sabdata =  NCDI::extractSABDataFromVDOSDebyeModel( ai.debyeTemp().value(),
                                                                       info.getTemperature(),
                                                                       ai.atomData().scatteringXS(),
