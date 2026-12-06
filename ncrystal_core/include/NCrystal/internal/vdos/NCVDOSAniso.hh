@@ -52,6 +52,19 @@ namespace NCRYSTAL_NAMESPACE {
     //sites isotropic):
     Optional<DisplacementShapes> extractDisplacementShapes( const AtomInfo& );
 
+    //Creates a quadrature rule for averages over the directions of the shapes
+    //(and over the shapes, by weight): at most n nodes (lambda_k,p_k), sorted,
+    //with sum(p_k)=1 and sum(p_k*h(lambda_k)) the average of h(lambda), where
+    //lambda=sum_i(l_i*n_i^2) is the relative msd (the msd divided by its
+    //direction average) along the direction (n_1,n_2,n_3). Exact for
+    //polynomials h of degree below 2n (a Gauss rule, n in 1..8). Isotropic
+    //shapes give the single node (1,1). If axis is set, each direction is
+    //weighted by the sum of n_i^2 over the principal axes i (of all shapes)
+    //with that eigenvalue, which at least one axis must have.
+    std::vector<PairDD>
+    createRelativeMsdRule( const DisplacementShapes&, unsigned n,
+                           Optional<double> axis = NullOpt );
+
     //Interval where f(x) = x^n*exp(-x) is above eps*fpeak, with the ends found
     //to a relative precision of accuracy (in [1e-13,1e-5]). The interval may
     //be slightly wider than needed, never narrower.
