@@ -386,44 +386,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     functions['isomacroxstable'] = isomacroxstable
 
 
-    _ORDERWEIGHTFCTTYPE = ctypes.CFUNCTYPE( _dbl, _uint )
-    _raw_vdos2knl = _wrap('ncrystal_raw_vdos2kernel',None,
-                          (_dblp,_dblp,_uint,_uint,_dbl,_dbl,_dbl,_uint,
-                           _ORDERWEIGHTFCTTYPE,_uintp,_uintp,_dblpp,_dblpp,
-                           _dblpp,_dbl,_dblp),
-                          hide=True)
-    def raw_vdos2knl( egrid, density, scatxs, mass_amu, temperature,
-                      vdoslux, order_weight_fct, target_emax ):
-        _ensure_numpy()
-        _egrid = as_contiguous_double_array(egrid,'egrid')
-        _density = as_contiguous_double_array(density,'density')
-        _s = _dbl(float(scatxs))
-        _m = _dbl(float(mass_amu))
-        _t = _dbl(float(temperature))
-        _vdl = _uint(int(vdoslux))
-        _tgtemax = target_emax or 0.0
-        _tgtemax = _dbl( float(max(0.0, _tgtemax) ) )
-        nalpha, nbeta, suggest_emax = _uint(), _uint(), _dbl()
-        agrid, bgrid, sab = _dblp(), _dblp(), _dblp()
-        if order_weight_fct:
-            def owf(order):
-                return float(order_weight_fct( int(order.value
-                                                   if hasattr(order,'value')
-                                                   else order) ))
-            #NB: No need to keep owf alive, after our function exists, since it is only used during evaluation.
-            _owf = _ORDERWEIGHTFCTTYPE(owf)
-        else:
-            _owf = ctypes.cast(None, _ORDERWEIGHTFCTTYPE)
-        _raw_vdos2knl( ndarray_to_dblp(_egrid), ndarray_to_dblp(_density),
-                       _uint(len(_egrid)),_uint(len(_density)),
-                       _s,_m,_t,_vdl,_owf, nalpha, nbeta,
-                       ctypes.byref(agrid), ctypes.byref(bgrid), ctypes.byref(sab),
-                       _tgtemax, suggest_emax )
-        return ( _cptr_to_nparray( agrid, nalpha ),
-                 _cptr_to_nparray( bgrid, nbeta ),
-                 _cptr_to_nparray( sab, nalpha.value * nbeta.value ),
-                 float( suggest_emax.value ) or None )
-    functions['raw_vdos2knl'] = raw_vdos2knl
 
     def ncrystal_dyninfo_base(key):
         infoobj,dynidx = key
