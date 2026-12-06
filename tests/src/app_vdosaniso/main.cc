@@ -36,6 +36,7 @@
 #include "NCrystal/internal/vdos/NCVDOSUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
+#include <set>
 #include <iostream>
 
 namespace NC = NCrystal;
@@ -812,10 +813,142 @@ namespace {
     std::cout << "extractDisplacementShapes ok (eigenvalues " << ev[0] << " "
               << ev[1] << " " << ev[2] << ")" << std::endl;
   }
+
+  void testShapeFactorRule()
+  {
+    //Isotropic: one node. Others: exact moments of lambda (reference:
+    //brute-force average over directions), sorted nodes inside the range
+    //of the eigenvalues, mean 1:
+    auto iso = NCV::createRelativeMsdRule( mk( { { 1.0, { 2.0, 2.0, 2.0 } } } ),
+                                           4 );
+    REQUIRE( iso.size() == 1 && iso[0].first == 1.0 && iso[0].second == 1.0 );
+    const std::vector<std::vector<NCV::DisplacementShapes::Entry>> cases = {
+      { { 1.0, { 1.0, 1.0, 2.0 } } },
+      { { 1.0, { 0.1, 0.4, 2.5 } } },
+      { { 1.0, { 1.3, 1.3, 0.4 } } },
+      { { 2.0, { 1.0, 1.0, 3.0 } }, { 1.0, { 0.7, 1.0, 1.3 } },
+        { 0.5, { 1.0, 1.0, 1.0 } } } };
+    for ( auto& c : cases ) {
+      const auto sh = mk( c );
+      //Reference moments (24 Gauss-Legendre points in mu, 64 midpoints in
+      //phi, both exact here):
+      constexpr unsigned nmax = 12;
+      double ref[nmax] = {};
+      const auto gl = NC::gaussLegendreRule( 24 );
+      constexpr int nq = 64;
+      for ( auto& e : sh.entries() ) {
+        for ( unsigned i = 0; i < gl.nhalf; ++i ) {
+          const double mu2 = gl.x[i] * gl.x[i];
+          for ( int j = 0; j < nq; ++j ) {
+            const double ph = ( j + 0.5 ) * ( NC::kPiHalf / nq );
+            const double c2 = NC::ncsquare( std::cos( ph ) );
+            const double lam = ( 1.0 - mu2 ) * ( e.l[0] * c2 + e.l[1] * ( 1.0 - c2 ) )
+              + e.l[2] * mu2;
+            double p = e.weight * gl.w[i] / nq;
+            for ( unsigned k = 0; k < nmax; ++k ) {
+              ref[k] += p;
+              p *= lam;
+            }
+          }
+        }
+      }
+      REQUIRE( NC::floateq( ref[0], 1.0, 1e-13, 0.0 ) );
+      REQUIRE( NC::floateq( ref[1], 1.0, 1e-13, 0.0 ) );//mean is 1
+      if ( sh.entries().size() == 1 ) {
+        //<lambda^2> = (3*sum(l_i^2)+2*sum_{i<j}(l_i*l_j))/15:
+        const auto& l = sh.entries()[0].l;
+        const double m2 = ( 3.0 * ( l[0]*l[0] + l[1]*l[1] + l[2]*l[2] )
+                            + 2.0 * ( l[0]*l[1] + l[0]*l[2] + l[1]*l[2] ) ) / 15.0;
+        REQUIRE( NC::floateq( ref[2], m2, 1e-13, 0.0 ) );
+      }
+      for ( unsigned n = 1; n <= 6; ++n ) {
+        const auto rule = NCV::createRelativeMsdRule( sh, n );
+        REQUIRE( rule.size() == n );
+        double ptot = 0.0;
+        for ( unsigned i = 0; i < n; ++i ) {
+          REQUIRE( rule[i].second > 0.0 );
+          REQUIRE( i == 0 || rule[i].first > rule[i-1].first );
+          ptot += rule[i].second;
+        }
+        REQUIRE( NC::floateq( ptot, 1.0, 1e-13, 0.0 ) );
+        for ( unsigned k = 0; k < 2 * n; ++k ) {
+          double v = 0.0;
+          for ( auto& e : rule )
+            v += e.second * std::pow( e.first, double(k) );
+          REQUIRE( NC::floateq( v, ref[k], 1e-11, 0.0 ) );
+        }
+      }
+      //Weighted by the squared components along the axes with a given
+      //eigenvalue: moments by the same brute-force average. The rules of
+      //all eigenvalues, weighted by the mean squared components, add up to
+      //the unweighted moments.
+      std::set<double> eigenvalues;
+      for ( auto& e : sh.entries() )
+        eigenvalues.insert( e.l.begin(), e.l.end() );
+      constexpr unsigned nax = 4;
+      double sum[2*nax] = {};
+      for ( double lax : eigenvalues ) {
+        double refax[2*nax] = {};
+        for ( auto& e : sh.entries() ) {
+          for ( unsigned i = 0; i < gl.nhalf; ++i ) {
+            const double mu2 = gl.x[i] * gl.x[i];
+            for ( int j = 0; j < nq; ++j ) {
+              const double ph = ( j + 0.5 ) * ( NC::kPiHalf / nq );
+              const double c2 = NC::ncsquare( std::cos( ph ) );
+              const double n2[3] = { ( 1.0 - mu2 ) * c2,
+                                     ( 1.0 - mu2 ) * ( 1.0 - c2 ), mu2 };
+              double lam = 0.0, f = 0.0;
+              for ( unsigned a = 0; a < 3; ++a ) {
+                lam += e.l[a] * n2[a];
+                if ( e.l[a] == lax )
+                  f += n2[a];
+              }
+              double p = e.weight * gl.w[i] / nq * f;
+              for ( unsigned k = 0; k < 2 * nax; ++k ) {
+                refax[k] += p;
+                p *= lam;
+              }
+            }
+          }
+        }
+        const double meanf = refax[0];
+        REQUIRE( meanf > 0.0 );
+        for ( unsigned n = 1; n <= nax; ++n ) {
+          const auto rule = NCV::createRelativeMsdRule( sh, n, lax );
+          REQUIRE( rule.size() == n );
+          double ptot = 0.0;
+          for ( unsigned i = 0; i < n; ++i ) {
+            REQUIRE( rule[i].second > 0.0 );
+            REQUIRE( i == 0 || rule[i].first > rule[i-1].first );
+            ptot += rule[i].second;
+          }
+          REQUIRE( NC::floateq( ptot, 1.0, 1e-13, 0.0 ) );
+          for ( unsigned k = 0; k < 2 * n; ++k ) {
+            double v = 0.0;
+            for ( auto& e : rule )
+              v += e.second * std::pow( e.first, double(k) );
+            REQUIRE( NC::floateq( v, refax[k] / meanf, 1e-11, 0.0 ) );
+            if ( n == nax )
+              sum[k] += meanf * v;
+          }
+        }
+      }
+      for ( unsigned k = 0; k < 2 * nax; ++k )
+        REQUIRE( NC::floateq( sum[k], ref[k], 1e-11, 0.0 ) );
+    }
+    //An isotropic shape has all weight on its single eigenvalue:
+    auto isoax = NCV::createRelativeMsdRule
+      ( mk( { { 1.0, { 2.0, 2.0, 2.0 } } } ), 4, 1.0 );
+    REQUIRE( isoax.size() == 1 && isoax[0].first == 1.0
+             && isoax[0].second == 1.0 );
+    std::cout << "createRelativeMsdRule ok" << std::endl;
+  }
+
 }
 
 int main()
 {
+  testShapeFactorRule();
   testShapes();
   testShapesOfSites();
   testShapesCache();

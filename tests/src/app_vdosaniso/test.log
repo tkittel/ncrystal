@@ -1,3 +1,4 @@
+createRelativeMsdRule ok
 DisplacementShapes ok
 isotropic ranges ok
 extractDisplacementShapes ok (eigenvalues 0.0150481 0.0150481 0.0300961)
