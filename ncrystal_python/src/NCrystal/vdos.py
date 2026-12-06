@@ -122,43 +122,60 @@ def extractGn( vdos, n, mass_amu, temperature, scatxs = 1.0, expand_egrid = True
         return _np_linspace( emin, emax, len(Gn) ), Gn
 
 def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
-                order_weight_fct = None, target_emax = None,
-                plot = False, **plotkwargs ):
+                order_weights = None, target_emax = None, plot = False,
+                displacement_shapes = None, **plotkwargs ):
     """Expand the VDOS to a scattering kernel, based on the provided
     parameters.
 
-    If provided, the order_weight_function can be used to assign a weight to
-    each order of the expansion (e.g. 0.0 to remove the contribution of that
-    order). It must be a function taking a single parameter n (the order), and
-    return a floating point value (the weight).
+    The order_weights parameter can be used to scale the contributions of
+    phonon orders. It must be a list of (low, high, weight) entries, giving a
+    weight to all orders n with low <= n <= high (high=None for no upper
+    limit). Other orders get a weight of 1. For instance [(2,None,0.0)] keeps
+    only the single-phonon contribution.
 
     The target_emax parameter can be used to override the Emax value (eV)
     targeted by the expansion, which will otherwise be based on the vdoslux
     value.
 
+    The displacement_shapes parameter can be used for anisotropic atomic
+    displacements. It must be a list of (weight, (l1,l2,l3)) entries, where
+    l1, l2, l3 are the eigenvalues of the displacement tensor of a site (only
+    their ratios matter) and the weight is the relative number of such sites.
+
     The results will include alpha, beta, and sab arrays, as well as a
     suggested_emax value (eV) which provides the actual Emax value of the
-    kernel. The latter will be None if an order_weight_function is provided.
+    kernel. The latter will be None if order_weights are provided.
 
     If plot=True, the extracted kernel will be plotted with the
     NCrystal.plot.plot_knl function.
 
     """
-    from .misc import AnyVDOS
+    from .misc import AnyVDOS, evaluate_query
     v = AnyVDOS(vdos)
-    from ._chooks import _get_raw_cfcts
-    f = _get_raw_cfcts()['raw_vdos2knl']
+    def fmtlist( values ):
+        return ','.join( repr(float(e)) for e in values )
+    s_orders = ';'.join( f'{int(lo)}-{"" if hi is None else int(hi)}'
+                         f':{float(w)!r}'
+                         for lo, hi, w in ( order_weights or [] ) )
+    s_shapes = ';'.join( f'{float(w)!r}:{fmtlist(ll)}'
+                         for w, ll in ( displacement_shapes or [] ) )
     #expand=False, norm=False in the next call is to not do normalisation both
-    #here and in the C++ VDOSEval which the raw_vdos2kernel is using. Not only
-    #is that wasteful, it also introduces additional rounding errors.
-    a, b, sab, suggested_emax = f( v.egrid(expand=False),
-                                   v.dos(norm=False),
-                                   scatxs,
-                                   mass_amu,
-                                   temperature,
-                                   vdoslux,
-                                   order_weight_fct,
-                                   target_emax )
+    #here and in C++. Not only is that wasteful, it also introduces additional
+    #rounding errors.
+    res = evaluate_query( [ 'vdos', 'kernel',
+                            fmtlist( v.egrid(expand=False) ),
+                            fmtlist( v.dos(norm=False) ),
+                            repr(float(scatxs)), repr(float(mass_amu)),
+                            repr(float(temperature)), str(int(vdoslux)),
+                            repr(float(max(0.0,target_emax or 0.0))),
+                            s_orders, s_shapes ],
+                          huge_arrays = True )
+    from ._numpy import _ensure_numpy, _np
+    _ensure_numpy()
+    #(small arrays are not passed via the huge_arrays mechanism):
+    a, b, sab = ( _np.asarray( res[e], dtype = float )
+                  for e in ( 'alpha', 'beta', 'sab' ) )
+    suggested_emax = res['suggested_emax'] or None
     k = { 'alpha': a,
           'beta': b,
           'sab': sab,
