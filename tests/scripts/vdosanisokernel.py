@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+
+################################################################################
+##                                                                            ##
+##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
+##                                                                            ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
+##                                                                            ##
+##  Licensed under the Apache License, Version 2.0 (the "License");           ##
+##  you may not use this file except in compliance with the License.          ##
+##  You may obtain a copy of the License at                                   ##
+##                                                                            ##
+##      http://www.apache.org/licenses/LICENSE-2.0                            ##
+##                                                                            ##
+##  Unless required by applicable law or agreed to in writing, software       ##
+##  distributed under the License is distributed on an "AS IS" BASIS,         ##
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ##
+##  See the License for the specific language governing permissions and       ##
+##  limitations under the License.                                            ##
+##                                                                            ##
+################################################################################
+
+# NEEDS: numpy
+
+#Inelastic cross sections with anisotropic displacements (uij): nearly
+#isotropic uij must reproduce the isotropic result, while strongly anisotropic
+#uij change it, mostly at thermal energies and not at all in the free-atom
+#limit. Covers VDOS and VDOSDebye, and grouped VDOSDebye treatment (which
+#isotropic entries get, and anisotropic ones must not).
+
+import NCTestUtils.enable_fpe # noqa F401
+import NCrystalDev as NC
+import numpy as np
+
+def material( name, uij, dyn ):
+    u = f' uij {uij}' if uij else ''
+    NC.registerInMemoryFileData( name, f"""NCMAT v8
+@CELL
+  lengths 3.2 3.2 5.2
+  angles 90 90 120
+@SPACEGROUP
+  194
+@ATOMSITES
+  Mg 1/3 2/3 1/4{u}
+@DYNINFO
+  element Mg
+  fraction 1
+{dyn}""" )
+
+dyns = { 'vdosdebye' : '  type vdosdebye\n  debye_temp 300\n',
+         'vdos' : ( '  type vdos\n  vdos_egrid 0.005 0.05\n'
+                    '  vdos_density 0.1 0.4 1.0 0.7 0.2 0\n' ) }
+energies = np.geomspace( 1e-5, 5.0, 9 )
+for dname, dyn in dyns.items():
+    material( f'iso_{dname}.ncmat', None, dyn )
+    material( f'near_{dname}.ncmat', '0.01 0.01 0.010001 0.005 0 0', dyn )
+    material( f'ani_{dname}.ncmat', '0.01 0.01 0.02 0.005 0 0', dyn )
+    for lux in ( 3, 103 ):
+        xs = {}
+        for k in ( 'iso', 'near', 'ani' ):
+            sc = NC.createScatter( f'{k}_{dname}.ncmat;comp=inelas;'
+                                   f'vdoslux={lux}' )
+            xs[k] = sc.crossSectionIsotropic( energies )
+        dnear = np.max( np.abs( xs['near'] / xs['iso'] - 1 ) )
+        ratio = xs['ani'] / xs['iso']
+        grouped = ( dname == 'vdosdebye' and lux == 3 )
+        #(grouped isotropic VDOSDebye has an approximation of its own):
+        assert dnear < ( 2e-3 if grouped else 1e-4 ), dnear
+        assert abs( ratio[-1] - 1 ) < ( 2e-3 if grouped else 1e-3 )
+        assert ratio.min() < 0.99
+        print( f'{dname} vdoslux={lux}: anisotropic/isotropic xs:',
+               ' '.join( f'{r:.3f}' for r in ratio ) )
