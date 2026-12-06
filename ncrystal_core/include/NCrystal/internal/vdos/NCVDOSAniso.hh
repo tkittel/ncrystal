@@ -97,6 +97,11 @@ namespace NCRYSTAL_NAMESPACE {
     void shapeOrderWeights( double x, const UijShape& l,
                             Span<double> out, UniaxialWeightsWork& );
 
+    //FIXME: AlphaWeights, and rangeOfOrder, uniaxialOrderWeights and
+    //shapeOrderWeights which serve it, are no longer used when kernels are
+    //made (createDirectionalSpectra replaced them). Decide on their removal,
+    //and if they are kept, rename the three functions to start with a verb.
+
     //Phonon order weights of an element with the given shapes, for the S
     //table: for order n=1..norders, the weight-averaged fbar(x,n) of the
     //shapes at the points x_vals (increasing, >=0), but only inside the
