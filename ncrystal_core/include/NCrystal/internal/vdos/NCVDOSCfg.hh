@@ -36,6 +36,23 @@ namespace NCRYSTAL_NAMESPACE {
       //Relative precision of the ends of the x-range of each phonon order
       //(cf. rangeXNexpMX in NCVDOSUtils.hh). Must be in [1e-13,1e-5].
       double range_accuracy = 1e-13;
+
+      //The remaining fields are only used for next-gen expansions (legacy
+      //mode uses hardwired values):
+
+      //Orders are added until the part of the last order above relcontriblvl
+      //times its peak is outside the kinematic reach of the target Emax:
+      double relcontriblvl = 1e-9;
+
+      //Max total number of points in the Gn spectra (CPU and memory scale
+      //with it):
+      std::uint64_t max_gn_npts = 5000000;
+
+      //Kernel grid dimensions, and the largest allowed ratio of neighbouring
+      //alpha grid points (apart from the first two):
+      unsigned grid_nalpha = 280;
+      unsigned grid_nbeta = 650;
+      double grid_max_alpha_ratio = 2.0;
     };
 
     Cfg createConfig( VDOSLux );

@@ -956,11 +956,12 @@ namespace {
         ds.y.push_back( comb.second[i] );
       }
     }
-    const auto dim = NCV::gridDimFromLux( lux );
+    const auto& cfg = gnexpn.cfg;
     const unsigned ne0 = std::max<unsigned>
-      ( 12u, static_cast<unsigned>( std::min( dim.first, dim.second ) * 0.2
+      ( 12u, static_cast<unsigned>( std::min( cfg.grid_nalpha,
+                                              cfg.grid_nbeta ) * 0.2
                                     + 0.5 ) );
-    ds.targetN = dim.second - ne0;
+    ds.targetN = cfg.grid_nbeta - ne0;
     REQUIRE( ds.x.size() > 2 * ds.targetN );
     return ds;
   }
