@@ -71,6 +71,17 @@ for dname, dyn in dyns.items():
         print( f'{dname} vdoslux={lux}: anisotropic/isotropic xs:',
                ' '.join( f'{r:.3f}' for r in ratio ) )
 
+#VDOSDebye: each principal axis has its own Debye spectrum (softer along the
+#axis of the largest displacements), which dominates for cold neutrons at
+#low temperatures:
+for lux in ( 1, 101 ):
+    cfg = f'comp=inelas;vdoslux={lux};temp=20K'
+    xi = NC.createScatter( f'iso_vdosdebye.ncmat;{cfg}' ).crossSectionIsotropic( 1e-4 )
+    xa = NC.createScatter( f'ani_vdosdebye.ncmat;{cfg}' ).crossSectionIsotropic( 1e-4 )
+    assert 1.2 < xa / xi < 1.45, xa / xi
+    print( f'vdosdebye vdoslux={lux} at 20K: anisotropic/isotropic xs'
+           f' at 0.1meV: {xa/xi:.2f}' )
+
 #DynamicInfo.extract_custom_knl uses the site shapes like the library (for
 #VDOSDebye loadKernel differs anyway, also when isotropic):
 def kernel_arrays( k ):

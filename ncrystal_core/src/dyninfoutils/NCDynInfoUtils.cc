@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
@@ -322,10 +323,20 @@ namespace NCRYSTAL_NAMESPACE {
         //50% of [0,debye_energy], to benefit from the quadratic scaling below
         //the first grid point implemented in VDOSEval (i.e. we get a more
         //precise G1 function constructed):
-        auto vdosdata = NCDI::createVDOSDebye( param.debyeTemperature,
-                                               param.temperature,
-                                               param.boundXS,
-                                               param.elementMass );
+        //With anisotropic displacements, the spectrum is the average of the
+        //Debye spectra of the principal axes (see NCVDOSDebyeAniso.hh):
+        auto vdosdata = ( keythick.shapes.has_value()
+                          ? NCDI::createVDOSDebyeAxes
+                          ( NCDI::createDebyeAxes
+                            ( param.debyeTemperature, param.temperature,
+                              param.elementMass,
+                              keythick.shapes.value().shapes() ),
+                            param.temperature, param.boundXS,
+                            param.elementMass )
+                          : NCDI::createVDOSDebye( param.debyeTemperature,
+                                                   param.temperature,
+                                                   param.boundXS,
+                                                   param.elementMass ) );
         SABData sabdata = SAB::transformKernelToStdFormat
           ( createScatteringKernel( vdosdata, param.vdoslux, NullOpt, {},
                                     keythick.shapes ) );
@@ -423,9 +434,16 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
 NC::Optional<NC::Temperature>
 NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di )
 {
-  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) )
+  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) ) {
+    const auto shapes = DICache::shapesOfDynInfo( *di_vdebye );
+    if ( shapes.has_value() )
+      return calcDebyeAxesEffectiveTemperature
+        ( createDebyeAxes( di_vdebye->debyeTemperature(), di->temperature(),
+                           di->atomData().averageMassAMU(),
+                           shapes.value().shapes() ), di->temperature() );
     return debyeEffectiveTemperature( di_vdebye->debyeTemperature(),
                                       di->temperature() );
+  }
   if ( auto di_vdos = dynamic_cast<const DI_VDOS*>( di ) ) {
     //NB: both VDOSEval and the DoValidate constructor here guard the
     //sanity of the value (as does the SCT code itself later):
