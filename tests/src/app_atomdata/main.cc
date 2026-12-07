@@ -139,4 +139,29 @@ int main()
     std::cout << std::endl;
   }
 
+  //Formatting of formulas:
+  using NCs = NC::NamedCounts;
+  for ( const NCs& cf : {
+      NCs{ {"Al",2}, {"O",3} }, NCs{ {"O",3}, {"Al",2} },
+      NCs{ {"Al",4}, {"O",6} }, NCs{ {"Al",0.5}, {"O",1.5} },
+      NCs{ {"Al",0.9}, {"Cr",0.1} }, NCs{ {"Al",1./3}, {"Cr",2./3} },
+      NCs{ {"Al",0.99}, {"Cr",0.005}, {"B10",0.005} },
+      NCs{ {"Al",0.3333}, {"Cr",0.6667} },
+      NCs{ {"Si",1./97}, {"O",1} }, NCs{ {"Si",1./97}, {"O",1./89} },
+      NCs{ {"O",1}, {"H",2}, {"C",1}, {"Cl",1} },
+      NCs{ {"Zn",1}, {"H",2}, {"B",1} },
+      NCs{ {"O",1}, {"H2",2} }, NCs{ {"O",1}, {"D",1}, {"H2",1} },
+      NCs{ {"C",2}, {"H3",1}, {"H1",1}, {"H",1}, {"B",1} },
+      NCs{ {"Al",1}, {"Al",2} }, NCs{ {"O16",1}, {"Al",1} },
+      NCs{ {"B10",3} }, NCs{ {"Al",3} }, NCs{ {"Al",1e15}, {"O",1} },
+      NCs{ {"Al",1e6}, {"O",3e6} }, NCs{ {"Al",1.23456789}, {"O",2} },
+      NCs{} } ) {
+    std::cout << "formatChemicalFormula(";
+    for ( auto& e : cf )
+      std::cout << ( &e == &cf.front() ? "" : "," ) << e.first << ':'
+                << NC::fmt( e.second );
+    std::cout << ") = \"" << NC::formatChemicalFormula( cf ) << '"'
+              << std::endl;
+  }
+
 }
