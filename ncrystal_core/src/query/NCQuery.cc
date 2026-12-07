@@ -29,6 +29,7 @@
 #include "NCUtilQuery.hh"
 #include "NCSGSymQuery.hh"
 #include "NCCIFQuery.hh"
+#include "NCNCMATQuery.hh"
 #include "NCTestQuery.hh"
 #include "NCQueryImpl.hh"
 
@@ -55,6 +56,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_matcfg = StrView::make("matcfg");
   constexpr auto sv_sgsym = StrView::make("sgsym");
   constexpr auto sv_cif = StrView::make("cif");
+  constexpr auto sv_ncmat = StrView::make("ncmat");
   constexpr auto sv_test = StrView::make("test");
   constexpr auto sv_handle = StrView::make("handle");
 
@@ -66,7 +68,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
                       " should follow key \"list\")");
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
-          " \"handle\", \"test\"]";
+          " \"ncmat\", \"handle\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
   } else if ( key == sv_util ) {
@@ -79,6 +81,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     SGSymQuery::JSONQuery( os, query );
   } else if ( key == sv_cif ) {
     CIFQuery::JSONQuery( os, query );
+  } else if ( key == sv_ncmat ) {
+    NCMATQuery::JSONQuery( os, query );
   } else if ( key == sv_handle ) {
     //["handle","release",ID]: releases query handle ID (cf.
     //QueryImpl::addHandle), result null. ["handle","count"]: the number of

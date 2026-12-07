@@ -1,0 +1,99 @@
+parse "Al": 1 Al
+parse "  Al  ": 1 Al
+parse "0.2 Al 0.8 Cr": 0.8 Cr 0.2 Al
+parse "X is 0.2 Al 0.8 Cr": name=X 0.8 Cr 0.2 Al
+parse "Foo is Al": name=Foo 1 Al
+parse "1 Al": 1 Al
+parse "0.5 Cu 0.5 Al": 0.5 Al 0.5 Cu
+parse "0.5 H2 0.5 D": 1 D
+parse "H2": 1 D
+parse "H3": 1 T
+parse "T": 1 T
+parse "U238": 1 U238
+parse "0.25 Al .25 Cr 0.5 Al": 0.75 Al 0.25 Cr
+parse "0.3 Cr 0.7 Al 1e-6 Fe": 0.6999993000007 Al 0.2999997000003 Cr 9.99999000001e-7 Fe
+parse "0.333333 Al 0.333333 Cr 0.333333 Fe": 0.3333333333333333 Al 0.3333333333333333 Cr 0.3333333333333333 Fe
+parse "+0.5 Al 5e-1 B10": 0.5 Al 0.5 B10
+parse "": BadInput: Invalid composition syntax
+parse "  ": BadInput: Invalid composition syntax
+parse "X is": BadInput: Invalid composition syntax: invalid fraction specification "X"
+parse "is Al": BadInput: Invalid composition syntax: invalid fraction specification "is"
+parse "X is Al Cr": BadInput: Invalid composition syntax: invalid fraction specification "Al"
+parse "0.5 Al": BadInput: Invalid composition: fractions do not sum to 1
+parse "Al0": BadInput: Invalid composition: invalid element or isotope identifier "Al0"
+parse "Al000": BadInput: Invalid composition: invalid element or isotope identifier "Al000"
+parse "Al013": BadInput: Invalid composition: invalid element or isotope identifier "Al013"
+parse "0.5 Al 0.5": BadInput: Invalid composition syntax
+parse "Al5": BadInput: Invalid composition: invalid element or isotope identifier "Al5"
+parse "Al301": BadInput: Invalid composition: invalid element or isotope identifier "Al301"
+parse "Al1000": BadInput: Invalid composition: invalid element or isotope identifier "Al1000"
+parse "Al_": BadInput: Invalid composition: invalid element or isotope identifier "Al_"
+parse "X": BadInput: Invalid composition: invalid element or isotope identifier "X"
+parse "X1": BadInput: Invalid composition: invalid element or isotope identifier "X1"
+parse "D2": BadInput: Invalid composition: invalid element or isotope identifier "D2"
+parse "Xx": BadInput: Invalid composition: invalid element or isotope identifier "Xx"
+parse "al": BadInput: Invalid composition: invalid element or isotope identifier "al"
+parse "0_5 Al 0.5 Cr": BadInput: Invalid composition syntax: invalid fraction specification "0_5"
+parse "0,5 Al 0,5 Cr": BadInput: Invalid composition syntax: invalid fraction specification "0,5"
+parse "0 Al 1 Cr": BadInput: Invalid composition: fraction 0 is not in (0,1]
+parse "1.5 Al -0.5 Cr": BadInput: Invalid composition: fraction 1.5 is not in (0,1]
+parse "0.5 Al 0.4 Cr": BadInput: Invalid composition: fractions do not sum to 1
+parse "nan Al": BadInput: Invalid composition: fraction nan is not in (0,1]
+parse "inf Al": BadInput: Invalid composition: fraction inf is not in (0,1]
+parse "1/2 Al 1/2 Cr": BadInput: Invalid composition syntax: invalid fraction specification "1/2"
+parse "0.5 Al١ 0.5 Cr": BadInput: Invalid composition: invalid element or isotope identifier "Al١"
+normalise (0.4,Fe) (0.6,Fe): 1 Fe
+normalise (0.5,H2) (0.5,D): 1 D
+normalise (0.25,Cr) (0.75,Al): 0.75 Al 0.25 Cr
+normalise (0.5,Al5) (0.5,Al): BadInput: Invalid composition: invalid element or isotope identifier "Al5"
+normalise (0.5,Al013) (0.5,Al): BadInput: Invalid composition: invalid element or isotope identifier "Al013"
+normalise (1,Al0): BadInput: Invalid composition: invalid element or isotope identifier "Al0"
+normalise (0.5,Al) (0.4,Cr): BadInput: Invalid composition: fractions do not sum to 1
+normalise (1.5,Al): BadInput: Invalid composition: fraction 1.5 is not in (0,1]
+normalise: BadInput: Invalid composition (no entries)
+prettyName Al: Al
+prettyName B10: B10
+prettyName H: H
+prettyName H1: H1
+prettyName H2: D
+prettyName H3: T
+prettyName D: D
+prettyName T: T
+prettyName U238: U238
+prettyName X: X
+prettyName X1: X1
+prettyName X99: X99
+prettyName X9999: X9999
+prettyName Al5: 
+prettyName foo: 
+labels [Al]: Al
+labels [Al] [O]: Al O
+labels [Al] [O] [Al]: X1 O X2 | X1 is Al | X2 is Al
+labels [0.2 Al 0.8 Cr] [Al]: X1 Al | X1 is 0.8 Cr 0.2 Al
+labels [0.5 Al 0.5 Cr] [0.5 Al 0.5 Cr] [B10]: X1 X2 B10 | X1 is 0.5 Al 0.5 Cr | X2 is 0.5 Al 0.5 Cr
+labels [0.333333333333333333 Al 0.666666666666666667 Cr]: X1 | X1 is 0.66666666666667 Cr 0.33333333333333 Al
+labels [D] [H2] [H]: X1 X2 H | X1 is D | X2 is D
+10000 labels: X1 X2 ... X9999 X | X is Al
+10001 labels: BadInput: Material requires more than 10000 special labels which is not supported by NCMAT (allowed are only X1,X2,...,X9999 and X)
+fractions 1x1: [|1|1]
+fractions 2x1 1x1: [|2/3|0.6666666666666666] [|1/3|0.3333333333333333]
+fractions 4x1 8x1 12x1: [|1/6|0.16666666666666666] [|1/3|0.3333333333333333] [|1/2|0.5]
+fractions 1x0.9 1x1: [9/10|9/19|0.47368421052631576] [|10/19|0.5263157894736842]
+fractions 2x0.5 3x0.3333333333333333: [1/2|1/2|0.5] [1/3|1/2|0.5]
+fractions 2x0.5 3x0.3333333333333343: [1/2|1/2|0.5] [1/3|1/2|0.5]
+fractions 1x0.123 1x1: [.123|.10952804986643|0.10952804986642921] [|.89047195013357|0.8904719501335708]
+fractions 1x0.1234567891 1x1: [.1234568|.1098901|0.10989011771525171] [|.8901099|0.8901098822847483]
+fractions 1x0.7 2x0.123 3x1: [7/10|.17739483020781|0.17739483020780536] [.123|.062341611758743|0.06234161175874303] [|.76026355803345|0.7602635580334517]
+fractions 15x1 985x1: [|3/200|0.015] [|197/200|0.985]
+fractions 1x1 999x1: [|1/1000|0.001] [|999/1000|0.999]
+fractions 1x1 1000x1: [|.000999000999001|0.000999000999000999] [|.999000999001|0.999000999000999]
+fractions 1x0.02702702702702703 1x0.037037037037037035: [1/37|27/64|0.421875] [1/27|37/64|0.578125]
+fractions 1x1 4611686018427387904x1: [|2.168404344971e-19|2.168404344971009e-19] [|1|1]
+fractions 4611686018427387904x1 4611686018427387904x1: [|1/2|0.5] [|1/2|0.5]
+fractions 4611686018427387904x1 4611686018427387904x1 4611686018427387904x1 4611686018427387904x1: [|1/4|0.25] [|1/4|0.25] [|1/4|0.25] [|1/4|0.25]
+fractions 3x0.14285714285714285 4611686018427387904x1: [1/7|9.2931614784472e-20|9.29316147844718e-20] [|1|1]
+fractions 1x0.02702702702702703 1x0.02631578947368421 1x0.02564102564102564: [1/37|.34218425305934|0.3421842530593397] [1/38|.33317940429462|0.3331794042946202] [1/39|.32463634264604|0.3246363426460402]
+fractions 1x0 1x1: BadInput: Invalid site occupancy: 0
+fractions 1x1.5 1x1: BadInput: Invalid site occupancy: 1.5
+fractions 0x1 1x1: BadInput: Atom counts must be positive
+fractions:
