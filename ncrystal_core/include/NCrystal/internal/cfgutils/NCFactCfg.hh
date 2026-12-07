@@ -45,7 +45,7 @@
 // Values are stored in a normalised form, exactly as for the built-in
 // variables. Numbers are written with dbl2shortstr, and values with units keep
 // the unit as typed, unless the bare number in the base unit is not longer.
-// Celsius is always converted to kelvin. E.g. "1.80 Aa" -> "1.8",
+// Temperatures are always converted to kelvin. E.g. "1.80 Aa" -> "1.8",
 // "1nm" -> "10", "0.5deg" -> "0.5deg" and "20C" -> "293.15". Floating point
 // values must be finite.
 ////////////////////////////////////////////////////////////////////////////////

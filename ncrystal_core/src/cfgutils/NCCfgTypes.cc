@@ -87,20 +87,69 @@ namespace NCRYSTAL_NAMESPACE {
     }
 
     namespace {
-      //Celsius to kelvin, preferring the shortest of v and its two neighbouring
-      //doubles (to undo rounding in the conversion, e.g. -20C -> 253.15):
+      //Result v of a conversion from Fahrenheit, with the rounding error of
+      //the conversion removed (e.g. -459.4F -> 0.15K). Only needed below 100K
+      //(above, units_temperature::rounded removes it), and only applied if v
+      //is that close to a number of 12 digits, so values of higher precision
+      //are left alone:
+      double cleanConversion( double v )
+      {
+        if ( !( ncabs( v ) < 100.0 ) )
+          return v;
+        const auto w = dbl2shortstr( v, "%.12g" ).to_view().toDbl();
+        constexpr double eps = std::numeric_limits<double>::epsilon();
+        return ( w.has_value() && ncabs( w.value() - v )
+                 <= 2.0 * eps * ( ncabs(v) + 273.15 ) ) ? w.value() : v;
+      }
+
+      //Kelvin from Celsius c: the exact decimal sum c+273.15 (e.g. 0.01 for
+      //-273.14), i.e. the sum rounded to the decimals of c (in its shortest
+      //spelling, at least 2). Only if the result has at most 15 significant
+      //digits, so that the rounding error of the sum is far below the last
+      //decimal (else the plain sum):
       double celsiusToKelvin( double c )
       {
         const double v = c + 273.15;
-        const double vlo = std::nextafter( v, -kInfinity );
-        const double vhi = std::nextafter( v, kInfinity );
-        const auto n = dbl2shortstr( v ).size();
-        const auto nlo = dbl2shortstr( vlo ).size();
-        const auto nhi = dbl2shortstr( vhi ).size();
-        return ( nlo < n && nlo <= nhi ? vlo : ( nhi < n ? vhi : v ) );
+        if ( !std::isfinite( v ) )
+          return v;
+        const auto s = dbl2shortstr( c );
+        const auto sv = s.to_view();
+        const auto ie = sv.find_first_of( "eE" );
+        const auto mant = ( ie == sv.npos ? sv : sv.substr( 0, ie ) );
+        const auto ip = mant.find( '.' );
+        int ndec = ( ip == mant.npos ? 0
+                     : static_cast<int>( mant.size() - ip - 1 ) );
+        if ( ie != sv.npos ) {
+          const auto ex = sv.substr( ie + 1 ).toInt();
+          if ( !ex.has_value() )
+            return v;
+          ndec -= static_cast<int>( ex.value() );
+        }
+        ndec = ncmax( ndec, 2 );
+        //Number of integer digits, from exact powers of ten (as log10 is not
+        //correctly rounded on all platforms):
+        const double av = ncabs( v );
+        int nint = 0;
+        for ( double p10 = 1.0; av >= p10 && nint <= 16; p10 *= 10.0 )
+          ++nint;
+        if ( nint + ndec > 15 )
+          return v;
+        //Exact powers of ten, so the division gives the double nearest to
+        //the decimal value (no locale-dependent text formatting):
+        double p = 1.0;
+        for ( int i = 0; i < ndec; ++i )
+          p *= 10.0;
+        return std::round( v * p ) / p;
       }
     }
   }
+}
+
+double NC::Cfg::units_temperature::rounded( double kelvin )
+{
+  if ( !std::isfinite( kelvin ) )
+    return kelvin;
+  return dbl2shortstr( kelvin, "%.15g" ).to_view().toDbl().value_or( kelvin );
 }
 
 NC::ShortStrDbl NC::Cfg::valDblStrRep( double value,
@@ -119,22 +168,15 @@ NC::Cfg::units_temperature::parse(StrView sv)
   if (!opt_p.has_value())
     return NullOpt;
   auto& p = opt_p.value();
-  constexpr auto uK = StrView::make("K");
-  if ( p.unit.empty() || p.unit == uK ) {
-    //already in final unit, peel off any trailing "K" on p.origStrRep.
-    auto osv = p.origStrRep.to_view().trimmed();
-    if ( osv.endswith(uK) )
-      p.origStrRep = ValDbl_ShortStrOrigRep( osv.substr(0,osv.size()-uK.size()) );
-  } else if ( p.unit == StrView::make("C") ) {
-    //Always represented in kelvin:
+  if ( p.unit == StrView::make("C") )
     p.value = celsiusToKelvin( p.value );
-    p.origStrRep = ValDbl_ShortStrOrigRep( NullOpt );
-  } else if ( p.unit == StrView::make("F") ) {
-    p.value = ncfma( 1/1.8, p.value, 273.15-(32/1.8) );
-  } else {
+  else if ( p.unit == StrView::make("F") )
+    p.value = cleanConversion( ncfma( 1/1.8, p.value, 273.15-(32/1.8) ) );
+  else if ( !p.unit.empty() && p.unit != StrView::make("K") )
     return NullOpt;
-  }
-  return std::make_pair(p.value,p.origStrRep);
+  //Always encoded as the number in kelvin:
+  return std::make_pair( rounded( p.value ),
+                         ValDbl_ShortStrOrigRep( NullOpt ) );
 }
 
 void NC::Cfg::units_temperature::listAvailableUnits(std::ostream& os)

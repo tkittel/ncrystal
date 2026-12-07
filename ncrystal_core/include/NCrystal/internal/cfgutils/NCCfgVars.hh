@@ -52,6 +52,7 @@ namespace NCRYSTAL_NAMESPACE {
       using units = units_temperature;
       static double value_validate( double value )
       {
+        value = units_temperature::rounded( value );
         if ( ! ( value == -1.0
                  || ( value >= Temperature::allowed_range.first
                       && value <= Temperature::allowed_range.second ) ) ) {
