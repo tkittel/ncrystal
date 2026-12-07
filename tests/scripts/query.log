@@ -97,7 +97,7 @@ Caught expected RuntimeError('File already exists (use --force to overwrite): tm
 NCrystal: Wrote: tmp_test_file.json
 ===========================================
 Contents of tmp_test_file.json: ========================================
-["version", "util", "mmc", "sab", "vdos", "isomacroxstable", "matcfg", "sgsym", "cif", "handle", "test"]
+["version", "util", "mmc", "sab", "vdos", "isomacroxstable", "matcfg", "sgsym", "cif", "ncmat", "handle", "test"]
 ============= CLI >>foo<< ====================
 Caught expected NCBadInput('Invalid JSON query key: "foo"')
 ============= CLI >>list<< ====================
@@ -110,6 +110,7 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'matcfg',
  'sgsym',
  'cif',
+ 'ncmat',
  'handle',
  'test']
 ===========================================
@@ -217,11 +218,20 @@ Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000
 Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000f03f000000000000f87f","Al","O"] (counts must be positive (at most 1e15))')
 Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000f03f0000000000000040","Al",""] (names must be non-empty)')
 
+>>> Sending query: ['ncmat', 'elementfractions', '1e-6', '0000000000000040000000000000f03f', '000000000000e03f000000000000f03f']
+[{'fraction': 0.5, 'fraction_text': '1/2', 'occupancy_text': '1/2'},
+ {'fraction': 0.5, 'fraction_text': '1/2', 'occupancy_text': ''}]
+
 >>> Sending query: ['sgsym', 'fmtcoords', '1e-6', '000000000000d03f555555555555d53f']
 '1/4 1/3'
 
 >>> Sending query: ['util', 'numfmt', '1e-6', '0', '0', '12', '000000000000d03f555555555555d53f']
 '1/4 1/3'
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-6","000000000000f87f","000000000000f03f"] (counts must be positive integers (at most 2^53))')
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-6","000000000000f07f","000000000000f03f"] (counts must be positive integers (at most 2^53))')
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-6","000000000000f03f","000000000000f87f"] (occupancies must be in (0,1])')
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","elementfractions","1e-6","000000000000f03f","000000000000f07f"] (occupancies must be in (0,1])')
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","labels","nan","Al"] (RTOL must be in [0,1e-3])')
 Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fmtcoords","1e-6","000000000000e03f000000000000f87f"] (values must be finite)')
 Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fmtcoords","1e-6","000000000000f0ff"] (values must be finite)')
 Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fmtcoords","nan","000000000000e03f"] (ATOL must be a number >= 0)')

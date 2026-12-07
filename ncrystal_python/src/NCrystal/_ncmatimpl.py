@@ -1200,40 +1200,14 @@ class NCMATComposerImpl:
         return plot_xsect( ms, **kwargs_plot_xsect )
 
     def __determine_atompos_fractions( self, atompos ):
-        #Fractions of the (average) unit cell content: exact fractions from the
-        #atom counts, and the site occupancies if all are written as fractions
-        #(cf. _occupancy_texts), otherwise from the occupancies as written and
-        #formatted like other numbers:
+        #Fractions of the (average) unit cell content per label, as
+        #(fraction, text, count) (cf. _atompos_element_fractions):
         natoms = len(atompos['pos']) if atompos else 0
         if not natoms:
             return
-        from collections import Counter as _collections_Counter
-        from fractions import Fraction
-        counts = _collections_Counter([e[0] for e in atompos['pos']])
-        occutxt = _occupancy_texts( atompos.get('occumap',{}),
-                                    self.get_number_format()[0] )
-        out = {}
-        if all( '/' in t for t in occutxt.values() ):
-            w = { lbl : count * Fraction( occutxt.get( lbl, 1 ) )
-                  for lbl,count in counts.items() }
-            wsum = sum( w.values() )
-            for lbl,count in counts.items():
-                f = w[lbl] / wsum
-                out[ lbl ] = ( float(f), ( '1' if f == 1
-                                           else f'{f.numerator}/{f.denominator}' ),
-                               count )
-            return out
-        w = { lbl : count * ( _nc_fmt._parse_text( occutxt[lbl] )
-                              if lbl in occutxt else 1.0 )
-              for lbl,count in counts.items() }
-        wsum = math.fsum( v for _,v in sorted( w.items() ) )
-        lbls = list( counts )
-        vals = [ w[lbl] / wsum for lbl in lbls ]
-        texts = _nc_fmt.fmt_vector_rtol( vals, self.get_number_format()[0],
-                                         max_denominator = 40 )
-        for lbl, v, t in zip( lbls, vals, texts ):
-            out[ lbl ] = ( v, t, counts[lbl] )
-        return out
+        efr = _atompos_element_fractions( atompos, self.get_number_format()[0] )
+        return { lbl : ( f, ftxt, count )
+                 for lbl, ( f, ftxt, count, _ ) in efr.items() }
 
     def get_chemical_composition( self, as_str ):
         atompos = self.__atompos()
@@ -1877,7 +1851,7 @@ def _decode_composition(label,*composition):
         if len(_)>2 and _[1]=='is':
             if composition:
                 raise _nc_core.NCBadInput(errmsg)
-            return _decode_composition( _[0], _[2:] )
+            return _parse_atom_composition( label )
 
     if not composition:
         raise _nc_core.NCBadInput(errmsg)
@@ -1897,14 +1871,10 @@ def _decode_composition(label,*composition):
     if single_arg:
         if hasattr(single_arg,'split'):
             #assume string form like: 'Al' or '0.2 Al 0.8 Cr'
-            p = single_arg.split()
-            if len(p)!=1:
-                return _decode_composition( label, *p )
-            #single element form like: 'Al'
-            norm_ident = _nc_common.check_elem_or_isotope_marker( p[0] )
-            if not norm_ident:
-                raise _nc_core.NCBadInput(errmsg+f': invalid element/isotope marker "{p[0]}"')
-            return label, [(1.0,norm_ident)]
+            name, c = _parse_atom_composition( single_arg )
+            if name is not None:
+                raise _nc_core.NCBadInput(errmsg)
+            return label, c
         elif ( hasattr(single_arg,'__len__')
                and len(single_arg)>=2 and len(single_arg)%2==0
                and all(_decodeflt(e) for e in single_arg[::2])
@@ -1927,36 +1897,26 @@ def _decode_composition(label,*composition):
     if not is_final_form(composition):
         raise _nc_core.NCBadInput(errmsg)
 
-    #composition is now in the form: [(f0,name0),(f1,name1),...].
+    #composition is now in the form: [(f0,name0),(f1,name1),...], so parse
+    #it as text (numbers exactly via repr):
+    def _frac_text( f ):
+        return f if hasattr( f, 'split' ) else repr( float( f ) )
+    name, c = _parse_atom_composition( ' '.join( f'{_frac_text(f)} {n}'
+                                                 for f, n in composition ) )
+    if name is not None:
+        raise _nc_core.NCBadInput(errmsg)
+    return label, c
 
-    ll=[]
+def _parse_atom_composition( text ):
+    #(name or None, [(f0,name0),(f1,name1),...]) from a text like "X is 0.2
+    #Al 0.8 Cr" (cf. NCMATUtils::parseAtomComposition):
+    r = _ncmatquery( 'atomcomposition', 'RAWDATA', text )
+    return r['name'], list( zip( r['fractions'], r['names'] ) )
 
-    for frac_orig, ident in composition:
-        frac_val = _decodeflt( frac_orig )
-        if frac_val is None:
-            raise _nc_core.NCBadInput(errmsg+f': invalid fraction specification "{frac_orig}"')
-        if not (0<frac_val<=1.0):
-            raise _nc_core.NCBadInput(errmsg+f': fraction specification "{frac_orig}" is not in (0,1]')
-        norm_ident = _nc_common.check_elem_or_isotope_marker( ident )
-        if not norm_ident:
-            raise _nc_core.NCBadInput(errmsg+f': invalid element or isotope identifier "{ident}"')
-        ll.append( ( frac_val, norm_ident ) )
-    fractot = math.fsum(f for f,lbl in ll)
-    if abs(fractot-1.0)>1e-5:
-        raise _nc_core.NCBadInput(errmsg+': fractions do not sum to 1')
-
-    #Now merge identical entries and snap fraction sum to 1:
-    d = {}
-    for fr,nme in ll:
-        if nme not in d:
-            d[nme] = [fr]
-        else:
-            d[nme] += [fr]
-    ll = []
-    for mfr, nme in sorted( (-math.fsum(frs)/fractot,nme) for nme,frs in d.items()):
-        if mfr:
-            ll.append( ( -mfr, nme ) )
-    return label, ll
+def _ncmatquery( *args ):
+    #Evaluates the query ['ncmat',*args]:
+    from .misc import evaluate_query
+    return evaluate_query( [ 'ncmat', *args ] )
 
 def determine_labels_and_atomdb( _self_params, *, fractions ):
     compositions = _self_params.get('compositions',{})
@@ -2007,54 +1967,46 @@ def determine_labels_and_atomdb( _self_params, *, fractions ):
     for lbl,paramstr in sorted( atomdb.items() ):
         atomdb_lines.append(f'{lbl} {paramstr}')
 
-    #We must remap exactly those labels which are not a single element or
-    #isotopes, or those single/element isotopes that have more than one
-    #role. So first we fill the composition for ALL:
-    lblmap = {}
-    Xidx_next = 1
-    for lbl in sorted(direct_lbls):
-        compos = compositions[lbl]
-        if len(compos) == 1 and sum(1 for lbl,e in compositions.items() if (len(e)==1 and e[0][1]==compos[0][1]) ) == 1:
-            lblmap[ lbl ] = compos[0][1]
-            continue
-        #must use special label X1..X9999/X:
-        if Xidx_next>10000:
-            raise _nc_core.NCBadInput('Material requires more than 10000 special labels which is'
-                             +' not supported by NCMAT (allowed are only X1,X2,...,X9999 and X)')
-        speciallbl = 'X' if Xidx_next==10000 else f'X{Xidx_next}'
-        Xidx_next += 1
-        lblmap[lbl] = speciallbl
-        if len(compos)==1:
-            assert compos[0][0]==1.0
-            atomdb_lines.append( f'{speciallbl} is {compos[0][1]}')
-        else:
-            #(with the number format, but without fractions p/q which the
-            #NCMAT format does not allow in the @ATOMDB section):
-            ftxt = _nc_fmt.fmt_vector_rtol(
-                [ frac for frac,name in compos ],
-                _self_params.get( 'number_format', _default_number_format )[0],
-                strip_leading_zero = False )
-            s = ''.join( f' {t} {name}' for t,(frac,name) in zip(ftxt,compos) )
-            atomdb_lines.append( f'{speciallbl} is{s}')
-    occutxt = _occupancy_texts( occumap or {},
-                                _self_params.get( 'number_format',
-                                                  _default_number_format )[0] )
-    occu_lines = [ f'{lblmap.get(lbl,lbl)} {occutxt[lbl]}'
+    #Labels and @ATOMDB lines (cf. NCMATUtils::assignLabels), for the roles
+    #in sorted order:
+    rtol = _self_params.get( 'number_format', _default_number_format )[0]
+    lbls = sorted( direct_lbls )
+    q = [ 'labels', repr( float( rtol ) ) ]
+    for lbl in lbls:
+        q.append( ' '.join( f'{fr!r} {name}'
+                            for fr, name in compositions[lbl] ) )
+    r = _ncmatquery( *q )
+    lblmap = dict( zip( lbls, r['labels'] ) )
+    atomdb_lines += r['atomdb_lines']
+    efr = _atompos_element_fractions( atompos, rtol ) if occumap else {}
+    occu_lines = [ f'{lblmap.get(lbl,lbl)} {efr[lbl][3]}'
                    for lbl in sorted(lbls_with_nonunit_occu) ]
     return lblmap,atomdb_lines,occu_lines
 
 #Default relative tolerances (scalar_rtol, vector_rtol) of the number format
 #(cf. NCMATComposer.set_number_format). The scalar one gives 14 significant
-#digits, so rounding noise from calculations does not reach the data:
+#digits, so rounding noise from calculations does not reach the data.
+#
+#NB: The values in the next line must be kept in sync with defaultScalarRTol
+#and defaultVectorRTol in NCrystal/internal/cif/NCNCMATUtils.hh:
 _default_number_format = ( 1e-13, 1e-6 )
 
-def _occupancy_texts( occumap, rtol ):
-    #Texts of the site occupancies in @ATOMOCCUPANCIES (exact fractions with
-    #denominators up to 40 where they are such fractions within the precision):
-    lbls = sorted( occumap )
-    texts = _nc_fmt.fmt_vector_rtol( [ float( occumap[lbl] ) for lbl in lbls ],
-                                     rtol, max_denominator = 40 )
-    return dict( zip( lbls, texts ) )
+def _atompos_element_fractions( atompos, rtol ):
+    #{label:(fraction,fraction_text,count,occupancy_text)} for the labels of
+    #the atom positions, in order of appearance (cf.
+    #NCMATUtils::elementFractions):
+    counts = {}
+    for e in atompos['pos']:
+        counts[ e[0] ] = counts.get( e[0], 0 ) + 1
+    occumap = atompos.get( 'occumap', {} )
+    lbls = list( counts )
+    r = _ncmatquery( 'elementfractions', repr( float( rtol ) ),
+                     _nc_fmt._hexdoubles( [ counts[lbl] for lbl in lbls ] ),
+                     _nc_fmt._hexdoubles( [ float( occumap.get( lbl, 1.0 ) )
+                                            for lbl in lbls ] ) )
+    return { lbl : ( e['fraction'], e['fraction_text'], counts[lbl],
+                     e['occupancy_text'] )
+             for lbl, e in zip( lbls, r ) }
 
 def _is_nonempty_array( x ):
     return hasattr(x,'__len__') and len(x)>0
