@@ -135,6 +135,20 @@ def main():
                       '"RAWDATA","#"] (correct usage: ["test","wl2ekin",'
                       'VALUE_ANGSTROM])'):
         test('test','wl2ekin','RAWDATA','#')
+    #All arguments following "RAWMODE" are exempt (but not those before it, and
+    #not a "RAWMODE" following "RAWDATA"):
+    with ensure_error(NCBadInput,'Invalid test query: ["test","wl2ekin",'
+                      '"RAWMODE","#","-1","RAWDATA"] (correct usage:'
+                      ' ["test","wl2ekin",VALUE_ANGSTROM])'):
+        test('test','wl2ekin','RAWMODE','#','-1','RAWDATA')
+    with ensure_error(NCBadInput,
+                      'Forbidden character "#" in query! Problem found in:'
+                      ' "#"'):
+        test('test','wl2ekin','#','RAWMODE','x')
+    with ensure_error(NCBadInput,
+                      'Forbidden character "#" in query! Problem found in:'
+                      ' "#"'):
+        test('test','wl2ekin','RAWDATA','RAWMODE','#')
 
     for a in ('bar'+'\x07','\x07','\x07\x07','\x07'+'bar'):
         with ensure_error(NCBadInput,

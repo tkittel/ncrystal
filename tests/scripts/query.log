@@ -32,6 +32,15 @@ Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: 
 >>> Sending query: ['test', 'wl2ekin', 'RAWDATA', '#']
 Caught expected NCBadInput('Invalid test query: ["test","wl2ekin","RAWDATA","#"] (correct usage: ["test","wl2ekin",VALUE_ANGSTROM])')
 
+>>> Sending query: ['test', 'wl2ekin', 'RAWMODE', '#', '-1', 'RAWDATA']
+Caught expected NCBadInput('Invalid test query: ["test","wl2ekin","RAWMODE","#","-1","RAWDATA"] (correct usage: ["test","wl2ekin",VALUE_ANGSTROM])')
+
+>>> Sending query: ['test', 'wl2ekin', '#', 'RAWMODE', 'x']
+Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: "#"')
+
+>>> Sending query: ['test', 'wl2ekin', 'RAWDATA', 'RAWMODE', '#']
+Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: "#"')
+
 >>> Sending query: ['foo', 'bar\\x07']
 Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
 
