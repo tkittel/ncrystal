@@ -57,7 +57,8 @@ so that $\sigma = 4\pi b^2$ without conversion factors.
   compositions other than natural are specified explicitly as mixtures.
 - Labels: element symbols, `El<A>` for isotopes (`B10`, `Si29`), `D` and
   `T` as aliases of `H2` and `H3`, and the generic labels `X`, `X1`..`X99`
-  which may only denote mixtures (never carry constants directly).
+  (`X9999` in NCMAT v8) which may only denote mixtures (never carry constants
+  directly).
 
 ## Inputs and configuration
 

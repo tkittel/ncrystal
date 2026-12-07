@@ -40,7 +40,7 @@ There is no `v4.4.6` tag. I used commit `aee2e1552` ("Update version numbers to 
   2. Xe sigma_inc set to 1.16133 b (was 0).
   3. Ca b_coh 4.7->5.795 fm and Ca40 -> 5.9096 fm, per NIMA 2019 doi:10.1016/j.nima.2019.02.072.
 - **Abundances:** natural abundances are present in the generator but commented out. Isotope mixtures are only via `@ATOMDB`.
-- **Labels:** D and T are aliases for H2 and H3. Generic labels X, X1..X99 may denote mixtures only.
+- **Labels:** D and T are aliases for H2 and H3. Generic labels X, X1..X99 (up to X9999 from NCMAT v8) may denote mixtures only.
 - **`@ATOMDB` syntax** (NCMAT v3+):
   - `Sym mass u b_coh fm sigma_inc b sigma_abs b`
   - `X is f1 A f2 B ...`
