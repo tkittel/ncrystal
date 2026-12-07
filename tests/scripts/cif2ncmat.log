@@ -587,7 +587,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_F7FeNa2Ni_sg74_cod1000257.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># F7FeNa2Ni (orthorombic, SG-74)
+OUT># F7FeNa2Ni (orthorhombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
@@ -684,7 +684,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_F7FeNa2Ni_sg74_cod1000257.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># F7FeNa2Ni (orthorombic, SG-74)
+OUT># F7FeNa2Ni (orthorhombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
@@ -774,7 +774,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_F7FeNa2Ni_sg74_cod1000257.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># F7FeNa2Ni (orthorombic, SG-74)
+OUT># F7FeNa2Ni (orthorhombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
@@ -871,7 +871,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_F7FeNa2Ni_sg74_cod1000257.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># F7FeNa2Ni (orthorombic, SG-74)
+OUT># F7FeNa2Ni (orthorhombic, SG-74)
 OUT>#
 OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
 OUT>#
@@ -1864,7 +1864,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># S (orthorombic, SG-70)
+OUT># S (orthorhombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
@@ -1915,7 +1915,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># S (orthorombic, SG-70)
+OUT># S (orthorhombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
@@ -1968,7 +1968,7 @@ NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
 OUT>#
-OUT># S (orthorombic, SG-70)
+OUT># S (orthorhombic, SG-70)
 OUT>#
 OUT># Atoms per unit cell: 128xS
 OUT>#
