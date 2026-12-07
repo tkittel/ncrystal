@@ -102,6 +102,25 @@ def fmt_args_as_str( *args, **kwargs ):
     return ', '.join( [ repr(a) for a in args ]
                       + [ f'{k}={v!r}' for k,v in sorted(kwargs.items()) ] )
 
+def snip_text_lines( lines, nstart = 30, nend = 20 ):
+    """Lines of a text, but with the middle part of larger texts replaced by a
+    line with its number of lines and checksum."""
+    nstart = max(3,nstart)
+    nend = max(3,nend)
+    if len(lines) < int((nstart+nend)*1.5+1):
+        return list(lines)
+    from NCrystalDev._common import _calc_md5hexdigest
+    md5 = _calc_md5hexdigest( '\n'.join(lines[nstart:-nend]) )
+    def nleading_spaces( s ):
+        return len(s)-len(s.lstrip(' '))
+    nspaces = min(nleading_spaces(lines[nstart-1]),
+                  nleading_spaces(lines[-nend]))
+    spaces = ' '*nspaces
+    return ( list(lines[:nstart])
+             + [ ( f"{spaces}<<<SNIPPED {len(lines)-nstart-nend} LINES,"
+                   f" MD5={md5}>>>" ) ]
+             + list(lines[-nend:]) )
+
 def print_text_file_with_snipping(content,
                                   nstart=30,
                                   nend=20,
@@ -109,27 +128,9 @@ def print_text_file_with_snipping(content,
                                   prefix=''):
     """Prints text files, but snips out the middle part of larger
     files. Printout includes a checksum of the snipped part."""
-    nstart = max(3,nstart)
-    nend = max(3,nend)
     print = _resolve_print_fct(printfct)
-    lines=content.splitlines()
-    if len(lines) < int((nstart+nend)*1.5+1):
-        for line in lines:
-            print(f'{prefix}{line}')
-    else:
-        for i in range(nstart):
-            print(f'{prefix}{lines[i]}')
-        from NCrystalDev._common import _calc_md5hexdigest
-        md5 = _calc_md5hexdigest( '\n'.join(lines[nstart:-nend]) )
-        def nleading_spaces( s ):
-            return len(s)-len(s.lstrip(' '))
-        nspaces = min(nleading_spaces(lines[nstart-1]),
-                      nleading_spaces(lines[-nend]))
-        spaces = ' '*nspaces
-        print(f"{prefix}{spaces}<<<SNIPPED {len(lines)-nstart-nend} LINES,"
-              f" MD5={md5}>>>")
-        for i in range(nend):
-            print(f'{prefix}{lines[-nend+i]}')
+    for line in snip_text_lines( content.splitlines(), nstart, nend ):
+        print(f'{prefix}{line}')
 
 def _resolve_print_fct(printfct):
     if printfct == 'ncrystal':

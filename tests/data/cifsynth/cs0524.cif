@@ -1,0 +1,46 @@
+data_cs0524
+_journal_name_full 'Synthetic Test Data'
+_chemical_formula_sum 'Ca4 O12 Si4'
+_space_group_IT_number 14
+_space_group_name_H-M_alt 'P 1 21/c 1'
+_cell_angle_alpha 90
+_cell_angle_beta 104.32(2)
+_cell_angle_gamma 90
+_cell_length_a 7.921(2)
+_cell_length_b 7.318(2)
+_cell_length_c 7.067(2)
+
+loop_
+_space_group_symop_operation_xyz
+x,y,z
+-x,y+1/2,-z+1/2
+-x,-y,-z
+x,-y+1/2,z+1/2
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+_atom_site_U_iso_or_equiv
+Ca1 Ca 0.24731(5) 0.37422(6) 0.21285(6) 1 0.01200(3)
+Si1 Si 0.69524(7) 0.11873(8) 0.04416(8) 1 0.00726(2)
+O1 O 0.6142(2) 0.3096(2) 0.1188(2) 1 0.01245(5)
+O2 O 0.8963(2) 0.0731(2) 0.1724(2) 1 0.01530(5)
+O3 O 0.5571(2) 0.9658(2) 0.0902(2) 1 0.01157(4)
+
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Ca1 0.01120(5) 0.00980(5) 0.01210(5) 0.00070(3) 0.00310(3) -0.00040(3)
+Si1 0.0071(2) 0.0068(2) 0.0079(2) -0.0003(1) 0.0019(1) 0.0002(1)
+O1 0.0128(4) 0.0109(4) 0.0141(4) 0.0012(3) 0.0042(3) -0.0011(3)
+O2 0.01190(8) 0.01310(8) 0.01020(8) -0.00150(6) 0.00280(6) 0.00090(6)
+O3 0.0135(4) 0.0097(4) 0.0118(4) 0.0005(3) 0.0037(3) 0.0013(3)

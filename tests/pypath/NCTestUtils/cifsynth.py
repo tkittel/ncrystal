@@ -28,13 +28,16 @@
 # Files are written for code coverage, and are unsuitable for physics usage.
 #
 # Each file is loaded (in permissive mode if the default mode fails), and a
-# summary is printed. For some files, the material is also created.
+# summary is printed. For some files, the material is also created. The long
+# tests also print the NCMAT data (snipped), and check that the NCMATComposer
+# gives the same NCMAT data (cf. NCTestUtils/cifncmat.py).
 
 import pathlib
 
 import NCrystalDev as NC
 import NCrystalDev.cifutils as nc_cifutils
 
+from .common import snip_text_lines
 from .dirs import get_named_test_data_dir
 
 #The files of the normal test (selected to cover all errors, warnings, symmetry
@@ -46,66 +49,21 @@ _short_numbers = """
     0078 0079 0082 0095 0103 0108 0110 0117 0122 0131 0132 0133 0139 0179
     0237 0246 0248 0253 0255 0259 0263 0266 0267 0271 0287 0291 0294 0295
     0301 0302 0304 0314 0329 0343 0357 0358 0361 0383 0385 0394 0395 0416
-    0424 0442 0450 0481 0495 0500 0509 0519 0520 0521 0522
+    0424 0442 0450 0481 0495 0500 0509 0519 0520 0521 0522 0524 0525 0526
+    0527
 """
 short_test_files = tuple( f'cs{n}.cif' for n in _short_numbers.split() )
 
-#The files of each long test (balanced by run time):
-_long_numbers = (
-    """
-    0004 0012 0013 0014 0019 0020 0029 0037 0042 0045 0049 0050 0051 0053
-    0057 0063 0066 0080 0082 0083 0086 0087 0090 0096 0097 0103 0110 0115
-    0118 0119 0126 0130 0132 0133 0135 0143 0148 0159 0170 0186 0189 0193
-    0202 0208 0209 0213 0215 0216 0218 0225 0226 0228 0231 0233 0238 0240
-    0241 0243 0248 0254 0256 0257 0259 0265 0268 0275 0276 0277 0288 0289
-    0304 0305 0306 0310 0321 0324 0328 0329 0331 0335 0337 0338 0347 0350
-    0352 0353 0355 0356 0358 0360 0365 0373 0375 0386 0391 0396 0397 0399
-    0401 0402 0403 0412 0413 0415 0427 0431 0437 0438 0441 0442 0445 0453
-    0460 0462 0463 0467 0469 0472 0473 0476 0482 0485 0487 0493 0500 0501
-    0507 0523
-    """,
-    """
-    0001 0002 0007 0016 0017 0018 0021 0022 0027 0028 0031 0034 0035 0038
-    0039 0041 0046 0052 0059 0062 0064 0065 0072 0073 0074 0081 0088 0089
-    0092 0095 0102 0106 0107 0109 0122 0123 0128 0131 0136 0140 0142 0144
-    0145 0149 0156 0160 0165 0169 0172 0175 0176 0178 0182 0183 0184 0187
-    0190 0191 0192 0203 0205 0207 0210 0221 0222 0227 0245 0253 0258 0263
-    0270 0278 0279 0280 0281 0293 0296 0300 0301 0303 0308 0312 0316 0319
-    0320 0334 0336 0339 0343 0344 0357 0359 0361 0368 0369 0371 0374 0376
-    0378 0381 0382 0388 0394 0400 0406 0414 0421 0423 0426 0436 0439 0443
-    0444 0446 0449 0456 0465 0466 0470 0471 0479 0480 0481 0484 0494 0498
-    0504 0514 0517 0522
-    """,
-    """
-    0006 0008 0009 0011 0023 0025 0026 0032 0033 0040 0043 0044 0055 0056
-    0060 0067 0068 0069 0070 0078 0079 0091 0094 0100 0105 0108 0112 0113
-    0116 0125 0129 0141 0147 0150 0151 0152 0153 0158 0161 0162 0166 0167
-    0171 0179 0180 0188 0195 0197 0201 0206 0214 0217 0219 0223 0230 0232
-    0234 0235 0236 0237 0242 0244 0249 0251 0252 0260 0261 0262 0264 0267
-    0272 0274 0284 0285 0286 0291 0294 0297 0299 0313 0314 0315 0317 0322
-    0325 0326 0327 0330 0351 0354 0362 0363 0366 0372 0377 0380 0390 0393
-    0395 0409 0417 0418 0420 0424 0428 0430 0432 0433 0434 0451 0452 0455
-    0458 0461 0474 0483 0486 0488 0489 0495 0496 0497 0502 0505 0506 0508
-    0509 0513 0516 0518 0519 0520 0521
-    """,
-    """
-    0003 0005 0010 0015 0024 0030 0036 0047 0048 0054 0058 0061 0071 0075
-    0076 0077 0084 0085 0093 0098 0099 0101 0104 0111 0114 0117 0120 0121
-    0124 0127 0134 0137 0138 0139 0146 0154 0155 0157 0163 0164 0168 0173
-    0174 0177 0181 0185 0194 0196 0198 0199 0200 0204 0211 0212 0220 0224
-    0229 0239 0246 0247 0250 0255 0266 0269 0271 0273 0282 0283 0287 0290
-    0292 0295 0298 0302 0307 0309 0311 0318 0323 0332 0333 0340 0341 0342
-    0345 0346 0348 0349 0364 0367 0370 0379 0383 0384 0385 0387 0389 0392
-    0398 0404 0405 0407 0408 0410 0411 0416 0419 0422 0425 0429 0435 0440
-    0447 0448 0450 0454 0457 0459 0464 0468 0475 0477 0478 0490 0491 0492
-    0499 0503 0510 0511 0512 0515
-    """ )
-long_test_files = tuple( tuple( f'cs{n}.cif' for n in e.split() )
-                         for e in _long_numbers )
+#The long tests each cover a fixed range of file numbers (so a new file only
+#affects the last test):
+long_block_size = 30
+long_nparts = 18
+#Slow files (large structures), tested separately by run_long_large:
+long_large_files = ( 'cs0498.cif', 'cs0507.cif' )
 
 def all_files():
     d = pathlib.Path( get_named_test_data_dir( 'cifsynth' ) )
-    return sorted( d.glob( 'cs*.cif' ) )
+    return sorted( d.glob( 'cs*.cif' ), key = lambda p : p.name )
 
 def _errmsg( e ):
     msg = f'{e.__class__.__name__}: {e}'
@@ -194,6 +152,76 @@ def _summary( lc ):
              f' {len(lc.sites)} sites, {len(q["roles"])} atoms,'
              f' {naniso} with uij' )
 
+def _md5( lines ):
+    from NCrystalDev._common import _calc_md5hexdigest
+    return _calc_md5hexdigest( '\n'.join( lines ) )
+
+def _snip_header( lines ):
+    #The header lines, with the warnings block (which the logs show unwrapped
+    #already) replaced by a line with its number of lines and checksum:
+    i0 = next( ( i for i, ln in enumerate( lines ) if ln.startswith(
+        '# Notice: The following WARNINGS were emitted' ) ), None )
+    if i0 is None:
+        return list( lines )
+    i1 = i0 + 1
+    while i1 < len( lines ) and ( lines[i1] == '#'
+                                  or lines[i1].startswith( '#   ' ) ):
+        i1 += 1
+    while i1 > i0 + 1 and lines[i1-1] == '#':
+        i1 -= 1
+    b = lines[i0:i1]
+    return ( lines[:i0]
+             + [ ( f'# <<<SNIPPED WARNINGS BLOCK OF {len(b)} LINES,'
+                   f' MD5={_md5( b )}>>>' ) ]
+             + lines[i1:] )
+
+def snipped_ncmat( txt ):
+    """NCMAT data shortened for logs: The header in full, except for the
+    warnings block. Sections in full up to 15 lines, else the first and last 5
+    lines. @DYNINFO sections in full up to 5, else the first, the two middle
+    and the last. Snipped parts are replaced by lines with their checksum."""
+    lines = txt.splitlines()
+    i = next( ( i for i, ln in enumerate( lines ) if ln.startswith( '@' ) ),
+              len( lines ) )
+    res = _snip_header( lines[:i] )
+    secs = []
+    for ln in lines[i:]:
+        if ln.startswith( '@' ):
+            secs.append( [ ln ] )
+        else:
+            secs[-1].append( ln )
+    def show( sec ):
+        res.append( sec[0] )
+        res.extend( snip_text_lines( sec[1:], 5, 5 ) )
+    def snip( blocks ):
+        if blocks:
+            flat = [ ln for b in blocks for ln in b ]
+            res.append( f'<<<SNIPPED {len(blocks)} @DYNINFO BLOCKS,'
+                        f' MD5={_md5( flat )}>>>' )
+    i = 0
+    while i < len( secs ):
+        if secs[i][0] != '@DYNINFO':
+            show( secs[i] )
+            i += 1
+            continue
+        j = i
+        while j < len( secs ) and secs[j][0] == '@DYNINFO':
+            j += 1
+        dyn, i = secs[i:j], j
+        if len( dyn ) <= 5:
+            for d in dyn:
+                show( d )
+            continue
+        n = len( dyn )
+        m1, m2 = ( n - 1 ) // 2, n // 2 + ( 1 if n % 2 else 0 )
+        show( dyn[0] )
+        snip( dyn[1:m1] )
+        show( dyn[m1] )
+        show( dyn[m2] )
+        snip( dyn[m2+1:-1] )
+        show( dyn[-1] )
+    return '\n'.join( res )
+
 def _material( lc ):
     try:
         txt = lc.create_ncmat()
@@ -208,7 +236,22 @@ def _material( lc ):
     return ( f'material: {len(hkl)} hkl families'
              + ( f', dmax={dmax:.5g}' if dmax else '' ) )
 
-def check_file( f, with_material ):
+def _ncmat( f, lc ):
+    #The NCMAT data of lc (snipped), and the variants of the options for which
+    #the NCMATComposer gives the same NCMAT data:
+    from .cifncmat import compare, variants
+    try:
+        txt = lc.create_ncmat()
+    except NC.NCException as e:
+        print( f'  ncmat error: {_errmsg( e )}' )
+    else:
+        print( '  ncmat:' )
+        for ln in snipped_ncmat( txt ).splitlines():
+            print( f'    {ln}' if ln else '' )
+    res = [ descr for descr, kw in variants if compare( f, **kw ) ]
+    print( '  identical texts of composer: ' + ( ', '.join( res ) or 'none' ) )
+
+def check_file( f, with_material, with_ncmat = False ):
     #spglib<2.5 (e.g. 2.3.1 in Ubuntu 24.04) prints warnings from C code to
     #stderr, which are filtered out here (remove when requiring spglib>=2.5):
     import os
@@ -217,7 +260,7 @@ def check_file( f, with_material ):
     import spglib
     old_spglib = tuple( int(e) for e in spglib.__version__.split('.')[:2] ) < (2,5)
     if not old_spglib or os.name != 'posix':
-        return _check_file( f, with_material )
+        return _check_file( f, with_material, with_ncmat )
     import contextlib
     import ctypes
     import tempfile
@@ -235,7 +278,7 @@ def check_file( f, with_material ):
         for fd, _, _, tmp in saved:
             os.dup2( tmp.fileno(), fd )
         try:
-            _check_file( f, with_material )
+            _check_file( f, with_material, with_ncmat )
         finally:
             flush()
             for fd, orig, s, tmp in saved:
@@ -247,7 +290,7 @@ def check_file( f, with_material ):
                         s.write( line )
             flush()
 
-def _check_file( f, with_material ):
+def _check_file( f, with_material, with_ncmat ):
     print( f'{f.name}:' )
     lc = None
     for permissive in ( False, True ):
@@ -263,20 +306,39 @@ def _check_file( f, with_material ):
         break
     if lc is not None and with_material:
         print( f'  {_material( lc )}' )
+    if lc is not None and with_ncmat:
+        _ncmat( f, lc )
 
-def run( files ):
+def run( files, with_ncmat = False ):
     """Test the files. Every fourth file also creates the material (if loading
     succeeds)."""
     for f in files:
-        check_file( f, with_material = ( int( f.stem[2:] ) % 4 == 0 ) )
+        check_file( f, with_material = ( int( f.stem[2:] ) % 4 == 0 ),
+                    with_ncmat = with_ncmat )
 
 def run_short():
     run( [ f for f in all_files() if f.name in short_test_files ] )
 
+def _long_files():
+    nmax = long_nparts * long_block_size
+    files = all_files()
+    bad = [ f.name for f in files if not 1 <= int( f.stem[2:] ) <= nmax ]
+    if bad:
+        raise SystemExit( f'Files not in any long test (add more): {bad}' )
+    missing = set( long_large_files ) - { f.name for f in files }
+    if missing:
+        raise SystemExit( f'Missing files: {sorted(missing)}' )
+    return files
+
 def run_long( part ):
-    """Test the files in long_test_files[part]."""
-    allnames = sorted( f.name for f in all_files() )
-    listed = sorted( n for e in long_test_files for n in e )
-    assert listed == allnames, 'long_test_files must list each file once'
-    d = pathlib.Path( get_named_test_data_dir( 'cifsynth' ) )
-    run( [ d / n for n in sorted( long_test_files[part] ) ] )
+    """Test the files with numbers in the range of the given part (1 to
+    long_nparts), with NCMAT data, except long_large_files."""
+    assert 1 <= part <= long_nparts
+    lo, hi = ( part - 1 ) * long_block_size + 1, part * long_block_size
+    run( [ f for f in _long_files() if lo <= int( f.stem[2:] ) <= hi
+           and f.name not in long_large_files ], with_ncmat = True )
+
+def run_long_large():
+    """Test the long_large_files, with NCMAT data."""
+    run( [ f for f in _long_files() if f.name in long_large_files ],
+         with_ncmat = True )

@@ -152,4 +152,6 @@ def run( files ):
                    else 'not loadable' ) )
 
 def data_files():
-    return sorted( pathlib.Path( test_data_dir ).glob( '*.cif' ) )
+    #(by name, since Windows paths compare case-insensitively):
+    return sorted( pathlib.Path( test_data_dir ).glob( '*.cif' ),
+                   key = lambda p : p.name )
