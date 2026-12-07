@@ -510,9 +510,15 @@ def test_hexnonfinite():
     def hx( *v ):
         return struct.pack( f'<{len(v)}d', *v ).hex()
     nan, inf = float('nan'), float('inf')
+    test( 'ncmat', 'elementfractions', '1e-6', hx( 2, 1 ), hx( 0.5, 1 ) )
     test( 'sgsym', 'fmtcoords', '1e-6', hx( 0.25, 1/3 ) )
     test( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( 0.25, 1/3 ) )
-    for q in [ ( 'sgsym', 'fmtcoords', '1e-6', hx( 0.5, nan ) ),
+    for q in [ ( 'ncmat', 'elementfractions', '1e-6', hx( nan ), hx( 1 ) ),
+               ( 'ncmat', 'elementfractions', '1e-6', hx( inf ), hx( 1 ) ),
+               ( 'ncmat', 'elementfractions', '1e-6', hx( 1 ), hx( nan ) ),
+               ( 'ncmat', 'elementfractions', '1e-6', hx( 1 ), hx( inf ) ),
+               ( 'ncmat', 'labels', 'nan', 'Al' ),
+               ( 'sgsym', 'fmtcoords', '1e-6', hx( 0.5, nan ) ),
                ( 'sgsym', 'fmtcoords', '1e-6', hx( -inf ) ),
                ( 'sgsym', 'fmtcoords', 'nan', hx( 0.5 ) ),
                ( 'sgsym', 'fmtcoords', 'inf', hx( 0.5 ) ),
