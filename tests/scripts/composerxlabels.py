@@ -40,7 +40,8 @@ def test( nlabels ):
                       ( i // 100 ) / 10 ) )
     c.set_atompos( pos )
     #(the grid of positions has a higher symmetry, which is not the point here):
-    data = c.create_ncmat( verify_crystal_structure = False )
+    c.allow_lower_symmetry()
+    data = c.create_ncmat()
     lbls = sorted( { ll.split()[0] for ll in data.splitlines()
                      if ll.strip().startswith( 'X' ) and ' is ' in ll },
                    key = lambda x : int( x[1:] or 0 ) )

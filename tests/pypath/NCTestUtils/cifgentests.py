@@ -45,14 +45,16 @@ def reference_ncmat( structure, uiso = None ):
     """NCMAT data of the exact structure (no CIF or spglib involved)."""
     c = NC.NCMATComposer()
     a, b, cc, alpha, beta, gamma = structure.cellpars
-    c.set_cellsg( a=a, b=b, c=cc, alpha=alpha, beta=beta, gamma=gamma )
+    c.set_cellsg( a=a, b=b, c=cc, alpha=alpha, beta=beta, gamma=gamma,
+                  spacegroup = 1 )
     c.set_atompos( [ (e,*p) for e,p in structure.atoms ] )
+    c.allow_lower_symmetry()
     for e in structure.elements():
         if uiso:
             c.set_dyninfo_msd( e, uiso[e], temperature = _uiso_temp )
         else:
             c.set_dyninfo_debyetemp( e, 300.0 )
-    return c.create_ncmat( verify_crystal_structure = False )
+    return c.create_ncmat()
 
 _wavelengths = ( 1.3, 2.0, 3.0, 4.5, 7.0 )
 

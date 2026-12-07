@@ -37,5 +37,7 @@ occupancy 0.883: ['Al 0 0 0', 'Al .883', 'fraction .46893255443441', 'fraction .
 Caught expected NCBadInput('Atom positions are not consistent with space group 194 (largest deviation of a symmetry image from an atom of the same type: 0.43 in fractional coordinates)')
 Caught expected NCBadInput('Lattice parameters a and b must be equal for this space group (got a=4 and b=4.1)')
 Caught expected NCBadInput('Lattice parameters a and b must be equal for this space group (got a=4 and b=4.000000000004)')
-Caught expected NCBadInput('The crystal structure has the higher symmetry of space group setting 225 (in the same coordinates) than the given 221. Use refine_crystal_structure() to change to it, or verify_crystal_structure=False to keep the given one.')
-with verify_crystal_structure=False: ['221']
+NCrystal WARNING: The declared space group is "221", but the structure also has the higher symmetry of "225" (cf. .refine_crystal_structure()).
+declared 221 kept: ['221']
+no warning after allow_lower_symmetry()
+warnings: ['The verify_crystal_structure parameter of NCMATComposer.create_ncmat is obsolete and ignored (crystal structures are always verified).']

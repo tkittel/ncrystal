@@ -87,12 +87,12 @@ def crystal( nper, occus, compositions = None ):
                           ( k // 100 ) / 10, occu ) )
             k += 1
     c.set_atompos( pos )
+    c.allow_lower_symmetry()#(the grid of positions has a higher symmetry)
     return c
 
 def test_fractions( nper, occus, compositions = None ):
     print( f'crystal with counts {nper} and occupancies {occus}:' )
-    data = crystal( nper, occus,
-                    compositions ).create_ncmat( verify_crystal_structure = False )
+    data = crystal( nper, occus, compositions ).create_ncmat()
     show_lines( data, '@ATOMDB', '@ATOMOCCUPANCIES' )
     for ll in data.splitlines():
         if ll.strip().startswith( 'fraction' ):
