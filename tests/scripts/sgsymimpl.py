@@ -24,8 +24,10 @@
 
 import NCTestUtils.enable_fpe # noqa F401
 from NCTestUtils.common import ensure_error
+import itertools
 import NCrystalDev._sgsymimpl as sgs
 from NCrystalDev.exceptions import NCBadInput
+from NCrystalDev.misc import evaluate_query
 
 def show( **kw ):
     r = sgs._resolve_tolerances( **kw )
@@ -72,29 +74,122 @@ def test_errors():
     #The largest values:
     show( tol_symprec = 0.5, tol_uij = 0.05, tol_occu = 0.05 )
 
-def test_compare():
-    rc = sgs._relclose
-    assert rc( 0.0, 0.0, 1e-3 )
-    assert rc( 1.0, 1.001, 1e-3 ) and not rc( 1.0, 1.0011, 1e-3 )
-    assert rc( -2.0, -2.002, 1e-3 ) and not rc( 0.0, 1e-12, 1e-3 )
-    ec = sgs._eigclose
-    e = ( 0.001, 0.005, 0.010 )
-    #Tolerance is relative to the largest eigenvalue:
-    assert ec( e, ( 0.001005, 0.005, 0.010 ), 1e-3 )
-    assert not ec( e, ( 0.001, 0.005, 0.010015 ), 1e-3 )
-    print( 'compare OK' )
-
 def test_group():
-    g = sgs._group_indices
-    def close( a, b ):
-        return sgs._relclose( a, b, 0.01 )
-    #A chain 1.0, 1.008, 1.016: the third is compared with the
-    #representative (1.0) only, so it starts a new group:
-    print( g( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ], close ) )
-    print( g( [], close ) )
-    print( g( [ 'a', 'b', 'a' ], lambda a, b : a == b ) )
+    def lg( classes, *variables ):
+        return sgs._linked_groups(
+            classes, [ ( v, [ abs( x ) for x in v ], tol )
+                       for v, tol in variables ] )
+    def g( vals, tol = 0.01 ):
+        #Groups of values, linked within tol:
+        return lg( [ 0 ] * len( vals ), ( vals, tol ) )
+    def check_orders( vals, tol = 0.01 ):
+        #Same groups (as values) for all orders of vals:
+        def groups( v ):
+            r = g( v, tol )
+            return sorted( tuple( sorted( x for x, ig in zip( v, r )
+                                          if ig == k ) )
+                           for k in set( r ) )
+        ref = groups( vals )
+        orders = list( itertools.permutations( vals ) )
+        n = sum( groups( list( o ) ) == ref for o in orders )
+        print( f'  {ref}: same for {n} of {len( orders )} orders' )
+        assert n == len( orders )
+    #A chain 1.0, 1.008, 1.016 (each within the tolerance of the next) is split
+    #at the largest relative gap (1.0 to 1.008):
+    print( g( [ 1.0, 1.008, 1.016 ] ) )
+    print( g( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ] ) )
+    print( g( [ 1.0, 1.009, 1.0095 ] ) )
+    print( g( [ 1.0, 1.0, 1.0 ] ) )
+    print( g( [] ) )
+    print( lg( 'aba' ) )
+    check_orders( [ 1.0, 1.008, 1.016, 2.0, 1.005, 1.02 ] )
+    check_orders( [ 0.4997, 0.5, 0.5004, 0.5 ], 1e-3 )
+    #Equal values with different scales (which scale is used for the gap to
+    #the neighbour must not depend on the order):
+    items = [ ( 0.99, 0.0, 100.01 ), ( 1.02, 0.633, 101.68 ),
+              ( 1.01, 0.0, 100.23 ), ( 1.0, 0.185, 107.36 ),
+              ( 1.02, 8.724, 100.78 ) ]
+    def tiegroups( o ):
+        r = sgs._linked_groups(
+            [ 0 ] * len( o ),
+            [ ( [ x for x, _, _ in o ], [ s for _, s, _ in o ], 0.01 ),
+              ( [ y for _, _, y in o ], [ y for _, _, y in o ], 0.01 ) ] )
+        return sorted( tuple( sorted( o[i] for i in range( len( o ) )
+                                      if r[i] == k ) ) for k in set( r ) )
+    ref = tiegroups( items )
+    orders = list( itertools.permutations( items ) )
+    n = sum( tiegroups( list( o ) ) == ref for o in orders )
+    print( f'  {ref}: same for {n} of {len( orders )} orders' )
+    assert n == len( orders )
+    #A pair out of the tolerance (by rounding) whose items are both linked to
+    #a third is split:
+    r = sgs._linked_groups( [ 0 ] * 3, [ ( [ -1.0, -0.95, -0.95 ],
+                                           [ 1.0, 1.0, 10.0 ], 0.05 ) ] )
+    print( f'  -1.0, -0.95, -0.95 (scales 1, 1, 10, tol 0.05): {r}' )
+    assert r == [ 0, 1, 1 ]
+    #Two variables (each pair linked if both are within the tolerance), split
+    #at the largest gap of either:
+    v = [ ( 1.0, 2.0 ), ( 1.004, 2.0 ), ( 1.004, 2.03 ), ( 1.0, 2.012 ) ]
+    print( lg( [ 0 ] * 4, ( [ x for x, _ in v ], 0.01 ),
+               ( [ y for _, y in v ], 0.01 ) ) )
+    #A variable in which all items agree is never split at, even if its
+    #largest gap (here 1.0 to 1.009) is larger than that of the variable in
+    #which they do not (2.0, 2.012, 2.03):
+    print( lg( [ 0 ] * 3, ( [ 1.0, 1.009, 1.009 ], 0.01 ),
+               ( [ 2.0, 2.012, 2.03 ], 0.01 ) ) )
+    #Absent values (None), for all items of a class:
+    print( sgs._linked_groups( 'aabb', [ ( [ 1.0, 1.001, None, None ],
+                                           [ 1.0, 1.001, None, None ],
+                                           0.01 ) ] ) )
+    #Scales which do not follow the values (as for tensor eigenvalues): the
+    #last agrees with both others by its own scale, but those do not agree
+    #with each other:
+    print( sgs._linked_groups( [ 0 ] * 3, [ ( [ 1.0, 1.5, 2.0 ],
+                                              [ 0.1, 0.1, 20.0 ], 0.1 ) ] ) )
+    for bad in ( [ 'util', 'linkedgroups' ],
+                 [ 'util', 'linkedgroups', '0' * 16, '0.1' ],
+                 [ 'util', 'linkedgroups', '0' * 16, 'nan', '0' * 16, '0' * 16 ],
+                 [ 'util', 'linkedgroups', '0' * 16, '1', '0' * 32, '0' * 16 ],
+                 [ 'util', 'linkedgroups', '000000000000e03f' ],
+                 [ 'util', 'linkedgroups', '0' * 16, '1',
+                   '000000000000f07f', '0' * 16 ] ):
+        try:
+            evaluate_query( bad )
+        except NCBadInput as e:
+            print( f'NCBadInput: {e}' )
+        else:
+            raise SystemExit( 'did not fail' )
+
+def test_group_large():
+    #Many items, which must be fast (not comparing all pairs): identical ones,
+    #ones with equal occupancies but distinct uiso values, and ones in a
+    #single group with values spread over most of the tolerance:
+    n = 100000
+    def run( occu, uiso ):
+        return sgs._linked_groups( [ 0 ] * n,
+                                   [ ( v, v, 1e-3 ) for v in ( occu, uiso ) ] )
+    r = run( [ 1.0 ] * n, [ 0.01 ] * n )
+    print( f'{n} identical items: {len( set( r ) )} group' )
+    r = run( [ 1.0 ] * n, [ 0.01 * 1.0011**i for i in range( n ) ] )
+    print( f'{n} items with distinct uiso values: {len( set( r ) )} groups' )
+    assert r == list( range( n ) )
+    r = run( [ 1.0 ] * n, [ 0.01 * ( 1.0 + 0.9995e-3 * i / n )
+                            for i in range( n ) ] )
+    print( f'{n} items within the tolerance: {len( set( r ) )} group' )
+    #The same with one item out of the tolerance, and in two clusters of
+    #occupancies:
+    w = [ 0.01 * ( 1.0 + 0.9995e-3 * i / n ) for i in range( n ) ]
+    r = run( [ 1.0 ] * n, w[:-1] + [ 0.02 ] )
+    print( f'{n} items, one out of the tolerance: {len( set( r ) )} groups' )
+    r = run( [ 1.0 ] * ( n // 2 ) + [ 0.5 ] * ( n // 2 ), w )
+    print( f'{n} items in two clusters: {len( set( r ) )} groups' )
+    #A chain of uiso values each linked to the next, split off one value at a
+    #time:
+    r = run( [ 1.0 ] * n, [ ( 10 + 0.01 * ( i % 9000 ) ) / 79
+                            for i in range( n ) ] )
+    print( f'{n} items in a chain: {len( set( r ) )} groups' )
 
 test_resolve()
 test_errors()
-test_compare()
 test_group()
+test_group_large()

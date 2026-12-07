@@ -1,0 +1,10 @@
+1 points: nearest squared distances of 209 query points as by a full scan
+10 points: nearest squared distances of 263 query points as by a full scan
+63 points: nearest squared distances of 323 query points as by a full scan
+64 points: nearest squared distances of 323 query points as by a full scan
+65 points: nearest squared distances of 323 query points as by a full scan
+200 points: nearest squared distances of 323 query points as by a full scan
+1000 points: nearest squared distances of 323 query points as by a full scan
+10 atoms of 1 types: largest distance 0.0018 as by brute force
+80 atoms of 1 types: largest distance 0.0023 as by brute force
+140 atoms of 2 types: largest distance 0.0022 as by brute force

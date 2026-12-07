@@ -28,6 +28,7 @@
 # structures are expanded to P1 with the operations of a space group.
 
 import NCTestUtils.enable_fpe # noqa F401
+import itertools
 import numpy as np
 import spglib
 import NCrystalDev._sgsymimpl as sgs
@@ -150,6 +151,33 @@ def test_occupancies():
               tol_uij = 0.05 )
     assert r['sgno'] == 136
 
+def test_occupancy_orders():
+    #O occupancies spreading more than tol_occu (each within it of the next)
+    #give the same types and space group for all orders of the O sites:
+    s = rutile_sites()
+    io = [ i for i, e in enumerate( s ) if e['key'] == 'O' ]
+    for occus in ( ( 0.4997, 0.5, 0.5004, 0.5 ),
+                   ( 0.4998, 0.5, 0.5002, 0.5 ) ):
+        res = set()
+        orders = list( itertools.permutations( occus ) )
+        for o in orders:
+            s2 = list( s )
+            for i, x in zip( io, o ):
+                s2[i] = dict( s[i], occu = x )
+            symsites = [ sgs.SymSite( **{ ( 'ustd' if k == 'aniso' else k ): v
+                                          for k, v in e.items() } )
+                         for e in s2 ]
+            r = spr._find_site_orbits( cellsg = rutile, sites = symsites,
+                                       tols = sgs._resolve_tolerances() )
+            groups = sorted( tuple( sorted( s2[i]['occu'] for i in io
+                                            if r['types'][i] == t ) )
+                             for t in { r['types'][i] for i in io } )
+            res.add( ( r['sgno'], tuple( groups ) ) )
+        assert len( res ) == 1
+        sgno, groups = res.pop()
+        print( f'rutile, O occupancies {occus}: sg={sgno}, O types {groups},'
+               f' same for all {len( orders )} orders' )
+
 def test_eigenvalues():
     #Two of the O sites with differently shaped tensors (same uiso):
     s = rutile_sites()
@@ -186,5 +214,6 @@ def test_monoclinic():
 
 test_rutile()
 test_occupancies()
+test_occupancy_orders()
 test_eigenvalues()
 test_monoclinic()

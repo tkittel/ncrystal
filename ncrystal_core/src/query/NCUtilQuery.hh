@@ -27,6 +27,7 @@
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCNumFmt.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
+#include "NCrystal/internal/utils/NCLinkedGroups.hh"
 #include "NCUtilQuery_FMA.hh"
 #include "NCQueryImpl.hh"
 #include <chrono>
@@ -174,11 +175,13 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_atomdb = StrView::make("atomdb");
       constexpr auto sv_numfmt = StrView::make("numfmt");
       constexpr auto sv_chemform = StrView::make("chemform");
+      constexpr auto sv_linkedgroups = StrView::make("linkedgroups");
       if ( key == sv_list ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"list\"]");
         os<<"[\"sincosdeg\", \"fmadiagnose\", \"browsedb\","
-          " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\"]";
+          " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\","
+          " \"linkedgroups\"]";
       } else if ( key == sv_atomdb ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"atomdb\"]");
@@ -281,6 +284,52 @@ namespace NCRYSTAL_NAMESPACE {
           cf.emplace_back( arg(i+1).to_string(), c );
         }
         streamJSON( os, formatChemicalFormula( std::move( cf ) ) );
+      } else if ( key == sv_linkedgroups ) {
+        //["util","linkedgroups",HEXCLASSES,TOL1,HEXVALUES1,HEXSCALES1,...]:
+        //the group index of each item from linkedGroups, with classes
+        //(integers), values and scales of each variable encoded as for
+        //QueryImpl::decodeHexDoubles, as a JSON list:
+        if ( nargs % 3 != 1 )
+          invalid("correct usage: [\"util\",\"linkedgroups\",HEXCLASSES,"
+                  "TOL1,HEXVALUES1,HEXSCALES1,...]");
+        auto finite = [&invalid]( const VectD& v ) {
+          for ( auto x : v )
+            if ( !std::isfinite( x ) )
+              invalid("values must be finite");
+        };
+        const VectD fcls = QueryImpl::decodeHexDoubles( arg(0) );
+        finite( fcls );
+        std::vector<std::size_t> cls;
+        cls.reserve( fcls.size() );
+        for ( auto x : fcls ) {
+          if ( !( x >= 0.0 && x <= 1e15 && x == std::floor( x ) ) )
+            invalid("classes must be non-negative integers");
+          cls.push_back( static_cast<std::size_t>( x ) );
+        }
+        const std::size_t nvars = ( nargs - 1 ) / 3;
+        std::vector<VectD> data;
+        std::vector<LinkVariable> vars;
+        data.reserve( 2 * nvars );
+        for ( auto i : ncrange( nvars ) ) {
+          const auto tol = arg( 1 + 3 * i ).toDbl();
+          if ( !tol.has_value() || !std::isfinite( tol.value() )
+               || !( tol.value() >= 0.0 ) )
+            invalid("tolerances must be numbers >= 0");
+          for ( auto j : ncrange( 2 ) ) {
+            data.push_back( QueryImpl::decodeHexDoubles( arg( 2+3*i+j ) ) );
+            finite( data.back() );
+            if ( data.back().size() != cls.size() )
+              invalid("all lists must have the same length");
+          }
+          vars.push_back( { data[2*i], data[2*i+1], tol.value() } );
+        }
+        os << '[';
+        bool first = true;
+        for ( auto g : linkedGroups( cls, vars ) ) {
+          os << ( first ? "" : "," ) << g;
+          first = false;
+        }
+        os << ']';
       } else {
         invalid(nullptr);
       }
