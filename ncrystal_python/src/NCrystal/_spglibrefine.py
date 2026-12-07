@@ -37,18 +37,19 @@ from ._sgsymimpl import (
     _cellarg,
     _cellparams_to_spglib_lattice,
     _compose_transforms,
-    _eigclose,
-    _group_indices,
     _identity_transform,
     _lattice_vectors_to_params,
+    _linked_groups,
     _np_is_identity,
     _periodic_distsq_fn,
-    _relclose,
+    _rational_matrix,
     _remap_fract_pos,
     _sgspec,
     _snap_lattice_params,
+    _snap_matrix,
     _transform_position,
     _transform_ustar,
+    _transform_ustar_rational,
     _ucart_eigenvalues,
     _unit_cell_point_distsq,
     _ustar_to_ustd,
@@ -64,6 +65,52 @@ def _reldiff_cellparams( c1, c2 ):
     def rdf( s ):
         return rd(c1[s],c2[s])
     return max( rdf(s) for s in ('a','b','c','alpha','beta','gamma') )
+
+def _nearest_distsq_fn( points ):
+    #Function giving the smallest squared distance (cf.
+    #_unit_cell_point_distsq) from a point to the points, exactly. Many points
+    #are binned into a periodic grid of n^3 cells, so usually only the 27
+    #cells around the point are searched: a point within distance 0.99/n is
+    #in one of them (with a margin for rounding errors).
+    #(the points remapped to [0,1] once, with the same arithmetic as in
+    #_unit_cell_point_distsq, so results are identical):
+    def remap( p ):
+        return tuple( x - math.floor( x ) for x in p )
+    fsum = math.fsum
+    def dsq_remapped( pr, qr ):
+        a, b, c = abs( pr[0] - qr[0] ), abs( pr[1] - qr[1] ), abs( pr[2] - qr[2] )
+        a, b, c = min( a, 1.0 - a ), min( b, 1.0 - b ), min( c, 1.0 - c )
+        return fsum( ( a * a, b * b, c * c ) )
+    allr = [ remap( q ) for q in points ]
+    if len( points ) < 64:
+        def nearest_scan( p ):
+            pr = remap( p )
+            return min( dsq_remapped( pr, qr ) for qr in allr )
+        return nearest_scan
+    n = max( 3, int( len( points ) ** ( 1.0 / 3.0 ) ) )
+    def cell( x ):
+        return min( n - 1, int( ( x - math.floor( x ) ) * n ) )
+    grid = {}
+    for q, qr in zip( points, allr ):
+        grid.setdefault( tuple( cell( x ) for x in q ), [] ).append( qr )
+    near = ( -1, 0, 1 )
+    dsqlim = ( 0.99 / n ) ** 2
+    def nearest( p ):
+        c = [ cell( x ) for x in p ]
+        pr = remap( p )
+        dsq = None
+        for i in near:
+            for j in near:
+                for k in near:
+                    for qr in grid.get( ( ( c[0] + i ) % n, ( c[1] + j ) % n,
+                                          ( c[2] + k ) % n ), () ):
+                        d = dsq_remapped( pr, qr )
+                        if dsq is None or d < dsq:
+                            dsq = d
+        if dsq is not None and dsq <= dsqlim:
+            return dsq
+        return min( dsq_remapped( pr, qr ) for qr in allr )
+    return nearest
 
 def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     #input in spglib cell format, returns largest dist between positions, or
@@ -82,14 +129,15 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     if sorted(idxlist1) != sorted(idxlist2) or len(idxlist1)!=len(idxlist2):
         return None
 
-    def calc_maxdistsq( l1, l2, shift, abort_above ):
-        #Max over l1 (shifted) of the squared distance to the nearest point in
-        #l2. Returns None as soon as it is known to be above abort_above.
+    def calc_maxdistsq( l1, nearest, shift, abort_above ):
+        #Max over l1 (shifted) of the squared distance to the nearest point
+        #(cf. _nearest_distsq_fn). Returns None as soon as it is known to be
+        #at least abort_above (so it can not improve on it).
         distsqmax = 0.0
         for e1 in l1:
             e1 = ( e1[0]+shift[0], e1[1]+shift[1], e1[2]+shift[2] )
-            dsqmin_e1 = min( _unit_cell_point_distsq(e1,e2) for e2 in l2 )
-            if abort_above is not None and dsqmin_e1 > abort_above:
+            dsqmin_e1 = nearest( e1 )
+            if abort_above is not None and dsqmin_e1 >= abort_above:
                 return None
             distsqmax = max( dsqmin_e1, distsqmax )
         return distsqmax
@@ -103,12 +151,17 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
     #Candidate shifts: those mapping one atom of the least abundant type onto
     #an atom of the same type:
     l1r, l2r = min( bytype.values(), key = lambda ll : len(ll[0]) )
+    nearest = { idx: _nearest_distsq_fn( ll[1] )
+                for idx, ll in bytype.items() }
     best = None
-    for q in l2r:
+    #(the nearest candidate first, usually giving a small best early, so the
+    #others are abandoned quickly):
+    for q in sorted( l2r, key = lambda q : _unit_cell_point_distsq( l1r[0],
+                                                                    q ) ):
         shift = tuple( e2-e1 for e1,e2 in zip(l1r[0],q) )
         worst = 0.0
-        for l1, l2 in bytype.values():
-            d = calc_maxdistsq( l1, l2, shift, best )
+        for idx, ( l1, _ ) in bytype.items():
+            d = calc_maxdistsq( l1, nearest[idx], shift, best )
             if d is None:
                 break
             worst = max( worst, d )
@@ -117,25 +170,31 @@ def _reldiff_atompos( spglib_cell1, spglib_cell2 ):
                 best = worst
     return math.sqrt(best) if best is not None else None
 
-def _spglib_std_transform( spglib_cell, symprec ):
+def _spglib_dataset_get( ds, k ):
+    #Field of an spglib dataset (an object, or a dict for spglib<2.5):
+    return getattr( ds, k ) if hasattr( ds, k ) else ds[k]
+
+def _spglib_std_transform( ds ):
     #Get the transformation (P,p,centring translations) used by spglib to
-    #standardise a cell (x_std = P.x + p), or None if it can not be handled
-    #(e.g. a supercell as input).
+    #standardise a cell (x_std = P.x + p), from its spglib dataset ds, or None
+    #if it can not be handled. For a supercell of the standard cell as input
+    #(e.g. a centred cell in P 1), the centring translations are just (0,0,0),
+    #and the images of the input atoms coincide in pairs, triplets, etc.
     from itertools import product as itertools_product
 
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    ds = _spglib_call( 'get_symmetry_dataset', spglib_cell, symprec = symprec )
-    if not ds:
-        return None
     def get( k ):
-        return getattr( ds, k ) if hasattr( ds, k ) else ds[k]
+        return _spglib_dataset_get( ds, k )
     P = np.asarray( get('transformation_matrix'), dtype = float )
     p = np.asarray( get('origin_shift'), dtype = float )
     detinv = abs( np.linalg.det( np.linalg.inv( P ) ) )
     ncentr = round( detinv )
     if ncentr < 1 or abs( detinv - ncentr ) > 1e-6:
-        return None
+        nsuper = round( 1.0 / detinv )
+        if nsuper < 2 or abs( 1.0 / detinv - nsuper ) > 1e-6:
+            return None
+        return P, p, [ np.zeros( 3 ) ]
     #Lattice points of the input lattice inside the standard cell:
     centr = []
     for n in itertools_product( range(ncentr), repeat = 3 ):
@@ -152,11 +211,18 @@ def _spglib_apply_std_transform( spglib_cell, transform ):
     np = _ensure_numpy()
     P, p, centr = transform
     lattice, positions, types = spglib_cell
+    #(the images of a supercell coinciding within 1e-3 are kept once):
+    dedup = abs( np.linalg.det( P ) ) > 1.5
     pos, typ = [], []
     for x, i in zip( positions, types ):
         xs = np.dot( P, np.asarray( x, dtype = float ) ) + p
         for t in centr:
-            pos.append( tuple( float(e) for e in (xs+t) % 1.0 ) )
+            xt = tuple( float(e) for e in (xs+t) % 1.0 )
+            if dedup and any( j == i
+                              and _unit_cell_point_distsq( xt, y ) < 1e-6
+                              for y, j in zip( pos, typ ) ):
+                continue
+            pos.append( xt )
             typ.append( i )
     lattice_std = np.dot( np.linalg.inv( P ).T,
                           np.asarray( lattice, dtype = float ) )
@@ -231,6 +297,8 @@ def _spglib_refine_cell( spglib_cell, symprec = 0.01 ):
     #(comparing in the same basis, since spglib might transform the cell):
     p_final = _lattice_vectors_to_params( *refined_cell[0], as_dict = True )
     _,p_final = _snap_lattice_params( p_final )
+    #Rounded, since spglib results differ in the last bits between platforms:
+    p_final = { k : float( f'{v:.12g}' ) for k, v in p_final.items() }
     sgno, sgsymb_hm = _spglib_extractsg( symdata )
     cell_cmp, same_basis = trackinfo['cell'], trackinfo['same_basis']
     if cell_cmp is None:
@@ -277,14 +345,24 @@ def _spglib_refine_cell( spglib_cell, symprec = 0.01 ):
              'transform' : trackinfo['transform'] }
 
 def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
-                              trackinfo, nrepeat = 0, sgno_in = None ):
+                              trackinfo, nrepeat = 0, sgno_in = None,
+                              ds_in = None ):
     #trackinfo['cell'] is the original cell, which is transformed along with
     #spglib_cell (so it can be compared with the final cell in the same basis),
     #and trackinfo['transform'] the total (P,p) applied to it so far. sgno_in
-    #is the space group number of spglib_cell (None if not known).
+    #is the space group number of spglib_cell (None if not known), and ds_in
+    #its spglib dataset (None if not known).
     orig_cell = spglib_cell
+    ds = ds_in
+    if ds is None:
+        ds = _spglib_call( 'get_symmetry_dataset', copy.deepcopy( orig_cell ),
+                           symprec = symprec )
+        if not ds:
+            #(spglib<2.7 returns None instead of raising)
+            raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
+                                       ' structure' )
     if trackinfo['cell'] is not None:
-        tr = _spglib_std_transform( orig_cell, symprec )
+        tr = _spglib_std_transform( ds )
         if tr is None:
             trackinfo['cell'] = None
             trackinfo['transform'] = None
@@ -296,13 +374,14 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
             trackinfo['same_basis'] = ( trackinfo['same_basis']
                                         and _np_is_identity( tr[0] ) )
 
-    orig_cell_copy = copy.deepcopy( orig_cell )#copy is just a safeguard
-    refined_cell = _spglib_call( 'standardize_cell', orig_cell_copy,
-                                 symprec = symprec )
-    if not refined_cell or refined_cell[0] is None:
-        #(spglib<2.7 returns None instead of raising)
-        raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
-                                   ' structure' )
+    #The standardised cell (as from spglib's standardize_cell, which copies
+    #these fields of the dataset):
+    from ._numpy import _ensure_numpy
+    np = _ensure_numpy()
+    refined_cell = tuple( np.array( _spglib_dataset_get( ds, k ), dtype = t )
+                          for k, t in ( ( 'std_lattice', 'double' ),
+                                        ( 'std_positions', 'double' ),
+                                        ( 'std_types', 'intc' ) ) )
 
     p = _lattice_vectors_to_params( *refined_cell[0], as_dict = True )
 
@@ -330,15 +409,18 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
                                          msgs=msgs,
                                          trackinfo = trackinfo,
                                          nrepeat = nrepeat + 1,
-                                         sgno_in = sgno )
+                                         sgno_in = sgno, ds_in = symdata )
 
     return refined_cell, symdata
 
-def _find_site_orbits( cellsg, sites, tols ):
+def _find_site_orbits( cellsg, sites, tols, source = None ):
     #Orbits of the sites (SymSite objects, one per position) under the symmetry
     #found by spglib, in the basis of the cell cellsg. Sites are only
     #equivalent if their keys are equal and their occupancies, uiso values and
-    #tensor eigenvalues agree within tols (dict from _resolve_tolerances).
+    #tensor eigenvalues agree within tols (dict from _resolve_tolerances), as
+    #grouped by _linked_groups. source: optional list with the source (e.g. the
+    #CIF site) of each site, sites of the same source being grouped as one
+    #(by the values of the first).
     #Returns dict with the space group number 'sgno', the 'types' (type index
     #of each site, equal for sites considered equivalent), and the 'orbits' as
     #list of dicts with 'members' (site indices, the first being the
@@ -355,18 +437,31 @@ def _find_site_orbits( cellsg, sites, tols ):
     eigs = [ ( _ucart_eigenvalues( u, cellsg ) if u is not None else None )
              for u in ufrac ]
     tu, to = tols['uij'], tols['occu']
-    def opt_same( a, b, cmp ):
-        return ( a is None ) == ( b is None ) and ( a is None or cmp( a, b ) )
-    def same( i, j ):
-        si, sj = sites[i], sites[j]
-        return ( si.key == sj.key
-                 and opt_same( si.occu, sj.occu,
-                               lambda a, b : _relclose( a, b, to ) )
-                 and opt_same( si.uiso, sj.uiso,
-                               lambda a, b : _relclose( a, b, tu ) )
-                 and opt_same( eigs[i], eigs[j],
-                               lambda a, b : _eigclose( a, b, tu ) ) )
-    types = _group_indices( list( range( len( sites ) ) ), same )
+    #Representative site of each source:
+    src = source if source is not None else range( len( sites ) )
+    first = {}
+    for i, e in enumerate( src ):
+        first.setdefault( e, i )
+    r = list( first.values() )
+    def absval( x ):
+        return None if x is None else abs( x )
+    occu = [ sites[i].occu for i in r ]
+    uiso = [ sites[i].uiso for i in r ]
+    reigs = [ eigs[i] for i in r ]
+    #(tensor eigenvalues are compared relative to the largest of them):
+    eigscale = [ ( None if e is None else max( abs( x ) for x in e ) )
+                 for e in reigs ]
+    variables = [ ( occu, [ absval( x ) for x in occu ], to ),
+                  ( uiso, [ absval( x ) for x in uiso ], tu ) ]
+    for k in range( 3 ):
+        variables.append( ( [ ( None if e is None else e[k] ) for e in reigs ],
+                            eigscale, tu ) )
+    rtypes = _linked_groups(
+        [ ( sites[i].key, sites[i].occu is None, sites[i].uiso is None,
+            eigs[i] is None ) for i in r ],
+        variables )
+    rindex = { e: k for k, e in enumerate( first ) }
+    types = [ rtypes[ rindex[e] ] for e in src ]
     positions = [ tuple( float( x ) for x in s.pos ) for s in sites ]
     ds = _spglib_call( 'get_symmetry_dataset', ( lattice, positions, types ),
                        symprec = tols['symprec'] )
@@ -382,40 +477,47 @@ def _find_site_orbits( cellsg, sites, tols ):
     for i, e in enumerate( get('equivalent_atoms') ):
         orbits.setdefault( int( e ), [] ).append( i )
     orbitlist = sorted( orbits.values(), key = lambda m : m[0] )
-    distsq = _periodic_distsq_fn( lattice )
-    def deviation( r, i ):
-        #Smallest deviation of tensor i from the images of tensor r under the
-        #operations mapping position r onto position i, as the largest
-        #(absolute) Cartesian eigenvalue of the difference relative to the
-        #largest eigenvalue of tensor r. Basis independent, and bounding the
+    snapped = {}#rotations snapped to rationals, by index
+    dsqlim = 4.0 * tols['symprec'] * tols['symprec']
+    def within( r, ur, i, images ):
+        #Whether tensor i is an image of tensor r (ur: as from
+        #_rational_matrix) under an operation mapping position r onto
+        #position i, within tu. The deviation is the largest (absolute)
+        #Cartesian eigenvalue of the difference relative to the largest
+        #eigenvalue of tensor r. Basis independent, and bounding the
         #eigenvalue differences.
         scale = max( abs( e ) for e in eigs[r] )
-        def dev( R ):
-            d = _transform_ustar( R, ufrac[r] ) - ufrac[i]
+        def dev( k ):
+            if k not in snapped:
+                snapped[k] = _snap_matrix( rots[k] )
+            d = _transform_ustar_rational( snapped[k], ur ) - ufrac[i]
             return max( abs( e ) for e in _ucart_eigenvalues( d, cellsg ) )
-        devs, dmin = [], None
-        for R, t in zip( rots, trans ):
-            dsq = distsq( np.dot( R, positions[r] ) + t, positions[i] )
-            if dmin is None or dsq < dmin[0]:
-                dmin = ( dsq, R )
-            if dsq <= 4.0 * tols['symprec'] * tols['symprec']:
-                devs.append( dev( R ) )
-        if not devs:
-            #Should not happen, but use the nearest image just in case:
-            devs.append( dev( dmin[1] ) )
-        return min( devs ) / scale
+        #Squared Cartesian distances of the images (of position r under all
+        #operations) to position i, using the nearest periodic images:
+        d = images - np.asarray( positions[i], dtype = float )
+        d = np.dot( d - np.round( d ), lattice )
+        dsq = np.einsum( 'ij,ij->i', d, d )
+        near = np.flatnonzero( dsq <= dsqlim )
+        for k in near:
+            if dev( int( k ) ) / scale <= tu:
+                return True
+        #Should not happen, but use the nearest image just in case:
+        return not len( near ) and dev( int( np.argmin( dsq ) ) ) / scale <= tu
     res = []
     for members in orbitlist:
         r = members[0]
         aniso_ok = None
         if ufrac[r] is not None:
-            aniso_ok = all( deviation( r, i ) <= tu for i in members[1:] )
+            ur = _rational_matrix( ufrac[r] )
+            images = np.dot( rots, np.asarray( positions[r], dtype = float ) )
+            images += trans
+            aniso_ok = all( within( r, ur, i, images ) for i in members[1:] )
         res.append( { 'members': members, 'aniso_ok': aniso_ok } )
     return { 'sgno': int( get('number') ), 'orbits': res, 'types': types }
 
-def _refine_sites( cellsg, sites, tols ):
+def _refine_sites( cellsg, sites, tols, source = None ):
     #Refine a structure with site data (sites as SymSite objects, one per
-    #position) with spglib. Returns dict with the refined cell parameters
+    #position, with source as in _find_site_orbits) with spglib. Returns dict with the refined cell parameters
     #('cellsg', with 'spacegroup' number), spglib messages ('warnings',
     #'msgs'), the space group symbol ('sgsymb_hm'), all refined positions
     #('allpos' as (site index of type representative, pos)), the site 'types'
@@ -427,7 +529,7 @@ def _refine_sites( cellsg, sites, tols ):
     #change could not be tracked.
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    orb = _find_site_orbits( cellsg, sites, tols )
+    orb = _find_site_orbits( cellsg, sites, tols, source )
     types = orb['types']
     lattice = _cellparams_to_spglib_lattice( cellsg )
     cell = ( lattice, [ tuple( float( v ) for v in s.pos ) for s in sites ],
@@ -543,7 +645,8 @@ def refine_structure( structure, options ):
                                ustd = ( dict( zip( _uij_keys, p['uij'] ) )
                                         if p['uij'] else None ),
                                tag = p['atom_idx'] ) )
-    r = _refine_sites( structure['cell'], sites, tols )
+    r = _refine_sites( structure['cell'], sites, tols,
+                       [ p['atom_idx'] for p in positions ] )
     if not opts['quiet']:
         for m in r['msgs']:
             infomsg( m )

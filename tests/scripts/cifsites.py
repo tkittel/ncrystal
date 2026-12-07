@@ -292,6 +292,40 @@ def test_primitive():
                   txt.replace( f"'{ops[2]}'\n", '' ).replace(
                       f"'{ops[3]}'\n", '' ) )
 
+def test_centred_triclinic():
+    #Operations of C -1 (not a tabulated setting) are used in permissive mode
+    #to expand the sites into P1. The cell is then twice the standard (P -1)
+    #cell of spglib, which must follow the change of basis to keep the
+    #tensors:
+    cell = { 'a': 7.1, 'b': 9.3, 'c': 6.2,
+             'alpha': 86.0, 'beta': 101.0, 'gamma': 94.0 }
+    u1 = { 'u11': 0.011, 'u22': 0.008, 'u33': 0.013,
+           'u12': 0.002, 'u13': -0.001, 'u23': 0.003 }
+    u2 = { 'u11': 0.007, 'u22': 0.009, 'u33': 0.006,
+           'u12': -0.001, 'u13': 0.002, 'u23': 0.0 }
+    sites = [ ( 'Si1', 'Si', ( 0.11, 0.23, 0.37 ), 1.0,
+                round( sgs._ueq_from_ustd( u1, cell ), 6 ), u1 ),
+              ( 'O1', 'O', ( 0.32, 0.08, 0.71 ), 1.0,
+                round( sgs._ueq_from_ustd( u2, cell ), 6 ), u2 ) ]
+    txt = cif_text( cell, 'C -1', sites,
+                    ops = [ 'x,y,z', '-x,-y,-z', 'x+1/2,y+1/2,z',
+                            '-x+1/2,-y+1/2,-z' ] )
+    expect_error( 'C -1', txt )
+    #(the cells differ, so the Bragg cross sections per atom are compared,
+    #which depend on the tensors at the 0.5% level here):
+    wl = np.linspace( 0.5, 8.0, 300 )
+    xs = {}
+    for refiner in ( 'none', 'spglib' ):
+        lc = load( txt, permissive = True, refiner = refiner )
+        show( f'C -1, permissive, refiner={refiner}', lc )
+        assert all( s['aniso'] for s in lc.sites )
+        xs[refiner] = NC.directMultiCreate(
+            lc.create_ncmat(), 'temp=300K;comp=coh_elas;dcutoff=0.5'
+        ).scatter.xsect( wl = wl )
+    diff = np.max( np.abs( xs['none'] - xs['spglib'] ) )
+    assert diff < 1e-6 * np.max( xs['none'] )
+    print( '   Bragg cross sections identical with and without refinement' )
+
 def test_p1():
     #A structure without symmetry beyond P1 (warned about), refined or not:
     cell = { 'a': 5.1, 'b': 5.6, 'c': 6.3,
@@ -309,4 +343,5 @@ def test_p1():
 test_rutile()
 test_symmetry_information()
 test_primitive()
+test_centred_triclinic()
 test_p1()
