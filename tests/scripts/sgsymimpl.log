@@ -21,7 +21,24 @@
 ['0.02', '', '']                                   -> NCBadInput('Invalid cif query: ["cif","tolerances","RAWMODE","0.02","",""] (option values must be "_"+VALUE, or empty for the default)')
 {'tol_uij': Fraction(1, 100)}                      -> occu=0.001, symprec=0.01, uij=0.01
 {'tol_symprec': 0.5, 'tol_uij': 0.05, 'tol_occu': 0.05} -> occu=0.05, symprec=0.5, uij=0.05
-compare OK
+[0, 1, 1]
 [0, 0, 1, 2, 0, 1]
+[0, 0, 0]
+[0, 0, 0]
 []
 [0, 1, 0]
+  [(1.0, 1.005, 1.008), (1.016, 1.02), (2.0,)]: same for 720 of 720 orders
+  [(0.4997, 0.5, 0.5), (0.5004,)]: same for 24 of 24 orders
+[0, 0, 1, 0]
+[0, 0, 1]
+[0, 0, 1, 1]
+[0, 1, 1]
+NCBadInput: Invalid util query: ["util","linkedgroups"] (correct usage: ["util","linkedgroups",HEXCLASSES,TOL1,HEXVALUES1,HEXSCALES1,...])
+NCBadInput: Invalid util query: ["util","linkedgroups","0000000000000000","0.1"] (correct usage: ["util","linkedgroups",HEXCLASSES,TOL1,HEXVALUES1,HEXSCALES1,...])
+NCBadInput: Invalid util query: ["util","linkedgroups","0000000000000000","nan","0000000000000000","0000000000000000"] (tolerances must be numbers >= 0)
+NCBadInput: Invalid util query: ["util","linkedgroups","0000000000000000","1","00000000000000000000000000000000","0000000000000000"] (all lists must have the same length)
+NCBadInput: Invalid util query: ["util","linkedgroups","000000000000e03f"] (classes must be non-negative integers)
+NCBadInput: Invalid util query: ["util","linkedgroups","0000000000000000","1","000000000000f07f","0000000000000000"] (values must be finite)
+100000 identical items: 1 group
+100000 items with distinct uiso values: 100000 groups
+100000 items within the tolerance: 1 group

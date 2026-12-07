@@ -910,7 +910,7 @@ OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
-OUT>  lengths 4.0583788219706 !! 3.32151997921
+OUT>  lengths 4.05837882197 !! 3.32151997921
 OUT>  angles 90 90 90
 OUT>@SPACEGROUP
 OUT>  139
@@ -943,7 +943,7 @@ OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
-OUT>  lengths 4.0583788219706 !! 3.32151997921
+OUT>  lengths 4.05837882197 !! 3.32151997921
 OUT>  angles 90 90 90
 OUT>@SPACEGROUP
 OUT>  139
@@ -1391,7 +1391,7 @@ OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
-OUT>  lengths 4.0583788219706 !! 3.32151997921
+OUT>  lengths 4.05837882197 !! 3.32151997921
 OUT>  angles 90 90 90
 OUT>@SPACEGROUP
 OUT>  139
@@ -1838,7 +1838,7 @@ OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
-OUT>  lengths 4.0583788225477 !! 3.3215199810531
+OUT>  lengths 4.05837882255 !! 3.32151998105
 OUT>  angles 90 90 90
 OUT>@SPACEGROUP
 OUT>  139
