@@ -9,5 +9,8 @@ vdosdebye (8 entries): grouped and separate cross sections agree within 1%
 vdosdebye (hydrogen, uij 0.01 0.01 0.015 0.005 0 0): grouped and separate cross sections agree within 0.5%
 vdosdebye (hydrogen, uij 0.01 0.01 0.03 0.005 0 0): grouped and separate cross sections agree within 2.0%
 vdosdebye (hydrogen, uij 0.02 0.02 0.01 0.01 0 0): grouped and separate cross sections agree within 0.8%
+vdos at 20K, uzz/uxx=4: Anisotropic displacements (uij) of the element with mass 24.3051u can not be fully reproduced from its VDOS at 20K: in inelastic scattering the largest principal mean-squared displacement is X times the smallest instead of 4
+vdos at 20K, uzz/uxx=10: Anisotropic displacements (uij) of the element with mass 24.3051u can not be fully reproduced from its VDOS at 20K: in inelastic scattering the largest principal mean-squared displacement is X times the smallest instead of 10
+vdos, uzz/uxx=4: no warning at room temperature
 Legacy vdoslux: Anisotropic displacements are not supported with legacy vdoslux values.
 extract_custom_knl with site shapes OK

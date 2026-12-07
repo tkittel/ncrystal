@@ -30,7 +30,9 @@
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
+from NCrystalDev.msg import MsgCtrl
 import numpy as np
+import re
 
 def material( name, uij, dyn ):
     u = f' uij {uij}' if uij else ''
@@ -145,6 +147,29 @@ for i, ( uij, tol ) in enumerate( ( ( '0.01 0.01 0.015 0.005 0 0', 0.5 ),
     assert np.max( np.abs( xg / xu - 1 ) ) < 0.01 * tol, xg / xu
     print( f'vdosdebye (hydrogen, uij {uij}): grouped and separate cross'
            f' sections agree within {tol}%' )
+
+#Displacements more anisotropic than the spectrum allows (here at 20K) give a
+#warning, and a kernel with the anisotropy that the spectrum allows:
+def xs_and_warnings( cfgstr ):
+    with MsgCtrl( spy = 'warning', block = 'warning' ) as mc:
+        xs = NC.createScatter( cfgstr ).crossSectionIsotropic( energies )
+    return xs, [ msg for msg, _ in mc.warnings ]
+pattern = r'is ([0-9.]+) times the smallest instead of ([0-9.]+)$'
+res = []
+for ratio in ( 4, 10 ):
+    material( f'ani{ratio}_vdos.ncmat', f'0.01 0.01 {0.01*ratio:g} 0.005 0 0',
+              dyns['vdos'] )
+    xs, w = xs_and_warnings( f'ani{ratio}_vdos.ncmat;comp=inelas;vdoslux=1;'
+                             'temp=20K' )
+    assert len( w ) == 1
+    m = re.search( pattern, w[0] )
+    assert m and float( m.group( 2 ) ) == ratio
+    res.append( ( xs, float( m.group( 1 ) ) ) )
+    print( f'vdos at 20K, uzz/uxx={ratio}:', w[0].replace( m.group( 1 ), 'X' ) )
+assert 2.3 < res[0][1] < 2.45 and abs( res[0][1] - res[1][1] ) < 0.011
+assert np.allclose( res[0][0], res[1][0], rtol = 1e-6, atol = 0.0 )
+assert not xs_and_warnings( 'ani4_vdos.ncmat;comp=inelas;vdoslux=1' )[1]
+print( 'vdos, uzz/uxx=4: no warning at room temperature' )
 
 #Anisotropic displacements are not supported with legacy vdoslux values:
 try:

@@ -310,6 +310,42 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
   return sab;
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      //Warns if the spectra are less anisotropic than the shapes: the ratio
+      //of the largest to the smallest msd of the principal axes more than
+      //1e-3 below that of the shapes.
+      void warnIfLessAnisotropic( const VDOSData& vd,
+                                  const DisplacementShapes& shapes,
+                                  const DirectionalSpectra& dirs )
+      {
+        if ( dirs.msdFactorsReached )
+          return;
+        double lo = kInfinity, hi = 0.0;
+        for ( auto& e : shapes.entries() ) {
+          lo = ncmin( lo, e.l[0] );
+          hi = ncmax( hi, e.l[2] );
+        }
+        const double s = dirs.msdFactorScale;
+        const double asked = hi / lo;
+        const double used = ( 1.0 + ( hi - 1.0 ) * s )
+          / ( 1.0 + ( lo - 1.0 ) * s );
+        constexpr double kkk = 1e-3;
+        if ( used > ( 1.0 - kkk ) * asked )
+          return;
+        NCRYSTAL_WARN("Anisotropic displacements (uij) of the element with"
+                      " mass "<<vd.elementMassAMU()<<" can not be fully"
+                      " reproduced from its VDOS at "<<vd.temperature()
+                      <<": in inelastic scattering the largest principal"
+                      " mean-squared displacement is "<<fmt(used,"%.3g")
+                      <<" times the smallest instead of "
+                      <<fmt(asked,"%.3g"));
+      }
+    }
+  }
+}
+
 NC::SAB::ScatKnlData
 NCV::createScatteringKernel( const VDOSData& vdosdata,
                              VDOSLux vdoslux,
@@ -320,8 +356,7 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //With anisotropic displacements, S(alpha,beta) is the weighted sum of
   //ordinary (isotropic) expansions of the spectra along a few directions (cf.
   //createDirectionalSpectra), filled into one table. Shapes more anisotropic
-  //than the spectrum allows give less anisotropy (msdFactorsReached not
-  //checked):
+  //than the spectrum allows give less anisotropy, and a warning:
   DirectionalSpectra dirs;
   if ( shapes.has_value() ) {
     if ( vdoslux.isLegacy() )
@@ -329,6 +364,7 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                      " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
     dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes() );
+    warnIfLessAnisotropic( vdosdata, shapes.value().shapes(), dirs );
   }
   const bool summed = dirs.entries.size() > 1;
 
