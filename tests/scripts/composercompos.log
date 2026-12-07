@@ -1,0 +1,64 @@
+set_composition forms:
+  'A' ('Al',): element Al
+  'A' ('0.2 Al 0.8 Cr',): X1 is 0.8 Cr 0.2 Al | element X1
+  'A' ([0.2, 'Al', 0.8, 'Cr'],): X1 is 0.8 Cr 0.2 Al | element X1
+  'A' ([(0.2, 'Al'), (0.8, 'Cr')],): X1 is 0.8 Cr 0.2 Al | element X1
+  'A' (0.2, 'Al', 0.8, 'Cr'): X1 is 0.8 Cr 0.2 Al | element X1
+  'A' ('0.2', 'Al', '0.8', 'Cr'): X1 is 0.8 Cr 0.2 Al | element X1
+  'A is 0.25 Al 0.25 Cr 0.5 Al' (): X1 is 0.75 Al 0.25 Cr | element X1
+  'A' ('0.5 H2 0.5 D',): element D
+rejected compositions:
+  'A' ('Al5',):
+Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al5"')
+  'A' ('Al013',):
+Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al013"')
+  'A' ('Al301',):
+Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al301"')
+  'A' ('0_5 Al 0.5 Cr',):
+Caught expected NCBadInput('Invalid composition syntax: invalid fraction specification "0_5"')
+  'A' ('0_5', 'Al', '0.5', 'Cr'):
+Caught expected NCBadInput('Invalid composition syntax: invalid fraction specification "0_5"')
+  'A' ('0.5 Al 0.4 Cr',):
+Caught expected NCBadInput('Invalid composition: fractions do not sum to 1')
+  'A' ('X is Al',):
+Caught expected NCBadInput('Invalid composition syntax')
+  'A is Al' ('Cr',):
+Caught expected NCBadInput('Invalid composition syntax')
+  'A' ():
+Caught expected NCBadInput('Invalid composition syntax')
+crystal with counts [2, 1] and occupancies [1.0, 1.0]:
+  @ATOMDB X1 is Al
+  @ATOMDB X2 is Al
+  @DYNINFO fraction 2/3
+  @DYNINFO fraction 1/3
+crystal with counts [1, 1] and occupancies [0.9, 1.0]:
+  @ATOMOCCUPANCIES X1 9/10
+  @ATOMDB X1 is 0.8 Cr 0.2 Al
+  @DYNINFO fraction 9/19
+  @DYNINFO fraction 10/19
+crystal with counts [1, 1] and occupancies [0.02702702702702703, 0.037037037037037035]:
+  @ATOMOCCUPANCIES X1 1/37
+  @ATOMOCCUPANCIES X2 1/27
+  @ATOMDB X1 is Al
+  @ATOMDB X2 is Al
+  @DYNINFO fraction 27/64
+  @DYNINFO fraction 37/64
+crystal with counts [1, 1, 1] and occupancies [0.02702702702702703, 0.02631578947368421, 0.02564102564102564]:
+  @ATOMOCCUPANCIES X1 1/37
+  @ATOMOCCUPANCIES X2 1/38
+  @ATOMOCCUPANCIES X3 1/39
+  @ATOMDB X1 is Al
+  @ATOMDB X2 is Al
+  @ATOMDB X3 is Al
+  @DYNINFO fraction .34218425305934
+  @DYNINFO fraction .33317940429462
+  @DYNINFO fraction .32463634264604
+crystal with counts [1, 2, 3] and occupancies [0.7, 0.123, 1.0]:
+  @ATOMOCCUPANCIES X1 7/10
+  @ATOMOCCUPANCIES X2 .123
+  @ATOMDB X1 is Al
+  @ATOMDB X2 is Al
+  @ATOMDB X3 is Al
+  @DYNINFO fraction .17739483020781
+  @DYNINFO fraction .062341611758743
+  @DYNINFO fraction .76026355803345
