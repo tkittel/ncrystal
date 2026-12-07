@@ -24,6 +24,7 @@
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCSGExactOrbit.hh"
+#include "NCrystal/internal/sgsym/NCSGPeriodicGrid.hh"
 #include "NCrystal/internal/utils/NCNumFmt.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include <cstdio>
@@ -666,28 +667,14 @@ NC::SGSymmetry::SGSymmetry( internal_t, SpaceGroup sg )
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    double wrapCoord( double x )
-    {
-      double r = x - std::floor( x );
-      if ( !( r < 1.0 ) )
-        r = 0.0;//x-floor(x) can round to exactly 1.0
-      return r == 0.0 ? 0.0 : r;//also maps -0 to 0
-    }
-
-    Vector wrapPos( const Vector& v )
-    {
-      return Vector( wrapCoord( v.x() ), wrapCoord( v.y() ),
-                     wrapCoord( v.z() ) );
-    }
-
     //Periodic difference of each coordinate, in [-0.5,0.5] (for distances
     //well below the cell lengths, as needed here, this gives the nearest
     //periodic copy):
     Vector periodicDiff( const Vector& a, const Vector& b )
     {
-      auto f = []( double d ) { return d - std::round( d ); };
-      return Vector( f( a.x() - b.x() ), f( a.y() - b.y() ),
-                     f( a.z() - b.z() ) );
+      return Vector( ncminusround( a.x() - b.x() ),
+                     ncminusround( a.y() - b.y() ),
+                     ncminusround( a.z() - b.z() ) );
     }
 
     //Largest periodic coordinate difference:
@@ -790,7 +777,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
   //correctly rounded. Each coordinate is tracked as C.s/n+K/(24n), with s the
   //(wrapped) input site, n the order of its stabiliser and integers C and K,
   //so these are the coordinates with C=0:
-  const Vector site = wrapPos( input_site );
+  const Vector site = wrapFractPos( input_site );
   const auto& ops = sym.operations();
   using IRow = std::array<std::int64_t,3>;
   auto coord = []( Vector& v, unsigned i ) -> double&
@@ -838,7 +825,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
     k %= den;
     x = static_cast<double>( k < 0 ? k + den : k ) / static_cast<double>( den );
   };
-  Vector symsite = wrapPos( sum * ( 1.0 / nstab ) );
+  Vector symsite = wrapFractPos( sum * ( 1.0 / nstab ) );
   for ( auto i : ncrange( 3u ) )
     exactCoord( SymOp(), i, coord( symsite, i ) );
 
@@ -846,7 +833,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
   //distinct position:
   SGSiteOrbit res;
   for ( auto& op : ops ) {
-    Vector img = wrapPos( op.apply( symsite ) );
+    Vector img = wrapFractPos( op.apply( symsite ) );
     for ( auto i : ncrange( 3u ) )
       exactCoord( op, i, coord( img, i ) );
     bool found = false;
@@ -881,59 +868,93 @@ const NC::SGSymmetry& NC::SGSymmetry::get( SpaceGroup sg )
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    //Positions (fractional, grouped by species) wrapped into [0,1) and
-    //sorted by x, so the nearest position to an image can be found by
-    //scanning a window in x (periodic distances are max-norms, so a position
-    //within distance d has |dx| <= d):
-    using PreparedPositions = std::vector<std::vector<Vector>>;
 
-    PreparedPositions preparePositions( const PreparedPositions& positions )
+    //Fewer positions than this are simply scanned (cheaper than a grid):
+    constexpr std::size_t gridMinPositions = 64;
+
+    //Positions of one species (fractional) wrapped into [0,1), with a grid
+    //for finding the nearest position to an image if there are many (else
+    //sorted by x):
+    struct PreparedSpecies {
+      std::vector<Vector> pos;
+      Optional<PeriodicGrid> grid;
+    };
+    using PreparedPositions = std::vector<PreparedSpecies>;
+
+    //Grid cells at least this wide (as periodic distances are max-norms, a
+    //position within distance d<=maxWindow of an image is then visited):
+    constexpr double maxWindow = 0.05;
+
+    PreparedPositions
+    preparePositions( const std::vector<std::vector<Vector>>& positions )
     {
-      PreparedPositions wrapped;
-      wrapped.reserve( positions.size() );
+      PreparedPositions res;
+      res.reserve( positions.size() );
       for ( auto& plist : positions ) {
-        wrapped.emplace_back();
-        wrapped.back().reserve( plist.size() );
+        res.emplace_back();
+        auto& sp = res.back();
+        sp.pos.reserve( plist.size() );
         for ( auto& p : plist ) {
           if ( !std::isfinite( p.x() ) || !std::isfinite( p.y() )
                || !std::isfinite( p.z() ) )
             NCRYSTAL_THROW(BadInput,"Invalid (non-finite) atom position");
-          wrapped.back().push_back( wrapPos( p ) );
+          sp.pos.push_back( wrapFractPos( p ) );
+        }
+        if ( sp.pos.size() >= gridMinPositions ) {
+          const unsigned n = gridCells( sp.pos.size(), maxWindow );
+          sp.grid.emplace( sp.pos, std::array<unsigned,3>{ n, n, n } );
+        } else {
+          std::sort( sp.pos.begin(), sp.pos.end(),
+                     []( const Vector& a, const Vector& b )
+                     { return a.x() < b.x(); } );
         }
       }
-      for ( auto& plist : wrapped )
-        std::sort( plist.begin(), plist.end(),
-                   []( const Vector& a, const Vector& b ) { return a.x() < b.x(); } );
-      return wrapped;
+      return res;
     }
 
-    double nearestDist( const std::vector<Vector>& plist,
-                        const Vector& img, double window )
+    //Smallest periodic distance from the wrapped point img to a position of
+    //the species. Exact if at most bound, otherwise just some value above
+    //bound:
+    double nearestDist( const PreparedSpecies& sp, const Vector& img,
+                        double bound )
     {
-      //Smallest distance to a position, exact if it is <= window (otherwise
-      //just some value > window):
       double mind = kInfinity;
-      auto scan = [&]( double xlo, double xhi )
-      {
-        auto it = std::lower_bound( plist.begin(), plist.end(), xlo,
-                                    []( const Vector& v, double x )
-                                    { return v.x() < x; } );
-        for ( ; it != plist.end() && it->x() <= xhi; ++it ) {
-          mind = ncmin( mind, periodicDist( img, *it ) );
-          if ( mind == 0.0 )
-            break;
-        }
-      };
-      const double x0 = img.x();
-      scan( x0 - window, x0 + window );
-      if ( mind > 0.0 && x0 - window < 0.0 )
-        scan( x0 - window + 1.0, 1.0 );
-      if ( mind > 0.0 && x0 + window > 1.0 )
-        scan( 0.0, x0 + window - 1.0 );
-      if ( mind > window && window < 0.5 ) {
-        //Nothing nearby, fall back to a full scan for the exact value:
-        for ( auto& q : plist )
-          mind = ncmin( mind, periodicDist( img, q ) );
+      //Positions within r of img are searched first (so without one, the
+      //distance is above r, which is enough if r is the bound):
+      const double r = ncmin( bound, maxWindow );
+      if ( sp.grid.has_value() ) {
+        sp.grid.value().visitNear( img, r, [&]( unsigned i )
+        {
+          mind = ncmin( mind, periodicDist( img, sp.pos[i] ) );
+          return mind == 0.0;//(common for exact structures)
+        } );
+      } else {
+        //(sorted by x, so a range of x can be scanned):
+        auto scan = [&]( double xlo, double xhi )
+        {
+          auto it = std::lower_bound( sp.pos.begin(), sp.pos.end(), xlo,
+                                      []( const Vector& v, double x )
+                                      { return v.x() < x; } );
+          for ( ; it != sp.pos.end() && it->x() <= xhi; ++it ) {
+            mind = ncmin( mind, periodicDist( img, *it ) );
+            if ( mind == 0.0 )
+              return;
+          }
+        };
+        const double x0 = img.x();
+        const double rr = r + 1e-12;//(margin for rounding errors)
+        scan( x0 - rr, x0 + rr );
+        if ( mind > 0.0 && x0 - rr < 0.0 )
+          scan( x0 - rr + 1.0, 1.0 );
+        if ( mind > 0.0 && x0 + rr > 1.0 )
+          scan( 0.0, x0 + rr - 1.0 );
+      }
+      if ( mind <= r || bound < maxWindow )
+        return mind;
+      for ( auto& q : sp.pos ) {
+        mind = ncmin( mind, periodicDist( img, q ) );
+        if ( mind == 0.0 )
+          break;//(common for exact structures)
       }
       return mind;
     }
@@ -942,23 +963,23 @@ namespace NCRYSTAL_NAMESPACE {
     //periodic distance of an image of a position (under the coset
     //representatives and centring translations, invariance under which
     //implies invariance under all operations) from the nearest position of
-    //the same species. Exact if below bound, else just some value >= bound:
+    //the same species. Exact if at most bound, else just some value above
+    //bound:
     double settingDeviation( const SGSymmetry& sym,
                              const PreparedPositions& wrapped,
                              double bound )
     {
-      const double window = ncmin( 0.05, bound );
       std::vector<SymOp> gens = sym.representatives();
       for ( auto& c : sym.centringVectors() )
         if ( !c.isIdentity() )
           gens.push_back( c );
       double dev = 0.0;
-      for ( auto& plist : wrapped ) {
+      for ( auto& sp : wrapped ) {
         for ( auto& op : gens ) {
-          for ( auto& p : plist ) {
-            const Vector img = wrapPos( op.apply( p ) );
-            dev = ncmax( dev, nearestDist( plist, img, window ) );
-            if ( dev >= bound )
+          for ( auto& p : sp.pos ) {
+            const Vector img = wrapFractPos( op.apply( p ) );
+            dev = ncmax( dev, nearestDist( sp, img, bound ) );
+            if ( dev > bound )
               return dev;
           }
         }
@@ -978,6 +999,35 @@ NC::groupPositionsIntoOrbits( const SGSymmetry& sym,
   const SiteMetric metric( cell );
   nc_assert_always( positions.size() < std::numeric_limits<unsigned>::max() );
   const unsigned n = static_cast<unsigned>( positions.size() );
+  std::vector<Vector> wrapped;
+  wrapped.reserve( n );
+  for ( auto& p : positions )
+    wrapped.push_back( wrapFractPos( p ) );
+  //For many positions, a grid with cells wide enough that a position within
+  //the search radius of an image is visited (the largest fractional
+  //difference along an axis at Cartesian distance r is r times the length of
+  //the reciprocal basis vector):
+  const double radius = 0.5 * tol.separateFrom;
+  Optional<PeriodicGrid> grid;
+  if ( n >= gridMinPositions ) {
+    const double kd = kPi / 180.0;
+    const double ca = std::cos( kd * cell.alpha );
+    const double cb = std::cos( kd * cell.beta );
+    const double cg = std::cos( kd * cell.gamma );
+    const double s = std::sqrt( ncmax( 0.0, 1.0 - ca * ca - cb * cb - cg * cg
+                                       + 2.0 * ca * cb * cg ) );
+    if ( s > 0.0 ) {
+      auto ncells = [&]( double len, double cosang )
+      {
+        const double sinang = std::sqrt( ncmax( 0.0, 1.0 - cosang * cosang ) );
+        return gridCells( n, radius * sinang / ( len * s ) );
+      };
+      grid.emplace( wrapped,
+                    std::array<unsigned,3>{ ncells( cell.a, ca ),
+                                            ncells( cell.b, cb ),
+                                            ncells( cell.c, cg ) } );
+    }
+  }
   std::vector<bool> assigned( n, false );
   std::vector<std::vector<unsigned>> orbits;
   for ( unsigned i = 0; i < n; ++i ) {
@@ -988,18 +1038,31 @@ NC::groupPositionsIntoOrbits( const SGSymmetry& sym,
     std::vector<unsigned> members;
     members.reserve( orbit.positions.size() );
     for ( auto& img : orbit.positions ) {
-      //The nearest unassigned position (must exist, clearly):
+      //The nearest unassigned position (must exist, clearly), the first one
+      //if several are equally near:
       unsigned best = n;
-      double bestdist = 0.5 * tol.separateFrom;
-      for ( unsigned j = 0; j < n; ++j ) {
+      double bestdist = radius;
+      auto consider = [&]( unsigned j )
+      {
         if ( assigned[j] )
-          continue;
-        const double dist
-          = metric.dist( periodicDiff( wrapPos( vectAt( positions, j ) ), img ) );
-        if ( dist < bestdist ) {
+          return;
+        const double dist = metric.dist( periodicDiff( wrapped[j], img ) );
+        if ( dist < bestdist
+             || ( best != n && dist == bestdist && j < best ) ) {
           bestdist = dist;
           best = j;
         }
+      };
+      if ( grid.has_value() ) {
+        grid.value().visitNear( wrapFractPos( img ), kInfinity,
+                                [&consider]( unsigned j )
+        {
+          consider( j );
+          return false;
+        } );
+      } else {
+        for ( unsigned j = 0; j < n; ++j )
+          consider( j );
       }
       if ( best == n )
         //Print coordinates with fewer digits, since rounding noise in the
@@ -1041,8 +1104,11 @@ NC::checkStructureSymmetry( unsigned number, bool rhombohedral_axes,
       continue;
     const SpaceGroup sg( SpaceGroupSettingIdx{ hn } );
     const SGSymmetry& sym = SGSymmetry::get( sg );
-    //(abandoned as soon as it exceeds the best so far):
-    const double dev = settingDeviation( sym, wrapped, best.maxDeviation );
+    //(abandoned as soon as it reaches the best so far, as the bound is the
+    //next lower double, so any value above it is at least the best):
+    const double dev = settingDeviation( sym, wrapped,
+                                         std::nextafter( best.maxDeviation,
+                                                         0.0 ) );
     if ( dev < best.maxDeviation ) {
       best.settingIdx = SpaceGroupSettingIdx{ hn };
       best.maxDeviation = dev;
@@ -1055,13 +1121,14 @@ NC::checkStructureSymmetry( unsigned number, bool rhombohedral_axes,
 
 NC::SGStructureCheck
 NC::checkStructureSymmetry( const SpaceGroup& setting,
-                            const std::vector<std::vector<Vector>>& positions )
+                            const std::vector<std::vector<Vector>>& positions,
+                            double bound )
 {
   SGStructureCheck res;
   res.settingIdx = setting.settingIdx();
   res.maxDeviation = settingDeviation( SGSymmetry::get( setting ),
                                        preparePositions( positions ),
-                                       kInfinity );
+                                       bound );
   return res;
 }
 

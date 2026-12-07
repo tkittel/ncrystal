@@ -616,6 +616,215 @@ void run()
 
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Many positions
+////////////////////////////////////////////////////////////////////////////////
+
+//With many positions (64 or more of a species), checkStructureSymmetry and
+//groupPositionsIntoOrbits search neighbours in a grid. Their results must be
+//those of brute-force searches, also with a bound on the deviation, for
+//structures which fit a setting (with small perturbations) and which do not.
+
+namespace test_manypos {
+
+namespace {
+  using Positions = std::vector<std::vector<NC::Vector>>;
+
+  //Pseudo-random number in [-1,1):
+  double rnd()
+  {
+    static NC::RandXRSRImpl rng( 12345 );
+    return 1.0 - 2.0 * rng.generate();
+  }
+  //Point with coordinates in [c-amp,c+amp) (drawn in a fixed order, unlike
+  //arguments of a single call):
+  NC::Vector rndVec( double c, double amp )
+  {
+    const double x = c + amp * rnd();
+    const double y = c + amp * rnd();
+    const double z = c + amp * rnd();
+    return NC::Vector( x, y, z );
+  }
+
+  //Orbits of random general positions (perturbed by up to amp along each
+  //axis), skipping sites too near special positions:
+  std::vector<NC::Vector> orbits( const char * sg, unsigned nsites,
+                                  double amp )
+  {
+    const auto& sym = NC::SGSymmetry::get( NC::SpaceGroup( sg, NC::SpaceGroupParseMode::Strict ) );
+    std::vector<NC::Vector> res;
+    for ( unsigned n = 0; n < nsites; ) {
+      const NC::Vector site = rndVec( 0.5, 0.5 );
+      NC::SGSiteOrbit orbit;
+      try {
+        orbit = orbitOf( sym, site );
+      } catch ( NC::Error::BadInput& ) {
+        continue;
+      }
+      if ( orbit.positions.size() != sym.operations().size() )
+        continue;
+      for ( auto& p : orbit.positions )
+        res.push_back( p + rndVec( 0.0, amp ) );
+      ++n;
+    }
+    return res;
+  }
+
+  std::vector<NC::Vector> randomPositions( unsigned n )
+  {
+    std::vector<NC::Vector> res;
+    for ( auto i : NC::ncrange( n ) ) {
+      (void)i;
+      res.push_back( rndVec( 0.5, 0.5 ) );
+    }
+    return res;
+  }
+
+  double pdist( const NC::Vector& a, const NC::Vector& b )
+  {
+    double m = 0.0;
+    const double d[3] = { a.x() - b.x(), a.y() - b.y(), a.z() - b.z() };
+    for ( double x : d )
+      m = NC::ncmax( m, NC::ncabs( x - std::round( x ) ) );
+    return m;
+  }
+
+  //Brute-force deviation (cf. checkStructureSymmetry):
+  double refDeviation( const NC::SGSymmetry& sym, const Positions& pos )
+  {
+    std::vector<NC::SymOp> gens = sym.representatives();
+    for ( auto& c : sym.centringVectors() )
+      gens.push_back( c );
+    double dev = 0.0;
+    for ( auto& sp : pos )
+      for ( auto& op : gens )
+        for ( auto& p : sp ) {
+          const NC::Vector img = op.apply( p );
+          double mind = NC::kInfinity;
+          for ( auto& q : sp )
+            mind = NC::ncmin( mind, pdist( img, q ) );
+          dev = NC::ncmax( dev, mind );
+        }
+    return dev;
+  }
+
+  void checkDeviation( const char * descr, const char * setting,
+                       const Positions& pos )
+  {
+    const NC::SpaceGroup sg( setting, NC::SpaceGroupParseMode::Strict );
+    const double ref = refDeviation( NC::SGSymmetry::get( sg ), pos );
+    const double dev = NC::checkStructureSymmetry( sg, pos ).maxDeviation;
+    std::cout << "  " << descr << " checked against " << setting
+              << ": deviation " << NC::fmt( dev, "%.3g" ) << std::endl;
+    REQUIRE( NC::ncabs( dev - ref ) <= 1e-12 );
+    //Bounded: exact if at most the bound, else above it:
+    for ( double f : { 0.0, 0.3, 0.999, 1.0, 1.001, 3.0 } ) {
+      const double bound = f * ref;
+      const double b = NC::checkStructureSymmetry( sg, pos, bound ).maxDeviation;
+      if ( ref <= bound )
+        REQUIRE( NC::ncabs( b - ref ) <= 1e-12 );
+      else
+        REQUIRE( b > bound );
+    }
+  }
+
+  //Brute-force grouping (cf. groupPositionsIntoOrbits):
+  std::vector<std::vector<unsigned>>
+  refGroup( const NC::SGSymmetry& sym, const NC::CellParameters& cell,
+            const std::vector<NC::Vector>& pos,
+            const NC::SGSiteTolerances& tol )
+  {
+    const double kd = NC::kPi / 180.0;
+    const double ca = std::cos( kd * cell.alpha );
+    const double cb = std::cos( kd * cell.beta );
+    const double cg = std::cos( kd * cell.gamma );
+    auto dist = [&]( const NC::Vector& a, const NC::Vector& b )
+    {
+      double d[3] = { a.x() - b.x(), a.y() - b.y(), a.z() - b.z() };
+      for ( auto& x : d )
+        x = ( x - std::round( x ) );
+      d[0] *= cell.a;
+      d[1] *= cell.b;
+      d[2] *= cell.c;
+      return std::sqrt( NC::ncmax( 0.0, d[0] * d[0] + d[1] * d[1]
+                                   + d[2] * d[2] + 2.0 * ( d[0] * d[1] * cg
+                                                           + d[0] * d[2] * cb
+                                                           + d[1] * d[2] * ca ) ) );
+    };
+    const auto n = static_cast<unsigned>( pos.size() );
+    std::vector<bool> assigned( n, false );
+    std::vector<std::vector<unsigned>> res;
+    for ( unsigned i = 0; i < n; ++i ) {
+      if ( assigned[i] )
+        continue;
+      std::vector<unsigned> members;
+      for ( auto& img : NC::expandSiteToOrbit( sym, cell, pos.at( i ), 1.0,
+                                               tol ).positions ) {
+        unsigned best = n;
+        double bestdist = 0.5 * tol.separateFrom;
+        for ( unsigned j = 0; j < n; ++j ) {
+          if ( assigned[j] )
+            continue;
+          const double dd = dist( pos.at( j ), img );
+          if ( dd < bestdist ) {
+            bestdist = dd;
+            best = j;
+          }
+        }
+        REQUIRE( best != n );
+        assigned[best] = true;
+        members.push_back( best );
+      }
+      std::sort( members.begin(), members.end() );
+      res.push_back( std::move( members ) );
+    }
+    return res;
+  }
+
+  void checkGrouping( const char * sg, const NC::CellParameters& cell,
+                      unsigned nsites, double amp )
+  {
+    const auto& sym = NC::SGSymmetry::get( NC::SpaceGroup( sg, NC::SpaceGroupParseMode::Strict ) );
+    auto pos = orbits( sg, nsites, amp );
+    //(scrambled, and some shifted by lattice vectors):
+    for ( auto i : NC::ncrange( pos.size() ) ) {
+      const auto j = ( i * 7919 ) % pos.size();
+      std::swap( pos.at( i ), pos.at( j ) );
+      if ( i % 3 == 0 )
+        pos.at( i ) = pos.at( i ) + NC::Vector( 1.0, -2.0, 0.0 );
+    }
+    const auto tol = NC::SGSiteTolerances::strict();
+    const auto res = NC::groupPositionsIntoOrbits( sym, cell, pos, 1.0, tol );
+    REQUIRE( res == refGroup( sym, cell, pos, tol ) );
+    REQUIRE( res.size() == nsites );
+    std::cout << "  " << sg << ": " << pos.size() << " positions grouped into "
+              << res.size() << " orbits as by a brute-force search"
+              << std::endl;
+  }
+}
+
+void run()
+{
+  //Fitting (with perturbations, also some beyond the 0.05 search window of
+  //the grid) and not fitting structures:
+  const Positions fcc = { orbits( "225", 1, 1e-3 ), orbits( "225", 1, 1e-4 ) };
+  checkDeviation( "Perturbed 225 structure", "225", fcc );
+  checkDeviation( "Perturbed 225 structure", "227:2", fcc );
+  const Positions hex = { orbits( "194", 4, 0.02 ) };
+  checkDeviation( "Strongly perturbed 194 structure", "194", hex );
+  checkDeviation( "Strongly perturbed 194 structure", "191", hex );
+  const Positions rnd = { randomPositions( 100 ), randomPositions( 70 ) };
+  checkDeviation( "Random positions", "2", rnd );
+  checkDeviation( "Random positions", "14:c1", rnd );
+  //Grouping, also in non-orthogonal cells:
+  checkGrouping( "225", testCell( NC::SGSymmetry::get( NC::SpaceGroup( "225", NC::SpaceGroupParseMode::Strict ) ) ), 2, 1e-5 );
+  checkGrouping( "194", { 20, 20, 25, 90, 90, 120 }, 8, 1e-5 );
+  checkGrouping( "2", { 20, 22, 24, 80, 95, 105 }, 100, 1e-5 );
+  checkGrouping( "2", { 5, 6, 7, 80, 95, 105 }, 40, 1e-6 );
+}
+
+}
+
 int main()
 {
   std::cout << "==== Expansion of sites into orbits ====" << std::endl;
@@ -626,5 +835,7 @@ int main()
   test_structcheck::run();
   std::cout << "==== Settings compatible with a cell ====" << std::endl;
   test_cellsettings::run();
+  std::cout << "==== Many positions ====" << std::endl;
+  test_manypos::run();
   return 0;
 }
