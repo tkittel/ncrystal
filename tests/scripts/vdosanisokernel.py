@@ -116,6 +116,36 @@ for descr, dev in ( ( 'one entry', xs_ani['vdosdebye',3]
     print( f'vdosdebye ({descr}): grouped and separate cross sections agree'
            ' within 1%' )
 
+#Light atoms, for which the multi-phonon part of the grouped treatment relies
+#on a fitted correction (without it the deviations are 1%, 5% and 1.5%
+#here). The shapes are not those the correction was fitted to:
+def hydrogen( name, uij ):
+    NC.registerInMemoryFileData( name, f"""NCMAT v8
+@CELL
+  lengths 3.2 3.2 5.2
+  angles 90 90 120
+@SPACEGROUP
+  194
+@ATOMSITES
+  H 1/3 2/3 1/4 uij {uij}
+@DYNINFO
+  element H
+  fraction 1
+  type vdosdebye
+  debye_temp 1200
+""" )
+energies_h = np.geomspace( 1e-4, 3.0, 30 )
+for i, ( uij, tol ) in enumerate( ( ( '0.01 0.01 0.015 0.005 0 0', 0.5 ),
+                                    ( '0.01 0.01 0.03 0.005 0 0', 2.0 ),
+                                    ( '0.02 0.02 0.01 0.01 0 0', 0.8 ) ) ):
+    hydrogen( f'h{i}_vdosdebye.ncmat', uij )
+    xg, xu = ( NC.createScatter( f'h{i}_vdosdebye.ncmat;comp=inelas;'
+                                 f'vdoslux={lux}' )
+               .crossSectionIsotropic( energies_h ) for lux in ( 3, 103 ) )
+    assert np.max( np.abs( xg / xu - 1 ) ) < 0.01 * tol, xg / xu
+    print( f'vdosdebye (hydrogen, uij {uij}): grouped and separate cross'
+           f' sections agree within {tol}%' )
+
 #Anisotropic displacements are not supported with legacy vdoslux values:
 try:
     NC.createScatter( 'ani_vdos.ncmat;comp=inelas;vdoslux=1003' )

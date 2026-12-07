@@ -65,13 +65,23 @@ namespace NCRYSTAL_NAMESPACE {
     //the axis weights. The one-phonon part of each axis is that of the model,
     //while the multi-phonon part (the same for all axes) is an approximation:
     //the direction average of that of isotropic Debye models with the msd of
-    //each direction (see VDOSDebyeXS, whose supported ranges apply to all
-    //axes). The sum agrees with phonon expansions of the model within ~2e-3
-    //for heavy atoms at eigenvalue ratios of 2, a few percent for hydrogen
-    //at such ratios or carbon at a ratio of 5, and 1e-1 for hydrogen at 4:
+    //each direction, plus a fitted correction where usesShapeCorrection (see
+    //VDOSDebyeXS, whose supported ranges apply to all axes). Where the cross
+    //section is above 1e-3 of the bound one, the sum agrees with phonon
+    //expansions of the model within ~3e-3 for heavy atoms and ~1e-2 for
+    //hydrogen at eigenvalue ratios up to 2. Stronger shapes are less
+    //accurate: hydrogen at a ratio of 4 within 3e-2 at room temperature and
+    //6e-2 when cold, carbon within 1.5e-2:
     std::vector<IsoXSTable>
     createVDOSDebyeAxesXSTables( DebyeTemperature, Temperature, AtomMass,
                                  const VDOS::DisplacementShapes& );
+
+    //Whether the correction (VDOSDebyeXS::ShapeCorrection_t) is used: where
+    //it is certain to improve the cross section by more than 1e-3
+    //(VDOSDebyeXS::calcShapeCorrectionGain), so not for nearly isotropic shapes
+    //or where its fit is as uncertain as the correction is large:
+    bool usesShapeCorrection( DebyeTemperature, Temperature, AtomMass,
+                              const VDOS::DisplacementShapes& );
   }
 }
 
