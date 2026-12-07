@@ -184,6 +184,7 @@ def main():
                       " with grids encoded as '@val1@..@valn')"):
         test('sab','surveyor','@1@2@x','@1@2')
     test_atomsites()
+    test_hexnonfinite()
     test_cif()
     test_structure()
     test_uisotemperature()
@@ -455,6 +456,27 @@ def test_atomsites():
                        ' like 1/3.' ):
         ncquery( [ 'sgsym', 'positions', *pm, *rawlist('O,0.1,0.005,0.2') ] )
     test_uij()
+
+def test_hexnonfinite():
+    #Queries with hex encoded doubles reject NaN and infinite values:
+    import struct
+    def hx( *v ):
+        return struct.pack( f'<{len(v)}d', *v ).hex()
+    nan, inf = float('nan'), float('inf')
+    test( 'sgsym', 'fmtcoords', '1e-6', hx( 0.25, 1/3 ) )
+    test( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( 0.25, 1/3 ) )
+    for q in [ ( 'sgsym', 'fmtcoords', '1e-6', hx( 0.5, nan ) ),
+               ( 'sgsym', 'fmtcoords', '1e-6', hx( -inf ) ),
+               ( 'sgsym', 'fmtcoords', 'nan', hx( 0.5 ) ),
+               ( 'sgsym', 'fmtcoords', 'inf', hx( 0.5 ) ),
+               ( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( nan ) ),
+               ( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( inf ) ) ]:
+        try:
+            ncquery( q )
+        except NCBadInput as e:
+            print(f'Caught expected NCBadInput({str(e)!r})')
+        else:
+            raise SystemExit(f'Did not fail: {q!r}')
 
 def test_cif():
     test( 'cif', 'list' )
