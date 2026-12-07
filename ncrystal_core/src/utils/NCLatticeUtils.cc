@@ -110,7 +110,7 @@ NC::RotMatrix NC::getReciprocalLatticeRot( double a, double b, double c,
   bool gamma90 = ncabs(gamma-kPiHalf)<tol;
   bool gamma120 = ncabs(gamma-kPi*(2/3.))<tol;
   if ( alpha90 && beta90 && gamma90 ) {
-    //Usually this is cubic, tetragonal, orthorombic
+    //Usually this is cubic, tetragonal, orthorhombic
     std::array<double,9> m{ k2Pi/a, 0., 0.,
                             0., k2Pi/b, 0.,
                             0., 0., k2Pi/c };
