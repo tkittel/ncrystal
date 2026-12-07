@@ -1,0 +1,8 @@
+sum rules ok: isotropic
+sum rules ok: one soft axis
+sum rules ok: one stiff axis
+sum rules ok: three different axes
+sum rules ok: hydrogen on three kinds of sites
+sum rules ok: more anisotropic than the spectrum allows
+Debye crystal ok: T=300K, mass 1.008u, cutoffs 0.12 and 0.2 eV
+Debye crystal ok: T=30K, mass 12.011u, cutoffs 0.08 and 0.05 eV
