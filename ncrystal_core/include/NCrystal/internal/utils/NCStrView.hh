@@ -225,10 +225,9 @@ namespace NCRYSTAL_NAMESPACE {
   ///////////////////////////////////////////////////////
   // Word wrapping:
   //
-  // Normalise whitespace in text and stream word-wrapped Break up text on
-  // whitespace and stream word-wrapped (inserting ' ' and '\n' between words
-  // as appropriate). Note: Text is currently assumed to be ASCII (as UTF8
-  // support would need us to handle multibyte chars).
+  // Break up text on whitespace and stream word-wrapped (inserting ' ' and
+  // '\n' between words as appropriate). Note: Text is currently assumed to be
+  // ASCII (as UTF8 support would need us to handle multibyte chars).
   struct WordWrapCfg {
     //Column to wrap at:
     std::size_t colwidth = 80;
