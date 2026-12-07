@@ -324,6 +324,9 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //checked):
   DirectionalSpectra dirs;
   if ( shapes.has_value() ) {
+    if ( vdoslux.isLegacy() )
+      NCRYSTAL_THROW(BadInput,"Anisotropic displacements are not supported"
+                     " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
     dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes() );
   }
