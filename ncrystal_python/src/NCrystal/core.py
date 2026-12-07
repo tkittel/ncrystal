@@ -87,12 +87,10 @@ class RCBase:
         """internal usage only"""
         self._rawobj = rawobj
         #do not ref here, since ncrystal_create_xxx functions in C-interface already did so.
-        self._rawunref = _rawfct['ncrystal_unref']#keep fct reference
-        self.__rawobj_byref = _ctypes.byref(rawobj)#keep byref(rawobj), since ctypes might
-                                                  #disappear before __del__ is called.
-    def __del__(self):
-        if hasattr(self,'_rawunref') and self._rawunref:
-            self._rawunref(self.__rawobj_byref)
+        #Unref exactly once, when self is garbage collected or at exit (holds
+        #no reference to self):
+        _weakref.finalize( self, _rawfct['ncrystal_unref'],
+                           _ctypes.byref(rawobj) )
     def refCount(self):
         """Access reference count of wrapped C++ object"""
         return _rawfct['ncrystal_refcount'](self._rawobj)
