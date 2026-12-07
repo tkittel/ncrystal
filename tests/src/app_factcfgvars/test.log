@@ -218,7 +218,7 @@ JSON: {"group_description":"Parameters with prefix \"tinfo.\" (provided by Info 
 "tinfo.len=0" -> "tinfo.len=0"
 "tinfo.utemp=20C" -> "tinfo.utemp=293.15"
 "tinfo.utemp=293.15K" -> "tinfo.utemp=293.15"
-"tinfo.utemp=100F" -> "tinfo.utemp=100F"
+"tinfo.utemp=100F" -> "tinfo.utemp=310.927777777778"
 "tinfo.utemp=-40C" -> "tinfo.utemp=233.15"
 "tinfo.utemp=1e3K" -> "tinfo.utemp=1000"
 "tinfo.ang=90deg" -> "tinfo.ang=90deg"

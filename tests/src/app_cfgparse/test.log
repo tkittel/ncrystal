@@ -69,7 +69,7 @@ ValVector "testvecraw" from "1e200,1e200,0": 1e200,1e200,0 JSON=[1e200,1e200,0.0
 "strain" -> 20 -> "strain"
 "temp" -> 21 -> "temp"
 "vdoslux" -> 22 -> "vdoslux"
- setting "temp" to "120F" -> 322.039 -> "120F"
+ setting "temp" to "120F" -> 322.039 -> "322.038888888889"
 bad  ->  NOTFOUND
 density  ->  NOTFOUND
 phasechoice  ->  NOTFOUND
@@ -203,7 +203,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=0.1234567890123456":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=0.1234567890123456
+  => cfgstr: temp=0.123456789012346
   => .get_temp(): 0.123457K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -211,7 +211,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=0.12345678901234567":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=0.12345678901234566
+  => cfgstr: temp=0.123456789012346
   => .get_temp(): 0.123457K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -219,7 +219,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=0.123456789012345678":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=0.12345678901234568
+  => cfgstr: temp=0.123456789012346
   => .get_temp(): 0.123457K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -227,7 +227,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=0.1234567890123456789":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=0.12345678901234568
+  => cfgstr: temp=0.123456789012346
   => .get_temp(): 0.123457K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -235,7 +235,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=0.1234567890123456789000000000000000000000000000000000000000000000000000010":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=0.12345678901234568
+  => cfgstr: temp=0.123456789012346
   => .get_temp(): 0.123457K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -243,7 +243,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=100.123456789123456789123456789":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=100.12345678912345
+  => cfgstr: temp=100.123456789123
   => .get_temp(): 100.123K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -268,7 +268,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=100.0F":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=100F
+  => cfgstr: temp=310.927777777778
   => .get_temp(): 310.928K
   => .set_temp(500)
   => cfgstr: temp=500
@@ -332,7 +332,7 @@ sccutoff  ->  19  ->  sccutoff
 
 ------> Parsing "temp=-400F":
   => Parsed 1 entries (+0 toplvl entries)
-  => cfgstr: temp=-400F
+  => cfgstr: temp=33.15
   => .get_temp(): 33.15K
   => .set_temp(500)
   => cfgstr: temp=500

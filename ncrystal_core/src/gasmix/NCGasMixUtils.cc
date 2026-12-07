@@ -42,12 +42,6 @@ namespace NCRYSTAL_NAMESPACE {
                         double scale_,
                         double offset_ = 0.0 ) : name(name_), scale(scale_), offset(offset_) {}
       };
-      static constexpr Unit temperature_units[3] = {
-        Unit{ "K", 1.0, 0.0 },
-        Unit{ "C", 1.0, 273.15 },
-        Unit{ "F", 5.0/9.0, (273.15-32.*5.0/9.0) }
-      };
-
       std::string fmtWithUnit( double value, const char * unit )
       {
         std::ostringstream ss;
@@ -55,17 +49,10 @@ namespace NCRYSTAL_NAMESPACE {
         return ss.str();
       }
 
-      //Shortest in any of the (unrelated) temperature units:
+      //In kelvin, as temperatures in cfg-strings (but the unit is needed):
       std::string fmtTemperature( double value )
       {
-        std::string best;
-        for ( auto& unit : temperature_units ) {
-          std::string res = fmtWithUnit( (value-unit.offset) / unit.scale,
-                                         unit.name );
-          if ( best.empty() || best.size() > res.size() )
-            best = res;
-        }
-        return best;
+        return fmtWithUnit( Cfg::units_temperature::rounded( value ), "K" );
       }
 
       //Largest of bar, kPa, hPa and Pa in which the value is at least 1, or
