@@ -466,7 +466,9 @@ namespace NCRYSTAL_NAMESPACE {
             continue;
           if ( !snapCell( doc, s, cand ).cell.has_value() )
             continue;
-          if ( !( checkStructureSymmetry( cand, species ).maxDeviation
+          //(the bound has a margin, so the product is exact when needed):
+          const double bound = ( 1.0 + 1e-6 ) * tolSymprec / maxlen;
+          if ( !( checkStructureSymmetry( cand, species, bound ).maxDeviation
                   * maxlen <= tolSymprec ) )
             continue;
           best = cand;
