@@ -115,6 +115,16 @@ NCDI::calcDebyeAxesEffectiveTemperature( Span<const DebyeAxis> axes,
   return Temperature{ DoValidate, s.sum() };
 }
 
+bool NCDI::usesShapeCorrection( DebyeTemperature td, Temperature temp,
+                                AtomMass mass,
+                                const VDOS::DisplacementShapes& shapes )
+{
+  using XS = VDOS::VDOSDebyeXS;
+  constexpr double kkk = 1e-3;
+  return XS::calcShapeCorrectionGain
+    ( td, temp, mass, XS::calcShapeCorrectionWeights( shapes ) ) > kkk;
+}
+
 std::vector<NC::IsoXSTable>
 NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
                                    AtomMass mass,
@@ -143,6 +153,14 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
       tables.push_back( XS( XS::MultiPhononOnly_t{}, tdk, temp, mass )
                         .createXSTabulation() );
       parts.emplace_back( r.second, &tables.back() );
+    }
+    //(a direction has a mix of the axis spectra, not one Debye spectrum:)
+    IsoXSTable corr;
+    if ( usesShapeCorrection( td, temp, mass, shapes ) ) {
+      corr = XS( XS::ShapeCorrection_t{}, td, temp, mass,
+                 XS::calcShapeCorrectionWeights( shapes )
+                 ).createXSTabulation();
+      parts.emplace_back( 1.0, &corr );
     }
     multi = mergeIsoXSTables( parts );
   }

@@ -6,5 +6,8 @@ vdosdebye vdoslux=1 at 20K: anisotropic/isotropic xs at 0.1meV: 1.31
 vdosdebye vdoslux=101 at 20K: anisotropic/isotropic xs at 0.1meV: 1.32
 vdosdebye (one entry): grouped and separate cross sections agree within 1%
 vdosdebye (8 entries): grouped and separate cross sections agree within 1%
+vdosdebye (hydrogen, uij 0.01 0.01 0.015 0.005 0 0): grouped and separate cross sections agree within 0.5%
+vdosdebye (hydrogen, uij 0.01 0.01 0.03 0.005 0 0): grouped and separate cross sections agree within 2.0%
+vdosdebye (hydrogen, uij 0.02 0.02 0.01 0.01 0 0): grouped and separate cross sections agree within 0.8%
 Legacy vdoslux: Anisotropic displacements are not supported with legacy vdoslux values.
 extract_custom_knl with site shapes OK
