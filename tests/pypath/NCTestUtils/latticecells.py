@@ -78,7 +78,7 @@ def lattice_from_cellpars( a, b, c, alpha, beta, gamma ):
                        [ c*cb, c*cy, c*math.sqrt(1.0-cb*cb-cy*cy) ] ] )
 
 def compose( cellpars, atoms, spacegroup = None ):
-    #Atoms are (element,x,y,z). NCMAT data is only verified with spglib by the
+    #Atoms are (element,x,y,z). NCMAT data is only verified by the
     #NCMATComposer when a spacegroup is provided.
     a, b, c, alpha, beta, gamma = cellpars
     comp = NC.NCMATComposer()

@@ -518,7 +518,9 @@ def test_hexnonfinite():
                ( 'sgsym', 'fmtcoords', 'inf', hx( 0.5 ) ),
                ( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( nan ) ),
                ( 'util', 'numfmt', '1e-6', '0', '0', '12', hx( inf ) ),
-               ( 'util', 'chemform', hx( inf ), 'Al' ) ]:
+               ( 'util', 'chemform', hx( inf ), 'Al' ),
+               ( 'sgsym', 'refine', 'spglib', 'RAWDATA', 'Al',
+                 hx( 0, nan, 4, 4, 90, 90, 90 ) ) ]:
         try:
             ncquery( q )
         except NCBadInput as e:

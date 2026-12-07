@@ -1,5 +1,6 @@
 ==== Expansion of sites into orbits ====
 General positions OK in all 530 settings
+siteMultiplicity agrees with expandSiteToOrbit for 14310 sites
 Special positions:
   225 site (0, 0, 0): 4 positions, site symmetry order 48
   225 site (0.25, 0.25, 0.25): 8 positions, site symmetry order 24

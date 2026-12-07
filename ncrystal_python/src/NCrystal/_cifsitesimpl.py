@@ -95,7 +95,8 @@ def _impl_find_sites( cellsg, cif_atoms, setting, *, tols, refine, permissive,
                                          ustd = ( a['uijs'][j] if a['uijs']
                                                   else None ),
                                          tag = i ) )
-    r = sgs._refine_sites( cellsg, entries, tols )
+    from ._spglibrefine import _refine_sites
+    r = _refine_sites( cellsg, entries, tols )
     for w in r['warnings']:
         warnfct(w)
     if not quiet:
