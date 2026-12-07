@@ -484,6 +484,17 @@ P1 structure:
   notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
   notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
   warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+dotted names:
+  setting 225, cell 4.05 4.05 4.05 90 90 90
+  role 1 Al, occupancy 1, uiso 0.006332573977646111 at 300K
+    site 0 0 0 (multiplicity 4) from Al
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn_ambient_temperature CIF field ("250").
+both names:
+  BadInput: Invalid CIF data in "test.cif" (data_al, line 2): the tags _cell_length_a and _cell.length_a are two names of the same item
+Cartesian coordinates only:
+  BadInput: Invalid CIF data in "test.cif" (data_x): sites are only given with Cartesian coordinates, which is not supported
 cfg from CIF variables (defaults):
   permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
   uisotemp unset, fallbackdt 300K
