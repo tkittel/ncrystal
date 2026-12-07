@@ -116,6 +116,12 @@ for descr, dev in ( ( 'one entry', xs_ani['vdosdebye',3]
     print( f'vdosdebye ({descr}): grouped and separate cross sections agree'
            ' within 1%' )
 
+#Anisotropic displacements are not supported with legacy vdoslux values:
+try:
+    NC.createScatter( 'ani_vdos.ncmat;comp=inelas;vdoslux=1003' )
+except NC.NCBadInput as e:
+    print( 'Legacy vdoslux:', e )
+
 #DynamicInfo.extract_custom_knl uses the site shapes like the library, and
 #for VDOSDebye also the averaged spectrum of the principal axes:
 def kernel_arrays( k ):
