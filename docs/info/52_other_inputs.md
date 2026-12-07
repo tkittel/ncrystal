@@ -82,8 +82,8 @@ OpenMC) is an ABI-stable facade over the same factories.
   reader is not a full McStas-format parser.
 - Quick materials use idealised dynamics (free gas, Debye model) and
   literature-free densities given by the user.
-- `.nxs` files need the nxslib plugin (chapter 53); CIF files are converted
-  by the Python tools, not read by the core.
+- `.nxs` files need the nxslib plugin (chapter 53). CIF files are read by
+  the `stdcif` factory with the `cif.*` variables (chapter 60).
 
 ## New or changed in 5.0.0
 

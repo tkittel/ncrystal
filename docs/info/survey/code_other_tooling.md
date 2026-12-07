@@ -163,8 +163,8 @@ All files start with `NCMAT vN`, are ASCII or UTF-8 (non-ASCII only in comments)
 
 ## 7. Python tooling (`ncrystal_python/src/NCrystal/`)
 - **`ncmat.py` NCMATComposer** (impl `_ncmatimpl.py` Delta15, `ncmat.py` Delta3).
-  - Sources: `from_cif` (incl. `codid::`/`mpid::` online, `mp_apikey`), `from_ase`, `from_info`, `from_cfgstr`, `from_ncmat`, `from_hfg`.
-  - Structure: `set_cellsg[_cubic]`, `set_atompos`, `refine_crystal_structure` / `verify_crystal_structure` (spglib, symprec), `as_spglib_cell`.
+  - Sources: `from_cif` (incl. `codid::`/`mpid::` online, Materials Project key in `MATERIALSPROJECT_USER_API_KEY`), `from_ase`, `from_info`, `from_cfgstr`, `from_ncmat`, `from_hfg`.
+  - Structure: `set_cellsg[_cubic]`, `set_atompos`, `refine_crystal_structure` (spglib, tol_symprec), `verify_crystal_structure` (the load-time check, no spglib), `as_spglib_cell`.
   - Composition: `set_composition`, `remap_atom`, `update_atomdb`, `set_fraction`, `set_density`.
   - Dynamics:
     - `set_dyninfo_vdos`, `_vdosdebye`, `_debyetemp`.
@@ -173,8 +173,7 @@ All files start with `NCMAT vN`, are ASCII or UTF-8 (non-ASCII only in comments)
   - Other: `set_state_of_matter`, `add_secondary_phase`, `add_hard_sphere_sans_model`, custom sections, `lock_temperature` / `set_default_temperature`.
   - Output and loading: `create_ncmat`, `write`, `register_as`, `load*`, `plot_xsect`, `inspect`.
   - NEW: writes v8 with `@ATOMSITES` and the setting for crystals; full-precision cells.
-- **`cifutils.py`:** `CIFSource`, `CIFLoader` (gemmi plus spglib, merging of equivalent atoms, Uiso handling), `produce_validation_plot(s)`.
-  - Doc bug: `_cli_cif2ncmat.py:59` refers to a non-existent "CIFAnalyser" class.
+- **`cifutils.py`:** `CIFSource`, `CIFLoader` (the C++ CIF loader, by default refined with spglib, merging of equivalent atoms, Uiso handling), `spacegroup_settings`, `produce_validation_plot(s)`.
 - **`vdos.py`:** `createVDOSDebye`, `debyeIsotropicMSD`, `debyeTempFromIsotropicMSD`, `analyseVDOS` (msd, Debye temperature, Teff, gamma0, integral), `extractGn`, `extractKnl`.
   - `PhononDOSAnalyser`: raw, AnyVDOS or QuantumEspresso matdyn.dos input; merge, drop, cutoff, regularise, plot, `apply_to(composer)`.
   - `misc.AnyVDOS`.
@@ -189,7 +188,7 @@ All files start with `NCMAT vN`, are ASCII or UTF-8 (non-ASCII only in comments)
 - **CLI tools** (`ncrystal <cmd>` or `ncrystal_<cmd>`; scripts in `pyproject.toml`):
   - `nctool`: main investigation tool (dump, plots, `--browse`/`--extract`/`--plugins`, `--doc`, `--bench`, `--mc`, `--phases`, component flags).
   - `browse` (NEW): search and filter data by name, glob or regex, header text (`-s`, `-E`) and physics `-w` expressions; outputs `--columns`, `--sort`, `--csv`/`--json`/`--html`, `--info`, `--atomdb`, `--plugins`. Documented in NEW `docs/data_browsing.md`; FIXME at `_cli_browse.py:565`.
-  - `cif2ncmat`: CIF to NCMAT (gemmi plus spglib); `--uisotemp`, `--debyetemp` (default 300), `--dynamics`, `--via-ase`.
+  - `cif2ncmat`: CIF to NCMAT (C++ CIF loader, by default refined with spglib); `--spacegroup`, `--refiner`, `--uisotemp`, `--fallbackdt` (default 300K), `--remap`, `--atomdata`, `--via-ase`.
   - `vdos2ncmat`: described as "somewhat outdated" VDOS preparation.
   - `hfg2ncmat`: hydrogen-rich amorphous materials from hydrogen functional groups (CHali, CHaro, CH2, CH3, NH, NH2, NH3, OH, SH; Romanelli et al. JPCM 2021). Default Debye temperature 400 K for non-H atoms.
   - `endf2ncmat`: ENDF TSL to `@DYNINFO` via PyNE, expert only.
@@ -238,7 +237,7 @@ All files start with `NCMAT vN`, are ASCII or UTF-8 (non-ASCII only in comments)
 - **Geant4:** separate `ncrystal-geant4` package; `.github/workflows/geant4.yml`.
 - **McStas 3:** `NCrystal_sample.comp` and Union `NCrystal_process`; McStasScript `add_ncrystal_union_material`; `mcstasutils --union`; laz/lau export; the new filter tables target GPU filter components.
 - **ENDF ecosystem:** endf2ncmat (PyNE) and ncmat2endf (endf-parserpy) cover NJOY/MCNP-style users. MCNP and PHITS appear only in the SANSND plugin README.
-- **External libraries:** ASE (CIF and structures), spglib, gemmi, COD and Materials Project online CIF.
+- **External libraries:** ASE (CIF and structures), spglib, COD and Materials Project online CIF (gemmi only for symmetry cross-checks in tests).
 - **Not mentioned:** McXtrace, Vitess, Mantid.
 
 ## Other new or devel material relevant to these areas
