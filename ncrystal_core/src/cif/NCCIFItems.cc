@@ -44,12 +44,168 @@ namespace NCRYSTAL_NAMESPACE {
                          << reason );
       }
 
+      //Other names (dictionary aliases) under which the items read here can
+      //be given. Sorted by name (case-insensitive) for binary searches:
+      struct Alias { StrView name, alias; };
+      constexpr std::array<Alias,54> s_aliases = { {
+        { StrView::make("_atom_site_aniso_B_11"),
+          StrView::make("_atom_site_aniso.B_11") },
+        { StrView::make("_atom_site_aniso_B_12"),
+          StrView::make("_atom_site_aniso.B_12") },
+        { StrView::make("_atom_site_aniso_B_13"),
+          StrView::make("_atom_site_aniso.B_13") },
+        { StrView::make("_atom_site_aniso_B_22"),
+          StrView::make("_atom_site_aniso.B_22") },
+        { StrView::make("_atom_site_aniso_B_23"),
+          StrView::make("_atom_site_aniso.B_23") },
+        { StrView::make("_atom_site_aniso_B_33"),
+          StrView::make("_atom_site_aniso.B_33") },
+        { StrView::make("_atom_site_aniso_label"),
+          StrView::make("_atom_site_aniso.label") },
+        { StrView::make("_atom_site_aniso_U_11"),
+          StrView::make("_atom_site_aniso.U_11") },
+        { StrView::make("_atom_site_aniso_U_12"),
+          StrView::make("_atom_site_aniso.U_12") },
+        { StrView::make("_atom_site_aniso_U_13"),
+          StrView::make("_atom_site_aniso.U_13") },
+        { StrView::make("_atom_site_aniso_U_22"),
+          StrView::make("_atom_site_aniso.U_22") },
+        { StrView::make("_atom_site_aniso_U_23"),
+          StrView::make("_atom_site_aniso.U_23") },
+        { StrView::make("_atom_site_aniso_U_33"),
+          StrView::make("_atom_site_aniso.U_33") },
+        { StrView::make("_atom_site_B_iso_or_equiv"),
+          StrView::make("_atom_site.B_iso_or_equiv") },
+        { StrView::make("_atom_site_fract_x"),
+          StrView::make("_atom_site.fract_x") },
+        { StrView::make("_atom_site_fract_y"),
+          StrView::make("_atom_site.fract_y") },
+        { StrView::make("_atom_site_fract_z"),
+          StrView::make("_atom_site.fract_z") },
+        { StrView::make("_atom_site_label"),
+          StrView::make("_atom_site.label") },
+        { StrView::make("_atom_site_occupancy"),
+          StrView::make("_atom_site.occupancy") },
+        { StrView::make("_atom_site_type_symbol"),
+          StrView::make("_atom_site.type_symbol") },
+        { StrView::make("_atom_site_U_iso_or_equiv"),
+          StrView::make("_atom_site.U_iso_or_equiv") },
+        { StrView::make("_atom_type_number_in_cell"),
+          StrView::make("_atom_type.number_in_cell") },
+        { StrView::make("_audit_author_name"),
+          StrView::make("_audit_author.name") },
+        { StrView::make("_audit_creation_date"),
+          StrView::make("_audit.creation_date") },
+        { StrView::make("_audit_creation_method"),
+          StrView::make("_audit.creation_method") },
+        { StrView::make("_cell_angle_alpha"),
+          StrView::make("_cell.angle_alpha") },
+        { StrView::make("_cell_angle_beta"),
+          StrView::make("_cell.angle_beta") },
+        { StrView::make("_cell_angle_gamma"),
+          StrView::make("_cell.angle_gamma") },
+        { StrView::make("_cell_length_a"),
+          StrView::make("_cell.length_a") },
+        { StrView::make("_cell_length_b"),
+          StrView::make("_cell.length_b") },
+        { StrView::make("_cell_length_c"),
+          StrView::make("_cell.length_c") },
+        { StrView::make("_cell_measurement_temperature"),
+          StrView::make("_cell_measurement.temperature") },
+        { StrView::make("_chemical_formula_sum"),
+          StrView::make("_chemical_formula.sum") },
+        { StrView::make("_citation_author_citation_id"),
+          StrView::make("_citation_author.citation_id") },
+        { StrView::make("_citation_author_name"),
+          StrView::make("_citation_author.name") },
+        { StrView::make("_citation_doi"),
+          StrView::make("_citation.DOI") },
+        { StrView::make("_citation_id"),
+          StrView::make("_citation.id") },
+        { StrView::make("_citation_journal_full"),
+          StrView::make("_citation.journal_full") },
+        { StrView::make("_citation_title"),
+          StrView::make("_citation.title") },
+        { StrView::make("_citation_year"),
+          StrView::make("_citation.year") },
+        { StrView::make("_diffrn_ambient_temperature"),
+          StrView::make("_diffrn.ambient_temperature") },
+        { StrView::make("_journal_name_full"),
+          StrView::make("_journal.name_full") },
+        { StrView::make("_journal_paper_doi"),
+          StrView::make("_journal.paper_DOI") },
+        { StrView::make("_journal_year"),
+          StrView::make("_journal.year") },
+        { StrView::make("_publ_author_name"),
+          StrView::make("_publ_author.name") },
+        { StrView::make("_publ_section_title"),
+          StrView::make("_publ_section.title") },
+        { StrView::make("_space_group_IT_number"),
+          StrView::make("_space_group.IT_number") },
+        { StrView::make("_space_group_name_H-M_alt"),
+          StrView::make("_space_group.name_H-M_alt") },
+        { StrView::make("_space_group_name_Hall"),
+          StrView::make("_space_group.name_Hall") },
+        { StrView::make("_space_group_symop_operation_xyz"),
+          StrView::make("_space_group_symop.operation_xyz") },
+        { StrView::make("_symmetry_equiv_pos_as_xyz"),
+          StrView::make("_symmetry_equiv.pos_as_xyz") },
+        { StrView::make("_symmetry_Int_Tables_number"),
+          StrView::make("_symmetry.Int_Tables_number") },
+        { StrView::make("_symmetry_space_group_name_H-M"),
+          StrView::make("_symmetry.space_group_name_H-M") },
+        { StrView::make("_symmetry_space_group_name_Hall"),
+          StrView::make("_symmetry.space_group_name_Hall") }
+      } };
+      static_assert( s_aliases.back().name.has_value(),
+                     "s_aliases size too large" );
+
+      //The name under which the item is given in block b (the tag or one
+      //of its aliases, as written in the data), or the tag itself if absent.
+      //An item given under more than one name is an error:
+      StrView fileTag( BlockView b, StrView tag )
+      {
+        auto less = []( const Alias& a, StrView key )
+        {
+          return a.name.compareUncased( key ) < 0;
+        };
+        nc_assert( std::is_sorted( s_aliases.begin(), s_aliases.end(),
+                                   [&less]( const Alias& a, const Alias& o )
+                                   { return less( a, o.name ); } ) );
+        auto res = b.tagAsWritten( tag );
+        auto it = std::lower_bound( s_aliases.begin(), s_aliases.end(),
+                                    tag, less );
+        for ( ; it != s_aliases.end()
+                && it->name.compareUncased( tag ) == 0; ++it ) {
+          auto t = b.tagAsWritten( it->alias );
+          if ( !t.has_value() )
+            continue;
+          if ( res.has_value() )
+            throwItemError( b, b.values( t.value() )[0].line, "the tags " + res.value().to_string()
+                            + " and " + t.value().to_string()
+                            + " are two names of the same item" );
+          res = t;
+        }
+        return res.has_value() ? res.value() : tag;
+      }
+
+      //As the BlockView methods, but for the item under any of its names:
+      bool has( BlockView b, StrView tag )
+      {
+        return b.has( fileTag( b, tag ) );
+      }
+      ValueColumn values( BlockView b, StrView tag )
+      {
+        return b.values( fileTag( b, tag ) );
+      }
+
       //The value of a single item, NullOpt if absent or "?" or ".". Several
       //values (a loop) are an error, or ignored with a warning if a warning
       //function is given:
       Optional<Value> singleImpl( BlockView b, StrView tag,
                                   const CIFWarnFct* warnfct )
       {
+        tag = fileTag( b, tag );
         const auto v = b.values( tag );
         if ( v.empty() )
           return NullOpt;
@@ -84,6 +240,8 @@ namespace NCRYSTAL_NAMESPACE {
       {
         if ( col.empty() )
           return;
+        reftag = fileTag( b, reftag );
+        tag = fileTag( b, tag );
         bool ok = ( col.size() == ref.size() && col.inLoop() == ref.inLoop() );
         if ( ok && ref.inLoop() )
           ok = b.loopOf( reftag ).value().column( tag ).has_value();
@@ -98,7 +256,8 @@ namespace NCRYSTAL_NAMESPACE {
       void addAlternatives( BlockView b, StrView cur, StrView dep,
                             SmallVector<TaggedValue,2>& out )
       {
-        for ( auto tag : { cur, dep } ) {
+        for ( auto t : { cur, dep } ) {
+          const auto tag = fileTag( b, t );
           auto v = single( b, tag );
           if ( v.has_value()
                && ( out.empty() || out[0].value.text != v.value().text ) )
@@ -108,7 +267,8 @@ namespace NCRYSTAL_NAMESPACE {
       void addAlternatives( BlockView b, StrView cur, StrView dep,
                             SmallVector<TaggedColumn,2>& out )
       {
-        for ( auto tag : { cur, dep } ) {
+        for ( auto t : { cur, dep } ) {
+          const auto tag = fileTag( b, t );
           auto v = b.values( tag );
           if ( v.empty() )
             continue;
@@ -162,15 +322,15 @@ namespace NCRYSTAL_NAMESPACE {
         for ( auto i : { 11, 22, 33, 12, 13, 23 } ) {
           const std::string tag = "_atom_site_aniso_beta_"
             + std::to_string( i );
-          if ( b.has( tag ) )
-            throwItemError( b, b.values( tag ).empty() ? b.line()
-                            : b.values( tag )[0].line, "anisotropic"
+          if ( has( b, tag ) )
+            throwItemError( b, values( b, tag ).empty() ? b.line()
+                            : values( b, tag )[0].line, "anisotropic"
                             " displacements given as beta (tag " + tag
                             + ") are not supported" );
         }
         auto anyOf = [&b]( const std::array<StrView,6>& tags ) {
           for ( auto& t : tags )
-            if ( b.has( t ) )
+            if ( has( b, t ) )
               return true;
           return false;
         };
@@ -179,8 +339,8 @@ namespace NCRYSTAL_NAMESPACE {
         if ( !hasU && !hasB )
           return NullOpt;
         if ( hasU && hasB )
-          throwItemError( b, b.values( s_anisoB[0] ).empty() ? b.line()
-                          : b.values( s_anisoB[0] )[0].line, "anisotropic"
+          throwItemError( b, values( b, s_anisoB[0] ).empty() ? b.line()
+                          : values( b, s_anisoB[0] )[0].line, "anisotropic"
                           " displacements given both as U and as B" );
         const auto& tags = ( hasU ? s_anisoU : s_anisoB );
         //Missing tags: an error, or ignore all aniso data if permissive:
@@ -200,7 +360,7 @@ namespace NCRYSTAL_NAMESPACE {
         res.form = ( hasU ? StructureItems::AnisoForm::U
                      : StructureItems::AnisoForm::B );
         for ( auto i : ncrange( 6 ) )
-          if ( ( res.components[i] = b.values( tags[i] ) ).empty()
+          if ( ( res.components[i] = values( b, tags[i] ) ).empty()
                && missing( tags[i] ) )
             return NullOpt;
         for ( auto i : ncrange( 6 ) )
@@ -208,12 +368,12 @@ namespace NCRYSTAL_NAMESPACE {
                          res.components[i] );
         constexpr auto anisoLabel = StrView::make("_atom_site_aniso_label");
         StrView labelTag = anisoLabel;
-        res.label = b.values( anisoLabel );
+        res.label = values( b, anisoLabel );
         if ( res.label.empty() ) {
           const auto& c0 = res.components[0];
           if ( c0.inLoop()
-               && b.loopOf( tags[0] ).value().column( s_atomSiteLabel )
-               .has_value() ) {
+               && b.loopOf( fileTag( b, tags[0] ) ).value()
+               .column( fileTag( b, s_atomSiteLabel ) ).has_value() ) {
             res.label = siteLabels;
             labelTag = s_atomSiteLabel;
           } else if ( missing( anisoLabel ) ) {
@@ -368,7 +528,9 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
   for ( auto i : ncrange( b.nTags() ) ) {
     const auto t = b.tag( i );
     if ( t.startswithUncased( "_atom_site_" )
-         || t.startswithUncased( "_atom_sites_" ) ) {
+         || t.startswithUncased( "_atom_site." )
+         || t.startswithUncased( "_atom_sites_" )
+         || t.startswithUncased( "_atom_sites." ) ) {
       hasStructure = true;
       break;
     }
@@ -378,7 +540,7 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
   auto res = ItemsFactory::structure( b );
 
   for ( auto i : ncrange( 6 ) ) {
-    const auto tag = s_cellTags[i];
+    const auto tag = fileTag( b, s_cellTags[i] );
     const auto v = b.values( tag );
     if ( v.empty() ) {
       if ( i < 3 )
@@ -410,14 +572,15 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                        { t_biso, &s.bIsoOrEquiv, false },
                        { t_occ, &s.occupancy, false } };
   for ( auto& c : cols ) {
-    *c.col = b.values( c.tag );
+    const auto tag = fileTag( b, c.tag );
+    *c.col = b.values( tag );
     if ( c.required && c.col->empty() )
-      throwItemError( b, 0, "missing tag " + c.tag.to_string() );
-    checkSameLoop( b, s_atomSiteLabel, s.label, c.tag, *c.col );
+      throwItemError( b, 0, "missing tag " + tag.to_string() );
+    checkSameLoop( b, s_atomSiteLabel, s.label, tag, *c.col );
     if ( c.required )
       for ( auto i : ncrange( c.col->size() ) )
         if ( isNull( (*c.col)[i] ) )
-          throwItemError( b, (*c.col)[i].line, "tag " + c.tag.to_string()
+          throwItemError( b, (*c.col)[i].line, "tag " + tag.to_string()
                           + " has a value \"?\" or \".\"" );
   }
 
@@ -433,7 +596,7 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                    "_symmetry_Int_Tables_number", res.itNumber );
 
   res.formulaSum = single( b, "_chemical_formula_sum" );
-  res.atomTypeNumberInCell = b.values( "_atom_type_number_in_cell" );
+  res.atomTypeNumberInCell = values( b, "_atom_type_number_in_cell" );
   res.ambientTemperature = single( b, "_diffrn_ambient_temperature" );
   res.measurementTemperature = single( b, "_cell_measurement_temperature" );
   return Optional<StructureItems>( std::move( res ) );
@@ -455,7 +618,7 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
   constexpr auto primary = StrView::make("primary");
   Optional<std::size_t> citRow;
   {
-    const auto ids = b.values( "_citation_id" );
+    const auto ids = values( b, "_citation_id" );
     for ( auto i : ncrange( ids.size() ) )
       if ( !isNull( ids[i] ) && ids[i].text == primary ) {
         citRow = i;
@@ -466,15 +629,17 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
   {
     if ( !citRow.has_value() )
       return NullOpt;
+    tag = fileTag( b, tag );
     const auto v = b.values( tag );
-    if ( v.size() != b.values( "_citation_id" ).size()
+    if ( v.size() != values( b, "_citation_id" ).size()
          || isNull( v[citRow.value()] ) )
       return NullOpt;
     return TaggedValue{ tag, v[citRow.value()] };
   };
-  auto tagged = [&single1,&citation]( StrView tag, StrView citTag )
+  auto tagged = [&b,&single1,&citation]( StrView tag, StrView citTag )
     -> Optional<TaggedValue>
   {
+    tag = fileTag( b, tag );
     auto v = single1( tag );
     if ( v.has_value() )
       return TaggedValue{ tag, v.value() };
@@ -482,7 +647,7 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
   };
   auto nonNull = [&b]( StrView tag ) {
     std::vector<Value> out;
-    const auto v = b.values( tag );
+    const auto v = values( b, tag );
     for ( auto i : ncrange( v.size() ) )
       if ( !isNull( v[i] ) )
         out.push_back( v[i] );
@@ -491,14 +656,14 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
 
   res.title = tagged( "_publ_section_title", "_citation_title" );
   {
-    constexpr auto t_publ = StrView::make("_publ_author_name");
-    constexpr auto t_cit = StrView::make("_citation_author_name");
+    const auto t_publ = fileTag( b, "_publ_author_name" );
+    const auto t_cit = fileTag( b, "_citation_author_name" );
     auto a = nonNull( t_publ );
     if ( !a.empty() ) {
       res.authors = TaggedValues{ t_publ, std::move( a ) };
     } else if ( citRow.has_value() ) {
-      const auto ids = b.values( "_citation_author_citation_id" );
-      const auto names = b.values( t_cit );
+      const auto ids = values( b, "_citation_author_citation_id" );
+      const auto names = values( b, t_cit );
       std::vector<Value> v;
       if ( ids.size() == names.size() )
         for ( auto i : ncrange( ids.size() ) )

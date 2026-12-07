@@ -124,6 +124,9 @@ namespace NCRYSTAL_NAMESPACE {
       //All tags in the block, in file order (as written in the data):
       std::size_t nTags() const;
       StrView tag( std::size_t i ) const;
+
+      //The tag as written in the data, or NullOpt if absent:
+      Optional<StrView> tagAsWritten( StrView tag ) const;
     private:
       friend class Document;
       BlockView( const Document* d, std::uint32_t i ) : m_doc(d), m_block(i) {}
@@ -269,6 +272,13 @@ namespace NCRYSTAL_NAMESPACE {
     inline bool BlockView::has( StrView tag ) const
     {
       return findTag( tag ).has_value();
+    }
+    inline Optional<StrView> BlockView::tagAsWritten( StrView tag ) const
+    {
+      const auto i = findTag( tag );
+      if ( !i.has_value() )
+        return NullOpt;
+      return vectAt( m_doc->m_tags, i.value() ).name;
     }
     inline std::size_t BlockView::nTags() const
     {
