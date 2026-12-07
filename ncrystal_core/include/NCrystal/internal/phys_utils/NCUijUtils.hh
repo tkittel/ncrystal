@@ -68,8 +68,10 @@ namespace NCRYSTAL_NAMESPACE {
     PairDD calcUeqWithRoundingError( const Uij& ustd, const CellParameters&,
                                      const Uij& ustdRoundingErrors,
                                      const CellParameters& cellRoundingErrors );
-    //Whether the matrix is positive definite (forms related by congruence,
-    //like Ustd, Ustar and Ucart, agree on this):
+    //Whether the matrix is positive definite, with leading principal minors
+    //above 1e-12 times the products of their diagonal elements, so singular
+    //matrices are not despite rounding errors (forms related by congruence,
+    //like Ustd, Ustar and Ucart, agree on this up to that margin):
     bool isPositiveDefinite( const Uij& );
 
     //Largest absolute value of the components:
