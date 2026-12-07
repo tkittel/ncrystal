@@ -80,21 +80,20 @@ CHANGELOG at release time, after which this file is dropped).
        (transformed to the refined cell). Site tensors enter the symmetry
        detection via their eigenvalues, and are dropped with a warning if
        those of equivalent sites are not each other's symmetry images.
-     * NCMATComposer.refine_crystal_structure and .verify_crystal_structure
-       have new tolerance parameters tol, tol_symprec (and tol_uij for
-       refinement), limited to 5% (relative) and 0.5Aa. The symprec
-       parameter is an obsolete alias of tol_symprec, and all parameters
-       are now keyword-only.
+     * NCMATComposer.refine_crystal_structure has new tolerance parameters
+       tol_symprec and tol_uij, limited to 0.5Aa and 5% (relative). The
+       symprec parameter is an obsolete alias of tol_symprec, and all
+       parameters are now keyword-only.
      * cif2ncmat and CIFLoader keep anisotropic displacements, also when
        spglib refines the structure (e.g. from P1 or primitive cells), with
        the tensors transformed accordingly. Sites given separately are only
        considered equivalent if their compositions, occupancies, Uiso values
        and tensor eigenvalues agree within tolerances (new CIFLoader
-       parameters tol, tol_symprec, tol_uij, tol_occu, and cif2ncmat options
-       --tol, --tol-symprec, --tol-uij, --tol-occu), and tensors are dropped
+       parameters tol_symprec, tol_uij, tol_occu, and cif2ncmat options
+       --tol-symprec, --tol-uij, --tol-occu), and tensors are dropped
        with a warning if those of equivalent sites are not each other's
-       symmetry images. CIFLoader.atoms no longer has an 'aniso' key, and the
-       new CIFLoader.sites gives one entry per site, with the tensor.
+       symmetry images. The new CIFLoader.sites gives one entry per site,
+       with the tensor.
      * CIF loading reworked: gemmi now only parses the CIF text, and the
        symmetry handling (setting, site expansion, special positions, split
        sites, uij site symmetry, cell constraints) is done by the NCrystal
@@ -119,11 +118,11 @@ CHANGELOG at release time, after which this file is dropped).
        these anyway with warnings, when the needed information can be
        recovered. Cell parameters slightly off the declared symmetry are
        accepted (with a warning) if refinement confirms the space group.
-     * CIFLoader and cif2ncmat reject sites whose Uiso differs from the Ueq
-       of their tensor by more than rounding of the printed values (Uiso,
-       tensor and cell) explains, plus tol_uij (with permissive mode, the Uiso
-       is used with a warning). The Ueq of tensors without Uiso is now correct
-       for non-orthogonal cells (it was the mean of the diagonal).
+     * CIFLoader and cif2ncmat check that the Uiso of a site agrees with the
+       Ueq of its tensor (warning or error for large differences, cf. the
+       limits in the CIFLoader docstring). The Ueq of tensors without Uiso is
+       now correct for non-orthogonal cells (it was the mean of the
+       diagonal).
      * CIF fixes: tritium ("T") sites are loaded as H3 instead of rejected;
        override_spacegroup (cif2ncmat --spacegroup) now also applies to CIF
        data listing symmetry operations, and accepts settings like "70:1";
@@ -134,12 +133,12 @@ CHANGELOG at release time, after which this file is dropped).
        missing Materials Project API key gives the intended error message;
        sites without coordinates ("?") are rejected with a clear error
        (instead of a ValueError).
-     * cif2ncmat and CIFLoader.create_ncmat(_composer) now always use Uiso
-       (Biso) values in the CIF data. Their temperature is taken from the
-       uiso_temperature parameter (--uisotemp), or else from the
-       _diffrn_ambient_temperature or _cell_measurement_temperature CIF field,
+     * cif2ncmat and CIFLoader now always use Uiso (Biso) values in the CIF
+       data. Their temperature is taken from the uisotemp parameter
+       (--uisotemp), or else from the _diffrn_ambient_temperature or
+       _cell_measurement_temperature CIF field,
        or else assumed to be 293K (with a warning). Inconsistent (more than 5%
        apart) or invalid (outside 0.1K-3000K) CIF fields are errors, unless in
        permissive mode. The NCMAT header documents the temperature used and
-       its source. The fallback Debye temperature (--debyetemp) is only used
-       for atoms without Uiso values.
+       its source. The fallback Debye temperature (fallbackdt, --fallbackdt)
+       is only used for atoms without Uiso values.

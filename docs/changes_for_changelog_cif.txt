@@ -4,16 +4,14 @@ into the real CHANGELOG at release time, after which this file is dropped).
 
 ### CIF data
 
-     * New JSON query ["cif","structure",...]: the structure and provenance
-       data items of CIF data, and the space group setting chosen for it (now
-       in C++, with the same rules and messages), with any warnings returned in
-       the result.
+     * The structure and provenance data items of CIF data, and the space
+       group setting chosen for it, are found in C++ (with the same rules and
+       messages).
      * C interface: error messages are no longer cut off after 511 characters
        (now 4095).
      * CIF data loads faster: sites are collected and merged in C++ (e.g. a
-       large cell taking 85 s before now loads in about 1 s). The
-       ["cif","structure",...] query also returns the cell snapped to the
-       setting and the atoms. Messages about CIF sites name the data and line.
+       large cell taking 85 s before now loads in about 1 s). Messages about
+       CIF sites name the data and line.
      * Without spglib refinement (and without override_spacegroup), CIF data
        whose cell and atoms have a higher symmetry in the same coordinates
        (within tol_symprec, e.g. P1 data of a P-1 structure) is loaded in that

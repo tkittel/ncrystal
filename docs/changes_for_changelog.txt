@@ -18,8 +18,7 @@ CHANGELOG at release time.
        deliberately gated to v8+ files so older files keep their
        exact physics; explicit values take precedence over automatic
        estimation everywhere, and partially-covered solids emit a
-       warning naming the components without msd. The in-memory
-       solid::/gasmix:: writers remain at v7 for now.
+       warning naming the components without msd.
      * Added SABAnalyser (NCSABAnalyser.hh): estimates the effective
        temperature and mean-squared displacement directly from a
        tabulated S(alpha,beta) kernel via exact moment sum rules of the
@@ -258,8 +257,8 @@ CHANGELOG at release time.
        clear message. New JSON query ["test","eqrefl",SG,"H,K,L",...].
      * NCMATComposer.verify_crystal_structure no longer rejects valid
        triclinic structures in a non-reduced basis (e.g. all P1 cells with
-       mixed acute/obtuse angles) or structures where spglib merely picks a
-       different origin. The latter is also no longer reported as "major
+       mixed acute/obtuse angles). A structure for which spglib merely
+       picks a different origin is no longer reported as "major
        corrections" by refine_crystal_structure (and thus cif2ncmat).
      * NCMATComposer.refine_crystal_structure (and thus cif2ncmat) now
        compares structures in the same basis when spglib transforms the
