@@ -219,8 +219,7 @@ def _main_impl( args, do_quiet ):
     from . import _ncmatimpl as nc_ncmatimpl
     from . import _spglibrefine as nc_spglibrefine
     from . import cifutils as nc_cifutils
-    from ._cifloadimpl import cifsrc_via_ase, load_crystal, load_options
-    from .misc import evaluate_query
+    from ._cifloadimpl import cifsrc_via_ase
 
     #Trigger spglib import error already here (and with nicer SystemExit):
     if not args.showcif:
@@ -253,28 +252,25 @@ def _main_impl( args, do_quiet ):
     cifsrc = nc_cifutils.CIFSource( args.CIFSRC[0], allow_fail = True )
     if cifsrc.invalid:
         raise SystemExit('Failed to load input')
-    if args.via_ase:
-        cifsrc = cifsrc_via_ase( cifsrc, quiet = do_quiet )
-
-    cifdata = cifsrc.load_data( quiet = do_quiet )
     if args.showcif:
-        return cifdata
+        if args.via_ase:
+            cifsrc = cifsrc_via_ase( cifsrc, quiet = do_quiet )
+        return cifsrc.load_data( quiet = do_quiet )
 
-    opts = load_options( permissive = args.permissive,
-                         refiner = args.refiner, nomerge = args.nomerge,
-                         tol_symprec = args.tol_symprec,
-                         tol_uij = args.tol_uij, tol_occu = args.tol_occu,
-                         spacegroup = args.spacegroup, remap = args.remap,
-                         uisotemp = args.uisotemp,
-                         fallbackdt = args.fallbackdt,
-                         atomdata = args.atomdata )
-    handle, warnings = load_crystal( cifsrc, cifdata, options = opts,
-                                     quiet = do_quiet )
-    with handle:
-        _, warnfct = nc_common._recording_warnfct( do_quiet )
-        for w in warnings:
-            warnfct( w )
-        r = evaluate_query( [ 'cif', 'ncmatfile', handle.hid() ] )
+    with nc_cifutils.CIFLoader( cifsrc, quiet = do_quiet,
+                                via_ase = args.via_ase,
+                                permissive = args.permissive,
+                                refiner = args.refiner,
+                                nomerge = args.nomerge,
+                                tol_symprec = args.tol_symprec,
+                                tol_uij = args.tol_uij,
+                                tol_occu = args.tol_occu,
+                                spacegroup = args.spacegroup,
+                                remap = args.remap,
+                                uisotemp = args.uisotemp,
+                                fallbackdt = args.fallbackdt,
+                                atomdata = args.atomdata ) as loader:
+        r = loader._ncmatfile()
     out = r['text']
     fn = args.output or r['filename']
 
