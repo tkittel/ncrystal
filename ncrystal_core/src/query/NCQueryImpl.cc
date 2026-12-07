@@ -118,3 +118,91 @@ void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
   }
   os << '}';
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace QueryImpl {
+    namespace {
+      //Set once the handle table is destroyed at program exit (constant
+      //initialised and never destroyed, so it can always be read):
+      std::atomic<bool> s_handleDBGone( false );
+      struct HandleDB {
+        std::mutex mtx;
+        std::map<std::uint64_t,shared_obj<const HandleBase>> objs;
+        std::uint64_t lastid = 0;
+        ~HandleDB() { s_handleDBGone = true; }
+      };
+      //The handle table. Must not be called once s_handleDBGone is set (all
+      //handles are then released already):
+      HandleDB& getHandleDB()
+      {
+        static HandleDB db;
+        return db;
+      }
+      std::uint64_t decodeHandleId( StrView id )
+      {
+        auto v = id.toUInt64();
+        if ( !v.has_value() || v.value() == 0 )
+          NCRYSTAL_THROW2(BadInput,"Invalid query handle \"" << id << '"');
+        return v.value();
+      }
+      [[noreturn]] void unknownHandle( StrView id )
+      {
+        NCRYSTAL_THROW2(BadInput,"Invalid query handle \"" << id
+                        << "\" (unknown or released)");
+      }
+    }
+  }
+}
+
+std::string NC::QueryImpl::addHandle( shared_obj<const HandleBase> obj )
+{
+  if ( s_handleDBGone )
+    NCRYSTAL_THROW( LogicError, "Query handles can not be added while the"
+                    " program is exiting" );
+  auto& db = getHandleDB();
+  NCRYSTAL_LOCK_GUARD(db.mtx);
+  const auto id = ++db.lastid;
+  db.objs.emplace( id, std::move( obj ) );
+  return std::to_string( id );
+}
+
+NC::shared_obj<const NC::QueryImpl::HandleBase>
+NC::QueryImpl::getHandleBase( StrView id )
+{
+  const auto i = decodeHandleId( id );
+  if ( s_handleDBGone )
+    unknownHandle( id );
+  auto& db = getHandleDB();
+  NCRYSTAL_LOCK_GUARD(db.mtx);
+  auto it = db.objs.find( i );
+  if ( it == db.objs.end() )
+    unknownHandle( id );
+  return it->second;
+}
+
+void NC::QueryImpl::releaseHandle( StrView id )
+{
+  const auto i = decodeHandleId( id );
+  if ( s_handleDBGone )
+    return;//(e.g. objects of an application released after the table)
+  //(any destruction of the object happens after unlocking):
+  optional_shared_obj<const HandleBase> obj;
+  {
+    auto& db = getHandleDB();
+    NCRYSTAL_LOCK_GUARD(db.mtx);
+    auto it = db.objs.find( i );
+    if ( it == db.objs.end() )
+      unknownHandle( id );
+    obj = it->second.optional();
+    db.objs.erase( it );
+  }
+}
+
+std::size_t NC::QueryImpl::handleCount()
+{
+  if ( s_handleDBGone )
+    return 0;
+  auto& db = getHandleDB();
+  NCRYSTAL_LOCK_GUARD(db.mtx);
+  return db.objs.size();
+}
