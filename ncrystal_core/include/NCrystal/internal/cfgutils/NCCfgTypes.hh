@@ -932,6 +932,14 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct units_temperature {
       static constexpr auto actual_unit = "K";
+      //Temperatures are always rounded to 15 significant digits and encoded
+      //in strings as the number in kelvin. A value thus has just one string
+      //encoding, which decodes to exactly that value, and last-digit noise
+      //from conversions or calculations is removed.
+      //
+      //FIXME: Consider the same for the other variables with units (and then
+      //whether ValDbl still needs to store a string next to the value).
+      static double rounded( double kelvin );
       static void listAvailableUnits(std::ostream&);
       static Optional<std::pair<double,ValDbl_ShortStrOrigRep>> parse(StrView sv);
     };
