@@ -396,6 +396,9 @@ namespace {
     auto col = lv.values( 0 );
     REQUIRE( col.size() == 3 && col[2].text == "Al3" );
     REQUIRE( doc.dataSourceName().str() == "test" );
+    REQUIRE( bl.tagAsWritten( "_ATOM_SITE_label" ).value()
+             == "_atom_site_label" );
+    REQUIRE( !bl.tagAsWritten( "_atom_site.label" ).has_value() );
   }
 
   void testFilter()
