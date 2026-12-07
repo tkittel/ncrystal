@@ -52,6 +52,8 @@ namespace NCRYSTAL_NAMESPACE {
   static_assert( ncconstexpr_lcm( 3,7 ) == 21, "" );
   static_assert( ncconstexpr_lcm( 8,8 ) == 8, "" );
   static_assert( ncconstexpr_lcm( 3,7,1 ) == 21, "" );
+  static_assert( ncconstexpr_lcm<std::int64_t>( 4000000000, 6000000000 )
+                 == 12000000000, "" );
   static_assert( ncconstexpr_lcm( 3,7,2 ) == 42, "" );
   static_assert( ncconstexpr_lcm( 3,7,14 ) == 42, "" );
 
