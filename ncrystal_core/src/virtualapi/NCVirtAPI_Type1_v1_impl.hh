@@ -1,3 +1,6 @@
+#ifndef NCrystal_VirtAPI_Type1_v1_impl_hh
+#define NCrystal_VirtAPI_Type1_v1_impl_hh
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 //  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
@@ -91,3 +94,5 @@ namespace NCRYSTAL_NAMESPACE {
     };
   }
 }
+
+#endif

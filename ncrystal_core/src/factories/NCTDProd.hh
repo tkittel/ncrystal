@@ -1,3 +1,6 @@
+#ifndef NCrystal_TDProd_hh
+#define NCrystal_TDProd_hh
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 //  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
@@ -17,9 +20,6 @@
 //  limitations under the License.                                            //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
-
-#ifndef NCrystal_TDProd_hh
-#define NCrystal_TDProd_hh
 
 #include "NCrystal/factories/NCFactImpl.hh"
 

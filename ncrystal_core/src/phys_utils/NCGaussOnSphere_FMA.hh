@@ -1,3 +1,6 @@
+#ifndef NCrystal_GaussOnSphere_FMA_hh
+#define NCrystal_GaussOnSphere_FMA_hh
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 //  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
@@ -17,9 +20,6 @@
 //  limitations under the License.                                            //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
-
-#ifndef NCrystal_GaussOnSphere_FMA_hh
-#define NCrystal_GaussOnSphere_FMA_hh
 
 #include "NCrystal/internal/utils/NCFMADispatch.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
