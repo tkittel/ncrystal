@@ -246,7 +246,7 @@ def check_elem_or_isotope_marker( s ):
 def _classifySG(sgno):
     assert 1<=sgno<=230
     ll=[(195,'cubic'),(168,'hexagonal'),(143,'trigonal'),
-        (75,'tetragonal'),(16,'orthorombic'),(3,'monoclinic'),(1,'triclinic')]
+        (75,'tetragonal'),(16,'orthorhombic'),(3,'monoclinic'),(1,'triclinic')]
     for thr,nme in ll:
         if sgno>=thr:
             return nme
