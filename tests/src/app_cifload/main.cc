@@ -29,6 +29,8 @@
 //and warnings. Also of the configurations made from CIF variables
 //(CIFFactVars).
 
+#define REQUIRE(x) nc_assert_always(x)
+
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
 
@@ -526,6 +528,48 @@ int main()
     const std::string p1 = ( "A1 Al 0.1 0.2 0.3 1 0.01\n"
                              "A2 Al 0.4 0.15 0.7 1 0.01\n" );
     test( "P1 structure", cifData( p1 ), defaultCfg() );
+  }
+  {
+    //Dotted names of the current dictionaries (as written by e.g.
+    //EasyDiffraction), giving the same as the names they replace:
+    const std::string cell = ( " 4.05\n_cell.length_b 4.05\n"
+                               "_cell.length_c 4.05\n_cell.angle_alpha 90\n"
+                               "_cell.angle_beta 90\n_cell.angle_gamma 90\n" );
+    const std::string dotted = (
+      "data_al\n_cell.length_a" + cell +
+      "_space_group.name_H-M_alt 'F m -3 m'\n"
+      "_space_group.IT_coordinate_system_code 1\n"
+      "_diffrn.ambient_temperature 250\n"
+      "loop_\n_atom_site.label\n_atom_site.type_symbol\n"
+      "_atom_site.fract_x\n_atom_site.fract_y\n_atom_site.fract_z\n"
+      "_atom_site.Wyckoff_symbol\n_atom_site.occupancy\n"
+      "_atom_site.ADP_type\n_atom_site.B_iso_or_equiv\n"
+      "Al Al 0 0 0 a 1 Biso 0.5\n" );
+    std::string plain = dotted;
+    for ( auto& c : plain )
+      if ( c == '.' && ( &c == &plain[0] || std::isalpha( *( &c - 1 ) ) )
+           && std::isalpha( *( &c + 1 ) ) )
+        c = '_';
+    REQUIRE( plain != dotted
+             && plain.find( "_cell_length_a 4.05" ) != std::string::npos
+             && plain.find( "Biso 0.5" ) != std::string::npos );
+    test( "dotted names", dotted, defaultCfg() );
+    {
+      const auto c1 = load( dotted, defaultCfg() );
+      const auto c2 = load( plain, defaultCfg() );
+      REQUIRE( NCC::writeNCMAT( c1, defaultCfg() )
+               == NCC::writeNCMAT( c2, defaultCfg() ) );
+      for ( std::string alias : { "_symmetry.space_group_name_H-M",
+                                  "_symmetry_space_group_name_H-M" } ) {
+        std::string other = dotted;
+        const std::string hm = "_space_group.name_H-M_alt";
+        other.replace( other.find( hm ), hm.size(), alias );
+        REQUIRE( NCC::writeNCMAT( load( other, defaultCfg() ), defaultCfg() )
+                 == NCC::writeNCMAT( c1, defaultCfg() ) );
+      }
+    }
+    //An item under both names:
+    test( "both names", dotted + "\n_cell_length_a 4.05\n", defaultCfg() );
   }
   testFactVars();
   return 0;
