@@ -1,3 +1,6 @@
+#ifndef NCrystal_Lazy_hh
+#define NCrystal_Lazy_hh
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 //  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
@@ -67,3 +70,5 @@ namespace NCRYSTAL_NAMESPACE {
   }
 
 }
+
+#endif
