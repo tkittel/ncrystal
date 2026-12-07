@@ -39,6 +39,7 @@ namespace {
     }
     std::cout << "value " << NC::dbl2shortstr( r.value().value )
               << ", rounding error " << NC::dbl2shortstr( r.value().roundingError )
+              << ", uncertainty " << NC::dbl2shortstr( r.value().uncertainty )
               << std::endl;
   }
 }
@@ -62,9 +63,9 @@ int main()
       //Zeros without uncertainty are exact:
       "0", "-0", "+0", "00", "0e-3", "0E5", "0.000", "-0.000", "0.", ".0",
       "0.0e3",
-      //Uncertainties in parentheses are ignored (but zeros with them are not
-      //exact):
+      //Uncertainties in parentheses (zeros with them are not exact):
       "0.345(34)", "0.0283(4)", "1.23e-4(2)", "12(3)", "0(1)", "0.000(2)",
+      "1.002(5)", "0.5(000)", "1.5(0012)",
       //Integers and exponents:
       "2344", "-7", "100", "1234.2e-6", "0.0001E2", "3400e-6", "1e-3",
       "5.e-3", "2.83E+2", "-6.02e23", ".5e1", "1e+000000000005",
@@ -107,5 +108,14 @@ int main()
   REQUIRE( NC::parseCIFNumber( "2344" ).value().roundingError == 0.5 );
   REQUIRE( NC::parseCIFNumber( "0.000" ).value().roundingError == 0.0 );
   REQUIRE( !NC::parseCIFNumber( "1e41" ).has_value() );
+  //Uncertainties in units of the last digit, exact where possible:
+  REQUIRE( NC::parseCIFNumber( "1.002(5)" ).value().uncertainty == 0.005 );
+  REQUIRE( NC::parseCIFNumber( "1.09(30)" ).value().uncertainty == 0.3 );
+  REQUIRE( NC::parseCIFNumber( "2344(12)" ).value().uncertainty == 12.0 );
+  REQUIRE( NC::parseCIFNumber( "1.234e-2(6)" ).value().uncertainty == 6e-5 );
+  REQUIRE( NC::parseCIFNumber( "0.000(2)" ).value().uncertainty == 0.002 );
+  REQUIRE( NC::parseCIFNumber( "0.5(0)" ).value().uncertainty == 0.0 );
+  REQUIRE( NC::parseCIFNumber( "0.5" ).value().uncertainty == 0.0 );
+  REQUIRE( NC::parseCIFNumber( "1" ).value().uncertainty == 0.0 );
   return 0;
 }

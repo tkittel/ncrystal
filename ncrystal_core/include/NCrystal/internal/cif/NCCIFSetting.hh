@@ -40,8 +40,15 @@ namespace NCRYSTAL_NAMESPACE {
     //readings differ, like "P 2", are BadInput) replaces the symmetry
     //information of the data (with a warning). Inconsistent or
     //unusable information is BadInput, unless permissive, where the listed
-    //operations (or else the symbol) are used, with a warning:
-    SpaceGroup chooseSetting( const Document&, const StructureItems&,
+    //operations (or else the symbol) are used, with a warning. Listed
+    //operations forming a group which is not that of a tabulated setting
+    //are then returned in expandOps, with the setting P 1, to expand the
+    //sites with them:
+    struct CIFSetting {
+      SpaceGroup setting;
+      std::vector<SymOp> expandOps;//(usually empty)
+    };
+    CIFSetting chooseSetting( const Document&, const StructureItems&,
                               CIFPermissive, StrView overrideSpacegroup,
                               const CIFWarnFct& );
 

@@ -364,6 +364,52 @@ void NC::strreplace(std::string& str, const std::string& oldtxt, const std::stri
   }
 }
 
+bool NC::cmpNatural( StrView a, StrView b )
+{
+  auto isDigit = []( char c ) { return c >= '0' && c <= '9'; };
+  auto lessByte = []( char x, char y )
+  {
+    return static_cast<unsigned char>( x ) < static_cast<unsigned char>( y );
+  };
+  //Skip leading zeros of the digit run starting at s[k], return its end:
+  auto digitRun = [&isDigit]( StrView s, std::size_t& k )
+  {
+    while ( k + 1 < s.size() && s[k] == '0' && isDigit( s[k+1] ) )
+      ++k;
+    std::size_t e = k;
+    while ( e < s.size() && isDigit( s[e] ) )
+      ++e;
+    return e;
+  };
+  std::size_t i = 0, j = 0;
+  while ( i < a.size() && j < b.size() ) {
+    if ( isDigit( a[i] ) && isDigit( b[j] ) ) {
+      const std::size_t ei = digitRun( a, i ), ej = digitRun( b, j );
+      if ( ei - i != ej - j )
+        return ei - i < ej - j;
+      const StrView ra = a.substr( i, ei - i ), rb = b.substr( j, ej - j );
+      if ( ra != rb )
+        return ra < rb;
+      i = ei;
+      j = ej;
+    } else {
+      if ( a[i] != b[j] )
+        return ( isDigit( a[i] )
+                 || ( !isDigit( b[j] ) && lessByte( a[i], b[j] ) ) );
+      ++i;
+      ++j;
+    }
+  }
+  if ( i < a.size() )
+    return false;
+  if ( j < b.size() )
+    return true;
+  const char * pa = a.data_begin();
+  const char * pb = b.data_begin();
+  return std::lexicographical_compare( pa, pa + a.size(), pb, pb + b.size(),
+                                       lessByte );
+}
+
 std::string NC::joinstr( const Span<const StrView>& parts, StrView sep)
 {
   const std::size_t n = parts.size();

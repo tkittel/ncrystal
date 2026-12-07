@@ -12,17 +12,17 @@ Caught expected NCBadInput('bad.ncmat @ATOMSITES sections require a @SPACEGROUP 
 Caught expected NCBadInput('"bad.ncmat": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "3" (space group 3 has several settings, so one of them must be specified: 3:b (default), 3:c, 3:a)')
 Invalid inputs rejected
 Sites in 225: Al 1/4 1/4 1/4, Al 1/4 1/4 1/4
-Caught expected NCBadInput('The site Al (0.25, 0.25, 0.25) is specified twice')
+Caught expected NCBadInput('The site Al at (0.25, 0.25, 0.25) is specified twice')
 Sites in 225: Al 0 0 1, Al 0 0 0
-Caught expected NCBadInput('The sites Al (0, 0, 0) and Al (0, 0, 1) are the same position')
+Caught expected NCBadInput('The sites Al at (0, 0, 0) and Al at (0, 0, 1) are the same position')
 Sites in 225: Al 0 0 0, Cr 0 0 -1
-Caught expected NCBadInput('The sites Al (0, 0, 0) and Cr (0, 0, -1) are the same position')
+Caught expected NCBadInput('The sites Al at (0, 0, 0) and Cr at (0, 0, -1) are the same position')
 Sites in 225: Al 0 0 0, Al 1/2 1/2 0
-Caught expected NCBadInput('The sites Al (0, 0, 0) and Al (0.5, 0.5, 0) are symmetry-equivalent in space group 225 (they generate the same atom positions), so the site is specified twice')
+Caught expected NCBadInput('The sites Al at (0, 0, 0) and Al at (0.5, 0.5, 0) are symmetry-equivalent in space group 225 (they generate the same atom positions), so the site is specified twice')
 Sites in 227:2: Si 1/8 1/8 1/8, Si 7/8 3/8 3/8
-Caught expected NCBadInput('The sites Si (0.125, 0.125, 0.125) and Si (0.875, 0.375, 0.375) are symmetry-equivalent in space group 227:2 (they generate the same atom positions), so the site is specified twice')
+Caught expected NCBadInput('The sites Si at (0.125, 0.125, 0.125) and Si at (0.875, 0.375, 0.375) are symmetry-equivalent in space group 227:2 (they generate the same atom positions), so the site is specified twice')
 Sites in 225: Al 0 0 0, Cr 1/2 1/2 0
-Caught expected NCBadInput('The sites Al (0, 0, 0) and Cr (0.5, 0.5, 0) are symmetry-equivalent in space group 225, so both elements would occupy the same atom positions')
+Caught expected NCBadInput('The sites Al at (0, 0, 0) and Cr at (0.5, 0.5, 0) are symmetry-equivalent in space group 225, so both elements would occupy the same atom positions')
 Sites in 225: Al 0.003 0 0
 Caught expected NCBadInput('At most one of the 6 symmetry-equivalent positions of the site (0.003, 0, 0) within 0.5 Aa (the closest 0.017 Aa apart) can be occupied, so its occupancy must be at most 1/6 (got 1). For sites on special positions, specify coordinates with sufficient precision, preferably as exact fractions like 1/3.')
 Site Al (0.0001, 0, 0) in 225: 4 atoms

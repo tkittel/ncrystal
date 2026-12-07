@@ -18,11 +18,11 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "NCrystal/internal/cif/NCCIFDescribe.hh"
+#include "NCrystal/internal/cif/NCCIFLoad.hh"
 #include <iostream>
 
-//Tests of CIF::getDescription: description lines, COD and MP ids and formula
-//of CIF data, from its provenance items.
+//Tests of CIF::getSourceMetaData: the metadata of CIF data from its
+//provenance items, and the requested database id.
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -30,7 +30,7 @@ namespace NCC = NCrystal::CIF;
 namespace {
 
   void test( const char * descr, const std::string& items,
-             std::uint64_t reqCod = 0, std::uint64_t reqMP = 0 )
+             const char * reqId = "" )
   {
     std::vector<std::string> warnings;
     const NCC::CIFWarnFct warnfct = [&warnings]( const std::string& w )
@@ -47,12 +47,13 @@ namespace {
                                       NC::DataSourceName( "test.cif" ) ) );
     auto r = NCC::findUniqueStructProvItems( doc, NCC::CIFPermissive::NO,
                                              warnfct );
-    const auto d = NCC::getDescription( r.structureItems, r.provenanceItems,
-                                      reqCod, reqMP, warnfct );
-    std::cout << descr << ": cod_id " << d.codID << ", mp_id " << d.mpID
-              << ", formula \"" << d.formula << "\"\n";
-    for ( auto& l : d.lines )
-      std::cout << "   | " << l << '\n';
+    std::cout << descr << ":\n";
+    try {
+      for ( auto& e : NCC::getSourceMetaData( doc, r, reqId, warnfct ) )
+        std::cout << "   " << e.first << ": \"" << e.second << "\"\n";
+    } catch ( NC::Error::BadInput& e ) {
+      std::cout << "   BadInput: " << e.what() << '\n';
+    }
     for ( auto& w : warnings )
       std::cout << "   warning: " << w << '\n';
   }
@@ -72,7 +73,7 @@ int main()
         "loop_ _publ_author_name A B\n" );
   test( "journal and year without authors",
         "_journal_name_full 'J. Test'\n_journal_year 2001\n" );
-  test( "multi-line title (trailing spaces removed)",
+  test( "multi-line title",
         "_publ_section_title\n;\nFirst line   \nSecond line\n;\n" );
   test( "DOI and audit items",
         "_journal_paper_doi 10.1000/xyz\n_audit_creation_method 'by hand'\n"
@@ -84,14 +85,19 @@ int main()
   test( "COD and MP ids embedded",
         "_cod_database_code 1234567\n"
         "_[local]_ncrystal_mp_database_code mp-55\n" );
-  test( "requested ids (the same, and others)",
-        "_cod_database_code 1234567\n", 1234567, 66 );
+  test( "requested COD id, the same as the embedded one",
+        "_cod_database_code 1234567\n", "codid::1234567" );
+  test( "requested MP id, with an embedded COD id",
+        "_cod_database_code 1234567\n", "mpid::66" );
   test( "requested COD id differing from the embedded one",
-        "_cod_database_code 1234567\n", 7654321 );
-  test( "requested ids without provenance items", "", 1000001, 0 );
-  test( "formula, and the COD original formula as fallback",
-        "_cod_original_formula_sum 'Al2 O3'\n" );
-  test( "formula given", "_chemical_formula_sum 'Al'\n"
-        "_cod_original_formula_sum 'Al2 O3'\n" );
+        "_cod_database_code 1234567\n", "codid::7654321" );
+  test( "requested MP id differing from the embedded one",
+        "_[local]_ncrystal_mp_database_code mp-55\n", "mpid::66" );
+  test( "requested id without provenance items", "", "codid::1000001" );
+  test( "invalid requested ids", "", "codid::12x" );
+  test( "invalid requested ids", "", "foo::12" );
+  test( "author names with ';' (removed)",
+        "loop_ _publ_author_name 'Doe; J.' 'Roe, R.'\n"
+        "loop_ _audit_author_name 'A;B'\n" );
   return 0;
 }

@@ -116,6 +116,11 @@ namespace NCRYSTAL_NAMESPACE {
   using ChemFormTerms = std::vector<std::pair<double,AtomSymbol>>;
   Optional<ChemFormTerms> tryDecodeChemicalFormula( StrView );
 
+  //As above, also giving the rounding error of each count (half a unit in its
+  //last digit after the decimal point, zero for counts without one):
+  Optional<ChemFormTerms> tryDecodeChemicalFormula( StrView,
+                                                    VectD& roundingErrors );
+
   //Order entries in standard form (merge duplicates and sort by the Hill System):
   DecodedChemForm normaliseSimpleChemicalFormula(const DecodedChemForm&);
 

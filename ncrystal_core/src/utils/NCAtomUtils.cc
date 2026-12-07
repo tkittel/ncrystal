@@ -250,8 +250,16 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
 
 NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s )
 {
+  VectD rounding;
+  return tryDecodeChemicalFormula( s, rounding );
+}
+
+NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s,
+                                                              VectD& rounding )
+{
   auto isDigit = [](char c) { return c>='0'&&c<='9'; };
   ChemFormTerms res;
+  rounding.clear();
   std::size_t i = 0;
   auto skipWhiteSpace = [&s,&i]() {
     while ( i < s.size() && isWhiteSpace( s[i] ) )
@@ -273,21 +281,30 @@ NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s )
     skipWhiteSpace();
     //Optional count (implicitly 1), digits with at most one decimal point:
     double count = 1.0;
+    double rerr = 0.0;
     if ( i < s.size() && !contains( s_upperabc, s[i] ) ) {
       std::size_t jE = i;
-      unsigned ndigits = 0, npoints = 0;
+      unsigned ndigits = 0, npoints = 0, ndecimals = 0;
       while ( jE < s.size() && ( isDigit( s[jE] ) || s[jE] == '.' ) ) {
         ( s[jE] == '.' ? npoints : ndigits ) += 1;
+        if ( npoints && s[jE] != '.' )
+          ++ndecimals;
         ++jE;
       }
       if ( !ndigits || npoints > 1
            || !safe_str2dbl( s.substr( i, jE - i ), count )
            || !( count > 0.0 ) || !std::isfinite( count ) )
         return NullOpt;
+      if ( npoints ) {
+        rerr = 0.5;
+        for ( unsigned k = 0; k < ndecimals; ++k )
+          rerr /= 10.0;
+      }
       i = jE;
       skipWhiteSpace();
     }
     res.emplace_back( count, symbol );
+    rounding.push_back( rerr );
   }
   if ( res.empty() )
     return NullOpt;

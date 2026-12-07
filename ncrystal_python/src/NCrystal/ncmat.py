@@ -109,25 +109,19 @@ class NCMATComposer:
             self.set_plotlabel(plotlabel)
 
     @staticmethod
-    def from_cif( cifsrc, quiet=False, mp_apikey = None,
-                  uiso_temperature = None,
-                  override_spacegroup = None, **kwargs ):
+    def from_cif( cifsrc, quiet=False, **kwargs ):
         """Initialise from CIF data (anything suitable for the
         NCrystal.cifutils.CIFSource class). Internally, the loading is carried
         out by instantiating a CIFLoader instance (from the NCrystal.cifutils
-        module), and calling it's .create_ncmat_composer() method. Any provided
-        arguments will be passsed along to the call to .create_ncmat_composer(),
-        except for the override_spacegroup argument which is used when the
-        CIFLoader is instantiated.
+        module) with the provided arguments, and calling its
+        .create_ncmat_composer() method.
 
         For advanced work, it might be better to use the CIFLoader class
         directly.
         """
         from ._ncmatimpl import NCMATComposerImpl as Impl
         return NCMATComposer( Impl.from_cif( cifsrc=cifsrc, quiet=quiet,
-                                             uiso_temperature = uiso_temperature,
-                                             override_spacegroup = override_spacegroup,
-                                             mp_apikey = mp_apikey, **kwargs ) )
+                                             **kwargs ) )
 
     @staticmethod
     def from_cfgstr( cfgstr ):
@@ -324,9 +318,10 @@ class NCMATComposer:
         """
         return self.__impl.set_atomsites( atomsites = atomsites )
 
-    def refine_crystal_structure( self, *, quiet = False, tol = None,
-                                  tol_symprec = None, tol_uij = None,
-                                  symprec = None ):
+    #FIXME: Consider a refiner option (as for CIF data) instead of the
+    #tolerance parameters.
+    def refine_crystal_structure( self, *, quiet = False, tol_symprec = None,
+                                  tol_uij = None, symprec = None ):
         """Attempt to refine the crystal structure (does nothing if not a
         crystalline material). This ignores the spacegroup number (if any), and
         uses spglib to refine and standardise the crystal structure based on the
@@ -341,14 +336,12 @@ class NCMATComposer:
         not each other's symmetry images, or if they can not be transformed
         to the refined cell.
 
-        The tolerances are tol_symprec (positions, in Aa) and tol_uij
-        (relative, for tensors). Unless given, both follow from the overall
-        tolerance tol: tol_uij equals tol, and tol_symprec scales with tol,
-        being 0.01Aa for the default tol. The symprec parameter is an obsolete
-        alias of tol_symprec.
+        The tolerances are tol_symprec (positions, default 0.01Aa) and tol_uij
+        (relative, for tensors, default 0.001). The symprec parameter is an
+        obsolete alias of tol_symprec.
         """
         return self.__impl.refine_crystal_structure(
-            quiet = quiet, tol = tol,
+            quiet = quiet,
             tol_symprec = _symprec_alias( symprec, tol_symprec ),
             tol_uij = tol_uij )
 

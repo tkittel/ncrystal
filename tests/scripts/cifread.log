@@ -1,9 +1,8 @@
 tensor with missing values: rejected: Invalid CIF data in "test.cif" (data_test, line 37): anisotropic displacements of "Si1" have components "?" or ".". Use permissive mode to ignore such entries.
 NCrystal WARNING: Ignoring anisotropic displacements of "Si1" in CIF data in "test.cif" (data_test, line 37), which have components "?" or "."
-NCrystal WARNING: CIF site "O1" in "test.cif" (data_test, line 25) has Uiso=0.0123 which differs from the Ueq=0.013201 of its anisotropic displacements by more than the rounding errors of the printed values and tol_uij allow (using the Uiso value due to permissive mode)
 monoclinic, listed operations, tensors:
    cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
-   atom: ('O1',) ((1.0, 'O'),) occupancy 1.0 multiplicity 4 uiso 0.0123 uij 0.011181 0.00838575 0.0139762 0.0018635 -0.00279525 0.000931749
+   atom: ('O1',) ((1.0, 'O'),) occupancy 1.0 multiplicity 4 uiso 0.013201 uij 0.012 0.009 0.015 0.002 -0.003 0.001
    atom: ('Si1',) ((1.0, 'Si'),) occupancy 0.5 multiplicity 4 uiso 0.0071 uij None
    atom: ('Fe1',) ((1.0, 'Fe'),) occupancy 1.0 multiplicity 2 uiso None uij None
    setting: 14:b1
@@ -16,7 +15,7 @@ old tags, no H-M symbol:
    setting: 14:b1
    description: {'lines': [], 'codid': None, 'mpid': None, 'formula': ''}
 NCrystal WARNING: Overriding spacegroup to "P 1 21/n 1" due to explicit request
-tensors as B: [{'u11': 0.011738158746333325, 'u22': 0.011738158746333325, 'u33': 0.011738158746333325, 'u12': 0.0, 'u13': 0.0, 'u23': 0.0}, None, None] []
+tensors as B: [{'u11': 0.012665147955292222, 'u22': 0.012665147955292222, 'u33': 0.012665147955292222, 'u12': 0.0, 'u13': 0.0, 'u23': 0.0}, None, None] []
 NCrystal WARNING: Some CIF sites in "test.cif" (data_test) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1)
 atom counts, missing type symbol, Biso:
    cell: {'a': '5.1', 'b': '6.3', 'c': '7.2', 'alpha': '90', 'beta': '105', 'gamma': '90'}
@@ -33,9 +32,22 @@ syntax error: rejected: Invalid CIF data in "test.cif" (line 2): value "2" where
 no blocks: rejected: Invalid CIF data in "test.cif" (line 2): no data block found
 reused labels, tensors: [0.011, 0.031, 0.021]
 all-zero tensor: uiso 0.012, tensor None
-tensor not positive definite: rejected: The uij values of the site "Fe1" (0, 0, 0) do not form a positive definite matrix
+tensor not positive definite: rejected: The uij values of the site "Fe1" at (0, 0, 0) do not form a positive definite matrix
 sites ['O1 O ? ? ? 1 ? 4']: rejected: Invalid CIF data in "raw CIF data" (data_test, line 25): tag _atom_site_fract_x has a value "?" or "."
 sites ['O1 O 0.1 0.2 0.3 1 ? 4', 'O2 O ? ? ? 0 ? 4']: rejected: Invalid CIF data in "raw CIF data" (data_test, line 26): tag _atom_site_fract_x has a value "?" or "."
 P1 data with Fm-3m symmetry, without spglib: space group 225 1 site(s), 225
 MP data item: ['The Materials Project', 'https://www.materialsproject.org/materials/mp-1234']
 MP note: ['The Materials Project', 'https://www.materialsproject.org/materials/mp-1234']
+  warning: The uiso_temperature parameter of CIFLoader is deprecated (use uisotemp instead)
+[('refiner', 'none'), ('uiso_temperature', 300)]: ok, 3 site(s)
+[('uiso_temperature', 300), ('uisotemp', 300)]: NCBadInput: Do not specify both uiso_temperature and uisotemp
+  warning: The refine_with_spglib parameter of CIFLoader is deprecated (use refiner instead)
+[('refine_with_spglib', False)]: ok, 3 site(s)
+[('refine_with_spglib', False), ('refiner', 'none')]: NCBadInput: Do not specify both refine_with_spglib and refiner
+[('mp_apikey', 'abc'), ('refiner', 'none')]: NCBadInput: The mp_apikey parameter of CIFLoader is no longer supported (provide the key in the environment variable MATERIALSPROJECT_USER_API_KEY instead)
+create_ncmat(uiso_temperature=...): NCBadInput: The uiso_temperature parameter of create_ncmat is no longer supported (provide it as the uisotemp parameter of CIFLoader instead)
+create_ncmat(remap=...): NCBadInput: The remap parameter of create_ncmat is no longer supported (provide it as the remap parameter of CIFLoader instead)
+create_ncmat(fallback_debye_temp=...): NCBadInput: The fallback_debye_temp parameter of create_ncmat is no longer supported (provide it as the fallbackdt parameter of CIFLoader instead)
+CIFLoader without spglib: ImportError: no spglib
+refine_crystal_structure without spglib: ImportError: no spglib
+CIFLoader without spglib, refiner none: 3 site(s)

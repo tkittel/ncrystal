@@ -1,5 +1,5 @@
-#ifndef NCrystal_CIFDescribe_hh
-#define NCrystal_CIFDescribe_hh
+#ifndef NCrystal_LinkedGroups_hh
+#define NCrystal_LinkedGroups_hh
 
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
@@ -21,32 +21,29 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "NCrystal/internal/cif/NCCIFItems.hh"
+#include "NCrystal/internal/utils/NCSpan.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
-  namespace CIF {
+  //Variable of the items for linkedGroups: items i and j agree in it if
+  //|values[i]-values[j]| <= tol*max(scales[i],scales[j]).
+  struct LinkVariable {
+    Span<const double> values;
+    Span<const double> scales;
+    double tol;
+  };
 
-    //Description of CIF data from its items, for NCMAT comments: lines with
-    //the title, authors ("A", "A and B", or "A, et al.") with journal and
-    //year, DOI, CIF creation method, date and author, and the COD or MP
-    //entry with its URL (values trimmed, multi-line values split into
-    //lines). The COD and MP ids are the requested ones (those of the data
-    //source, 0 if none), else those embedded in the data (0 if none), with a
-    //warning if both are given and differ. The formula is
-    //_chemical_formula_sum, else _cod_original_formula_sum (empty if none):
-    struct CIFDescription {
-      std::vector<std::string> lines;
-      std::uint64_t codID = 0;
-      std::uint64_t mpID = 0;
-      std::string formula;
-    };
-    CIFDescription getDescription( const StructureItems&,
-                                   const Optional<ProvenanceItems>&,
-                                   std::uint64_t requestedCodID,
-                                   std::uint64_t requestedMPID,
-                                   const CIFWarnFct& );
-  }
+  //Partitions items 0..n-1 (n=cls.size()) into groups, returning the group
+  //index of each (0,1,2,... by smallest item). Items are linked if their
+  //classes are equal and they agree in all variables. Groups of linked items
+  //are split at the largest gap (|a-b|/(tol*max(scales)) of neighbouring
+  //values a,b) of a variable in which not all their items agree, until all
+  //pairs in each group are linked. So the result does not depend on the
+  //order of the items. A variable absent for a class must have value and
+  //scale 0 for its items.
+  std::vector<std::size_t> linkedGroups( Span<const std::size_t> cls,
+                                         Span<const LinkVariable> vars );
+
 }
 
 #endif
