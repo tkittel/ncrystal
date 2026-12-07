@@ -127,10 +127,10 @@ double NCU::calcUeqFromUstar( const Uij& u, const CellMetric& m )
     / 3.0;
 }
 
-NC::PairDD NCU::calcUeqWithRoundingError( const Uij& u,
-                                          const CellParameters& c,
-                                          const Uij& uerr,
-                                          const CellParameters& cerr )
+NC::PairDD NCU::calcUeqWithUncertainty( const Uij& u,
+                                        const CellParameters& c,
+                                        const Uij& usig,
+                                        const CellParameters& csig )
 {
   auto ueqIn = [&u]( const CellParameters& x ) {
     const auto m = cellMetric( x.a, x.b, x.c, x.alpha, x.beta, x.gamma );
@@ -138,27 +138,27 @@ NC::PairDD NCU::calcUeqWithRoundingError( const Uij& u,
   };
   const auto m = cellMetric( c.a, c.b, c.c, c.alpha, c.beta, c.gamma );
   const double ueq = calcUeqFromUstar( convertUstdToUstar( u, m ), m );
-  StableSum err;
+  StableSum var;
   for ( auto i : ncrange( 6 ) ) {
-    if ( !uerr[i] )
+    if ( !usig[i] )
       continue;
     Uij unit{};
     unit[i] = 1.0;
-    err.add( ncabs( calcUeqFromUstar( convertUstdToUstar( unit, m ), m ) )
-             * uerr[i] );
+    var.add( ncsquare( calcUeqFromUstar( convertUstdToUstar( unit, m ), m )
+                       * usig[i] ) );
   }
   double CellParameters::* const params[6]
     = { &CellParameters::a, &CellParameters::b, &CellParameters::c,
         &CellParameters::alpha, &CellParameters::beta,
         &CellParameters::gamma };
   for ( auto p : params ) {
-    if ( !( cerr.*p ) )
+    if ( !( csig.*p ) )
       continue;
     CellParameters x = c;
-    x.*p += cerr.*p;
-    err.add( ncabs( ueqIn( x ) - ueq ) );
+    x.*p += csig.*p;
+    var.add( ncsquare( ueqIn( x ) - ueq ) );
   }
-  return { ueq, err.sum() };
+  return { ueq, std::sqrt( var.sum() ) };
 }
 
 bool NCU::isPositiveDefinite( const Uij& u )
@@ -593,12 +593,11 @@ NCU::UijResult NCU::trySnapUstdToSiteSymmetry( const SGSymmetry& sym,
       ufsnap[i] = sums[i].sum() / nstab;
     snapped = convertUstarToUstd( ufsnap, m );
   }
-  Uij diff;
+  const double tol = relTol * maxAbs( ustd );
   for ( auto i : ncrange( 6 ) )
-    diff[i] = snapped[i] - ustd[i];
-  if ( !( maxAbs( diff ) <= relTol * maxAbs( ustd ) + 2.0 * maxAbs( err ) ) )
-    return uijError( "The uij values of the site " + descr
-                     + " do not obey the site symmetry" );
+    if ( !( ncabs( snapped[i] - ustd[i] ) <= tol + 2.0 * ncabs( err[i] ) ) )
+      return uijError( "The uij values of the site " + descr
+                       + " do not obey the site symmetry" );
   if ( !isPositiveDefinite( snapped ) )
     return uijError( "The uij values of the site " + descr
                      + " do not form a positive definite matrix" );

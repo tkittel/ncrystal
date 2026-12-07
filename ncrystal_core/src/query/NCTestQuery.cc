@@ -26,6 +26,7 @@
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCrystal/internal/sgsym/NCSymOp.hh"
 #include "NCBrowseQuery.hh"
+#include "NCTestCIFQuery.hh"
 #include "NCQueryImpl.hh"
 
 namespace NC = NCrystal;
@@ -126,6 +127,7 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_ekin2wl = StrView::make("ekin2wl");
   constexpr auto sv_tryparse = StrView::make("tryparse");
   constexpr auto sv_inputarray = StrView::make("inputarray");
+  constexpr auto sv_cifstructure = StrView::make("cifstructure");
   constexpr auto sv_handlestore = StrView::make("handlestore");
   constexpr auto sv_handleget = StrView::make("handleget");
   if ( key == sv_list ) {
@@ -133,7 +135,7 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
       " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
-      " \"inputarray\", \"handlestore\", \"handleget\"]";
+      " \"inputarray\", \"cifstructure\", \"handlestore\", \"handleget\"]";
   } else if ( key == sv_inputarray ) {
     //["test","inputarray",ARR1,ARR2,...]: size and sum of each input array
     //(placeholders from registerJSONInputDblVect), as [[n1,sum1],...]:
@@ -174,6 +176,8 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs != 1 )
       invalid( "correct usage: [\"test\",\"handleget\",ID]" );
     streamJSON( os, QueryImpl::getHandle<TestHandleA>( arg(0) )->text );
+  } else if ( key == sv_cifstructure ) {
+    cifStructureQuery( os, query );
   } else if ( key == sv_tryparse ) {
     //["test","tryparse","setting"|"symop","RAWDATA",STR]: the outcome of
     //SpaceGroup::tryParse (in strict mode) or SymOp::tryParse for STR, as

@@ -80,7 +80,7 @@ def check_same_physics( name, ref, res, spacegroup ):
 def valid_variants( s, all_variants = True ):
     """Named variants of valid CIF data for structure s, as (cif, extra
     cif2ncmat args, uiso values)."""
-    dt = ( '--debyetemp', '300' )
+    dt = ( '--fallbackdt', '300' )
     v = { 'asym-unit+symops': ( cifgen.to_cif( s ), dt, None ) }
     if not all_variants:
         return v
@@ -124,7 +124,7 @@ def check_structure( s, *, all_variants, tolerated ):
                             if uiso else ref, physics( ncmat ), s.spacegroup )
     ntol = 0
     if tolerated:
-        dt = ( '--debyetemp', '300' )
+        dt = ( '--fallbackdt', '300' )
         for name, ( cif, permissive_ok ) in inconsistent_variants( s ).items():
             for args in ( dt, dt + ( '--permissive', ) ):
                 if args == dt or not permissive_ok:
@@ -142,7 +142,7 @@ def check_structure( s, *, all_variants, tolerated ):
 def check_invalid( s ):
     for name, cif in cifgen.invalid_cifs( s ).items():
         try:
-            convert( cif, ( '--debyetemp', '300' ) )
+            convert( cif, ( '--fallbackdt', '300' ) )
         except NC.NCBadInput as e:
             print(f'  invalid CIF "{name}" rejected: {str(e)[:60]}')
         else:

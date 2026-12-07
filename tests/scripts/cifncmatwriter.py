@@ -20,31 +20,15 @@
 ##                                                                            ##
 ################################################################################
 
-# Test of the formatting of warnings in the comments of NCMAT data created
-# from CIF data (wrapped, with repeats merged and long warnings truncated).
+# NEEDS: numpy spglib
 
-import NCTestUtils.enable_fpe # noqa F401
-from NCrystalDev._cifcomposerimpl import _fmt_warnings_for_comments as fmt
+# The NCMAT text of CIF data from the C++ writer and from the NCMATComposer of
+# the same CIFLoader must be identical (cf. NCTestUtils/cifncmat.py), for the
+# CIF files in tests/data and a selection of the synthetic ones.
 
-def show( title, warnings, nwmax = 10 ):
-    print( f'==> {title}:' )
-    for line in fmt( warnings, 'in this test', nwmax = nwmax ):
-        print( f'# {line}'.rstrip() )
-
-def main():
-    show( 'none', [] )
-    show( 'short ones, with a repeat', [ ( 'Short warning', 'NCrystalWarning' ),
-                                         ( 'Python one', 'UserWarning' ),
-                                         ( 'Short warning', 'NCrystalWarning' ) ] )
-    long = ' '.join( f'word{i}' for i in range( 60 ) )
-    show( 'wrapped', [ ( long, 'NCrystalWarning' ) ] )
-    show( 'several lines of text', [ ( 'First line\n\n  Second line  \n'
-                                       + long, 'UserWarning' ) ] )
-    show( 'truncated', [ ( ' '.join( [ long ] * 3 ), 'NCrystalWarning' ) ] )
-    show( 'truncated, nwmax=3', [ ( long, 'NCrystalWarning' ) ], nwmax = 3 )
-    show( 'long category (at least 50 columns of text)',
-          [ ( long, 'AVeryLongWarningCategoryNameFromSomeOtherPackage' ) ] )
-    show( 'unbreakable word', [ ( 'x' * 100 + ' end', 'NCrystalWarning' ) ] )
+import NCTestUtils.cifncmat as cn
+import NCTestUtils.cifsynth as cs
 
 if __name__ == '__main__':
-    main()
+    cn.run( cn.data_files() + [ f for f in cs.all_files()
+                                if f.name in cs.short_test_files ] )

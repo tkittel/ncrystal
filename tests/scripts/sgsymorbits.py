@@ -113,12 +113,12 @@ def test_rutile():
                 a['u33'] *= 1.0 + rel
             res.append( dict( e, aniso = a ) )
         return res
-    r = show( 'rutile, 5e-4 tensor noise, tol=1e-3', rutile, noisy( 5e-4 ),
-              tol = 1e-3 )
+    r = show( 'rutile, 5e-4 tensor noise, tol_uij=1e-3', rutile,
+              noisy( 5e-4 ), tol_uij = 1e-3 )
     assert r['sgno'] == 136 and all( e['aniso_ok'] for e in r['orbits'] )
     #With a tighter tolerance the eigenvalues differ, giving lower symmetry:
-    r = show( 'rutile, 5e-4 tensor noise, tol=1e-4', rutile, noisy( 5e-4 ),
-              tol = 1e-4 )
+    r = show( 'rutile, 5e-4 tensor noise, tol_uij=1e-4', rutile,
+              noisy( 5e-4 ), tol_uij = 1e-4, tol_symprec = 1e-3 )
     assert r['sgno'] != 136
 
 def test_occupancies():
@@ -135,13 +135,13 @@ def test_occupancies():
     r = show( 'rutile, Ti occupancies 0.46/0.54', rutile,
               ti_occu( 0.46, 0.54 ) )
     assert r['sgno'] != 136
-    r = show( 'rutile, Ti occu 0.5/0.5003, tol=1e-3', rutile,
-              ti_occu( 0.5, 0.5003 ), tol = 1e-3 )
+    r = show( 'rutile, Ti occu 0.5/0.5003, tol_occu=1e-3', rutile,
+              ti_occu( 0.5, 0.5003 ), tol_occu = 1e-3 )
     assert r['sgno'] == 136
-    r = show( 'rutile, Ti occu 0.5/0.5003, tol=1e-4', rutile,
-              ti_occu( 0.5, 0.5003 ), tol = 1e-4 )
+    r = show( 'rutile, Ti occu 0.5/0.5003, tol_occu=1e-4', rutile,
+              ti_occu( 0.5, 0.5003 ), tol_occu = 1e-4, tol_symprec = 1e-3 )
     assert r['sgno'] != 136
-    #Same via uiso, with tol_uij overriding tol:
+    #Same via uiso:
     res = [ dict( e, uiso = 0.0054 ) if i == 1 else e
             for i, e in enumerate( s ) ]
     r = show( 'rutile, one Ti uiso differs 1.9%', rutile, res )
