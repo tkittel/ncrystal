@@ -109,6 +109,16 @@ namespace NCRYSTAL_NAMESPACE {
 
   //Order entries in standard form (merge duplicates and sort by the Hill System):
   DecodedChemForm normaliseSimpleChemicalFormula(const DecodedChemForm&);
+
+  //Format a chemical formula like "Al2O3" from (name,count) pairs, with names
+  //of elements or isotopes (e.g. "B10" or "D") and positive counts (at most
+  //1e15). Merges duplicates (H2 and H3 as D and T) and orders by the Hill
+  //system. Integral counts are divided by their greatest common divisor, and
+  //non-integral counts are scaled to integers where that is shorter (e.g.
+  //Al0.5O1.5 becomes AlO3). Isotopes are written in braces, like "{B10}",
+  //except when there is a single entry, which is written as just its name:
+  using NamedCounts = std::vector<std::pair<std::string,double>>;
+  std::string formatChemicalFormula( NamedCounts );
 }
 
 
