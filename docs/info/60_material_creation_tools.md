@@ -16,18 +16,20 @@ the physics statements of chapters 10-43 apply to user-made materials
 exactly as to the standard library.
 
 Code: `ncrystal_python/src/NCrystal/` (`ncmat.py`, `cifutils.py`,
-`vdos.py`, `hfg2ncmat.py`, and the `_cli_*.py` tools).
+`vdos.py`, `hfg2ncmat.py`, and the `_cli_*.py` tools), and the C++ CIF loader
+in `ncrystal_core/src/cif/` and `ncrystal_core/src/cif_fact/`.
 
 ## NCMATComposer
 
 - Sources: `from_cif` (local files, `codid::<id>` and `mpid::<id>` online
   entries from the Crystallography Open Database and the Materials Project,
-  with `mp_apikey`), `from_ase`, `from_info` (any loaded material),
+  with the key in `MATERIALSPROJECT_USER_API_KEY`), `from_ase`, `from_info`
+  (any loaded material),
   `from_cfgstr`, `from_ncmat` (text), `from_hfg`.
 - Structure: `set_cellsg` / `set_cellsg_cubic`, `set_atompos`,
-  `refine_crystal_structure` and `verify_crystal_structure` (spglib-based
-  standardisation and checks; the load-time check of chapter 10 is the
-  authority).
+  `refine_crystal_structure` (spglib-based standardisation) and
+  `verify_crystal_structure` (the load-time check of chapter 10, without
+  spglib).
 - Composition and density: `set_composition`, `set_fraction`,
   `remap_atom`, `update_atomdb` (isotopes, enrichment, doping, chapter 43;
   partial occupancy emulated with a sterile pseudo-isotope, chapter 10),
@@ -46,22 +48,33 @@ Code: `ncrystal_python/src/NCrystal/` (`ncmat.py`, `cifutils.py`,
   with `@ATOMSITES` and the declared setting; the lowest version otherwise,
   full-precision cell parameters), `write(file)`, `register_as(name)`
   (in-memory, chapter 52), `load(cfg_params)`, `inspect()`, `plot_xsect()`.
-- Rules enforced: positions must have the symmetry of the space group in
-  its standard origin (an error at `create_ncmat`, with
+- Rules enforced: positions must have the symmetry of the declared space
+  group setting (an error at `create_ncmat`, with
   `refine_crystal_structure` as the remedy), `msd` data imply a solid,
   fractions and labels must be consistent.
 
 ## CIF import (`cif2ncmat`, `cifutils`)
 
 `CIFLoader` reads CIF text, files or online entries with NCrystal's own C++
-CIF 1.1 parser (the `["cif","structure",...]` JSON query), uses spglib
-to standardise and verify the structure, merges symmetry-equivalent atoms,
-handles isotropic displacement parameters (`Uiso`, converted to the v8 `msd`
-keyword through `set_dyninfo_uiso` with `--uisotemp`), and hands the result
-to the composer. `ncrystal_cif2ncmat` adds dynamics options (a Debye
-temperature, default 300 K, or VDOS data to attach) and validation plots
-of the generated cross sections. 5.0.0 made the import robust across all
-230 space groups and many CIF styles (tested with synthetic CIF data).
+CIF 1.1 parser (the `["cif","load",...]` JSON query), by default uses spglib
+(`refiner`) to standardise and verify the structure, merges
+symmetry-equivalent atoms into sites (with a common label for equivalent
+sites unless `nomerge`), handles isotropic displacement
+parameters (`Uiso`, converted to the v8 `msd` keyword, at the temperature
+`uisotemp` or from the CIF data), gives other atoms the fallback Debye
+temperature `fallbackdt` (default 300 K), and hands the result to the
+composer. `ncrystal_cif2ncmat` has the same options, and adds validation
+plots of the generated cross sections. 5.0.0 made the import robust across
+all 230 space groups and many CIF styles (tested with synthetic CIF data).
+
+CIF files also load directly in cfg-strings (e.g.
+`"foo.cif;cif.refiner=spglib;temp=200K"`): the `stdcif` factory loads the
+crystal with the same C++ loader, with the `cif.*` variables (named like the
+options above), and loads its NCMAT text like an NCMAT file, so the result is
+that of `CIFLoader.create_ncmat()` with the same options. Unlike `CIFLoader`
+and `ncrystal_cif2ncmat`, the default there is no refinement, since spglib is
+only available via the Python module (which registers the "spglib" refiner
+when it loads the library).
 
 ## Phonon densities of states (`PhononDOSAnalyser`, `vdos2ncmat`)
 
@@ -115,15 +128,16 @@ side.
 ## Validation
 
 - `tests/scripts/composer.py`, `composer2.py`, `cif2ncmat.py`,
-  `cif2ncmatgen.py`, `long_cif2ncmatgen.py`, `hfgpy.py`,
+  `cif2ncmatgen.py`, `long_cif2ncmatgen*.py`, `cifncmatwriter.py`,
+  `hfgpy.py`,
   `vdos2ncmat.py`, `analysevdos.py`, and the ncrystal-notebooks repository's
-  material-creation notebooks (the most complete user documentation).
+  material-creation notebooks (the most complete user documentation), and
+  `tests/src/app_ciffact` for CIF files in cfg-strings.
 
 ## Approximations and limitations
 
 - The composer cannot express what NCMAT cannot (chapter 50): occupancy
-  (emulated), anisotropic displacements (reduced to isotropic),
-  non-standard settings (standardised with spglib).
+  (emulated), and anisotropic displacements only in v8 `@ATOMSITES`.
 - `cif2ncmat` depends on the quality of the CIF (disorder, partial sites
   and mixed sites need manual decisions); `hfg2ncmat` assumes the group
   VDOS curves are transferable between molecules.

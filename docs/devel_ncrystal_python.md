@@ -87,8 +87,9 @@ must contain only this file, with the message
 - `ncmat.py` + `_ncmatimpl.py` (2.2k): `NCMATComposer`, the builder behind
   `cif2ncmat`, `hfg2ncmat`, `vdos2ncmat` etc. (`from_cif/from_info/...`,
   `set_*`, `create_ncmat`, `write`, `register_as`, `load`).
-- `_sgsymimpl.py`: spglib refinement, cell geometry and displacement tensor
-  helpers shared by `NCMATComposer` and `CIFLoader`.
+- `_sgsymimpl.py`: cell geometry and displacement tensor helpers.
+- `_spglibrefine.py`: the `spglib` structure refiner, registered with the C++
+  library (used by `CIFLoader` and `NCMATComposer.refine_crystal_structure`).
 - `_stablemath.py`: cross-platform reproducible arithmetic (sine and cosine of
   degrees from the C++ `stable_sincos_deg`, exact matrix products and scaling
   via `fractions`).
@@ -97,10 +98,9 @@ must contain only this file, with the message
 - `cifutils.py` (0.7k): public `CIFSource`, `CIFLoader` and validation plots
   (spglib, ase). Implemented in `_cifsrcimpl.py` (fetching from COD,
   Materials Project via `MATERIALSPROJECT_USER_API_KEY`, local cache),
-  `_cifreadimpl.py` (reading via the C++ `["cif","structure",...]` query,
-  which also chooses the space group setting and collects the atoms),
-  `_cifsitesimpl.py` (finding and grouping sites), `_cifloadimpl.py` (the
-  loading steps) and `_cifcomposerimpl.py` (creating the `NCMATComposer`).
+  `_cifloadimpl.py` (loading via the C++ `["cif","load",...]` query, cf.
+  `CIF::loadCrystal`, giving the crystal, the NCMAT data and the
+  `NCMATComposer` state).
 - `ncmat2endf.py` + `_ncmat2endf_impl.py` (1.6k): ENDF export via
   `endf_parserpy`.
 - `misc.py` + `_miscimpl.py`: type-erasure wrappers `MaterialSource`,
