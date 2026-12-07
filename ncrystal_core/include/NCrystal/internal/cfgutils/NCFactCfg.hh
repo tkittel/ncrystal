@@ -67,6 +67,9 @@ namespace NCRYSTAL_NAMESPACE {
       VarBase( VarDef&& );
       ~VarBase() = default;
       const Optional<std::string>& defaultStr() const;//normalised
+      //Normalise and check a raw value (as in a cfg-string), throwing
+      //BadInput if invalid (naming the variable without its prefix):
+      std::string normaliseRaw( StrView ) const;
       //Normalised value, if set (refers to the data in the request):
       template<class TRequest>
       Optional<StrView> getSV( const TRequest& ) const;
@@ -88,10 +91,22 @@ namespace NCRYSTAL_NAMESPACE {
         template<class TRequest>
         TValue get( const TRequest& ) const;
 
+        //Value of a raw string, normalised and checked as in a cfg-string.
+        //Not for cfg-string parsing, but for values from elsewhere (e.g. from
+        //Python or command-line options), so errors name the variable
+        //without its prefix (e.g. "remap" for "cif.remap"). Gives the default
+        //value (if any) if raw has no value:
+        Optional<TValue> directParse( StrView raw ) const;
+
       protected:
         using VarBase::VarBase;
+      private:
+        Optional<TValue> defaultValue() const;
       };
     }
+
+    //Which ends of a [vmin,vmax] range are excluded:
+    enum class Bounds { Closed, OpenMin, OpenMax, Open };
 
     //NB: The decode(..) methods below convert a normalised value (as stored
     //in cfg data) to the typed value, without normalising it again.
@@ -122,17 +137,21 @@ namespace NCRYSTAL_NAMESPACE {
     public:
       VarDbl( std::string prefix, std::string name, std::string descr,
               Optional<double> defaultValue,
-              double vmin = -kInfinity, double vmax = kInfinity );
+              double vmin = -kInfinity, double vmax = kInfinity,
+              Bounds = Bounds::Closed );
       double decode( StrView ) const;
     };
 
     //Lengths in Aa, in the range [vmin,vmax] (units as for "dcutoff"):
+    //FIXME: Revisit default units of lengths (VarLength versus
+    //NeutronWavelength versus Length).
     class NCRYSTAL_API VarLength final
       : public detail::VarTyped<VarLength,double> {
     public:
       VarLength( std::string prefix, std::string name, std::string descr,
                  Optional<double> defaultValue,
-                 double vmin = -kInfinity, double vmax = kInfinity );
+                 double vmin = -kInfinity, double vmax = kInfinity,
+                 Bounds = Bounds::Closed );
       double decode( StrView ) const;
     };
 
@@ -142,7 +161,8 @@ namespace NCRYSTAL_NAMESPACE {
     public:
       VarAngle( std::string prefix, std::string name, std::string descr,
                 Optional<double> defaultValue,
-                double vmin = -kInfinity, double vmax = kInfinity );
+                double vmin = -kInfinity, double vmax = kInfinity,
+                Bounds = Bounds::Closed );
       double decode( StrView ) const;
     };
 
@@ -239,14 +259,26 @@ namespace NCRYSTAL_NAMESPACE {
       template<class TRequest>
       inline Optional<TV> VarTyped<TD,TV>::getOpt( const TRequest& r ) const
       {
-        const auto& d = static_cast<const TD&>(*this);
         auto sv = getSV( r );
-        if ( sv.has_value() )
-          return d.decode( sv.value() );
+        if ( !sv.has_value() )
+          return defaultValue();
+        return static_cast<const TD&>(*this).decode( sv.value() );
+      }
+      template<class TD, class TV>
+      inline Optional<TV> VarTyped<TD,TV>::defaultValue() const
+      {
         const auto& dflt = defaultStr();
         if ( !dflt.has_value() )
           return NullOpt;
-        return d.decode( StrView( dflt.value() ) );
+        return static_cast<const TD&>(*this).decode( StrView( dflt.value() ) );
+      }
+      template<class TD, class TV>
+      inline Optional<TV> VarTyped<TD,TV>::directParse( StrView raw ) const
+      {
+        if ( !raw.has_value() )
+          return defaultValue();
+        const std::string norm = normaliseRaw( raw );
+        return static_cast<const TD&>(*this).decode( StrView( norm ) );
       }
       template<class TD, class TV>
       template<class TRequest>
