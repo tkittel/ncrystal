@@ -41,6 +41,73 @@ Parameters with prefix "badw." (provided by Info factory "badfact11"):
     No default value.
     Description: Descr.
 
+Parameters with prefix "cif." (provided by Info factory "stdcif"):
+
+  cif.atomdata:
+    Type: string
+    No default value.
+    Description: Atom data lines for NCMAT, e.g. "Si 28.09u 4.1491fm 0.004b
+                 0.171b" (several separated by "@").
+
+  cif.fallbackdt:
+    Type: floating point number
+    Allowed input units: K [default], C, F
+    Default value: 300 K
+    Description: Debye temperature for atoms without displacements.
+
+  cif.nomerge:
+    Type: boolean
+    Default value: 0
+    Description: Do not give equivalent sites a common NCMAT label.
+
+  cif.permissive:
+    Type: boolean
+    Default value: 0
+    Description: Permissive mode, in which some problems with the CIF data give
+                 warnings instead of errors.
+
+  cif.refiner:
+    Type: string
+    Default value: "none"
+    Description: Structure refiner, e.g. "spglib" ("none" or "0" for no
+                 refinement).
+
+  cif.remap:
+    Type: string
+    No default value.
+    Description: Replace elements or isotopes by compositions, e.g. "Cs is 0.75
+                 Rb 0.25 K" (several separated by "@").
+
+  cif.spacegroup:
+    Type: string
+    No default value.
+    Description: Space group setting to use instead of the one of the CIF data,
+                 with the origin shift of a tabulated Hall symbol after "@"
+                 (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)").
+
+  cif.tol_occu:
+    Type: floating point number
+    Default value: 0.001
+    Description: Relative tolerance of site occupancies.
+
+  cif.tol_symprec:
+    Type: floating point number
+    Allowed input units: Aa [default], nm, mu, mm, cm, m
+    Default value: 0.01 Aa
+    Description: Tolerance of positions for symmetry checks.
+
+  cif.tol_uij:
+    Type: floating point number
+    Default value: 0.001
+    Description: Relative tolerance of displacements (Uiso included).
+
+  cif.uisotemp:
+    Type: floating point number
+    Allowed input units: K [default], C, F
+    No default value.
+    Description: Temperature at which the Uiso values were measured (if not set:
+                 from the CIF data).
+
 Parameters with prefix "tabs." (provided by Absorption factory "testabsfact"):
 
   tabs.factor:
@@ -123,6 +190,13 @@ Parameters with prefix "tscat." (provided by Scatter factory "testscatfact"):
     Description: Scale factor.
 JSON: {"group_description":"Parameters with prefix \"tinfo.\" (provided by Info factory \"testinfofact\")","parameters":[{"name":"tinfo.ang","type":"floating point number","allowed_input_units":"rad [default], deg, arcmin, arcsec","unit":"rad","default_value":null,"...
 ==== Documented defaults:
+"cif.fallbackdt=300" -> "cif.fallbackdt=300"
+"cif.nomerge=0" -> "cif.nomerge=0"
+"cif.permissive=0" -> "cif.permissive=0"
+"cif.refiner=none" -> "cif.refiner=none"
+"cif.tol_occu=0.001" -> "cif.tol_occu=0.001"
+"cif.tol_symprec=0.01" -> "cif.tol_symprec=0.01"
+"cif.tol_uij=0.001" -> "cif.tol_uij=0.001"
 "tabs.factor=3" -> "tabs.factor=3"
 "tinfo.dir=0,0,1" -> "tinfo.dir=0,0,1"
 "tinfo.ekin=0.025" -> "tinfo.ekin=0.025"
@@ -242,7 +316,7 @@ createInfo("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=0
   -> OK (density 2.69865g/cm3)
 other phase chosen ("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=1") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 other factory ("Al_sg225.ncmat;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
-factory excluded (no other can load the data) ("dummy.tinfo;tinfo.num=4;infofactory=!testinfofact") -> BadInput: Could not find factory to service Info creation request for "dummy.tinfo;infofactory=!testinfofact;tinfo.num=4" (5 factories considered)
+factory excluded (no other can load the data) ("dummy.tinfo;tinfo.num=4;infofactory=!testinfofact") -> BadInput: Could not find factory to service Info creation request for "dummy.tinfo;infofactory=!testinfofact;tinfo.num=4" (6 factories considered)
 multiphase without user ("phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 createInfo("phases<0.5*dummy.tinfo;tinfo.num=4&0.5*dummy.tinfo;tinfo.num=7>")
     [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=7 label=unset ekin=0.025 dir={ 0, 0, 1 } pres=101325]
