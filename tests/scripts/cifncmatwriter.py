@@ -25,8 +25,9 @@
 # The NCMAT text of CIF data from the C++ writer, from the NCMATComposer of
 # the same CIFLoader and from the CIF factory must be identical (cf.
 # NCTestUtils/cifncmat.py), for the CIF files in tests/data and a selection of
-# the synthetic ones. Also checks that the "spglib" structure refiner is
-# available for cfg-strings in NCRYSTAL_SLIMPYINIT mode.
+# the synthetic ones (long_cifsynth_*.py compare the first two for all of
+# them). Also checks that the "spglib" structure refiner is available for
+# cfg-strings in NCRYSTAL_SLIMPYINIT mode.
 
 import NCTestUtils.cifncmat as cn
 import NCTestUtils.cifsynth as cs
@@ -38,7 +39,8 @@ def test_slimpyinit():
     import sys
 
     from NCTestUtils.env import ncsetenv
-    f = cn.data_files()[0]
+    f, = [ f for f in cn.data_files()
+           if f.name == 'Wyckoff1963_Sulphor_0011255.cif' ]
     code = ( 'import NCrystalDev.core as c\n'
              f'i = c.createInfo({str(f)+";cif.refiner=spglib"!r})\n'
              'print(len(i.atominfos), "atoms")\n' )
@@ -46,9 +48,11 @@ def test_slimpyinit():
     try:
         rv = subprocess.run( [ sys.executable, '-c', code ],
                              capture_output = True, text = True,
-                             check = True )
+                             check = False )
     finally:
         ncsetenv( 'SLIMPYINIT', None )
+    if rv.returncode != 0:
+        raise SystemExit( f'Subprocess failed:\n{rv.stdout}\n{rv.stderr}' )
     print( f'{f.name} with cif.refiner=spglib in NCRYSTAL_SLIMPYINIT mode:',
            rv.stdout.strip().splitlines()[-1] )
 

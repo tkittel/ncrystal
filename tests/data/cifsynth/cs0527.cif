@@ -1,0 +1,47 @@
+data_cs0527
+_journal_name_full 'Synthetic Test Data'
+_chemical_formula_sum 'Ba4 O12 Sn4'
+_space_group_IT_number 62
+_space_group_name_H-M_alt 'P n m a'
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_cell_length_a 5.9182(8)
+_cell_length_b 8.3421(11)
+_cell_length_c 5.8865(8)
+
+loop_
+_space_group_symop_operation_xyz
+x,y,z
+-x+1/2,-y,z+1/2
+-x,y+1/2,-z
+x+1/2,-y+1/2,-z+1/2
+-x,-y,-z
+x+1/2,y,-z+1/2
+x,-y+1/2,z
+-x+1/2,y+1/2,z+1/2
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Ba1 Ba 0.0172(1) 0.25 0.9958(2) 1
+Sn1 Sn 0 0 0.5 1
+O1 O 0.4893(9) 0.25 0.0611(9) 1
+O2 O 0.2817(6) 0.0362(5) 0.7193(6) 1
+
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Ba1 0.0088(3) 0.0079(3) 0.0093(3) 0 0.0004(2) 0
+Sn1 0.0052(2) 0.0049(2) 0.0055(2) 0.0001(1) -0.0002(1) 0.0003(1)
+O1 0.0121(18) 0.0098(17) 0.0133(19) 0 -0.0011(15) 0
+O2 0.0091(12) 0.0105(13) 0.0112(13) 0.0124(11) -0.0018(10) 0.0009(10)
