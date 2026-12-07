@@ -25,6 +25,7 @@
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
+#include "TestLibFpe/FPE.hh"
 #include <iostream>
 
 //Tests of the model of VDOSDebye entries with anisotropic displacements
@@ -241,6 +242,64 @@ namespace {
     std::cout << "one-phonon part ok" << std::endl;
   }
 
+  void testUsesShapeCorrection()
+  {
+    using XS = NCV::VDOSDebyeXS;
+    const NC::DebyeTemperature td600{ 600.0 };
+    //The correction is used where its certain gain
+    //(VDOSDebyeXS::calcShapeCorrectionGain) exceeds 1e-3: for light, cold or
+    //strongly anisotropic atoms, never for isotropic or heavy ones:
+    auto uses = [&td600]( double amu, double t, const NC::UijShape& l )
+    {
+      return NCDI::usesShapeCorrection( td600, NC::Temperature{ t },
+                                        NC::AtomMass{ amu },
+                                        toShapes( { { 1.0, l } } ) );
+    };
+    REQUIRE( !uses( 1.008, 300.0, { 1.0, 1.0, 1.0 } ) );
+    REQUIRE( !uses( 1.008, 300.0, { 0.97, 0.97, 1.06 } ) );
+    REQUIRE( uses( 1.008, 300.0, { 0.857, 0.857, 1.286 } ) );
+    REQUIRE( uses( 1.008, 30.0, { 0.92, 0.92, 1.16 } ) );
+    REQUIRE( !uses( 12.011, 300.0, { 0.857, 0.857, 1.286 } ) );
+    REQUIRE( uses( 12.011, 300.0, { 0.5, 0.5, 2.0 } ) );
+    REQUIRE( uses( 12.011, 30.0, { 0.857, 0.857, 1.286 } ) );
+    REQUIRE( !uses( 207.2, 300.0, { 0.857, 0.857, 1.286 } ) );
+    REQUIRE( !uses( 207.2, 1200.0, { 0.5, 0.5, 2.0 } ) );
+    REQUIRE( !uses( 207.2, 30.0, { 0.5, 0.5, 2.0 } ) );
+    //Hydrogen with a Debye temperature of 1200 K at room temperature gets it
+    //from about uzz/uxx=1.2:
+    auto usesH = []( double uzz_over_uxx )
+    {
+      const Shapes sh = toShapes( { { 1.0, { 1.0, 1.0, uzz_over_uxx } } } );
+      return NCDI::usesShapeCorrection( NC::DebyeTemperature{ 1200.0 },
+                                        NC::Temperature{ 293.15 },
+                                        NC::AtomMass{ 1.008 }, sh );
+    };
+    REQUIRE( !usesH( 1.1 ) );
+    REQUIRE( usesH( 1.3 ) );
+    for ( double amu : { 1.008, 12.011, 207.2 } ) {
+      for ( auto& l : { NC::UijShape{ 0.75, 0.75, 1.5 },
+                        NC::UijShape{ 0.6, 0.9, 1.5 } } ) {
+        const NC::AtomMass am{ amu };
+        const NC::Temperature temp{ 150.0 };
+        const Shapes sh = toShapes( { { 1.0, l } } );
+        const XS corr( XS::ShapeCorrection_t{}, td600, temp, am,
+                       XS::calcShapeCorrectionWeights( sh ) );
+        const XS iso( td600, temp, am );
+        double rmax = 0.0;
+        for ( double u : { 0.3, 0.6, 1.0, 1.5, 2.0, 3.0 } ) {
+          const NC::NeutronEnergy e{ u * NC::constant_boltzmann * 600.0 };
+          rmax = NC::ncmax( rmax,
+                            NC::ncabs( corr.sigma( e ) ) / iso.sigma( e ) );
+        }
+        //(consistent with the size of the correction at energies around
+        //the Debye energy, as far as the fit resolves it)
+        const bool used = NCDI::usesShapeCorrection( td600, temp, am, sh );
+        REQUIRE( used ? rmax > 3e-4 : rmax < 3e-3 );
+      }
+    }
+    std::cout << "usesShapeCorrection ok" << std::endl;
+  }
+
   void testTables()
   {
     using XS = NCV::VDOSDebyeXS;
@@ -261,7 +320,8 @@ namespace {
       //(factor lam=lp+(lz-lp)*mu^2): the one-phonon part of each axis with the
       //Debye-Waller rate of each direction and the squared component of the
       //direction along the axis (see testOnePhonon), and the multi-phonon
-      //part of the isotropic model with the msd of each direction:
+      //part of the isotropic model with the msd of each direction, plus its
+      //correction where it is used:
       for ( auto& lpz : { NC::PairDD{ 0.75, 1.5 }, NC::PairDD{ 1.3, 0.4 },
                           NC::PairDD{ 0.25, 2.5 } } ) {
         const double lp = lpz.first, lz = lpz.second;
@@ -278,9 +338,12 @@ namespace {
           const XS xsm( XS::MultiPhononOnly_t{},
                         NC::debyeTempFromIsotropicMSD( lam * msd, temp, mass ),
                         temp, mass );
+          const bool usecorr = NCDI::usesShapeCorrection( td, temp, mass, sh );
+          const XS xsc( XS::ShapeCorrection_t{}, td, temp, mass,
+                        XS::calcShapeCorrectionWeights( sh ) );
           for ( auto ie : NC::ncrange( energies.size() ) ) {
             const NC::NeutronEnergy e{ energies[ie] };
-            double v = xsm.sigma( e );
+            double v = xsm.sigma( e ) + ( usecorr ? xsc.sigma( e ) : 0.0 );
             for ( auto& a : axes ) {
               const bool polar = ( ( a.relativeMsd > 1.0 ) == ( lz > 1.0 ) );
               const std::vector<NC::PairDD> dw
@@ -304,9 +367,11 @@ namespace {
 
 int main()
 {
+  NCTests::catch_fpe();
   testAxes();
   testSpectrum();
   testOnePhonon();
+  testUsesShapeCorrection();
   testTables();
   return 0;
 }
