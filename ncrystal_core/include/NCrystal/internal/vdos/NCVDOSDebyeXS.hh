@@ -28,6 +28,8 @@ namespace NCRYSTAL_NAMESPACE {
 
   namespace VDOS {
 
+    class DisplacementShapes;
+
     class VDOSDebyeXS final : private MoveOnly {
     public:
 
@@ -54,6 +56,37 @@ namespace NCRYSTAL_NAMESPACE {
       struct OnePhononOnly_t {};
       VDOSDebyeXS( OnePhononOnly_t, DebyeTemperature, Temperature, AtomMass,
                    DebyeTemperature dwRef, Span<const PairDD> dwTerms );
+      //The correction to add (it can be negative) when the multi-phonon part
+      //of an entry with a Debye spectrum per principal axis is taken as the
+      //direction average of the multi-phonon parts of isotropic models with
+      //the msd of each direction. It is w1*C1+w2*C2 for the given weights
+      //(see calcShapeCorrectionWeights), where C1 and C2 are the corrections of
+      //two reference shapes, with eigenvalues of U/Ueq (0.75,0.75,1.5) and
+      //(1.25,1.25,0.5), divided by their own weights (0.075). They are fitted
+      //to phonon expansions (NCVDOSDebyeAnisoXSData.hh, made by
+      //devel/simplebuild/static/NCDev/scripts/fit_vdosdebye_aniso), which
+      //they follow within 6e-3 of the cross section (2e-3 typically), for T
+      //up to 15*TDebye, above which the correction is 0:
+      struct ShapeCorrection_t {};
+      VDOSDebyeXS( ShapeCorrection_t, DebyeTemperature, Temperature, AtomMass,
+                   PairDD weights );
+      //The weights of the two reference shapes for a set of shapes: each
+      //shape contributes s = sum_{i<j}(l_i-l_j)^2/15 (the direction average of
+      //the spread of the eigenvalues l_i seen by a direction), shared as
+      //s*(1+q)/2 and s*(1-q)/2 with q = sqrt(6)*sum(d_i^3)/sum(d_i^2)^1.5
+      //and d_i=l_i-1 (+1 for one soft axis, -1 for one stiff axis). The
+      //correction is accurate for moderate shapes, and too small for strong
+      //ones (about half at eigenvalue ratios of 4 for cold light atoms):
+      static PairDD calcShapeCorrectionWeights( const DisplacementShapes& );
+      //The part of that correction which is certain to improve the cross
+      //section, relative to the cross section (or to 1e-3 of the bound one
+      //where that is larger): for each reference shape the largest size of
+      //the correction minus the largest error of its fit, over the energies
+      //of the reference data, interpolated in the mass and in T/TDebye, and
+      //combined with the weights. It is 0 where the fit does not resolve the
+      //correction (heavy atoms, hot light atoms):
+      static double calcShapeCorrectionGain( DebyeTemperature, Temperature,
+                                             AtomMass, PairDD weights );
 
       //Supported range:
       static std::pair<AtomMass,AtomMass> massRange();//[0.95,260]*m_neutron
@@ -69,7 +102,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     private:
       double m_x, m_A, m_kT, m_ktheta, m_lam, m_sigfree, m_umax, m_sigUmax;
-      enum class Mode { Total, MultiPhonon, OnePhonon };
+      enum class Mode { Total, MultiPhonon, OnePhonon, ShapeCorrection };
       Mode m_mode = Mode::Total;
       //OnePhonon mode: (c_k/W_k^2,W_k/A) for the rates W_k=r_k*Wref:
       std::vector<PairDD> m_dw;
@@ -80,6 +113,7 @@ namespace NCRYSTAL_NAMESPACE {
       std::array<Series,6> m_series;
       double sigma1( double e ) const;
       double sigmaMP( double u ) const;
+      double sigmaShapeCorr( double u ) const;
     };
 
   }

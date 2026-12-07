@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+
+################################################################################
+##                                                                            ##
+##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
+##                                                                            ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
+##                                                                            ##
+##  Licensed under the Apache License, Version 2.0 (the "License");           ##
+##  you may not use this file except in compliance with the License.          ##
+##  You may obtain a copy of the License at                                   ##
+##                                                                            ##
+##      http://www.apache.org/licenses/LICENSE-2.0                            ##
+##                                                                            ##
+##  Unless required by applicable law or agreed to in writing, software       ##
+##  distributed under the License is distributed on an "AS IS" BASIS,         ##
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ##
+##  See the License for the specific language governing permissions and       ##
+##  limitations under the License.                                            ##
+##                                                                            ##
+################################################################################
+
+"""Fits a correction of the multi-phonon cross section of Debye VDOS models
+with anisotropic displacements, and writes the coefficients as a C++ header
+(NCVDOSDebyeAnisoXSData.hh).
+
+Model: an atom with a Debye spectrum along each principal axis of its
+displacement tensor, the Debye temperatures giving the axes the relative msd
+values l_i (eigenvalues of U/Ueq) times the isotropic msd. A direction then has a mix
+of the axis spectra. The fast evaluation (createVDOSDebyeAxesXSTables) instead
+takes, as multi-phonon part, the direction average of ONE Debye spectrum with
+the msd of each direction. The error of that, approx-exact, is to a good
+approximation w1*C1+w2*C2, where Ci is the error of reference shape i divided
+by its s, and each shape gives the weights s*(1+q)/2 and s*(1-q)/2, with
+s=sum_{i<j}(l_i-l_j)^2/15, q=sqrt(6)*sum(d_i^3)/sum(d_i^2)^1.5, d_i=l_i-1. The
+reference shapes are (0.75,0.75,1.5), with q=1, and (1.25,1.25,0.5), with q=-1
+(both s=0.075). For other shapes with eigenvalue ratios around 2 the law
+holds within 0.1% of the cross section, while it gives too small errors for
+strong shapes (about half for cold light atoms at ratios of 4).
+
+Fitted are Y_i = sqrt(u)*C_i/sigma_free, in u=E/(k theta), X=T/theta and
+A=M/m_n, with sigma_free=(A/(A+1))^2 and cross sections per bound cross
+section: Legendre series in (u-variable, log X, log(A+1)), with terms
+i/du+j/dx+k/da<=cut only, for sqrt(u) below u=3.6 and for log(u) from u=2.5 to
+40, blended with a C2 smoothstep in log(u). The fit is used for u in
+[0.001,30], with C_i taken to fall like 1/sqrt(u) below (the 1/v regime) and
+like 1/u above. Range: X in [0.005,15] (negligible above), A in [0.9985,260].
+
+The reference is the direction average (6 Gauss-Legendre points in the polar
+cosine) of phonon expansions (vdoslux 3), minus the one-phonon part by direct
+integration, for the mix of the axis spectra and for the single spectrum of
+each direction alike. Hot light atoms, for which expansions are not feasible,
+are taken as zero.
+
+Also written is the "certain gain" of the correction on a coarse grid of A
+and X: the largest size of the correction of each reference shape over the
+energies, minus the largest error of the fit there (0 if negative), per unit
+weight and relative to max(sigma_inel,1e-3*sigma_bound). It tells where the
+correction is worth using (VDOSDebyeXS::calcShapeCorrectionGain).
+
+Usage: fit_vdosdebye_aniso WORKDIR OUTFILE [--nproc N]
+
+Reference data is cached in WORKDIR (a few hours of CPU on first run). Errors
+are reported for the training grid and for independent random points, on the
+cross section per unit weight (w1 or w2), relative to
+max(sigma_inel,1e-3*sigma_bound)."""
+
+import argparse
+import json
+import math
+import pathlib
+import random
+
+import numpy as np
+from numpy.polynomial import legendre as Lg
+
+TD = 600.0#Debye temperature used for the reference (results scale)
+SREF = 0.075
+SHAPES = ((0.75, 0.75, 1.5), (1.25, 1.25, 0.5))
+AMIN, AMAX, XMIN, XMAX, XFADE = 0.9985, 260.0, 0.005, 15.0, 9.0
+ULOW, UMAX, UFIT = 1e-3, 30.0, 40.0#fit used on [ULOW,UMAX], made on [ULOW,UFIT]
+UB = (2.5, 3.6)#u overlap of the sqrt(u) and log(u) pieces
+FLOOR = 1e-3
+DEGS = ((24, 14, 8), (12, 14, 8))#(du,dx,da) of the sqrt(u) and log(u) pieces
+CUT10 = 13#cut*10
+FMT = '%.5g'
+UGRID = np.unique(np.round(np.concatenate([np.geomspace(1e-3, 0.5, 14),
+                                           np.arange(0.5, 4.001, 0.0625),
+                                           np.geomspace(4.0, 40.0, 16)]), 10))
+
+GRID_A = [0.9985, 1.5, 2.3, 3.5, 5.5, 8.5, 13, 21, 34, 58, 100, 160, 260]
+GRID_X = [0.005, 0.0075, 0.011, 0.017, 0.025, 0.037, 0.055, 0.08, 0.12, 0.18, 0.27,
+          0.4, 0.6, 0.9, 1.3, 2, 3, 4.5, 6.5, 9, 12, 15]
+
+def training_grid():
+    As, Xs = GRID_A, GRID_X
+    def mid(v, f):
+        return [float(f'{f(a, b):.4g}') for a, b in zip(v[:-1], v[1:])]
+    A2 = sorted(As + mid(As, lambda a, b: math.exp(0.5 * (math.log(a + 1) + math.log(b + 1))) - 1))
+    X2 = sorted(Xs + mid(Xs, lambda a, b: math.sqrt(a * b)))
+    #Twice as dense up to X=2.5 (above, the correction is small and smooth,
+    #and expansions are slow):
+    return ([(a, x) for a in A2 for x in X2 if x <= 2.5]
+            + [(a, x) for a in As for x in Xs if x > 2.5])
+
+def validation_points():
+    rng = random.Random(12345)
+    out = []
+    for _ in range(70):
+        a = math.exp(rng.uniform(math.log(AMIN + 1), math.log(AMAX + 1))) - 1
+        x = math.exp(rng.uniform(math.log(XMIN), math.log(XMAX)))
+        out.append((float(f'{a:.4g}'), float(f'{x:.4g}')))
+    return out
+
+#############################################################################
+# Reference
+
+_GLX, _GLW = Lg.leggauss(300)
+
+def dw_rate(theta, kT):
+    #Debye-Waller rate of a Debye spectrum: integral of density*coth(e/2kT)/e
+    from NCrystalDev.constants import constant_boltzmann as kB
+    ed = kB * theta
+    e, w = 0.5 * ed * (_GLX + 1), 0.5 * ed * _GLW
+    return float(np.sum(w * (3 * e / ed**3) / np.tanh(e / (2 * kT))))
+
+def one_phonon(E, theta, dw, kT, A):
+    #One-phonon cross section per bound cross section of a Debye spectrum with
+    #the Debye-Waller rate dw, by direct integration over the phonon energy:
+    from NCrystalDev.constants import constant_boltzmann as kB
+    ed = kB * theta
+    def G(x):
+        return (x / dw + 1 / dw**2) * np.exp(-dw * x)
+    res = np.zeros_like(E)
+    for i, e0 in enumerate(E):
+        tot = 0.0
+        for absorb in (False, True):
+            emax = ed if absorb else min(e0, ed)
+            eps, w = 0.5 * emax * (_GLX + 1), 0.5 * emax * _GLW
+            ef = e0 + eps if absorb else e0 - eps
+            pop = 1.0 / np.expm1(eps / kT) if absorb else -1.0 / np.expm1(-eps / kT)
+            xm = (np.sqrt(e0) - np.sqrt(ef))**2 / A
+            xp = (np.sqrt(e0) + np.sqrt(ef))**2 / A
+            tot += np.sum(w * (3 * eps / ed**3) * pop * (G(xm) - G(xp)))
+        res[i] = tot * A / (4 * e0)
+    return res
+
+_nmat = [0]
+
+def mixture(A, T, thetas, weights, E):
+    #(multi-phonon, total) inelastic cross section per bound cross section of
+    #an atom of A neutron masses with the spectrum sum_j weights_j*Debye(thetas_j)
+    import NCrystalDev as NC
+    kB, mn = NC.constants.constant_boltzmann, NC.constants.const_neutron_mass_amu
+    emax = kB * max(thetas) * 1.0005
+    eg = np.linspace(max(emax / 1500, 2e-5), emax, 1500)
+    dens = sum(w * np.where(eg <= kB * t, 3 * eg * eg / (kB * t)**3, 0.0)
+               for w, t in zip(weights, thetas))
+    _nmat[0] += 1
+    name = f'fitaniso{_nmat[0]}.ncmat'
+    NC.registerInMemoryFileData(name, 'NCMAT v8\n@STATEOFMATTER\n  solid\n@DENSITY\n'
+                                '  1.0 g_per_cm3\n@ATOMDB\n'
+                                f'  C {float(A * mn)!r}u 6.646fm 0.001b 0.0035b\n'
+                                '@DYNINFO\n  element C\n  fraction 1\n  type vdos\n'
+                                f'  vdos_egrid {float(eg[0])!r} {float(eg[-1])!r}\n'
+                                '  vdos_density '
+                                + ' '.join(f'{v:.9g}' for v in dens) + '\n')
+    sb = NC.createInfo(name).composition[0][1].scatteringXS()
+    xs = NC.createScatter(f'{name};temp={T}K;comp=inelas;vdoslux=3').crossSectionIsotropic(E) / sb
+    kT = kB * T
+    dw = sum(w * dw_rate(t, kT) for w, t in zip(weights, thetas))
+    one = sum(w * one_phonon(E, t, dw, kT, A) for w, t in zip(weights, thetas))
+    return xs - one, xs
+
+def reference(A, X):
+    import NCrystalDev as NC
+    from NCrystalDev.vdos import debyeIsotropicMSD, debyeTempFromIsotropicMSD
+    T, M = X * TD, A * NC.constants.const_neutron_mass_amu
+    E = UGRID * NC.constants.constant_boltzmann * TD
+    msd0 = debyeIsotropicMSD(debye_temperature=TD, temperature=T, mass=M)
+    def theta(lam):
+        return debyeTempFromIsotropicMSD(msd=float(lam * msd0), temperature=T, mass=M)
+    x, w = Lg.leggauss(6)
+    out = {}
+    for nm, shape in zip('PO', SHAPES):
+        ths = [theta(shape[0]), theta(shape[2])]
+        a, b, t = np.zeros_like(E), np.zeros_like(E), np.zeros_like(E)
+        for mu, wt in zip(0.5 * (x + 1), 0.5 * w):
+            lam = (1 - mu * mu) * shape[0] + mu * mu * shape[2]
+            ma, _ = mixture(A, T, [theta(lam)], [1.0], E)
+            mb, tb = mixture(A, T, ths, [1 - mu * mu, mu * mu], E)
+            a += wt * ma
+            b += wt * mb
+            t += wt * tb
+        out[nm] = {'approx': a.tolist(), 'exact': b.tolist(), 'tot': t.tolist()}
+    return out
+
+def _job(args):
+    wd, A, X = args
+    fn = pathlib.Path(wd) / f'{A:g}_{X:g}.json'
+    if not fn.exists():
+        from NCrystalDev import NCCalcError
+        try:
+            d = {'A': A, 'X': X, 'u': UGRID.tolist(), 'shapes': reference(A, X)}
+        except NCCalcError as e:#expansions of hot light atoms can be unfeasible
+            d = {'A': A, 'X': X, 'failed': str(e)[:200]}
+        fn.write_text(json.dumps(d))
+    return json.loads(fn.read_text())
+
+#############################################################################
+# Fit
+
+def flat(pts, ishape):
+    #Y and weight W (W*dY: error of sigma relative to max(sigma_inel,FLOOR))
+    out = {k: [] for k in 'AXuYW'}
+    for d in pts:
+        u = UGRID
+        sf = (d['A'] / (d['A'] + 1))**2
+        if 'failed' in d:
+            y, tot = np.zeros_like(u), np.zeros_like(u)
+        else:
+            s = d['shapes']['PO'[ishape]]
+            y = np.sqrt(u) * (np.array(s['approx']) - np.array(s['exact'])) / (SREF * sf)
+            tot = np.array(s['tot'])
+        for k, v in zip('AXuYW', (np.full(len(u), d['A']), np.full(len(u), d['X']), u, y,
+                                  sf / (np.sqrt(u) * np.maximum(tot, FLOOR)))):
+            out[k].append(v)
+    return {k: np.concatenate(v) for k, v in out.items()}
+
+def mapv(q, lo, hi):
+    return 2 * (q - lo) / (hi - lo) - 1
+
+def kept(deg):
+    i, j, k = np.meshgrid(*(np.arange(n + 1) for n in deg), indexing='ij')
+    du, dx, da = deg
+    return (10 * (i * dx * da + j * du * da + k * du * dx) <= CUT10 * du * dx * da).reshape(-1)
+
+def design(d, m, sq, deg):
+    u = d['u'][m]
+    tu = (mapv(np.sqrt(u), 0.0, np.sqrt(UB[1])) if sq
+          else mapv(np.log(u), np.log(UB[0]), np.log(UFIT)))
+    tx = mapv(np.log(d['X'][m]), np.log(XMIN), np.log(XMAX))
+    ta = mapv(np.log(d['A'][m] + 1), np.log(AMIN + 1), np.log(AMAX + 1))
+    vu, vx, va = (Lg.legvander(t, n) for t, n in zip((tu, tx, ta), deg))
+    V = (vu[:, :, None, None] * vx[:, None, :, None] * va[:, None, None, :])
+    return V.reshape(len(u), -1)[:, kept(deg)]
+
+def fit(d):
+    out = []
+    for sq, deg in zip((True, False), DEGS):
+        m = (d['u'] <= UB[1] * (1 + 1e-9)) if sq else (d['u'] >= UB[0] * (1 - 1e-9))
+        V = design(d, m, sq, deg) * d['W'][m][:, None]
+        c = np.linalg.lstsq(V, d['Y'][m] * d['W'][m], rcond=None)[0]
+        out.append((sq, deg, np.array([float(FMT % v) for v in c])))
+    return out
+
+def predict(fits, d):
+    #as evaluated in NCVDOSDebyeXS.cc (data have u>=ULOW)
+    dd = dict(d, u=np.minimum(d['u'], UMAX))
+    t = np.clip(np.log(dd['u'] / UB[0]) / np.log(UB[1] / UB[0]), 0.0, 1.0)
+    su = t * t * t * (10.0 + t * (-15.0 + 6.0 * t))
+    out = np.zeros(len(d['u']))
+    for sq, deg, c in fits:
+        w = 1.0 - su if sq else su
+        m = w > 0
+        out[m] += w[m] * (design(dd, m, sq, deg) @ c)
+    t = np.clip(np.log(d['X'] / XFADE) / np.log(XMAX / XFADE), 0.0, 1.0)
+    fade = 1.0 - t * t * t * (10.0 + t * (-15.0 + 6.0 * t))
+    return out * np.sqrt(dd['u'] / d['u']) * fade
+
+def gain_table(fits, pts):
+    #certain gain on the grid GRID_A x GRID_X, for one reference shape
+    out = np.zeros((len(GRID_A), len(GRID_X)))
+    for ishape, d in pts:
+        if 'failed' in d or d['A'] not in GRID_A or d['X'] not in GRID_X:
+            continue
+        dd = flat([d], ishape)
+        size = np.abs(dd['Y'] * dd['W']).max()
+        err = np.abs((predict(fits, dd) - dd['Y']) * dd['W']).max()
+        out[GRID_A.index(d['A']), GRID_X.index(d['X'])] = max(0.0, size - err)
+    return out
+
+#C++ licence banner (as in all NCrystal C++ files; '' = empty row):
+_LIC = ['', 'This file is part of NCrystal (see https://mctools.github.io/ncrystal/)', '',
+        'Copyright 2015-2026 NCrystal developers', '',
+        'Licensed under the Apache License, Version 2.0 (the "License");',
+        'you may not use this file except in compliance with the License.',
+        'You may obtain a copy of the License at', '',
+        '    http://www.apache.org/licenses/LICENSE-2.0', '',
+        'Unless required by applicable law or agreed to in writing, software',
+        'distributed under the License is distributed on an "AS IS" BASIS,',
+        'WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.',
+        'See the License for the specific language governing permissions and',
+        'limitations under the License.', '']
+BANNER = '\n'.join(['/' * 80] + [('//  ' + t).ljust(78) + '//' for t in _LIC] + ['/' * 80])
+
+def wrapped(tokens, indent):
+    #comma-separated tokens in lines of at most 79 characters
+    out, line = [], indent
+    for t in tokens:
+        tok = (' ' if line != indent else '') + t + ','
+        if len(line) + len(tok) > 79:
+            out.append(line)
+            line, tok = indent, t + ','
+        line += tok
+    return out + [line]
+
+def write_header(fn, fits, maxerr, gains):
+    allc = np.concatenate([c for f in fits for _, _, c in f])
+    out = ['#ifndef NCrystal_VDOSDebyeAnisoXSData_hh',
+           '#define NCrystal_VDOSDebyeAnisoXSData_hh', '', BANNER, '',
+           '//GENERATED by devel/simplebuild/static/NCDev/scripts/fit_vdosdebye_aniso',
+           '//(do not edit). Fit of the correction of the multi-phonon part of Debye',
+           '//VDOS models with anisotropic displacements (VDOSDebyeXS::ShapeCorrection_t',
+           '//in NCVDOSDebyeXS.hh), as sqrt(u)*correction/sigma_free per unit weight, for',
+           '//the two reference shapes. Max error on sigma per unit weight, relative to',
+           f'//max(sigma_inel,{FLOOR:g}*sigma_bound): {maxerr:.2g}.', '',
+           'namespace NCRYSTAL_NAMESPACE {', '  namespace VDOSDebyeAnisoXSData {', '',
+           '    //Ranges in A=M/m_n and X=T/TDebye (faded out over [Xfade,Xmax]):',
+           f'    constexpr double Amin = {AMIN!r}, Amax = {AMAX!r};',
+           f'    constexpr double Xmin = {XMIN!r}, Xmax = {XMAX!r}, Xfade = {XFADE!r};',
+           '    //Fit used for u in [ulow,umax], its log(u) pieces end at ufit:',
+           f'    constexpr double ulow = {ULOW!r}, umax = {UMAX!r}, ufit = {UFIT!r};',
+           f'    constexpr double ublend_lo = {UB[0]!r}, ublend_hi = {UB[1]!r};', '',
+           '    //Pieces: reference shape (0: one soft axis, 1: one stiff axis), sqrt(u)',
+           '    //(else log(u)) variable on [0,ublend_hi] (else [ublend_lo,ufit]), degrees',
+           '    //in (u, log X, log(A+1)), 10*cut and offset in coefs, which holds the',
+           '    //terms with i/du+j/dx+k/da<=cut only (index order u, X, A):',
+           '    struct Piece { unsigned shape; bool sqrtu;',
+           '                   unsigned du, dx, da, cut10, offset; };',
+           f'    constexpr Piece pieces[{sum(len(f) for f in fits)}] = {{']
+    off = 0
+    for ishape, f in enumerate(fits):
+        for sq, (du, dx, da), c in f:
+            out.append(f'      {{ {ishape}, {"true" if sq else "false"}, {du}, {dx}, {da},'
+                       f' {CUT10}, {off} }},')
+            off += len(c)
+    out += ['    };', '', f'    constexpr unsigned ncoefs = {len(allc)};',
+            '    constexpr double coefs[ncoefs] = {']
+    line = '     '
+    for v in allc:
+        tok = ' ' + (FMT % v) + ','
+        if len(line) + len(tok) > 79:
+            out.append(line)
+            line = '     '
+        line += tok
+    out += [line, '    };', '',
+            '    //Certain gain of the correction of each reference shape, per unit',
+            '    //weight: its largest size over the energies minus the largest error of',
+            '    //the fit, or 0 if negative, relative to',
+            f'    //max(sigma_inel,{FLOOR:g}*sigma_bound). On a grid of A and X:',
+            f'    constexpr unsigned ngainA = {len(GRID_A)}, ngainX = {len(GRID_X)};',
+            '    constexpr double gainA[ngainA] = {']
+    out += wrapped([f'{float(v)!r}' for v in GRID_A], '      ') + ['    };']
+    out += ['    constexpr double gainX[ngainX] = {']
+    out += wrapped([f'{float(v)!r}' for v in GRID_X], '      ') + ['    };']
+    out += ['    constexpr double gain[2][ngainA][ngainX] = {']
+    for g in gains:
+        out.append('      {')
+        for row in g:
+            out += ['        {'] + wrapped([f'{x:.3g}' for x in row], '          ') + ['        },']
+        out.append('      },')
+    out += ['    };', '  }', '}', '', '#endif', '']
+    pathlib.Path(fn).write_text('\n'.join(out))
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    ap.add_argument('workdir', type=pathlib.Path)
+    ap.add_argument('outfile', type=pathlib.Path)
+    ap.add_argument('--nproc', type=int, default=4)
+    args = ap.parse_args()
+    args.workdir.mkdir(parents=True, exist_ok=True)
+    from multiprocessing import Pool
+    with Pool(args.nproc) as pool:
+        train = pool.map(_job, [(args.workdir, a, x) for a, x in training_grid()], chunksize=1)
+        valid = pool.map(_job, [(args.workdir, a, x) for a, x in validation_points()],
+                         chunksize=1)
+    nfail = sum('failed' in d for d in train)
+    valid = [d for d in valid if 'failed' not in d]
+    print(f'{len(train)} training points ({nfail} unfeasible, taken as zero),'
+          f' {len(valid)} validation points', flush=True)
+    fits, maxerr, gains = [], 0.0, []
+    for ishape in range(2):
+        dt, dv = flat(train, ishape), flat(valid, ishape)
+        f = fit(dt)
+        et = np.abs((predict(f, dt) - dt['Y']) * dt['W'])
+        ev = np.abs((predict(f, dv) - dv['Y']) * dv['W'])
+        print(f'shape {SHAPES[ishape]}: max error per unit weight {et.max():.3f} (training),'
+              f' {ev.max():.3f} (validation), 99.5%: {np.quantile(et, 0.995):.3f},'
+              f' {np.quantile(ev, 0.995):.3f}; max correction {np.abs(dt["Y"] * dt["W"]).max():.2f}',
+              flush=True)
+        maxerr = max(maxerr, et.max(), ev.max())
+        fits.append(f)
+        gains.append(gain_table(f, [(ishape, d) for d in train]))
+    write_header(args.outfile, fits, maxerr, gains)
+    print(f'wrote {args.outfile} ({sum(len(c) for f in fits for _, _, c in f)} coefs)')
+
+if __name__ == '__main__':
+    main()

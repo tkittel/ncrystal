@@ -20,14 +20,17 @@
 
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
 #include "NCVDOSDebyeXSData.hh"
+#include "NCVDOSDebyeAnisoXSData.hh"
 
 namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
     namespace D = VDOSDebyeXSData;
+    namespace DA = VDOSDebyeAnisoXSData;
 
     double mapv( double q, double lo, double hi )
     {
@@ -273,10 +276,37 @@ double NC::VDOS::VDOSDebyeXS::sigmaMP( double u ) const
   return m_sigfree * std::exp( y );
 }
 
+double NC::VDOS::VDOSDebyeXS::sigmaShapeCorr( double u ) const
+{
+  //-sigma_free/sqrt(u) times the weighted blend of the fitted pieces for u
+  //in [ulow,umax], falling like 1/sqrt(u) below (as in the 1/v regime) and
+  //like 1/u above:
+  const double uu = ncclamp( u, DA::ulow, DA::umax );
+  const double su = smoothStep( std::log( uu / DA::ublend_lo )
+                                / std::log( DA::ublend_hi / DA::ublend_lo ) );
+  double y = 0.0;
+  for ( auto ip : ncrange( 4 ) ) {
+    const auto& p = DA::pieces[ip];
+    const auto& ser = m_series[ip];
+    const double w = ser.wx * ( p.sqrtu ? 1.0 - su : su );
+    if ( !( w > 0.0 ) )
+      continue;
+    y += w * legendreSeries( ser.c, p.sqrtu
+                             ? mapv( std::sqrt( uu ), 0.0,
+                                     std::sqrt( DA::ublend_hi ) )
+                             : mapv( std::log( uu ), std::log( DA::ublend_lo ),
+                                     std::log( DA::ufit ) ) );
+  }
+  return -m_sigfree * y * ( u < uu ? 1.0 / std::sqrt( u )
+                            : std::sqrt( uu ) / u );
+}
+
 NC::PairDD NC::VDOS::VDOSDebyeXS::sigmaParts( NeutronEnergy ekin ) const
 {
   if ( !( ekin.dbl() > 0.0 ) )
     return { 0.0, 0.0 };
+  if ( m_mode == Mode::ShapeCorrection )
+    return { 0.0, sigmaShapeCorr( ekin.dbl() / m_ktheta ) };
   if ( m_mode == Mode::OnePhonon )
     return { sigma1Terms( ekin.dbl() / m_kT ), 0.0 };
   const double u = ekin.dbl() / m_ktheta;
@@ -318,6 +348,113 @@ NC::VDOS::VDOSDebyeXS::VDOSDebyeXS( OnePhononOnly_t, DebyeTemperature td,
   }
 }
 
+NC::VDOS::VDOSDebyeXS::VDOSDebyeXS( ShapeCorrection_t, DebyeTemperature td,
+                                    Temperature temp, AtomMass mass,
+                                    PairDD weights )
+  : VDOSDebyeXS( td, temp, mass )
+{
+  nc_assert_always( weights.first >= 0.0 && weights.second >= 0.0 );
+  m_mode = Mode::ShapeCorrection;
+  m_umax = DA::umax;
+  //Fitted in X=T/TDebye and A: constant in X below Xmin (the cold limit),
+  //faded out over [Xfade,Xmax] (negligible there), constant in A below Amin:
+  static_assert( sizeof(DA::pieces) / sizeof(DA::pieces[0]) == 4, "" );
+  const double X = 1.0 / m_x;
+  const double fade = 1.0 - smoothStep( std::log( X / DA::Xfade )
+                                        / std::log( DA::Xmax / DA::Xfade ) );
+  const double tx = mapv( std::log( ncclamp( X, DA::Xmin, DA::Xmax ) ),
+                          std::log( DA::Xmin ), std::log( DA::Xmax ) );
+  const double ta = mapv( std::log( ncmax( m_A, DA::Amin ) + 1.0 ),
+                          std::log( DA::Amin + 1.0 ),
+                          std::log( DA::Amax + 1.0 ) );
+  for ( auto& ser : m_series ) {
+    ser.wx = 0.0;
+    ser.c.clear();
+  }
+  for ( auto ip : ncrange( 4 ) ) {
+    const auto& p = DA::pieces[ip];
+    auto& ser = m_series[ip];
+    ser.wx = fade * ( p.shape == 0 ? weights.first : weights.second );
+    const auto lx = legendreValues( tx, p.dx );
+    const auto la = legendreValues( ta, p.da );
+    ser.c.assign( p.du + 1, 0.0 );
+    //Only terms with i/du+j/dx+k/da <= cut10/10 are stored:
+    const unsigned lim = p.cut10 * p.du * p.dx * p.da;
+    const double * c = &DA::coefs[p.offset];
+    for ( unsigned i = 0; i <= p.du; ++i )
+      for ( unsigned j = 0; j <= p.dx; ++j )
+        for ( unsigned k = 0; k <= p.da; ++k )
+          if ( 10 * ( i * p.dx * p.da + j * p.du * p.da + k * p.du * p.dx )
+               <= lim )
+            ser.c[i] += *c++ * lx[j] * la[k];
+    nc_assert( c <= &DA::coefs[0] + DA::ncoefs );
+  }
+}
+
+NC::PairDD
+NC::VDOS::VDOSDebyeXS::calcShapeCorrectionWeights
+( const DisplacementShapes& shapes )
+{
+  StableSum wtot, w1, w2;
+  for ( const auto& e : shapes.entries() ) {
+    const auto& l = e.l;
+    const double s = ( ncsquare( l[0] - l[1] ) + ncsquare( l[0] - l[2] )
+                       + ncsquare( l[1] - l[2] ) ) / 15.0;
+    double d2 = 0.0, d3 = 0.0;
+    for ( auto li : l ) {
+      const double d = li - 1.0;
+      d2 += d * d;
+      d3 += d * d * d;
+    }
+    const double q = ( d2 > 0.0 ? ncclamp( std::sqrt( 6.0 ) * d3
+                                           / ( d2 * std::sqrt( d2 ) ),
+                                           -1.0, 1.0 ) : 0.0 );
+    wtot.add( e.weight );
+    w1.add( e.weight * s * 0.5 * ( 1.0 + q ) );
+    w2.add( e.weight * s * 0.5 * ( 1.0 - q ) );
+  }
+  return { w1.sum() / wtot.sum(), w2.sum() / wtot.sum() };
+}
+
+double NC::VDOS::VDOSDebyeXS::calcShapeCorrectionGain( DebyeTemperature td,
+                                                       Temperature temp,
+                                                       AtomMass mass,
+                                                       PairDD weights )
+{
+  td.validate();
+  temp.validate();
+  mass.validate();
+  const double X = temp.dbl() / td.dbl();
+  if ( !( X < DA::Xmax ) )
+    return 0.0;//no correction
+  //Bilinear in log(A+1) and log(X), constant beyond the grid:
+  auto locate = []( const double * g, unsigned n, double v, double offset )
+  {
+    //index i and fraction f of the cell [g[i],g[i+1]] holding v
+    unsigned i = 0;
+    while ( i + 2 < n && v > g[i+1] )
+      ++i;
+    const double lo = std::log( g[i] + offset );
+    const double hi = std::log( g[i+1] + offset );
+    return std::pair<unsigned,double>
+      ( i, ncclamp( ( std::log( v + offset ) - lo ) / ( hi - lo ), 0.0, 1.0 ) );
+  };
+  const auto ia = locate( DA::gainA, DA::ngainA,
+                          mass.dbl() * const_inv_neutron_mass_amu, 1.0 );
+  const auto ix = locate( DA::gainX, DA::ngainX, X, 0.0 );
+  double res = 0.0;
+  for ( unsigned ishape = 0; ishape < 2; ++ishape ) {
+    const auto& g = DA::gain[ishape];
+    const double lo = g[ia.first][ix.first]
+      + ix.second * ( g[ia.first][ix.first+1] - g[ia.first][ix.first] );
+    const double hi = g[ia.first+1][ix.first]
+      + ix.second * ( g[ia.first+1][ix.first+1] - g[ia.first+1][ix.first] );
+    res += ( ishape == 0 ? weights.first : weights.second )
+      * ( lo + ia.second * ( hi - lo ) );
+  }
+  return res;
+}
+
 double NC::VDOS::VDOSDebyeXS::sigma( NeutronEnergy ekin ) const
 {
   auto p = sigmaParts( ekin );
@@ -343,8 +480,9 @@ NC::IsoXSTable NC::VDOS::VDOSDebyeXS::createXSTabulation() const
   VectD us = logspaced( ulo, udense, 12.0 );
   for ( auto v : logspaced( udense, 30.0, 40.0 ) )
     us.push_back( v );
-  for ( auto v : logspaced( 30.0, m_umax, 16.0 ) )
-    us.push_back( v );
+  if ( m_umax > 30.0 )
+    for ( auto v : logspaced( 30.0, m_umax, 16.0 ) )
+      us.push_back( v );
   us.push_back( 1.0 );
   for ( int k = 1; k <= 12; ++k ) {
     us.push_back( 1.0 + std::ldexp( 0.4, -k ) );
@@ -395,7 +533,9 @@ NC::IsoXSTable NC::VDOS::VDOSDebyeXS::createXSTabulation() const
   res.tail[1] = 2.0 * se0 * slopeFrom( 0, true );
   res.tail[0] = g.front() - res.tail[1] * se0;
   //Above the grid: the same form as used by sigma(..):
-  if ( m_mode == Mode::Total ) {
+  if ( m_mode == Mode::ShapeCorrection ) {
+    res.tail[2] = sigmaShapeCorr( m_umax ) * m_umax * m_ktheta;
+  } else if ( m_mode == Mode::Total ) {
     res.tail[3] = m_sigfree;
     res.tail[2] = ( m_sigUmax - m_sigfree ) * m_umax * m_ktheta;
   } else {

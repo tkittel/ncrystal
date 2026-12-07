@@ -19,8 +19,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCIsoXSUtils.hh"
+#include "TestLibFpe/FPE.hh"
 #include <iostream>
 
 //Tests VDOSDebyeXS against the exact Debye model (values from the reference
@@ -29,6 +31,8 @@
 //and energies u=E/(k theta) from 1e-4 to beyond the fit range (5000).
 
 namespace NC = NCrystal;
+
+#define REQUIRE(x) nc_assert_always(x)
 
 namespace {
   struct Ref { double tdebye, temp, mass, u, sigma1, sigmamp; };
@@ -222,10 +226,124 @@ namespace {
     }
     return i;
   }
+
+  //The correction for entries with a Debye spectrum per principal axis
+  //(VDOSDebyeXS::ShapeCorrection_t):
+  void testShapeCorrection()
+  {
+    using XS = NC::VDOS::VDOSDebyeXS;
+    using Shapes = NC::VDOS::DisplacementShapes;
+    using Entries = std::vector<Shapes::Entry>;
+    //Weights: the reference shapes have 0.075 each, on one side only. A shape
+    //with three equally spaced eigenvalues is shared evenly, and several
+    //shapes are averaged by weight:
+    auto wts = []( const Entries& e )
+    {
+      return XS::calcShapeCorrectionWeights( Shapes( e ) );
+    };
+    auto w0 = wts( { { 1.0, { 1.0, 1.0, 1.0 } } } );
+    REQUIRE( w0.first == 0.0 && w0.second == 0.0 );
+    auto w1 = wts( { { 1.0, { 0.75, 0.75, 1.5 } } } );
+    REQUIRE( NC::floateq( w1.first, 0.075, 1e-13, 0.0 ) && w1.second < 1e-15 );
+    auto w2 = wts( { { 1.0, { 0.5, 1.25, 1.25 } } } );
+    REQUIRE( NC::floateq( w2.second, 0.075, 1e-13, 0.0 ) && w2.first < 1e-15 );
+    auto w3 = wts( { { 1.0, { 0.6, 1.0, 1.4 } } } );
+    REQUIRE( NC::floateq( w3.first, 0.032, 1e-12, 0.0 )
+             && NC::floateq( w3.second, 0.032, 1e-12, 0.0 ) );
+    auto w4 = wts( { { 3.0, { 0.75, 0.75, 1.5 } },
+                     { 1.0, { 0.5, 1.25, 1.25 } } } );
+    REQUIRE( NC::floateq( w4.first, 0.75 * 0.075, 1e-13, 0.0 )
+             && NC::floateq( w4.second, 0.25 * 0.075, 1e-13, 0.0 ) );
+    //Values (exact minus approximate multi-phonon part, per bound cross
+    //section) from phonon expansions, for the Debye temperature 600 K: atoms
+    //of 0.9985 and 13 neutron masses at 162 K and 360 K, at energies
+    //u*k*600K. The fit follows them within 15% of the largest one (which is
+    //less than 0.3% of the cross section):
+    struct CorrRef { double amass, temp; bool soft; double u[4], val[4]; };
+    const CorrRef corrrefs[] = {
+      { 0.9985, 162.0, true, { 0.5, 1.0, 1.5, 2.5 },
+        { 2.130334e-03, 3.100497e-03, 2.367065e-03, 8.921782e-04 } },
+      { 0.9985, 162.0, false, { 0.5, 1.0, 1.5, 2.5 },
+        { 3.664155e-03, 5.737206e-03, 5.609329e-03, 2.077315e-03 } },
+      { 13.0, 360.0, true, { 0.5, 1.0, 1.5, 2.5 },
+        { 1.833129e-05, 3.205215e-04, 4.961593e-04, 1.615367e-04 } },
+      { 13.0, 360.0, false, { 0.5, 1.0, 1.5, 2.5 },
+        { -2.218952e-06, 4.157670e-04, 8.117359e-04, 2.761445e-04 } } };
+    const NC::DebyeTemperature td600{ 600.0 };
+    for ( auto& r : corrrefs ) {
+      const NC::AtomMass am{ r.amass * NC::const_neutron_mass_amu };
+      const NC::Temperature temp{ r.temp };
+      const NC::PairDD w = { r.soft ? 0.075 : 0.0, r.soft ? 0.0 : 0.075 };
+      const XS xs( XS::ShapeCorrection_t{}, td600, temp, am, w );
+      double vmax = 0.0;
+      for ( double v : r.val )
+        vmax = NC::ncmax( vmax, NC::ncabs( v ) );
+      for ( int i = 0; i < 4; ++i ) {
+        const NC::NeutronEnergy e{ r.u[i] * NC::constant_boltzmann * 600.0 };
+        REQUIRE( NC::ncabs( xs.sigma( e ) - r.val[i] ) < 0.15 * vmax );
+        REQUIRE( xs.sigmaParts( e ).first == 0.0 );
+      }
+      //Linear in the weights, and scaling with the Debye temperature:
+      const XS xs2( XS::ShapeCorrection_t{}, NC::DebyeTemperature{ 300.0 },
+                    NC::Temperature{ 0.5 * r.temp }, am,
+                    NC::PairDD{ 3.0 * w.first, 3.0 * w.second } );
+      const NC::NeutronEnergy e1{ NC::constant_boltzmann * 600.0 };
+      REQUIRE( NC::floateq( xs2.sigma( NC::NeutronEnergy{ 0.5 * e1.dbl() } ),
+                            3.0 * xs.sigma( e1 ), 1e-10, 0.0 ) );
+      //Falls like 1/E above u=30 and like 1/sqrt(E) below u=0.001, and the
+      //table follows it:
+      const double kth = NC::constant_boltzmann * 600.0;
+      REQUIRE( NC::floateq( xs.sigma( NC::NeutronEnergy{ 400.0 * kth } ) * 10.0,
+                            xs.sigma( NC::NeutronEnergy{ 40.0 * kth } ),
+                            1e-12, 0.0 ) );
+      REQUIRE( NC::floateq( xs.sigma( NC::NeutronEnergy{ 1e-5 * kth } ),
+                            10.0 * xs.sigma( NC::NeutronEnergy{ 1e-3 * kth } ),
+                            1e-12, 0.0 ) );
+      const auto table = xs.createXSTabulation();
+      for ( auto u : NC::geomspace( 1e-6, 1e4, 150 ) ) {
+        const double v = xs.sigma( NC::NeutronEnergy{ u * kth } );
+        const double tv = NC::IsoXSEvaluator::oneShotEval( table, u * kth );
+        REQUIRE( NC::ncabs( tv - v ) < 1e-2 * vmax + 1e-3 * NC::ncabs( v ) );
+      }
+    }
+    //Nothing above 15 times the Debye temperature, or without weights:
+    const NC::NeutronEnergy e0{ 0.05 };
+    const NC::AtomMass mass{ 24.305 };
+    REQUIRE( XS( XS::ShapeCorrection_t{}, td600, NC::Temperature{ 9001.0 },
+                 mass, NC::PairDD{ 0.1, 0.1 } ).sigma( e0 ) == 0.0 );
+    REQUIRE( XS( XS::ShapeCorrection_t{}, td600, NC::Temperature{ 300.0 },
+                 mass, NC::PairDD{ 0.0, 0.0 } ).sigma( e0 ) == 0.0 );
+    //The certain gain of the correction: proportional to the weights, large
+    //for cold light atoms, falling with the mass, next to nothing for heavy
+    //atoms and 0 above 15 times the Debye temperature:
+    auto gain = [&td600]( double amu, double t, NC::PairDD w )
+    {
+      return XS::calcShapeCorrectionGain( td600, NC::Temperature{ t },
+                                          NC::AtomMass{ amu }, w );
+    };
+    REQUIRE( gain( 1.008, 30.0, { 0.0, 0.0 } ) == 0.0 );
+    REQUIRE( NC::floateq( gain( 1.008, 30.0, { 0.02, 0.05 } ),
+                          0.02 * gain( 1.008, 30.0, { 1.0, 0.0 } )
+                          + 0.05 * gain( 1.008, 30.0, { 0.0, 1.0 } ),
+                          1e-13, 0.0 ) );
+    const NC::PairDD soft{ 1.0, 0.0 }, stiff{ 0.0, 1.0 };
+    REQUIRE( gain( 1.008, 30.0, soft ) > 0.5 );
+    REQUIRE( gain( 1.008, 30.0, stiff ) > gain( 1.008, 30.0, soft ) );
+    REQUIRE( gain( 1.008, 30.0, soft ) > gain( 6.94, 30.0, soft ) );
+    REQUIRE( gain( 6.94, 30.0, soft ) > gain( 12.011, 30.0, soft ) );
+    REQUIRE( gain( 12.011, 30.0, soft ) > gain( 24.305, 30.0, soft ) );
+    REQUIRE( gain( 1.008, 30.0, soft ) > gain( 1.008, 300.0, soft ) );
+    REQUIRE( gain( 207.2, 300.0, { 1.0, 1.0 } ) < 0.02 );
+    REQUIRE( gain( 207.2, 1800.0, { 1.0, 1.0 } ) < 0.02 );
+    REQUIRE( gain( 1.008, 9001.0, { 1.0, 1.0 } ) == 0.0 );
+    std::cout << "Shape correction OK (reference values, tails, tabulation,"
+              << " weights and gain)" << std::endl;
+  }
 }
 
 int main()
 {
+  NCTests::catch_fpe();
   const auto i = checkRefs( refs, 1e-3 );
   std::cout << "All " << i << " values OK (one-phonon part to 1e-5, total to"
             << " 1e-3, relative to the total)" << std::endl;
@@ -324,4 +442,5 @@ int main()
   }
   std::cout << "One- and multi-phonon variants OK (tabulations sum to the"
             << " total within 2e-4)" << std::endl;
+  testShapeCorrection();
 }
