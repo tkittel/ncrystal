@@ -92,3 +92,7 @@ cs0519.cif: not loadable
 cs0520.cif: not loadable
 cs0521.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 cs0522.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0524.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0525.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
+cs0526.cif: not loadable
+cs0527.cif: not loadable
