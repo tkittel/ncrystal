@@ -583,7 +583,7 @@ def produce_validation_plot( data_or_file, verbose_lbls = True, line_width_scale
         ncmat = cifloader.create_ncmat_composer( uiso_temperature = None,#dynamics provided separately here
                                                  remap = remap,
                                                  skip_dyninfo = True )
-        ncmat.transfer_dyninfo_objects( dynamics )
+        ncmat.transfer_dyninfo_objects( dynamics, strict = True )
         return ncmat.create_ncmat()
 
     from .plot import _import_matplotlib_plt

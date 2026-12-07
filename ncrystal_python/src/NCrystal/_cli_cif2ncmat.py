@@ -282,8 +282,7 @@ def _main_impl( args, do_quiet ):
                                 tol_uij = args.tol_uij,
                                 tol_occu = args.tol_occu,
                                 permissive = args.permissive )
-    composer = lc.create_ncmat_composer( top_comments=['<<disableautogennotice>>'],
-                                         uiso_temperature = args.uisotemp,
+    composer = lc.create_ncmat_composer( uiso_temperature = args.uisotemp,
                                          quiet = do_quiet,
                                          remap = args.remap,
                                          skip_dyninfo = bool(args.dynamics) )

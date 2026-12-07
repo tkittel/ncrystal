@@ -553,6 +553,10 @@ class NCMATComposerImpl:
         self.__dirty()
         self.__params['fallback_debye_temp'] = dt
 
+    def allow_lower_symmetry( self ):
+        self.__dirty()
+        self.__params['allow_lower_symmetry'] = True
+
     def set_dyninfo_vdosdebye( self, label, debye_temp, *, comment, fraction ):
         self.__add_dyninfo( label, fraction,
                             { 'ditype': 'vdosdebye',
@@ -696,13 +700,14 @@ class NCMATComposerImpl:
         nc_assert(False,'set_dyninfo_from_object not implemented yet'
                   f' for {di.__class__.__name__} type DynamicInfo' )
 
-    def transfer_dyninfo_objects( self, source, mapping, allow_none ):
+    def transfer_dyninfo_objects( self, source, mapping, allow_none, strict ):
         lbls = set(mapping.keys()) if mapping else self.get_labels()
         from ._ncmatimpl import extract_dyninfo_objects
         _keepalive, lbl2dyninfos = extract_dyninfo_objects( lbls,
                                                             self.__params.get('compositions',{}),
                                                             source,
-                                                            mapping )
+                                                            mapping,
+                                                            strict = strict )
         if not lbl2dyninfos and not allow_none:
             raise _nc_core.NCBadInput('No dynamic info was transferred from source')
         for lbl, di in sorted( lbl2dyninfos.items() ):
@@ -951,20 +956,23 @@ class NCMATComposerImpl:
             if u is not None:
                 fu = ' uij ' + ' '.join( fuij[iuij:iuij+6] )
                 iuij += 6
-            #(sorted on the values of the texts, which are reproducible):
-            ll.append( ( lbl_map.get(lbl,lbl),
+            #(sorted naturally on the labels, e.g. X2 before X10, then on the
+            #values of the texts, which are reproducible):
+            nlbl = lbl_map.get(lbl,lbl)
+            ll.append( ( _natural_sort_key( nlbl ),
                          _nc_fmt._parse_text(fx), _nc_fmt._parse_text(fy),
-                         _nc_fmt._parse_text(fz), fx, fy, fz, fu ) )
+                         _nc_fmt._parse_text(fz), nlbl, fx, fy, fz, fu ) )
         ll.sort()
         out = "@ATOMSITES\n" if sites is not None else "@ATOMPOSITIONS\n"
-        for lbl,_,_,_,fx,fy,fz,fu in ll:
+        for _,_,_,_,lbl,fx,fy,fz,fu in ll:
             out += f'{lbl} {fx} {fy} {fz}{fu}\n'
         return out
 
     def __verify_structure( self, cellsg, atompos ):
         #Verifies (with the symmetry code of NCrystal, without spglib) that the
-        #cell and the positions have the symmetry of the space group, and no
-        #higher symmetry in the same coordinates:
+        #cell and the positions have the symmetry of the space group, and warns
+        #about a higher symmetry in the same coordinates (unless allowed by
+        #allow_lower_symmetry):
         #
         #TODO: A higher symmetry which needs another cell (e.g. a primitive
         #cell of a centred lattice given in P1, or a supercell) is not detected
@@ -987,19 +995,15 @@ class NCMATComposerImpl:
             raise _nc_core.NCBadInput( 'The cell parameters are not consistent'
                                        ' with space group setting'
                                        f' {setting} (expected {exp})' )
-        if q['higher_symmetry']:
+        if ( q['higher_symmetry']
+             and not self.__params.get('allow_lower_symmetry') ):
             def order( sg ):
                 return evaluate_query( [ 'sgsym', 'info', 'strict',
                                          sg ] )['order']
             best = max( q['higher_symmetry'], key = order )
-            raise _nc_core.NCBadInput( 'The crystal structure has the higher'
-                                       ' symmetry of space group setting'
-                                       f' {best} (in the same coordinates) than'
-                                       f' the given {setting}. Use'
-                                       ' refine_crystal_structure() to change'
-                                       ' to it, or'
-                                       ' verify_crystal_structure=False to'
-                                       ' keep the given one.' )
+            _nc_common.warn( f'The declared space group is "{setting}", but'
+                             ' the structure also has the higher symmetry of'
+                             f' "{best}" (cf. .refine_crystal_structure()).' )
 
     def __atomsites( self, cellsg, atompos ):
         #Returns the crystallographic sites (and the space group setting) of
@@ -1272,8 +1276,7 @@ class NCMATComposerImpl:
         self.__dirty()
         self.__params['unofficial_hacks'] = old  + [ line ]
 
-    def create_ncmat( self, *, cfg_params='', meta_data = False,
-                      verify_crystal_structure = True ):
+    def create_ncmat( self, *, cfg_params='', meta_data = False ):
         #docstr: set meta_data to also return a dictionary with a bit of high
         #level metadata like chemical composition, spacegroup, etc.
         md = {} if meta_data else None
@@ -1281,11 +1284,8 @@ class NCMATComposerImpl:
         cellsg = self.__params.get('cellsg')
         atompos = self.__atompos()
 
-        is_crystal = bool(cellsg or atompos)
-        did_verify_xtal_struct = False
-        if verify_crystal_structure and cellsg and atompos:
+        if cellsg and atompos:
             self.__verify_structure( cellsg, atompos )
-            did_verify_xtal_struct = True
 
         dyninfos = self.__params.get('dyninfos',None)
 
@@ -1454,10 +1454,6 @@ class NCMATComposerImpl:
             comments += [ ( f'WARNING: Fallback (dummy) Debye temperature {_}'
                             f' used for {_n} atom{"s" if _n>1 else ""}!' ), '' ]
 
-        if is_crystal and not did_verify_xtal_struct:
-            if comments and comments[-1]:
-                comments.append('')
-            comments += ['WARNING: crystal structure was not verified.']
 
 
         #determine chemical formula
@@ -1487,14 +1483,7 @@ class NCMATComposerImpl:
             comments = comments[1:]
             disable_autotitle = True
 
-        if comments and comments[0]=='<<disableautogennotice>>':
-            #hidden feature for our command-line scripts.
-            comments = comments[1:]
-        else:
-            _ = self.__class__.__name__
-            if _.endswith('Impl') and len(_)>4:
-                _ = _[:-4]
-            out.append(f'# Autogenerated by {_}')
+        out.append('# Autogenerated by NCrystal')
 
         if not disable_autotitle:
             out += [ '#',f'# {_title}','#' ]
@@ -1528,49 +1517,46 @@ class NCMATComposerImpl:
         return out if md is None else ( out, md )
 
 def _determine_dyninfo_mapping( labels, composition, dilist ):
-    #mapping is composer label -> srclbl
+    #Mapping (composer label -> display label in the source) by element (Z),
+    #with the problems found: messages about labels which could not be
+    #mapped, and the display labels of unused source entries. Labels of the
+    #same element share its source entry.
+    z2dilbls = {}
+    for di in dilist:
+        ad = di.atomData
+        if ad.isElement():
+            z2dilbls.setdefault( ad.Z(), [] ).append( ad.displayLabel() )
 
-    def extract_z2lbl( datalist, extractfct, allow_multi = False  ):
-        z2lbl = {}
-        for d in datalist:
-            atomdata_or_z,lbl = extractfct(d)
-            if atomdata_or_z is None:
-                z = None
-            elif hasattr(atomdata_or_z,'isElement'):
-                z = atomdata_or_z.Z() if atomdata_or_z.isElement() else None
-            else:
-                z = int(atomdata_or_z) if atomdata_or_z else None
-            if z is not None:
-                if z in z2lbl:
-                    z2lbl[z].append(lbl)
-                else:
-                    z2lbl[z] = [ lbl ]
-        if allow_multi:
-            return z2lbl
-        return { k: v[0] for k,v in z2lbl.items() if len(v)==1 }
-
-    def lookup_zval_for_label(lbl):
-        c = composition.get(lbl,None)
-        if not c:
-            return _atomdb(lbl)
+    def zval( lbl ):
+        c = composition.get( lbl, None )
         zvals = set()
-        for frac,s in c:
-            ad = _atomdb(s)
-            zvals.add(ad.Z() if (ad and ad.isElement()) else None)
-        if len(zvals)==1:
-            return zvals.pop()
+        for name in ( [ s for _, s in c ] if c else [ lbl ] ):
+            ad = _atomdb( name )
+            zvals.add( ad.Z() if ( ad and ad.isElement() ) else None )
+        return zvals.pop() if len( zvals ) == 1 else None
 
-    z_2_dilbl = extract_z2lbl( dilist, lambda di : (di.atomData, di.atomData.displayLabel()) )
-    z_2_atomlbls = extract_z2lbl( labels, lambda lbl : ( lookup_zval_for_label(lbl), lbl ), allow_multi = True )
-    d = {}
-    for z,lbls in z_2_atomlbls.items():
-        dilbl = z_2_dilbl.get(z,None)
-        if dilbl:
-            for lbl in lbls:
-                d[lbl] = dilbl
-    return d
+    mapping, issues = {}, []
+    for lbl in sorted( labels ):
+        z = zval( lbl )
+        if z is None:
+            issues.append( f'Label "{lbl}" is not a single element.' )
+            continue
+        cands = z2dilbls.get( z, [] )
+        if len( cands ) != 1:
+            _ = '", "'.join( cands )
+            issues.append( f'The source has no dynamics for label "{lbl}".'
+                           if not cands else
+                           f'The source has several dynamics ("{_}") for'
+                           f' label "{lbl}".' )
+            continue
+        mapping[lbl] = cands[0]
+    used = set( mapping.values() )
+    unused = sorted( di.atomData.displayLabel() for di in dilist
+                     if di.atomData.displayLabel() not in used )
+    return mapping, issues, unused
 
-def extract_dyninfo_objects( labels, compositions, source, mapping ):
+def extract_dyninfo_objects( labels, compositions, source, mapping,
+                             strict = False ):
 
     keepalive = None
     if isinstance( source, _nc_core.Info.DynamicInfo ):
@@ -1592,8 +1578,21 @@ def extract_dyninfo_objects( labels, compositions, source, mapping ):
         dilist = _loadedmat.info.dyninfos
 
     if not mapping:
-        #mapping is srclbl -> label
-        mapping = _determine_dyninfo_mapping( labels, compositions, dilist )
+        #(mapping is composer label -> display label in the source):
+        mapping, issues, unused = _determine_dyninfo_mapping( labels,
+                                                              compositions,
+                                                              dilist )
+        if strict and unused:
+            _ = '", "'.join( unused )
+            issues.append( f'The dynamics of "{_}" in the source are not'
+                           ' used.' )
+        if issues and strict:
+            raise _nc_core.NCBadInput( 'Dynamics could not be transferred'
+                                       ' by element (a mapping can be given'
+                                       ' instead). '
+                                       + ' '.join( issues ) )
+        for msg in issues:
+            _nc_common.warn( f'Transferring dynamics by element: {msg}' )
 
     out = {}
     dilbl_2_di = { di.atomData.displayLabel(): di for di in dilist }
@@ -1917,6 +1916,12 @@ def _ncmatquery( *args ):
     #Evaluates the query ['ncmat',*args]:
     from .misc import evaluate_query
     return evaluate_query( [ 'ncmat', *args ] )
+
+def _natural_sort_key( s ):
+    #Key sorting strings with their digit groups as numbers (X2 before X10):
+    import re
+    return tuple( int( p ) if i % 2 else p
+                  for i, p in enumerate( re.split( r'(\d+)', s ) ) )
 
 def determine_labels_and_atomdb( _self_params, *, fractions ):
     compositions = _self_params.get('compositions',{})
