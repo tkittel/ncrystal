@@ -262,7 +262,7 @@ cs0520.cif:
   permissive error: NCBadInput: Invalid CIF data in "cs0520.cif" (line 2): unterminated single-quoted value
 cs0521.cif:
   default warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
-  default: SG-8 (8:b3), 2 sites, 2 atoms, 0 with uij
+  default: SG-44 (44:abc), 2 sites, 2 atoms, 0 with uij
 cs0522.cif:
   default warning: Structure received minor corrections by spglib (at the 0.00395371% level)
   default: SG-158 (158), 6 sites, 2 atoms, 0 with uij

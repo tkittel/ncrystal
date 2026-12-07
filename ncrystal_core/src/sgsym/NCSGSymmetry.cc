@@ -853,6 +853,29 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
   return res;
 }
 
+unsigned NC::siteMultiplicity( const SGSymmetry& sym,
+                               const CellParameters& cell,
+                               const Vector& input_site,
+                               const SGSiteTolerances& tol )
+{
+  if ( !std::isfinite( input_site.x() ) || !std::isfinite( input_site.y() )
+       || !std::isfinite( input_site.z() ) )
+    NCRYSTAL_THROW2(BadInput,"Invalid site coordinates: ("<<input_site.x()
+                    <<", "<<input_site.y()<<", "<<input_site.z()<<")");
+  const SiteMetric metric( cell );
+  const Vector site = wrapFractPos( input_site );
+  const auto& ops = sym.operations();
+  std::size_t nstab = 0;
+  for ( auto& op : ops )
+    if ( metric.dist( periodicDiff( op.apply( site ), site ) )
+         < tol.averageBelow )
+      ++nstab;
+  nc_assert_always( nstab >= 1 );//at least the identity
+  if ( ops.size() % nstab != 0 )
+    detail::throwAmbiguousSite( site );
+  return static_cast<unsigned>( ops.size() / nstab );
+}
+
 const NC::SGSymmetry& NC::SGSymmetry::get( SpaceGroup sg )
 {
   //Created on first use, and kept until program exit:

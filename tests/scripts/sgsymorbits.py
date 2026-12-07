@@ -22,7 +22,7 @@
 
 # NEEDS: numpy spglib
 
-# Unit tests of _sgsymimpl._find_site_orbits: symmetry detection with site data
+# Unit tests of _spglibrefine._find_site_orbits: symmetry detection with site data
 # (occupancies, uiso and tensor eigenvalues) in the spglib types, and the check
 # that tensors of equivalent sites are each other's symmetry images. Test
 # structures are expanded to P1 with the operations of a space group.
@@ -31,6 +31,7 @@ import NCTestUtils.enable_fpe # noqa F401
 import numpy as np
 import spglib
 import NCrystalDev._sgsymimpl as sgs
+import NCrystalDev._spglibrefine as spr
 from NCTestUtils.cifgen import spacegroup_type
 
 def sg_ops( sgno ):
@@ -62,7 +63,7 @@ def expand( sgno, cellsg, asym ):
 def show( name, cellsg, sites, **tolkw ):
     symsites = [ sgs.SymSite( **{ ( 'ustd' if k == 'aniso' else k ): v
                                   for k, v in s.items() } ) for s in sites ]
-    r = sgs._find_site_orbits( cellsg, symsites,
+    r = spr._find_site_orbits( cellsg, symsites,
                                sgs._resolve_tolerances( **tolkw ) )
     def fmt( e ):
         bad = ' BAD-ANISO' if e['aniso_ok'] is False else ''

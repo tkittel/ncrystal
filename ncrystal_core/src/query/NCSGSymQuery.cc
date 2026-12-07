@@ -22,6 +22,7 @@
 #include "NCQueryImpl.hh"
 #include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
 #include "NCrystal/internal/sgsym/NCSGIdentify.hh"
+#include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/phys_utils/NCUijUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
@@ -65,6 +66,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_fromnumber = StrView::make("fromnumber");
   constexpr auto sv_cell = StrView::make("cell");
   constexpr auto sv_fmtcoords = StrView::make("fmtcoords");
+  constexpr auto sv_refine = StrView::make("refine");
   //Settings as a JSON list like ["14:b1","14:b2"]:
   auto streamSettings = [&os]( const std::vector<SpaceGroup>& v ) {
     os << '[';
@@ -82,7 +84,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid("no arguments should come after: [\"sgsym\",\"list\"]");
     os<<"[\"info\", \"sites\", \"positions\", \"fromops\","
       " \"fromhall\", \"fromhm\", \"fromnumber\", \"cell\","
-      " \"fmtcoords\"]";
+      " \"fmtcoords\", \"refine\"]";
   } else if ( key == sv_fromops ) {
     //["sgsym","fromops","RAWDATA",OPS]: the settings with exactly the
     //symmetry operations OPS, joined by "@" (like "x,y,z@-x,-y,-z", cf.
@@ -578,6 +580,59 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
       }
       os << "]}";
     }
+  } else if ( key == sv_refine ) {
+    //["sgsym","refine",REFINER,"RAWDATA",LABELS,HEXVALUES]: the
+    //structure (encoded as for encodeRefinableStructure, with the values as
+    //for QueryImpl::decodeHexDoubles, and the atom labels joined by "@")
+    //refined with REFINER ("<name>" or "<name>:<options>", cf.
+    //invokeStructureRefiner), as {"setting":..,"cell":[..],"sites":[{
+    //"position":[..],"multiplicity":..,"uij":null|[..],"source_atoms":[..]},
+    //..],"warnings":[..]}:
+    if ( nargs != 4 || !isRaw(1) )
+      invalid( "correct usage: [\"sgsym\",\"refine\",REFINER,\"RAWDATA\","
+               "LABELS,HEXVALUES]" );
+    VectS labels;
+    for ( auto& e : arg(2).split( '@' ) )
+      labels.push_back( e.to_string() );
+    const VectD values = QueryImpl::decodeHexDoubles( arg(3) );
+    const auto input = decodeRefinableStructure( values, labels );
+    const auto res = invokeStructureRefiner( arg(0), input );
+    auto streamVals = [&os]( const double* v, std::size_t n ) {
+      os << '[';
+      for ( auto j : ncrange( n ) ) {
+        if ( j )
+          os << ',';
+        streamJSON( os, v[j] );
+      }
+      os << ']';
+    };
+    os << "{\"setting\":";
+    streamJSON( os, SpaceGroup( res.setting ).toString() );
+    const auto& c = res.cell;
+    const double cellvals[] = { c.a, c.b, c.c, c.alpha, c.beta, c.gamma };
+    os << ",\"cell\":";
+    streamVals( cellvals, 6 );
+    os << ",\"sites\":[";
+    for ( auto& s : res.sites ) {
+      if ( &s != &res.sites.front() )
+        os << ',';
+      os << "{\"position\":";
+      const double xyz[] = { s.position[0], s.position[1], s.position[2] };
+      streamVals( xyz, 3 );
+      os << ",\"multiplicity\":";
+      streamJSON( os, s.multiplicity );
+      os << ",\"uij\":";
+      if ( s.uij.has_value() )
+        streamVals( s.uij.value().data(), 6 );
+      else
+        os << "null";
+      os << ",\"source_atoms\":";
+      streamJSON( os, s.sourceAtoms );
+      os << '}';
+    }
+    os << "],\"warnings\":";
+    streamJSON( os, res.warnings );
+    os << '}';
   } else {
     invalid("unknown key");
   }

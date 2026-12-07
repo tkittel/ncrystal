@@ -228,6 +228,7 @@ Caught expected NCBadInput('Invalid sgsym query: ["sgsym","fmtcoords","inf","000
 Caught expected NCBadInput('Invalid util query: ["util","numfmt","1e-6","0","0","12","000000000000f87f"] (values must be finite)')
 Caught expected NCBadInput('Invalid util query: ["util","numfmt","1e-6","0","0","12","000000000000f07f"] (values must be finite)')
 Caught expected NCBadInput('Invalid util query: ["util","chemform","000000000000f07f","Al"] (counts must be positive (at most 1e15))')
+Caught expected NCBadInput('Invalid structure data (non-finite value)')
 
 >>> Sending query: ['cif', 'list']
 ['numbers', 'elements', 'structure', 'uisotemperature']
@@ -926,7 +927,8 @@ Caught expected NCBadInput('Invalid space group specification: "227" (space grou
  'fromhm',
  'fromnumber',
  'cell',
- 'fmtcoords']
+ 'fmtcoords',
+ 'refine']
 ===========================================
 ============= CLI >>sgsym fromops RAWDATA x,y,z@-x,-y,-z<< ====================
 ['2']
