@@ -557,6 +557,144 @@ namespace {
       v.get( NCF::InfoRequest( NC::MatCfg( "Al_sg225.ncmat" ) ) );
     } );
   }
+  void testDirectParse()
+  {
+    std::cout << "==== directParse and open range bounds:" << std::endl;
+    namespace FC = NC::FactCfg;
+    using B = FC::Bounds;
+    auto line = []( const std::string& what,
+                    const std::function<std::string()>& f )
+    {
+      std::string res;
+      try {
+        res = f();
+      } catch ( NC::Error::Exception& e ) {
+        res = std::string( e.getTypeName() ) + ": " + e.what();
+      }
+      std::cout << what << " -> " << res << std::endl;
+    };
+    auto F = []( double x )
+    {
+      std::ostringstream ss;
+      ss << NC::fmt( x );
+      return ss.str();
+    };
+    auto dbl = [&line,&F]( const auto& v, const char * raw )
+    {
+      line( v.fullName() + " \"" + raw + "\"",
+            [&](){ return F( v.directParse( raw ).value() ); } );
+    };
+    FC::VarDbl d_closed{ "tdp", "closed", "D.", 0.5, 0.0, 1.0 };
+    FC::VarDbl d_openmin{ "tdp", "openmin", "D.", 0.001, 0.0, 0.05,
+                          B::OpenMin };
+    FC::VarDbl d_openmax{ "tdp", "openmax", "D.", 0.5, 0.0, 1.0, B::OpenMax };
+    FC::VarDbl d_open{ "tdp", "open", "D.", 0.5, 0.0, 1.0, B::Open };
+    FC::VarDbl d_pos{ "tdp", "pos", "D.", 1.0, 0.0, NC::kInfinity,
+                      B::OpenMin };
+    FC::VarDbl d_neg{ "tdp", "neg", "D.", -1.0, -NC::kInfinity, 0.0,
+                      B::OpenMax };
+    FC::VarDbl d_any{ "tdp", "any", "D.", 0.0, -NC::kInfinity, NC::kInfinity,
+                      B::Open };
+    for ( auto raw : { "0", "1", "0.5", " 1e-3 " } )
+      dbl( d_closed, raw );
+    for ( auto raw : { "0", "1e-300", "0.05", "0.0500001", "-1" } )
+      dbl( d_openmin, raw );
+    for ( auto raw : { "0", "1", "0.999" } )
+      dbl( d_openmax, raw );
+    for ( auto raw : { "0", "1", "0.5" } )
+      dbl( d_open, raw );
+    for ( auto raw : { "0", "-0", "1e300" } )
+      dbl( d_pos, raw );
+    for ( auto raw : { "0", "-1e-300" } )
+      dbl( d_neg, raw );
+    for ( auto raw : { "-1e300", "1e300", "inf", "nan", "abc", "", "1;2" } )
+      dbl( d_any, raw );
+
+    FC::VarLength len{ "tdp", "len", "L.", 0.01, 0.0, 0.5, B::OpenMin };
+    for ( auto raw : { "0.01", "0.02nm", "0.1nm", "0Aa", "0.5Aa", "1e-3K" } )
+      dbl( len, raw );
+    FC::VarAngle ang{ "tdp", "ang", "A.", NC::NullOpt, 0.0, NC::kPi, B::Open };
+    for ( auto raw : { "90deg", "0deg", "180deg" } )
+      dbl( ang, raw );
+
+    //Other types:
+    FC::VarTemp tmp{ "tdp", "temp", "T.", NC::NullOpt };
+    FC::VarBool flag{ "tdp", "flag", "B.", false };
+    FC::VarInt num{ "tdp", "num", "I.", std::int64_t(3), 1, 10 };
+    FC::VarStr str{ "tdp", "str", "S.", NC::NullOpt };
+    FC::VarChoice ch{ "tdp", "ch", "C.", {"aa","bb"}, std::string("aa") };
+    FC::VarVector vec{ "tdp", "vec", "V.", NC::NullOpt };
+    FC::VarEnergy ekin{ "tdp", "ekin", "E.", NC::NullOpt };
+    FC::VarPressure pres{ "tdp", "pres", "P.", NC::NullOpt };
+    FC::VarCustom up{ "tdp", "up", "U.", NC::NullOpt,
+                      []( const std::string& s )
+                      {
+                        auto r = NC::StrView(s).trimmed().to_string();
+                        if ( r.empty() )
+                          NCRYSTAL_THROW(BadInput,"Empty tdp.up value");
+                        for ( auto& c : r )
+                          c = static_cast<char>( std::toupper(c) );
+                        return r;
+                      } };
+    line( "temp \"20C\"",
+          [&](){ return F(tmp.directParse("20C").value().dbl()); } );
+    line( "temp \"-1K\"",
+          [&](){ return F(tmp.directParse("-1K").value().dbl()); } );
+    line( "flag \"true\"",
+          [&](){ return std::to_string(flag.directParse("true").value()); } );
+    line( "flag \" 0 \"",
+          [&](){ return std::to_string(flag.directParse(" 0 ").value()); } );
+    line( "flag \"yes\"",
+          [&](){ return std::to_string(flag.directParse("yes").value()); } );
+    line( "num \"10\"",
+          [&](){ return std::to_string(num.directParse("10").value()); } );
+    line( "num \"11\"",
+          [&](){ return std::to_string(num.directParse("11").value()); } );
+    line( "str \" a b \"",
+          [&](){ return '"'+str.directParse(" a b ").value()+'"'; } );
+    line( "str \"a=b\"", [&](){ return str.directParse("a=b").value(); } );
+    line( "ch \"bb\"", [&](){ return ch.directParse("bb").value(); } );
+    line( "ch \"cc\"", [&](){ return ch.directParse("cc").value(); } );
+    line( "vec \"1,2,3\"", [&]()
+    {
+      std::ostringstream ss;
+      ss << vec.directParse("1,2,3").value();
+      return ss.str();
+    } );
+    line( "ekin \"25meV\"",
+          [&](){ return F(ekin.directParse("25meV").value().dbl()); } );
+    line( "pres \"1bar\"",
+          [&](){ return F(pres.directParse("1bar").value().dbl()); } );
+    line( "pres \"1e10bar\"",
+          [&](){ return F(pres.directParse("1e10bar").value().dbl()); } );
+    line( "up \" ab \"", [&](){ return up.directParse(" ab ").value(); } );
+    line( "up \"\"", [&](){ return up.directParse("").value(); } );
+
+    //Without a value: the default (if any):
+    line( "defaults", [&]()
+    {
+      const NC::StrView none( NC::NullOpt );
+      std::ostringstream ss;
+      ss << F( d_openmin.directParse( none ).value() ) << ' '
+         << F( len.directParse( none ).value() ) << ' '
+         << ch.directParse( none ).value() << ' '
+         << flag.directParse( none ).value() << ' '
+         << num.directParse( none ).value() << ' '
+         << ( tmp.directParse( none ).has_value() ? "set" : "unset" ) << ' '
+         << ( ang.directParse( none ).has_value() ? "set" : "unset" );
+      return ss.str();
+    } );
+
+    //Defaults outside open ranges are programming errors:
+    expectError( "default at open lower bound", []()
+    {
+      FC::VarDbl v( "tdp", "baddef", "D.", 0.0, 0.0, 1.0, B::OpenMin );
+    } );
+    expectError( "default at open upper bound", []()
+    {
+      FC::VarLength v( "tdp", "baddef", "D.", 1.0, 0.0, 1.0, B::OpenMax );
+    } );
+  }
 }
 
 int main()
@@ -581,5 +719,6 @@ int main()
   testIdempotence();
   testParsing();
   testCreation();
+  testDirectParse();
   return 0;
 }
