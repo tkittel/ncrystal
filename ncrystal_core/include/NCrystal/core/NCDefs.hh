@@ -791,13 +791,18 @@ namespace NCRYSTAL_NAMESPACE {
   template<class TInt>
   inline constexpr TInt ncconstexpr_gcd( TInt a, TInt b )
   {
-    return b ? ncconstexpr_gcd( b, a % b ) : a;
+    while ( b ) {
+      TInt t = a % b;
+      a = b;
+      b = t;
+    }
+    return a;
   }
 
   template<class TInt>
   inline constexpr TInt ncconstexpr_lcm( TInt a, TInt b )
   {
-    return a * b / ncconstexpr_gcd(a,b);
+    return a / ncconstexpr_gcd(a,b) * b;//(no overflow if the result fits)
   }
 
   template <typename TInt, typename ... Args>
