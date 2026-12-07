@@ -5,10 +5,9 @@ Two labels of the same composition (merged):
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
   site [0.0, 0.0, 0.0] (multiplicity 4, no uij) from [0, 1]
 Two labels with different occupancies (not merged):
-  setting 123, cell [2.8637824638055176, 2.8637824638055176, 4.05, 90.0, 90.0, 90.0]
+  setting 123, cell [2.86378246381, 2.86378246381, 4.05, 90.0, 90.0, 90.0]
   site [0.0, 0.0, 0.0] (multiplicity 1, no uij) from [0]
   site [0.5, 0.5, 0.5] (multiplicity 1, no uij) from [1]
-  warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)
 Tensors (isotropic, so symmetry images of each other):
   setting 225, cell [4.05, 4.05, 4.05, 90.0, 90.0, 90.0]
   site [0.0, 0.0, 0.0] (multiplicity 4, with uij) from [0]
@@ -21,7 +20,7 @@ strict -> NCBadInput: The anisotropic displacements of the sites "X1" can not be
   site [0.1, 0.2, 0.3] (multiplicity 2, no uij) from [0]
   warning: The anisotropic displacements of the sites "X1" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
 Symmetry revealed by idealising the positions:
-  setting 44:abc, cell [4.453066241117212, 4.456199999999999, 6.299802964202751, 90.0, 90.0, 90.0]
+  setting 44:abc, cell [4.45306624112, 4.4562, 6.2998029642, 90.0, 90.0, 90.0]
   site [0.0, 0.0, 0.3071999999999999] (multiplicity 2, no uij) from [0]
   site [0.0, 0.5, 0.5563] (multiplicity 2, no uij) from [1]
   warning: Structure received major corrections by spglib (possibly due to conversion from primitive cell)

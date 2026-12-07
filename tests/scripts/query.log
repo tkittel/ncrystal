@@ -124,7 +124,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'factorythreads',
  'atomdb',
  'numfmt',
- 'chemform']
+ 'chemform',
+ 'linkedgroups']
 ===========================================
 ============= CLI >>test list<< ====================
 ['mathval',
