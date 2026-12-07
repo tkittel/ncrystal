@@ -1,0 +1,172 @@
+Input for the CHANGELOG from the tk_ciffact branch (C++ CIF loading, structure
+refinement), in the same spirit as changes_for_changelog.txt (to be curated
+into the real CHANGELOG at release time, after which this file is dropped).
+
+### Faster loading of large CIF structures
+
+     * Symmetry checks and spglib refinement of structures with many atoms
+       are much faster.
+
+### CIF occupancies above 1 and clearer tolerance messages
+
+     * CIF site occupancies (also totals at shared positions) up to
+       1+tol_occu, or up to 1.1 if within 4 times their uncertainty (incl.
+       rounding), are taken as 1. Up to 1.5 they are taken as 1 with a
+       warning in permissive mode.
+     * Sites with a tensor use its Ueq rather than a Uiso given as well. The
+       Uiso may differ from the Ueq by at most 5% plus 4 times their combined
+       uncertainty (incl. rounding and the cell), or with a warning up to
+       15% (30% in permissive mode) plus 4 times the uncertainty. Larger
+       differences are errors.
+     * CIF tensors are snapped to their site symmetry if each component
+       changes by at most 4 times its uncertainty (or twice its rounding)
+       plus 1% of the largest component (5% without uncertainties).
+     * Errors about occupancies name the tolerance and its maximum (0.05).
+       Errors about Uiso values inconsistent with anisotropic displacements
+       give the relative difference and the limit.
+     * Messages about uij values and duplicate sites write sites as
+       'Al at (0, 0, 0)' instead of 'Al (0, 0, 0)'.
+
+### CIF symmetry operations of non-standard settings
+
+     * In permissive mode, CIF symmetry operations which form a group but
+       are not those of a tabulated setting (e.g. "C -1") are used to expand
+       the sites into space group P 1, with a warning (the symbol was used
+       before).
+     * Refinement with spglib keeps anisotropic displacements also when the
+       cell is a supercell of the standard cell (e.g. after such an
+       expansion), instead of discarding them.
+
+### CIF files in cfg-strings
+
+     * CIF files can be loaded directly in cfg-strings (e.g.
+       "foo.cif;cif.refiner=spglib"), with the cif.* variables. The default
+       there is no structure refinement.
+     * The Python module registers the "spglib" structure refiner when it
+       loads the NCrystal library, so cfg-strings can use it.
+
+### NCMAT v8 generic labels
+
+     * NCMAT v8: the generic labels of the @ATOMDB section go up to X9999
+       (was X99), so NCMATComposer can write materials with up to 10000
+       different mixtures.
+     * The quick factories (gasmix, freegas, solid) produce NCMAT v8 data.
+
+### Space group found by spglib refinement
+
+     * Structure refinement with spglib (e.g. in ncrystal_cif2ncmat and
+       NCMATComposer.refine_crystal_structure) reports the space group of the
+       refined structure. It could report a lower one, when idealising the
+       positions revealed more symmetry.
+
+### NCMATComposer verification without spglib
+
+     * NCMATComposer.verify_crystal_structure() no longer uses spglib: it
+       does the same check as create_ncmat(), so it now also rejects
+       structures which are not consistent with their space group setting
+       (e.g. shifted off its standard origin). Its quiet and tolerance
+       parameters are obsolete and ignored (with a deprecation warning).
+     * NCMAT data from NCMATComposer no longer has the comment "NOTICE:
+       crystal structure was verified to be self-consistent.", since NCrystal
+       verifies crystal structures when loading them.
+     * NCMATComposer.create_ncmat() always verifies crystal structures, and
+       its verify_crystal_structure parameter is obsolete and ignored.
+     * A crystal structure which also has the symmetry of a higher space group
+       setting in the same coordinates is no longer rejected by NCMATComposer.
+       A warning is emitted instead, unless the new method
+       NCMATComposer.allow_lower_symmetry() was called (e.g. for deliberate P1
+       structures).
+
+### CIFLoader on the C++ CIF loader
+
+     * cifutils.CIFLoader loads crystals with the C++ CIF loader. Sites come
+       in the order of their NCMAT labels, and sites refined with spglib
+       carry the CIF labels of their own orbit.
+     * The uiso_temperature parameter (now uisotemp) moves from
+       CIFLoader.create_ncmat_composer() and .create_ncmat() to the CIFLoader
+       itself, so warnings and errors about the temperature fields of the CIF
+       data come when it is loaded.
+     * The CIFLoader.atoms and CIFLoader.raw_cif_textdata properties are
+       removed (cf. CIFLoader.sites and CIFSource.load_data()).
+     * The new via_ase parameter of CIFLoader converts the data with ASE
+       first (as ncrystal_cif2ncmat --via-ase). CIFSource rejects the IDs
+       codid::0 and mpid::0.
+     * The CIF loader checks the chemical formula of the CIF data against the
+       loaded structure (an error unless in permissive mode), allowing for
+       the rounding of the numbers in the formula, with a specific message
+       when only the hydrogen of the formula is missing in the structure.
+
+### NCMATComposer.transfer_dyninfo_objects
+
+     * Without a mapping, transfer_dyninfo_objects now warns about labels it
+       can not match by element (they were silently skipped). Labels of the
+       same element share its entry in the source. The new strict=True turns
+       the warnings into errors, and also rejects unused entries of the
+       source.
+
+### Text of NCMAT data from NCMATComposer
+
+     * @ATOMSITES and @ATOMPOSITIONS lines are sorted naturally by label (X2
+       before X10).
+     * NCMAT from CIF data numbers its X labels in the order of the atoms'
+       roles, and wraps its notices like its warnings (never at hyphens).
+     * The header spells "orthorhombic" correctly.
+     * NCMAT data from NCMATComposer starts with "# Autogenerated by
+       NCrystal" (was "# Autogenerated by NCMATComposer", and absent in
+       ncrystal_cif2ncmat output). NCMAT from CIF data cites its source after
+       "Crystal structure from:", as "CIF data: <name>" when the CIF data has
+       no bibliographic data.
+     * CIF data loaded without structure refinement gives a notice saying so
+       in the NCMAT data, instead of a warning.
+
+### CIF options
+
+     * The options of cifutils.CIFLoader, NCMATComposer.from_cif and
+       ncrystal_cif2ncmat have the names of the cif.* cfg variables:
+       spacegroup, refiner ("spglib" or "none"), tol_symprec, tol_uij,
+       tol_occu, nomerge, remap, uisotemp, fallbackdt and atomdata. The old
+       names (override_spacegroup, uiso_temperature, merge_equiv,
+       refine_with_spglib, fallback_debye_temp and --debyetemp) are errors
+       naming the new ones.
+     * Temperatures accept units (e.g. uisotemp="50C"), and a plain number
+       is in kelvin.
+     * The remap and fallback_debye_temp parameters of
+       CIFLoader.create_ncmat_composer() and .create_ncmat() move to the
+       CIFLoader itself (as remap and fallbackdt). Their skip_dyninfo,
+       top_comments and no_formula_check parameters are removed, and quiet is
+       ignored.
+     * The mp_apikey parameter is removed (the key goes in the environment
+       variable MATERIALSPROJECT_USER_API_KEY).
+     * ncrystal_cif2ncmat: the --dynamics option is removed (cf.
+       NCMATComposer.transfer_dyninfo_objects), and --refiner is new.
+     * Atom data lines are checked when given, and written sorted by label,
+       with a later line for a label replacing an earlier one.
+
+### Queries and C API
+
+     * Query arguments after one which is exactly "RAWMODE" are exempt from
+       the character checks, so queries can take raw user input and give
+       errors about the input itself.
+     * Queries can keep C++ objects between queries under a handle, released
+       with ["handle","release",ID] (used by the Python module).
+     * New queries: ["sgsym","refine",...] (structure refinement),
+       ["ncmat",...] (compositions, labels and element fractions of NCMAT
+       text) and ["util","chemform",...] (chemical formulas).
+     * C API: ncrystal_register_structrefiner registers structure refiners
+       by name (an implementation detail, used by the Python module for
+       "spglib").
+
+### With-blocks
+
+     * CIFLoader and NCMATComposer objects can be used in with-blocks, after
+       which they can no longer be used (an NCBadInput error).
+     * NCMATComposer.get_cache_key() is removed (it always failed).
+
+### Releasing objects at program exit
+
+     * Python objects of NCrystal classes release their C++ objects when
+       garbage collected or at interpreter exit (with weakref.finalize
+       rather than __del__).
+     * Applications keeping NCrystal objects in static objects of their own
+       can release them after NCrystal's own static objects are destroyed
+       at program exit.

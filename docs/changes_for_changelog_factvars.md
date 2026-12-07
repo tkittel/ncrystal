@@ -65,3 +65,7 @@ To be curated into the CHANGELOG at release time.
 * New `FactCfg::VarDef` class in `NCTypes.hh`, and new overloads of
   `createInfo`, `createScatter` and `createAbsorption` taking `NoUnusedCheck`,
   which skip the check for unused variables.
+* Numeric variables (`FactCfg::VarDbl`, `VarLength`, `VarTemp`) can exclude
+  either end of their range (`FactCfg::Bounds`), and the new `directParse`
+  method of variables checks and converts a value given outside a cfg-string
+  (e.g. from a command-line option).
