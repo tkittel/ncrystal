@@ -115,10 +115,14 @@ namespace {
       const double factor = msdOf( e.vdos ) / msd;
       REQUIRE( factor > last );//softer directions have larger displacements
       last = factor;
-      if ( res.msdFactorsReached )
-        REQUIRE( NC::ncabs( factor - e.relativeMsd )
-                 < 2e-3 * NC::ncabs( e.relativeMsd - 1.0 ) + 1e-5 );
+      //(closer to 1 than the node if the shapes are out of reach)
+      const double expected
+        = 1.0 + ( e.relativeMsd - 1.0 ) * res.msdFactorScale;
+      REQUIRE( NC::ncabs( factor - expected )
+               < 2e-3 * NC::ncabs( expected - 1.0 ) + 1e-5 );
     }
+    REQUIRE( res.msdFactorsReached ? res.msdFactorScale == 1.0
+             : ( res.msdFactorScale >= 0.0 && res.msdFactorScale < 1.0 ) );
     REQUIRE( NC::floateq( wsum, 1.0, 1e-13, 0.0 ) );
     for ( auto j : NC::ncrange( rho.size() ) )
       REQUIRE( NC::floateq( avg[j], rho[j], 1e-12, 1e-300 ) );
@@ -249,6 +253,7 @@ namespace {
     const Shapes shapes = toShapes( Entries{ { 1.0, { 0.4, 0.4, 2.2 } } } );
     const auto res = NCV::createDirectionalSpectra( vd, shapes );
     REQUIRE( !res.msdFactorsReached );
+    REQUIRE( res.msdFactorScale > 0.01 && res.msdFactorScale < 0.2 );
     checkGeneric( vd, shapes, res );
     //Mildly anisotropic shapes are fine with the same spectrum:
     const Shapes shapes2 = toShapes( Entries{ { 1.0, { 0.98, 0.98, 1.04 } } } );

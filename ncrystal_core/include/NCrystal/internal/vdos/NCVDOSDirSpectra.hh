@@ -40,7 +40,8 @@ namespace NCRYSTAL_NAMESPACE {
     //msd. If that needs a fraction above 1, the shapes are more anisotropic
     //than the spectrum allows: it then holds all modes below the energy, and
     //the spectra have relative msd values closer to 1 than the nodes
-    //(msdFactorsReached is false).
+    //(msdFactorsReached is false): 1+(lambda-1)*msdFactorScale, which also
+    //holds for any other direction.
     struct DirectionalSpectra final {
       struct Entry final {
         double weight;//of the node (the weights sum to 1)
@@ -49,6 +50,7 @@ namespace NCRYSTAL_NAMESPACE {
       };
       std::vector<Entry> entries;
       bool msdFactorsReached = true;
+      double msdFactorScale = 1.0;//in [0,1), unless msdFactorsReached
     };
     DirectionalSpectra createDirectionalSpectra( const VDOSData&,
                                                  const DisplacementShapes& );
