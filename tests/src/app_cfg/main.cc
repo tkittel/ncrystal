@@ -580,6 +580,50 @@ void test_units()
   REQUIREFLTEQ(NC::MatCfg(c+"temp=200 C ").get_temp().dbl(),273.15+200);
   REQUIREFLTEQ(NC::MatCfg(c+"temp= 32   F ").get_temp().dbl(),273.15);
   REQUIREFLTEQ(NC::MatCfg(c+"temp=212F").get_temp().dbl(),373.15);
+  //Temperatures are rounded to 15 significant digits, without leftover
+  //rounding errors from conversions, and always encoded in kelvin:
+  auto tempval = [&c]( const char * t )
+  {
+    return NC::MatCfg(c+"temp="+t).get_temp().dbl();
+  };
+  auto tempstr = [&c]( const char * t )
+  {
+    auto s = NC::MatCfg(c+"temp="+t).toStrCfg();
+    return s.substr( s.find("temp=") + 5 );
+  };
+  REQUIRE(tempval("-223.15C")==50.0);
+  REQUIRE(tempval("-273C")==0.15);
+  REQUIRE(tempval("-272.5C")==0.65);
+  REQUIRE(tempval("-270C")==3.15);
+  REQUIRE(tempval("26.85C")==300.0);
+  REQUIRE(tempval("-273.14C")==0.01);
+  REQUIRE(tempval("-273.148C")==0.002);
+  REQUIRE(tempval("1e-3C")==273.151);
+  REQUIRE(tempval("-263.123456789012C")==10.026543210988);
+  //(beyond 15 significant digits, the sum is just rounded to 15 digits):
+  REQUIRE(tempval("-173.1234567890123C")==100.026543210988);
+  REQUIRE(tempval("68F")==293.15);
+  REQUIRE(tempval("-400F")==33.15);
+  REQUIRE(tempval("-459.4F")==0.15);
+  REQUIRE(tempval("100F")==310.927777777778);
+  REQUIRE(tempval("49.99999999999997")==50.0);
+  REQUIRE(tempval("123.456789012345")==123.456789012345);
+  REQUIRE(tempval("-263.123456789012C")!=tempval("-263.123456789C"));
+  REQUIRE(tempstr("20C")=="293.15");
+  REQUIRE(tempstr("68F")=="293.15");
+  REQUIRE(tempstr("293.150")=="293.15");
+  REQUIRE(tempstr("100F")=="310.927777777778");
+  REQUIRE(tempstr("310.92777777777775")=="310.927777777778");
+  REQUIRE(tempstr("49.99999999999997K")=="50");
+  REQUIRE(tempstr("-400F")=="33.15");
+  {
+    NC::MatCfg cfg1(c+"temp=20");
+    cfg1.set_temp( NC::Temperature{ 310.92777777777775 } );
+    NC::MatCfg cfg2(c+"temp=100F");
+    REQUIRE(cfg1.toStrCfg()==cfg2.toStrCfg());
+    REQUIRE(cfg1.get_temp().dbl()==cfg2.get_temp().dbl());
+    REQUIRE(!(cfg1<cfg2)&&!(cfg2<cfg1));
+  }
   //angles
   REQUIREFLTEQ(NC::MatCfg(c+"mos=0.001").get_mos().dbl(),0.001);
   REQUIREFLTEQ(NC::MatCfg(c+"mos=0.001 rad").get_mos().dbl(),0.001);
