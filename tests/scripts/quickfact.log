@@ -943,7 +943,7 @@ Got TextData(uid=33) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::BF3/25C/2atm/B_is_0.95_B10_0.05_B11"
+----> # Request: "gasmix::BF3/298.15K/2atm/B_is_0.95_B10_0.05_B11"
 ----> #
 ----> # Resulting gas parameters:
 ----> #
@@ -1125,7 +1125,7 @@ Got TextData(uid=43) with contents:
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
-----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.3relhumidity/-10C/0.8atm"
+----> # Request: "gasmix::0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.3relhumidity/263.15K/0.8atm"
 ----> #
 ----> # Resulting gas parameters:
 ----> #

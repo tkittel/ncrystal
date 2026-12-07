@@ -833,8 +833,7 @@ OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
 OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#         were explicitly chosen to be associated with a temperature of
-OUT>#         49.99999999999997K.
+OUT>#         were explicitly chosen to be associated with a temperature of 50K.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
