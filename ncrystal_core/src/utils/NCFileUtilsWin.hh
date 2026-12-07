@@ -1,3 +1,6 @@
+#ifndef NCrystal_FileUtilsWin_hh
+#define NCrystal_FileUtilsWin_hh
+
 ////////////////////////////////////////////////////////////////////////////////
 //                                                                            //
 //  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
@@ -38,5 +41,7 @@ namespace NCRYSTAL_NAMESPACE {
     std::string get_absolute_path(std::string);
   }
 }
+
+#endif
 
 #endif
