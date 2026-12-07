@@ -1,0 +1,47 @@
+data_cs0525
+_journal_name_full 'Synthetic Test Data'
+_chemical_formula_sum 'O2 Zn2'
+_space_group_IT_number 186
+_space_group_name_H-M_alt 'P 63 m c'
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 120
+_cell_length_a 3.2581(9)
+_cell_length_b 3.2581(9)
+_cell_length_c 5.1874(14)
+
+loop_
+_space_group_symop_operation_xyz
+x,y,z
+-y,x-y,z
+-x+y,-x,z
+-x,-y,z+1/2
+y,-x+y,z+1/2
+x-y,x,z+1/2
+-y,-x,z
+-x+y,y,z
+x,x-y,z
+y,x,z+1/2
+x-y,-y,z+1/2
+-x,-x+y,z+1/2
+
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+Zn1 Zn 0.3333 0.6667 0.0000 1
+O1 O 0.3333 0.6667 0.3794(3) 1
+
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Zn1 0.005(1) 0.005(1) 0.006(1) 0. 0. 0.
+O1 0.006(1) 0.006(1) 0.007(1) 0. 0. 0.
