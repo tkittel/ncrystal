@@ -21,15 +21,18 @@
 
 
 # Comparison of the NCMAT text of CIF data from the C++ writer (cf.
-# CIF::writeNCMAT, via CIFLoader.create_ncmat) and from the NCMATComposer of
-# the same CIFLoader (CIFLoader.create_ncmat_composer), which must be
-# identical, with various options.
+# CIF::writeNCMAT, via CIFLoader.create_ncmat), from the NCMATComposer of the
+# same CIFLoader (CIFLoader.create_ncmat_composer) and from the CIF factory for
+# a cfg-string with the same options (via the ["cif","factoryncmat",..] query),
+# which must be identical, with various options. The factory must also be able
+# to load the cfg-string.
 
 import difflib
 import pathlib
 
 import NCrystalDev as NC
 from NCrystalDev.cifutils import CIFLoader
+from NCrystalDev.misc import evaluate_query
 from NCrystalDev.msg import MsgCtrl
 
 from .dirs import test_data_dir
@@ -43,9 +46,25 @@ variants = ( ( 'default', {} ),
              ( 'atom data',
                { 'atomdata': ( 'Si', '28.09u 4.1491fm 0.004b 0.171b' ) } ) )
 
+def _cfgstr( f, permissive, *, refine = True, remap = None, atomdata = None,
+             fbdt = None, uisotemp = None ):
+    #Cfg-string of the CIF file f with the options:
+    c = [ str( f ), 'cif.refiner=' + ( 'spglib' if refine else 'none' ) ]
+    if permissive:
+        c.append( 'cif.permissive=1' )
+    if uisotemp is not None:
+        c.append( f'cif.uisotemp={uisotemp}' )
+    if fbdt is not None:
+        c.append( f'cif.fallbackdt={fbdt}' )
+    if remap:
+        c.append( f'cif.remap={remap[0]} is {remap[1]}' )
+    if atomdata:
+        c.append( 'cif.atomdata=' + ' '.join( atomdata ) )
+    return ';'.join( c )
+
 def _texts( f, permissive, *, refine = True, remap = None, atomdata = None,
             fbdt = None, uisotemp = None ):
-    #NCMAT texts (python, cpp) of the CIF file f:
+    #NCMAT texts (python, cpp, factory) of the CIF file f:
     with MsgCtrl( block = [ 'info', 'warning' ] ):
         lc = CIFLoader( f, quiet = True, permissive = permissive,
                         refiner = 'spglib' if refine else 'none',
@@ -55,28 +74,41 @@ def _texts( f, permissive, *, refine = True, remap = None, atomdata = None,
                                      else None ) )
         py = lc.create_ncmat_composer().create_ncmat()
         cpp = lc.create_ncmat()
-    return py, cpp
+        cfgstr = _cfgstr( f, permissive, refine = refine, remap = remap,
+                          atomdata = atomdata, fbdt = fbdt,
+                          uisotemp = uisotemp )
+        fact = evaluate_query( [ 'cif', 'factoryncmat', cfgstr ] )['text']
+    return py, cpp, fact, cfgstr
 
-def compare( f, **kw ):
-    #Compares the texts of f (strict mode, or permissive if strict fails).
-    #Returns False if it can not be loaded either way:
+def _diff( a, b, na, nb ):
+    print( ''.join( difflib.unified_diff( a.splitlines( True ),
+                                          b.splitlines( True ), na, nb ) ) )
+
+def compare( f, load = False, **kw ):
+    #Compares the texts of f (strict mode, or permissive if strict fails),
+    #and loads the cfg-string if load is True. Returns False if it can not be
+    #loaded either way:
     for permissive in ( False, True ):
         try:
-            py, cpp = _texts( f, permissive, **kw )
+            py, cpp, fact, cfgstr = _texts( f, permissive, **kw )
         except NC.NCBadInput:
             continue
-        if py != cpp:
-            print( ''.join( difflib.unified_diff( py.splitlines( True ),
-                                                  cpp.splitlines( True ),
-                                                  'python', 'c++' ) ) )
-            raise SystemExit( f'Different NCMAT texts for {f.name} ({kw})' )
+        for t, n in ( ( cpp, 'c++' ), ( fact, 'factory' ) ):
+            if py != t:
+                _diff( py, t, 'python', n )
+                raise SystemExit( f'Different NCMAT texts for {f.name}'
+                                  f' ({kw}, {n})' )
+        if load:
+            with MsgCtrl( block = [ 'info', 'warning' ] ):
+                NC.createInfo( cfgstr )
         return True
     return False
 
 def run( files ):
     """Compare the texts of the files with all variants of the options."""
     for f in files:
-        res = [ descr for descr, kw in variants if compare( f, **kw ) ]
+        res = [ descr for descr, kw in variants
+                if compare( f, load = ( descr == 'default' ), **kw ) ]
         print( f'{f.name}: '
                + ( f'identical texts ({", ".join( res )})' if res
                    else 'not loadable' ) )

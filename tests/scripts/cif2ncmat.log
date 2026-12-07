@@ -68,6 +68,8 @@ options:
                         Colons can be used in place of spaces if desired.
   --refiner REFINER     Structure refiner verifying and refining the structure:
                         "spglib" (default) or "none" (also "0", not recommended).
+                        Note that CIF data in cfg-strings is not refined by default
+                        (cf. cif.refiner).
   --nomerge             Do not use same label for different non-equivalent positions
                         of the same atom species.
   --tol-symprec VALUE   Tolerance for positions (in Aa, default 0.01) when detecting

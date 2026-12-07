@@ -1,6 +1,7 @@
 atomdb
 cfgutils
 cif
+cif_fact
 core
 dyninfoutils
 extd_utils
