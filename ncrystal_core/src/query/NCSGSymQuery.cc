@@ -103,10 +103,13 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs != 2 )
       invalid( "correct usage: [\"sgsym\",\"fmtcoords\",ATOL,HEXVALUES]" );
     auto atol = arg(0).toDbl();
-    if ( !atol.has_value() || !( atol.value() >= 0.0 ) )
+    if ( !atol.has_value() || !std::isfinite( atol.value() )
+         || !( atol.value() >= 0.0 ) )
       invalid( "ATOL must be a number >= 0" );
     std::string res;
     for ( auto x : QueryImpl::decodeHexDoubles( arg(1) ) ) {
+      if ( !std::isfinite( x ) )
+        invalid( "values must be finite" );
       if ( !res.empty() )
         res += ' ';
       res += SgFmt::fractionalCoordinate( x, atol.value() );
