@@ -868,13 +868,14 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
 
 const NC::SGSymmetry& NC::SGSymmetry::get( SpaceGroup sg )
 {
-  //Created on first use, and never deleted:
+  //Created on first use, and kept until program exit:
   static std::mutex s_mtx;
-  static std::array<const SGSymmetry*,SpaceGroupSettingIdx::max_value> s_cache;
+  static std::array<std::unique_ptr<const SGSymmetry>,
+                    SpaceGroupSettingIdx::max_value> s_cache;
   NCRYSTAL_LOCK_GUARD( s_mtx );
-  const SGSymmetry*& p = s_cache[ sg.settingIdx().get() - 1 ];
+  auto& p = s_cache[ sg.settingIdx().get() - 1 ];
   if ( !p )
-    p = new SGSymmetry( internal_t(), sg );
+    p.reset( new SGSymmetry( internal_t(), sg ) );
   return *p;
 }
 
