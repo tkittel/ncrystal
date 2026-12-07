@@ -3,7 +3,7 @@
 Trying to load "solid::Pb/+2.02e-30gcm3"
 
 Got TextData(uid=1) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Pb (amorphous solid, Debye model)
 ----> #
@@ -24,7 +24,7 @@ Got TextData(uid=1) with contents:
 Trying to load "solid::Pb/+2.02e-30gcm3"
 
 Got TextData(uid=1) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Pb (amorphous solid, Debye model)
 ----> #
@@ -45,7 +45,7 @@ Got TextData(uid=1) with contents:
 Trying to load " solid ::  Pb/+2.02e-30gcm3 "
 
 Got TextData(uid=1) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Pb (amorphous solid, Debye model)
 ----> #
@@ -66,7 +66,7 @@ Got TextData(uid=1) with contents:
 Trying to load "solid::Pb/ +2.02e-30gcm3"
 
 Got TextData(uid=1) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Pb (amorphous solid, Debye model)
 ----> #
@@ -97,7 +97,7 @@ Got expected error: >>>Syntax error in solid specification: Density value is inv
 Trying to load "solid::Al2O3/0.06perAa3/TDebye100K"
 
 Got TextData(uid=2) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -128,7 +128,7 @@ Got expected error: >>>Syntax error in solid specification: Unrecognised syntax:
 Trying to load "solid::Al2O3/2.0kgm3/TDebye100K"
 
 Got TextData(uid=3) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -169,7 +169,7 @@ Got expected error: >>>Syntax error in freegas specification: Debye temperature 
 Trying to load "freegas::Ar/0.06perAa3"
 
 Got TextData(uid=4) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Ar (free gas model)
 ----> #
@@ -189,7 +189,7 @@ Got TextData(uid=4) with contents:
 Trying to load "solid::B4C/2.52gcm3"
 
 Got TextData(uid=5) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -215,7 +215,7 @@ Got TextData(uid=5) with contents:
 Trying to load "solid::B4C/2.383gcm3/B_is_0.95_B10_0.05_B11"
 
 Got TextData(uid=6) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -243,7 +243,7 @@ Got TextData(uid=6) with contents:
 Trying to load "solid::B4C/2.383gcm3/B_is_0.95_B10_0.05_B11"
 
 Got TextData(uid=6) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -286,7 +286,7 @@ Got expected error: >>>Syntax error in solid specification: Do not use spaces or
 Trying to load "solid::B4C/2.383gcm3/   B_is_0.95_B10_0.05_B11  "
 
 Got TextData(uid=6) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -314,7 +314,7 @@ Got TextData(uid=6) with contents:
 Trying to load "solid::B4C/2.383gcm3/B_is_0.95_B10_0.05_B11/Al_26.98u_0.3449fm_0.0082b_0.231b"
 
 Got TextData(uid=7) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -368,7 +368,7 @@ Got expected error: >>>Syntax error in solid specification: Do not use spaces or
 Trying to load "solid::B4C/2.383gcm3/B_is_0.95_B10_0.05_B11/TDebye100K_C/TDebye123.44K_B"
 
 Got TextData(uid=8) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -431,7 +431,7 @@ Got expected error: >>>Syntax error in solid specification: Invalid value in Deb
 Trying to load "solid::Al2O3/2.0kgm3/TDebye1e-300K"
 
 Got TextData(uid=9) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -517,7 +517,7 @@ Got expected error: >>>Syntax error in solid specification: Missing density spec
 Trying to load "solid::Al2O3/2.0kgm3/TDebye200K_Al"
 
 Got TextData(uid=10) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -543,7 +543,7 @@ Got TextData(uid=10) with contents:
 Trying to load "solid::Al2O3/2.0kgm3/TDebye200K_Al/TDebye1000K_O"
 
 Got TextData(uid=11) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -579,7 +579,7 @@ Got expected error: >>>Syntax error in solid specification: Do not specify both 
 Trying to load "solid::Al2O3/4gcm3"
 
 Got TextData(uid=12) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -605,7 +605,7 @@ Got TextData(uid=12) with contents:
 Trying to load "solid::Al2O3/4gcm3/TDebye750K_Al/TDebye1000K_O"
 
 Got TextData(uid=13) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -631,7 +631,7 @@ Got TextData(uid=13) with contents:
 Trying to load "solid::Al2O3/4gcm3/TDebye900K"
 
 Got TextData(uid=14) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Al2O3 (amorphous solid, Debye model)
 ----> #
@@ -657,7 +657,7 @@ Got TextData(uid=14) with contents:
 Trying to load "solid::B4C/2.52gcm3/B_is_0.95_B10_0.05_B11"
 
 Got TextData(uid=15) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for B4C (amorphous solid, Debye model)
 ----> #
@@ -685,7 +685,7 @@ Got TextData(uid=15) with contents:
 Trying to load "solid::CH2/1gcm3"
 
 Got TextData(uid=16) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for CH2 (amorphous solid, Debye model)
 ----> #
@@ -711,7 +711,7 @@ Got TextData(uid=16) with contents:
 Trying to load "solid::Gd2O3/7.07gcm3"
 
 Got TextData(uid=17) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Gd2O3 (amorphous solid, Debye model)
 ----> #
@@ -737,7 +737,7 @@ Got TextData(uid=17) with contents:
 Trying to load "freegas::Ar/2.5e-5perAa3"
 
 Got TextData(uid=18) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for Ar (free gas model)
 ----> #
@@ -757,7 +757,7 @@ Got TextData(uid=18) with contents:
 Trying to load "freegas::CF4/3.72kgm3"
 
 Got TextData(uid=19) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for CF4 (free gas model)
 ----> #
@@ -781,7 +781,7 @@ Got TextData(uid=19) with contents:
 Trying to load "freegas::CO2/1.98kgm3"
 
 Got TextData(uid=20) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for CO2 (free gas model)
 ----> #
@@ -805,7 +805,7 @@ Got TextData(uid=20) with contents:
 Trying to load "freegas::He/0.17kgm3/He_is_He3"
 
 Got TextData(uid=21) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for He (free gas model)
 ----> #
@@ -827,7 +827,7 @@ Got TextData(uid=21) with contents:
 Trying to load "gasmix::0.72xCO2+0.28xAr/massfractions/1.5atm/250K"
 
 Got TextData(uid=25) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -863,7 +863,7 @@ Got TextData(uid=25) with contents:
 Trying to load "gasmix::0.7xCO2+0.3xAr/0.001relhumidity"
 
 Got TextData(uid=27) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -903,7 +903,7 @@ Got TextData(uid=27) with contents:
 Trying to load "gasmix::0.7xCO2+0.3xAr/1.5atm/250K"
 
 Got TextData(uid=28) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -939,7 +939,7 @@ Got TextData(uid=28) with contents:
 Trying to load "gasmix::BF3/2atm/25C/B_is_0.95_B10_0.05_B11"
 
 Got TextData(uid=33) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -973,7 +973,7 @@ Got TextData(uid=33) with contents:
 Trying to load "gasmix::CO2"
 
 Got TextData(uid=34) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -1005,7 +1005,7 @@ Got TextData(uid=34) with contents:
 Trying to load "gasmix::He/1.64kgm3"
 
 Got TextData(uid=36) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -1033,7 +1033,7 @@ Got TextData(uid=36) with contents:
 Trying to load "gasmix::He/10bar"
 
 Got TextData(uid=37) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -1061,7 +1061,7 @@ Got TextData(uid=37) with contents:
 Trying to load "gasmix::air"
 
 Got TextData(uid=42) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #
@@ -1121,7 +1121,7 @@ Got TextData(uid=42) with contents:
 Trying to load "gasmix::air/-10C/0.8atm/0.30relhumidity"
 
 Got TextData(uid=43) with contents:
-----> NCMAT v7
+----> NCMAT v8
 ----> #
 ----> # Automatically generated NCMAT data for gas mixture
 ----> #

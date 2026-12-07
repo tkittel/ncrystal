@@ -86,6 +86,13 @@ def _v8_cryst( dyninfo ):
              '@ATOMPOSITIONS\nAl 0 0 0\n@DYNINFO\n' + dyninfo )
 
 
+def _v8_marker( m ):
+    #Crystal with the generic label m standing for Al:
+    return ( f'NCMAT v8\n@CELL\ncubic 4.0\n@SPACEGROUP\n225\n'
+             f'@ATOMPOSITIONS\n{m} 0 0 0\n@DYNINFO\nelement {m}\n'
+             f'fraction 1\ntype vdosdebye\ndebye_temp 400\n'
+             f'@ATOMDB\n{m} is Al\n' )
+
 def _sg( sg, body='@ATOMPOSITIONS\nAl 0 0 0\n', v='v8' ):
     #Crystal with the given @SPACEGROUP entry (the parser does not check the
     #symmetry of the structure, and only needs a non-cubic cell for numbers
@@ -1276,6 +1283,17 @@ validsimplev7+'\n@DYNINFO\n'+gen_fake_dyninfo_scatknl_fields(ename='Al',temp=300
 #Valid crystalline+scatknl (no @DEBYETEMPERATURE needed in v8):
 (_v8_cryst(gen_fake_dyninfo_scatknl_fields(ename='Al',temp=300)),),
 (_v8_cryst(gen_fake_dyninfo_scatknl_fields(ename='Al',temp=300)+'msd 0.05\n'),),
+#Generic labels (beyond X99 only in v8, up to X9999):
+(_v8_marker('X'),),
+(_v8_marker('X1'),),
+(_v8_marker('X99'),),
+(_v8_marker('X100'),),
+(_v8_marker('X9999'),),
+_v8_marker('X10000'),
+_v8_marker('X0100'),
+validsimplev7.replace('Al','X100')+'@ATOMDB\nX100 is Al\n',
+validsimplev7+'@ATOMDB\nX100 is Al\n',
+validsimplev7+'@ATOMDB\nX1 is 0.5 Al 0.5 Q\n',
 #Valid liquids (no msd/debye_temp, effective_temperature fine):
 (_v8_sk(som='liquid'),),
 (_v8_sk(som='liquid',difields='effective_temperature 450\n'),),

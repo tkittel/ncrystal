@@ -95,18 +95,19 @@ void NC::AtomSymbol::longInit(const std::string& symbol)
     //Error: Trailing digit can not start with 0!
     return;
   }
+  if (lbl=="X") {
+    //more than 4 digits means X10000+ which is not allowed:
+    if (digits.size()>4)
+      return;//Error
+    m_a = static_cast<unsigned>(str2int(digits))+1;
+    return;
+  }
   unsigned digitval = static_cast<unsigned>(digits.size()>3 ? 9999 : str2int(digits));
   if (digitval>300) {
     //Error: Trailing digit too high
     return;
   }
   nc_assert(digitval>0);
-  if (lbl=="X") {
-    if (digitval>99)
-      return;//Error: too high trailing digit for custom marker
-    m_a = digitval+1;
-    return;
-  }
   m_z = elementNameToZ(lbl);
   if (m_z) {
     if ( digitval < m_z ) {
@@ -130,9 +131,9 @@ namespace NCRYSTAL_NAMESPACE {
 
 void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
 {
-  nc_assert(ncmat_version>=3);//for now all NCMAT versions >= v3 have the same
-                              //ATOMDB format
-  (void)ncmat_version;
+  nc_assert(ncmat_version>=3);//all NCMAT versions >= v3 have the same ATOMDB
+                              //format, apart from the custom markers
+                              //beyond X99 added in v8
 
   auto isDblWithUnit = [](const std::string& s, const std::string& unit, double& val) -> bool
   {
@@ -191,11 +192,26 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
   //Check label at first position:
   std::string label = words.at(0);
   AtomSymbol atomsymbol(label);
-  auto invalidLabelError = [](const std::string&lbl) { NCRYSTAL_THROW2(BadInput,"Invalid specification. The label \""<<lbl
-                                                  <<"\" is neither a standard element name (e.g. Al, H), an isotope"
-                                                  " (e.g. Li6), or a custom marker (X, X1, X2, ..., X99)."); };
-  if (atomsymbol.isInvalid())
-    invalidLabelError(label);
+  const char * markers = ( ncmat_version < 8
+                           ? ( "X, X1, X2, ..., X99 (or up to X9999 starting"
+                               " with NCMAT v8)" )
+                           : "X, X1, X2, ..., X9999" );
+  auto invalidLabelError = [markers](const std::string&lbl)
+  {
+    NCRYSTAL_THROW2(BadInput,"Invalid specification. The label \""<<lbl
+                    <<"\" is neither a standard element name (e.g. Al, H),"
+                    " an isotope (e.g. Li6), or a custom marker ("<<markers
+                    <<").");
+  };
+  //custom markers with size()>3 means X100+ which needs v8:
+  auto checkLabel = [&invalidLabelError,ncmat_version](const std::string& lbl)
+  {
+    AtomSymbol as(lbl);
+    if ( as.isInvalid() || ( ncmat_version < 8 && as.isCustomMarker()
+                             && lbl.size() > 3 ) )
+      invalidLabelError(lbl);
+  };
+  checkLabel(label);
 
   //Data entry lines:
   if ( mode_dataentry ) {
@@ -212,8 +228,7 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
   }
   if ( nwords==3 ) {
     //Lines like "X is Al"
-    if ( AtomSymbol(words.at(2)).isInvalid() )
-      invalidLabelError( words.at(2) );
+    checkLabel( words.at(2) );
   } else {
     //Lines like "X is 0.9 Al 0.1 Cr"
     nc_assert(nwords%2==0&&nwords>=4);
@@ -226,8 +241,7 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
            || frac<=0.0 || !(frac<=1.0) )
         NCRYSTAL_THROW2(BadInput,"Invalid specification (invalid fraction: \""<<words.at(2+icomp*2)<<"\" )");
       totfrac.add(frac);
-      if (AtomSymbol(words.at(3+icomp*2)).isInvalid())
-        invalidLabelError( words.at(3+icomp*2) );
+      checkLabel( words.at(3+icomp*2) );
     }
     if ( ncabs(1.0-totfrac.sum())>1e-10 )//1e-10 here, 1e-9 in NCAtomDBExtender (which should be slightly more relaxed).
       NCRYSTAL_THROW2(BadInput,"Invalid specification (fractions do not add up to 1: \""<<joinedline()<<"\" )");

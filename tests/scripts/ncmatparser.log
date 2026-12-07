@@ -215,27 +215,27 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 47
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 48
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 49
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X100" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 50
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 51
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 52
-==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" [in line 10]
+==> Correct! NCBadInput: "(anonymous TextData, 111bytes, type=ncmat)": Invalid element name "X117" (custom markers beyond X99 are only supported from NCMAT v8). [in line 10]
 
 
 ==> Test 53
@@ -1035,567 +1035,567 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 252
-==> Correct! NCBadInput: (anonymous TextData, 91bytes, type=ncmat) The @DEBYETEMPERATURE section is removed in NCMAT v8: provide the information directly in the @DYNINFO sections via the debye_temp or msd keywords
+==> Ok.
 
 
 ==> Test 253
-==> Correct! NCBadInput: (anonymous TextData, 749bytes, type=ncmat) Non-crystalline materials must contain a @STATEOFMATTER section in NCMAT v8 or later
+==> Ok.
 
 
 ==> Test 254
-==> Correct! NCBadInput: @DYNINFO sections of type vdosdebye must contain either a debye_temp or an msd entry in NCMAT v8 or later (the @DEBYETEMPERATURE section is removed) (problem found in the @DYNINFO section ending in line 9)
+==> Ok.
 
 
 ==> Test 255
-==> Correct! NCBadInput: (anonymous TextData, 826bytes, type=ncmat) @DYNINFO sections of type FreeGas can not be used in crystalline materials in NCMAT v8 or later (they can not carry the debye_temp or msd keywords needed for Debye-Waller factors)
+==> Correct! NCBadInput: "(anonymous TextData, 155bytes, type=ncmat)": Invalid element name "X10000" [in line 7]
 
 
 ==> Test 256
-==> Correct! NCBadInput: (anonymous TextData, 826bytes, type=ncmat) @DYNINFO sections of type Sterile can not be used in crystalline materials in NCMAT v8 or later (they can not carry the debye_temp or msd keywords needed for Debye-Waller factors)
+==> Correct! NCBadInput: "(anonymous TextData, 152bytes, type=ncmat)": Invalid element name "X0100" [in line 7]
 
 
 ==> Test 257
-==> Correct! NCBadInput: msd keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 135bytes, type=ncmat)": Invalid element name "X100" (custom markers beyond X99 are only supported from NCMAT v8). [in line 3]
 
 
 ==> Test 258
-==> Correct! NCBadInput: debye_temp keyword in @DYNINFO sections of type scatknl is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 131bytes, type=ncmat)": Invalid element name "X100" (custom markers beyond X99 are only supported from NCMAT v8). [in line 12]
 
 
 ==> Test 259
-==> Correct! NCBadInput: effective_temperature keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X1 is 0.5 Al 0.5 Q". Error is: Invalid specification. The label "Q" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X99 (or up to X9999 starting with NCMAT v8)).
 
 
 ==> Test 260
-==> Correct! NCBadInput: @DYNINFO sections can not specify both the msd and the debye_temp keywords (problem found in the @DYNINFO section ending in line 15)
+==> Ok.
 
 
 ==> Test 261
-==> Correct! NCBadInput: the effective_temperature value must be at least as large as the temperature value (problem found in the @DYNINFO section ending in line 14)
+==> Ok.
 
 
 ==> Test 262
-==> Correct! NCBadInput: (anonymous TextData, 782bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+==> Correct! NCBadInput: (anonymous TextData, 91bytes, type=ncmat) The @DEBYETEMPERATURE section is removed in NCMAT v8: provide the information directly in the @DYNINFO sections via the debye_temp or msd keywords
 
 
 ==> Test 263
-==> Correct! NCBadInput: (anonymous TextData, 785bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+==> Correct! NCBadInput: (anonymous TextData, 749bytes, type=ncmat) Non-crystalline materials must contain a @STATEOFMATTER section in NCMAT v8 or later
 
 
 ==> Test 264
-==> Correct! NCBadInput: "(anonymous TextData, 787bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+==> Correct! NCBadInput: @DYNINFO sections of type vdosdebye must contain either a debye_temp or an msd entry in NCMAT v8 or later (the @DEBYETEMPERATURE section is removed) (problem found in the @DYNINFO section ending in line 9)
 
 
 ==> Test 265
-==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: (anonymous TextData, 826bytes, type=ncmat) @DYNINFO sections of type FreeGas can not be used in crystalline materials in NCMAT v8 or later (they can not carry the debye_temp or msd keywords needed for Debye-Waller factors)
 
 
 ==> Test 266
-==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: (anonymous TextData, 826bytes, type=ncmat) @DYNINFO sections of type Sterile can not be used in crystalline materials in NCMAT v8 or later (they can not carry the debye_temp or msd keywords needed for Debye-Waller factors)
 
 
 ==> Test 267
-==> Correct! NCBadInput: "(anonymous TextData, 792bytes, type=ncmat)": invalid keyword "msd_temperature" in line 14 (an "at_temperature" part must follow a "msd" value on the same line)
+==> Correct! NCBadInput: msd keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 268
-==> Correct! NCBadInput: the msd keyword must be accompanied by an at_temperature part in @DYNINFO sections without a temperature field (i.e. all but type scatknl) (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: debye_temp keyword in @DYNINFO sections of type scatknl is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 269
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "msd" specified (problem found in the @DYNINFO section ending in line 12)
+==> Correct! NCBadInput: effective_temperature keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 270
-==> Ok.
-
-
-==> Test 271
-==> Ok.
-
-
-==> Test 272
-==> Ok.
-
-
-==> Test 273
-==> Ok.
-
-
-==> Test 274
-==> Ok.
-
-
-==> Test 275
-==> Ok.
-
-
-==> Test 276
-==> Ok.
-
-
-==> Test 277
-==> Ok.
-
-
-==> Test 278
-==> Correct! NCBadInput: "(anonymous TextData, 790bytes, type=ncmat)": keyword "msd" is specified a second time in line 15
-
-
-==> Test 279
-==> Correct! NCBadInput: "(anonymous TextData, 828bytes, type=ncmat)": keyword "msd" is specified a second time in line 15
-
-
-==> Test 280
-==> Correct! NCBadInput: "(anonymous TextData, 802bytes, type=ncmat)": keyword "debye_temp" is specified a second time in line 15
-
-
-==> Test 281
-==> Correct! NCBadInput: "(anonymous TextData, 824bytes, type=ncmat)": keyword "effective_temperature" is specified a second time in line 15
-
-
-==> Test 282
 ==> Correct! NCBadInput: @DYNINFO sections can not specify both the msd and the debye_temp keywords (problem found in the @DYNINFO section ending in line 15)
 
 
+==> Test 271
+==> Correct! NCBadInput: the effective_temperature value must be at least as large as the temperature value (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 272
+==> Correct! NCBadInput: (anonymous TextData, 782bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+
+
+==> Test 273
+==> Correct! NCBadInput: (anonymous TextData, 785bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+
+
+==> Test 274
+==> Correct! NCBadInput: "(anonymous TextData, 787bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+
+
+==> Test 275
+==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 276
+==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 277
+==> Correct! NCBadInput: "(anonymous TextData, 792bytes, type=ncmat)": invalid keyword "msd_temperature" in line 14 (an "at_temperature" part must follow a "msd" value on the same line)
+
+
+==> Test 278
+==> Correct! NCBadInput: the msd keyword must be accompanied by an at_temperature part in @DYNINFO sections without a temperature field (i.e. all but type scatknl) (problem found in the @DYNINFO section ending in line 10)
+
+
+==> Test 279
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "msd" specified (problem found in the @DYNINFO section ending in line 12)
+
+
+==> Test 280
+==> Ok.
+
+
+==> Test 281
+==> Ok.
+
+
+==> Test 282
+==> Ok.
+
+
 ==> Test 283
-==> Correct! NCBadInput: "(anonymous TextData, 776bytes, type=ncmat)": provides no arguments for keyword "msd" in line 14
+==> Ok.
 
 
 ==> Test 284
-==> Correct! NCBadInput: "(anonymous TextData, 780bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : Invalid number in string is not a double: "bla"
+==> Ok.
 
 
 ==> Test 285
-==> Correct! NCBadInput: "(anonymous TextData, 796bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+==> Ok.
 
 
 ==> Test 286
-==> Correct! NCBadInput: "(anonymous TextData, 800bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : Invalid number in string is not a double: "bla"
+==> Ok.
 
 
 ==> Test 287
-==> Correct! NCBadInput: "(anonymous TextData, 804bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+==> Ok.
 
 
 ==> Test 288
-==> Correct! NCBadInput: "(anonymous TextData, 785bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+==> Correct! NCBadInput: "(anonymous TextData, 790bytes, type=ncmat)": keyword "msd" is specified a second time in line 15
 
 
 ==> Test 289
-==> Correct! NCBadInput: "(anonymous TextData, 786bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
+==> Correct! NCBadInput: "(anonymous TextData, 828bytes, type=ncmat)": keyword "msd" is specified a second time in line 15
 
 
 ==> Test 290
-==> Correct! NCBadInput: "(anonymous TextData, 791bytes, type=ncmat)": invalid keyword "at_temperature" in line 14 (an "at_temperature" part must follow a "msd" value on the same line)
+==> Correct! NCBadInput: "(anonymous TextData, 802bytes, type=ncmat)": keyword "debye_temp" is specified a second time in line 15
 
 
 ==> Test 291
-==> Correct! NCBadInput: "(anonymous TextData, 800bytes, type=ncmat)": invalid keyword "at_temperature" in line 15 (an "at_temperature" part must follow a "msd" value on the same line)
+==> Correct! NCBadInput: "(anonymous TextData, 824bytes, type=ncmat)": keyword "effective_temperature" is specified a second time in line 15
 
 
 ==> Test 292
-==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: @DYNINFO sections can not specify both the msd and the debye_temp keywords (problem found in the @DYNINFO section ending in line 15)
 
 
 ==> Test 293
-==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 776bytes, type=ncmat)": provides no arguments for keyword "msd" in line 14
 
 
 ==> Test 294
-==> Correct! NCBadInput: "(anonymous TextData, 780bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: "(anonymous TextData, 780bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : Invalid number in string is not a double: "bla"
 
 
 ==> Test 295
-==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 796bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
 
 
 ==> Test 296
-==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 800bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : Invalid number in string is not a double: "bla"
 
 
 ==> Test 297
-==> Correct! NCBadInput: "(anonymous TextData, 788bytes, type=ncmat)": problem while decoding vector entry #2 in line 14 : Negative number
+==> Correct! NCBadInput: "(anonymous TextData, 804bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
 
 
 ==> Test 298
-==> Correct! NCBadInput: invalid effective_temperature value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 785bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
 
 
 ==> Test 299
-==> Correct! NCBadInput: effective_temperature keyword not followed by exactly one parameter (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 786bytes, type=ncmat)": invalid arguments for keyword "msd" in line 14 (expected "msd <value>" or "msd <value> at_temperature <temperature>")
 
 
 ==> Test 300
-==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: "(anonymous TextData, 791bytes, type=ncmat)": invalid keyword "at_temperature" in line 14 (an "at_temperature" part must follow a "msd" value on the same line)
 
 
 ==> Test 301
-==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: "(anonymous TextData, 800bytes, type=ncmat)": invalid keyword "at_temperature" in line 15 (an "at_temperature" part must follow a "msd" value on the same line)
 
 
 ==> Test 302
-==> Correct! NCBadInput: (anonymous TextData, 788bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 303
-==> Correct! NCBadInput: (anonymous TextData, 798bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
+==> Correct! NCBadInput: invalid msd value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 304
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 11)
+==> Correct! NCBadInput: "(anonymous TextData, 780bytes, type=ncmat)": problem while decoding "msd" parameters in line 14 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 305
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "debye_temp" specified (problem found in the @DYNINFO section ending in line 12)
+==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 306
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 12)
+==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 307
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "msd" specified (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: "(anonymous TextData, 788bytes, type=ncmat)": problem while decoding vector entry #2 in line 14 : Negative number
 
 
 ==> Test 308
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: invalid effective_temperature value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 309
-==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "debye_temp" specified (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: effective_temperature keyword not followed by exactly one parameter (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 310
-==> Correct! NCBadInput: msd keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 10)
+==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 311
-==> Correct! NCBadInput: @DYNINFO sections of type vdosdebye must contain either a debye_temp or an msd entry in NCMAT v8 or later (the @DEBYETEMPERATURE section is removed) (problem found in the @DYNINFO section ending in line 11)
+==> Correct! NCBadInput: invalid temperature in the at_temperature part of the msd value (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 312
-==> Correct! NCBadInput: (anonymous TextData, 811bytes, type=ncmat) Invalid @STATEOFMATTER value. Presence of  @CELL/ATOMPOSITIONS sections implies that the material must be a solid
+==> Correct! NCBadInput: (anonymous TextData, 788bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
 
 
 ==> Test 313
-==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: (anonymous TextData, 798bytes, type=ncmat) the msd and debye_temp keywords of @DYNINFO sections are only allowed in materials clearly describing solids (crystalline, or with an explicit @STATEOFMATTER solid declaration)
 
 
 ==> Test 314
-==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 11)
 
 
 ==> Test 315
-==> Ok.
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "debye_temp" specified (problem found in the @DYNINFO section ending in line 12)
 
 
 ==> Test 316
-==> Ok.
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 12)
 
 
 ==> Test 317
-==> Ok.
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "msd" specified (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 318
-==> Ok.
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "effective_temperature" specified (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 319
-==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : space group setting choices (like "227:2") are only allowed in NCMAT v8 or later
+==> Correct! NCBadInput: Invalid (at least for this type of dynamic info) field "debye_temp" specified (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 320
-==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:x" (not a setting of space group 227, the settings are: 227:1 (default), 227:2)
+==> Correct! NCBadInput: msd keyword in @DYNINFO sections is only allowed in NCMAT v8 or later (problem found in the @DYNINFO section ending in line 10)
 
 
 ==> Test 321
-==> Correct! NCBadInput: "(anonymous TextData, 126bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "231" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Correct! NCBadInput: @DYNINFO sections of type vdosdebye must contain either a debye_temp or an msd entry in NCMAT v8 or later (the @DEBYETEMPERATURE section is removed) (problem found in the @DYNINFO section ending in line 11)
 
 
 ==> Test 322
-==> Correct! NCBadInput: "(anonymous TextData, 144bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "0" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Correct! NCBadInput: (anonymous TextData, 811bytes, type=ncmat) Invalid @STATEOFMATTER value. Presence of  @CELL/ATOMPOSITIONS sections implies that the material must be a solid
 
 
 ==> Test 323
-==> Correct! NCBadInput: "(anonymous TextData, 125bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: ":1" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 324
-==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:" (not a setting of space group 227, the settings are: 227:1 (default), 227:2)
+==> Correct! NCBadInput: invalid debye_temp value (problem found in the @DYNINFO section ending in line 14)
 
 
 ==> Test 325
-==> Correct! NCBadInput: "(anonymous TextData, 129bytes, type=ncmat)": multiple entries specified in @SPACEGROUP section in line 5 (requires just a single number)
+==> Ok.
 
 
 ==> Test 326
-==> Correct! NCBadInput: "(anonymous TextData, 129bytes, type=ncmat)": multiple entries specified in @SPACEGROUP section in line 5 (requires just a single number)
+==> Ok.
 
 
 ==> Test 327
-==> Correct! NCBadInput: "(anonymous TextData, 130bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:2:1" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Ok.
 
 
 ==> Test 328
-==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "0227" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Ok.
 
 
 ==> Test 329
-==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "+227" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : space group setting choices (like "227:2") are only allowed in NCMAT v8 or later
 
 
 ==> Test 330
-==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227.0" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
+==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:x" (not a setting of space group 227, the settings are: 227:1 (default), 227:2)
 
 
 ==> Test 331
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 126bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "231" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 332
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 144bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "0" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 333
-==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": has @ATOMSITES section which is not supported in the indicated NCMAT format version, "NCMAT v7". It is only available starting with "NCMAT v8".
+==> Correct! NCBadInput: "(anonymous TextData, 125bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: ":1" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 334
-==> Correct! NCBadInput: "(anonymous TextData, 113bytes, type=ncmat)": no sites specified in @ATOMSITES section (expected in line 6)
+==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:" (not a setting of space group 227, the settings are: 227:1 (default), 227:2)
 
 
 ==> Test 335
-==> Correct! NCBadInput: "(anonymous TextData, 120bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 7 (expected three numbers, optionally followed by "uij" and six numbers)
+==> Correct! NCBadInput: "(anonymous TextData, 129bytes, type=ncmat)": multiple entries specified in @SPACEGROUP section in line 5 (requires just a single number)
 
 
 ==> Test 336
-==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 7 (expected three numbers, optionally followed by "uij" and six numbers)
+==> Correct! NCBadInput: "(anonymous TextData, 129bytes, type=ncmat)": multiple entries specified in @SPACEGROUP section in line 5 (requires just a single number)
 
 
 ==> Test 337
-==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : Invalid number in string is not a double: "bla"
+==> Correct! NCBadInput: "(anonymous TextData, 130bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227:2:1" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 338
-==> Correct! NCBadInput: (anonymous TextData, 124bytes, type=ncmat) invalid site position detected for element "Al" (all position coordinates must be in [-1.0,1.0] (problem in the @ATOMSITES section ending in line 7)
+==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "0227" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 339
-==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) can not have both @ATOMSITES and @ATOMPOSITIONS sections
+==> Correct! NCBadInput: "(anonymous TextData, 127bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "+227" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 340
-==> Correct! NCBadInput: (anonymous TextData, 137bytes, type=ncmat) element (Cr) appearing in list of atom positions is not specified in dynamic info sections (either remove all dynamic info sections or make sure there is a complete set of them)
+==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227.0" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
 
 
 ==> Test 341
-==> Correct! NCBadInput: (anonymous TextData, 106bytes, type=ncmat) @ATOMSITES sections require a @SPACEGROUP section (problem in the @ATOMSITES section ending in line 5)
+==> Ok.
 
 
 ==> Test 342
-==> Correct! NCBadInput: (anonymous TextData, 106bytes, type=ncmat) missing Cell information (always required when specifying space group)
+==> Ok.
 
 
 ==> Test 343
-==> Correct! NCBadInput: (anonymous TextData, 61bytes, type=ncmat) @ATOMSITES sections require @DYNINFO sections for all elements
+==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": has @ATOMSITES section which is not supported in the indicated NCMAT format version, "NCMAT v7". It is only available starting with "NCMAT v8".
 
 
 ==> Test 344
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 113bytes, type=ncmat)": no sites specified in @ATOMSITES section (expected in line 6)
 
 
 ==> Test 345
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 120bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 7 (expected three numbers, optionally followed by "uij" and six numbers)
 
 
 ==> Test 346
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 7 (expected three numbers, optionally followed by "uij" and six numbers)
 
 
 ==> Test 347
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : Invalid number in string is not a double: "bla"
 
 
 ==> Test 348
-==> Ok.
+==> Correct! NCBadInput: (anonymous TextData, 124bytes, type=ncmat) invalid site position detected for element "Al" (all position coordinates must be in [-1.0,1.0] (problem in the @ATOMSITES section ending in line 7)
 
 
 ==> Test 349
-==> Ok.
+==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) can not have both @ATOMSITES and @ATOMPOSITIONS sections
 
 
 ==> Test 350
-==> Correct! NCBadInput: "(anonymous TextData, 150bytes, type=ncmat)": has @ATOMOCCUPANCIES section which is not supported in the indicated NCMAT format version, "NCMAT v7". It is only available starting with "NCMAT v8".
+==> Correct! NCBadInput: (anonymous TextData, 137bytes, type=ncmat) element (Cr) appearing in list of atom positions is not specified in dynamic info sections (either remove all dynamic info sections or make sure there is a complete set of them)
 
 
 ==> Test 351
-==> Correct! NCBadInput: "(anonymous TextData, 139bytes, type=ncmat)": no occupancies specified in @ATOMOCCUPANCIES section (expected in line 8)
+==> Correct! NCBadInput: (anonymous TextData, 106bytes, type=ncmat) @ATOMSITES sections require a @SPACEGROUP section (problem in the @ATOMSITES section ending in line 5)
 
 
 ==> Test 352
-==> Correct! NCBadInput: "(anonymous TextData, 142bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 9 (expected one number)
+==> Correct! NCBadInput: (anonymous TextData, 106bytes, type=ncmat) missing Cell information (always required when specifying space group)
 
 
 ==> Test 353
-==> Correct! NCBadInput: "(anonymous TextData, 150bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 9 (expected one number)
+==> Correct! NCBadInput: (anonymous TextData, 61bytes, type=ncmat) @ATOMSITES sections require @DYNINFO sections for all elements
 
 
 ==> Test 354
-==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : Invalid number in string is not a double: "bla"
+==> Ok.
 
 
 ==> Test 355
-==> Correct! NCBadInput: (anonymous TextData, 144bytes, type=ncmat) invalid occupancy of "Al": 0 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
+==> Ok.
 
 
 ==> Test 356
-==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) invalid occupancy of "Al": -0.5 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
+==> Ok.
 
 
 ==> Test 357
-==> Correct! NCBadInput: (anonymous TextData, 152bytes, type=ncmat) invalid occupancy of "Al": 1.0000001 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
+==> Ok.
 
 
 ==> Test 358
-==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) invalid occupancy of "Al": 1.5 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
+==> Ok.
 
 
 ==> Test 359
-==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
+==> Ok.
 
 
 ==> Test 360
-==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: "(anonymous TextData, 150bytes, type=ncmat)": has @ATOMOCCUPANCIES section which is not supported in the indicated NCMAT format version, "NCMAT v7". It is only available starting with "NCMAT v8".
 
 
 ==> Test 361
-==> Correct! NCBadInput: (anonymous TextData, 153bytes, type=ncmat) occupancy of "Al" specified more than once (problem in the @ATOMOCCUPANCIES section ending in line 10)
+==> Correct! NCBadInput: "(anonymous TextData, 139bytes, type=ncmat)": no occupancies specified in @ATOMOCCUPANCIES section (expected in line 8)
 
 
 ==> Test 362
-==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) "Cr" in the @ATOMOCCUPANCIES section does not appear in the list of atom positions (@ATOMPOSITIONS or @ATOMSITES)
+==> Correct! NCBadInput: "(anonymous TextData, 142bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 9 (expected one number)
 
 
 ==> Test 363
-==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": Invalid element name "al" [in line 9]
+==> Correct! NCBadInput: "(anonymous TextData, 150bytes, type=ncmat)": wrong number of data entries after element name "Al" in line 9 (expected one number)
 
 
 ==> Test 364
-==> Correct! NCBadInput: "(anonymous TextData, 170bytes, type=ncmat)": multiple @ATOMOCCUPANCIES sections are not allowed (line 10)
+==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : Invalid number in string is not a double: "bla"
 
 
 ==> Test 365
-==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) @ATOMOCCUPANCIES sections require atom positions (@ATOMPOSITIONS or @ATOMSITES)
+==> Correct! NCBadInput: (anonymous TextData, 144bytes, type=ncmat) invalid occupancy of "Al": 0 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
 
 
 ==> Test 366
-==> Correct! NCBadInput: (anonymous TextData, 163bytes, type=ncmat) "X1" in the @ATOMOCCUPANCIES section does not appear in the list of atom positions (@ATOMPOSITIONS or @ATOMSITES)
+==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) invalid occupancy of "Al": -0.5 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
 
 
 ==> Test 367
-==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding "cubic" parameter in line 3 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: (anonymous TextData, 152bytes, type=ncmat) invalid occupancy of "Al": 1.0000001 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
 
 
 ==> Test 368
-==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding "cubic" parameter in line 3 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) invalid occupancy of "Al": 1.5 (must be in (0,1]) (problem in the @ATOMOCCUPANCIES section ending in line 9)
 
 
 ==> Test 369
-==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 370
-==> Correct! NCBadInput: "(anonymous TextData, 133bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : invalid division attempted in "1e308/1e-308"
+==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": problem while decoding the occupancy of element "Al" in line 9 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 371
-==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding vector entry #2 in line 12 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: (anonymous TextData, 153bytes, type=ncmat) occupancy of "Al" specified more than once (problem in the @ATOMOCCUPANCIES section ending in line 10)
 
 
 ==> Test 372
-==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding fraction parameter in line 10 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: (anonymous TextData, 146bytes, type=ncmat) "Cr" in the @ATOMOCCUPANCIES section does not appear in the list of atom positions (@ATOMPOSITIONS or @ATOMSITES)
 
 
 ==> Test 373
-==> Correct! NCBadInput: "(anonymous TextData, 139bytes, type=ncmat)": problem decoding temperature value in line 9
+==> Correct! NCBadInput: "(anonymous TextData, 146bytes, type=ncmat)": Invalid element name "al" [in line 9]
 
 
 ==> Test 374
-==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding density value in line 9 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
+==> Correct! NCBadInput: "(anonymous TextData, 170bytes, type=ncmat)": multiple @ATOMOCCUPANCIES sections are not allowed (line 10)
 
 
 ==> Test 375
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al nanu 3.449fm 0.0082b 0.231b". Error is: Invalid specification. Line has unsupported format: "Al nanu 3.449fm 0.0082b 0.231b"
+==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) @ATOMOCCUPANCIES sections require atom positions (@ATOMPOSITIONS or @ATOMSITES)
 
 
 ==> Test 376
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al is nan Al 1 Cr". Error is: Invalid specification (invalid fraction: "nan" )
+==> Correct! NCBadInput: (anonymous TextData, 163bytes, type=ncmat) "X1" in the @ATOMOCCUPANCIES section does not appear in the list of atom positions (@ATOMPOSITIONS or @ATOMSITES)
 
 
 ==> Test 377
-==> Correct! NCBadInput: "(anonymous TextData, 162bytes, type=ncmat)": invalid volume fraction "nan" specified in @OTHERPHASES section in line 9 (must be a floating point number greater than 0.0 and less than 1.0)
+==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding "cubic" parameter in line 3 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 378
-==> Correct! NCBadInput: (anonymous TextData, 102bytes, type=ncmat) either specify both Cell section and Atom Position information (@ATOMPOSITIONS or @ATOMSITES), or specify none of them
+==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding "cubic" parameter in line 3 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 379
-==> Correct! NCBadInput: (anonymous TextData, 102bytes, type=ncmat) either specify both Cell and Atom Position information, or specify none of them
+==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 380
-==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) either specify both Cell section and Atom Position information (@ATOMPOSITIONS or @ATOMSITES), or specify none of them
+==> Correct! NCBadInput: "(anonymous TextData, 133bytes, type=ncmat)": problem while decoding site position parameter #3 for element "Al" in line 7 : invalid division attempted in "1e308/1e-308"
 
 
 ==> Test 381
-==> Correct! NCBadInput: (anonymous TextData, 143bytes, type=ncmat) @ATOMSITES sections require a @SPACEGROUP section (problem in the @ATOMSITES section ending in line 7)
+==> Correct! NCBadInput: "(anonymous TextData, 122bytes, type=ncmat)": problem while decoding vector entry #2 in line 12 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 382
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 124bytes, type=ncmat)": problem while decoding fraction parameter in line 10 : invalid number "inf" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 383
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 139bytes, type=ncmat)": problem decoding temperature value in line 9
 
 
 ==> Test 384
-==> Correct! NCBadInput: "(anonymous TextData, 126bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227" (space group 227 has several settings, so one of them must be specified: 227:1 (default), 227:2)
+==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding density value in line 9 : invalid number "nan" (NaN or infinity is not allowed in NCMAT data)
 
 
 ==> Test 385
-==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "62" (space group 62 has several settings, so one of them must be specified: 62:abc (default), 62:ba-c, 62:cab, 62:-cba, 62:bca, 62:a-cb)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al nanu 3.449fm 0.0082b 0.231b". Error is: Invalid specification. Line has unsupported format: "Al nanu 3.449fm 0.0082b 0.231b"
 
 
 ==> Test 386
-==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "14" (space group 14 has several settings, so one of them must be specified: 14:b1 (default), 14:b2, 14:b3, 14:c1, 14:c2, 14:c3, 14:a1, 14:a2, 14:a3)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al is nan Al 1 Cr". Error is: Invalid specification (invalid fraction: "nan" )
 
 
 ==> Test 387
-==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "225:1" (space group 225 has only one setting, which is written as just "225")
+==> Correct! NCBadInput: "(anonymous TextData, 162bytes, type=ncmat)": invalid volume fraction "nan" specified in @OTHERPHASES section in line 9 (must be a floating point number greater than 0.0 and less than 1.0)
 
 
 ==> Test 388
-==> Correct! NCBadInput: "(anonymous TextData, 130bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "225:abc" (space group 225 has only one setting, which is written as just "225")
+==> Correct! NCBadInput: (anonymous TextData, 102bytes, type=ncmat) either specify both Cell section and Atom Position information (@ATOMPOSITIONS or @ATOMSITES), or specify none of them
 
 
 ==> Test 389
-==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "166:H" (setting choice codes are case-sensitive and lower case, change it to "166:h" if that is the intention)
+==> Correct! NCBadInput: (anonymous TextData, 102bytes, type=ncmat) either specify both Cell and Atom Position information, or specify none of them
 
 
 ==> Test 390
-==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "166:R" (setting choice codes are case-sensitive and lower case, change it to "166:r" if that is the intention)
+==> Correct! NCBadInput: (anonymous TextData, 147bytes, type=ncmat) either specify both Cell section and Atom Position information (@ATOMPOSITIONS or @ATOMSITES), or specify none of them
 
 
 ==> Test 391
-==> Correct! NCBadInput: "(anonymous TextData, 149bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "62:CAB" (setting choice codes are case-sensitive and lower case, change it to "62:cab" if that is the intention)
+==> Correct! NCBadInput: (anonymous TextData, 143bytes, type=ncmat) @ATOMSITES sections require a @SPACEGROUP section (problem in the @ATOMSITES section ending in line 7)
 
 
 ==> Test 392
-==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "14:C1" (setting choice codes are case-sensitive and lower case, change it to "14:c1" if that is the intention)
+==> Ok.
 
 
 ==> Test 393
@@ -1603,34 +1603,74 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 394
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 126bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "227" (space group 227 has several settings, so one of them must be specified: 227:1 (default), 227:2)
 
 
 ==> Test 395
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "62" (space group 62 has several settings, so one of them must be specified: 62:abc (default), 62:ba-c, 62:cab, 62:-cba, 62:bca, 62:a-cb)
 
 
 ==> Test 396
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 145bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "14" (space group 14 has several settings, so one of them must be specified: 14:b1 (default), 14:b2, 14:b3, 14:c1, 14:c2, 14:c3, 14:a1, 14:a2, 14:a3)
 
 
 ==> Test 397
-==> Ok.
+==> Correct! NCBadInput: "(anonymous TextData, 128bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "225:1" (space group 225 has only one setting, which is written as just "225")
 
 
 ==> Test 398
-==> Correct! NCBadInput: egrid must have either at least 10 entries or exactly 3 or 1 entries (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 130bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 5 : Invalid space group specification: "225:abc" (space group 225 has only one setting, which is written as just "225")
 
 
 ==> Test 399
-==> Correct! NCBadInput: egrid with 3 entries must have integral number as third entry (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "166:H" (setting choice codes are case-sensitive and lower case, change it to "166:h" if that is the intention)
 
 
 ==> Test 400
-==> Correct! NCBadInput: egrid must have either at least 10 entries or exactly 3 or 1 entries (problem found in the @DYNINFO section ending in line 14)
+==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "166:R" (setting choice codes are case-sensitive and lower case, change it to "166:r" if that is the intention)
 
 
 ==> Test 401
+==> Correct! NCBadInput: "(anonymous TextData, 149bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "62:CAB" (setting choice codes are case-sensitive and lower case, change it to "62:cab" if that is the intention)
+
+
+==> Test 402
+==> Correct! NCBadInput: "(anonymous TextData, 148bytes, type=ncmat)": problem while decoding the @SPACEGROUP entry in line 6 : Invalid space group specification: "14:C1" (setting choice codes are case-sensitive and lower case, change it to "14:c1" if that is the intention)
+
+
+==> Test 403
+==> Ok.
+
+
+==> Test 404
+==> Ok.
+
+
+==> Test 405
+==> Ok.
+
+
+==> Test 406
+==> Ok.
+
+
+==> Test 407
+==> Ok.
+
+
+==> Test 408
+==> Correct! NCBadInput: egrid must have either at least 10 entries or exactly 3 or 1 entries (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 409
+==> Correct! NCBadInput: egrid with 3 entries must have integral number as third entry (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 410
+==> Correct! NCBadInput: egrid must have either at least 10 entries or exactly 3 or 1 entries (problem found in the @DYNINFO section ending in line 14)
+
+
+==> Test 411
 ==> Correct! NCBadInput: egrid must have either at least 10 entries or exactly 3 or 1 entries (problem found in the @DYNINFO section ending in line 14)
 
 Loading refnc1/Ag_sg225.ncmat

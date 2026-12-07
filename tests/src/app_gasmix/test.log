@@ -169,7 +169,12 @@ Parsing: >>>1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_is_D<<<
 Parsing (expects BadInput failure): >>>1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_isss_D<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Unrecognised syntax: "H_isss_D".<<<
 Parsing (expects BadInput failure): >>>1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_is_G<<<
-  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Invalid ATOMDB syntax: Invalid specification. The label "G" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X99).".<<<
+  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Invalid ATOMDB syntax: Invalid specification. The label "G" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X9999).".<<<
+Parsing: >>>1.0xSiH4/X100_is_0.5_H_0.5_D/H_is_X100<<<
+  \-> reencoded: >>>H4Si/X100_is_0.5_H_0.5_D/H_is_X100<<<
+  \-> gives: GasMixResult{T=293.15K, P=1atm, Rho=1.4188109850862676kgm3;1xH4Si}
+Parsing (expects BadInput failure): >>>1.0xSiH4/X10000_is_0.5_H_0.5_D/H_is_X10000<<<
+  \-> got expected BadInput error: >>>Syntax error in gasmix specification: Invalid ATOMDB syntax: Invalid specification. The label "X10000" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X9999).".<<<
 Parsing (expects BadInput failure): >>>1kgm3<<<
   \-> got expected BadInput error: >>>Syntax error in gasmix specification: Missing gas mixture formula specification: "1kgm3".<<<
 Parsing: >>>1.0xHe/1kgm3<<<
