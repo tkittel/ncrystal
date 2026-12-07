@@ -118,11 +118,13 @@ NCU::Uij NCU::applySymOpToUstar( const SymOp& op, const Uij& u )
 
 double NCU::calcUeqFromUstar( const Uij& u, const CellMetric& m )
 {
-  StableSum s;
-  for ( unsigned i = 0; i < 3; ++i )
-    for ( unsigned j = 0; j < 3; ++j )
-      s.add( u[uijIdx( i, j )] * m.g[3*i+j] );
-  return s.sum() / 3.0;
+  //trace(Ustar G)/3, with explicit FMA for results independent of FP
+  //contraction (the off-diagonal terms twice, exactly):
+  const auto& g = m.g;
+  const double offdiag = ncfma( u[3], g[1], ncfma( u[4], g[2], u[5] * g[5] ) );
+  return ncfma( u[0], g[0], ncfma( u[1], g[4], ncfma( u[2], g[8],
+                                                      2.0 * offdiag ) ) )
+    / 3.0;
 }
 
 NC::PairDD NCU::calcUeqWithRoundingError( const Uij& u,
@@ -161,12 +163,20 @@ NC::PairDD NCU::calcUeqWithRoundingError( const Uij& u,
 
 bool NCU::isPositiveDefinite( const Uij& u )
 {
-  //Sylvester's criterion (leading principal minors positive):
-  const double m2 = u[0]*u[1] - u[3]*u[3];
-  const double m3 = u[0]*( u[1]*u[2] - u[5]*u[5] )
-    - u[3]*( u[3]*u[2] - u[5]*u[4] )
-    + u[4]*( u[3]*u[5] - u[1]*u[4] );
-  return u[0] > 0.0 && m2 > 0.0 && m3 > 0.0;
+  //Sylvester's criterion (leading principal minors positive, here above
+  //1e-12 times the products of their diagonal elements, i.e. determinants of
+  //the correlation matrices), with explicit FMA for results independent of
+  //FP contraction:
+  const double m2 = diffOfProducts( u[0], u[1], u[3], u[3] );
+  const double m3 = ncfma( u[0], diffOfProducts( u[1], u[2], u[5], u[5] ),
+                           ncfma( -u[3],
+                                  diffOfProducts( u[3], u[2], u[5], u[4] ),
+                                  u[4] * diffOfProducts( u[3], u[5],
+                                                         u[1], u[4] ) ) );
+  constexpr double eps = 1e-12;
+  return ( u[0] > 0.0 && u[1] > 0.0 && u[2] > 0.0
+           && m2 > eps * ( u[0] * u[1] )
+           && m3 > eps * ( u[0] * u[1] * u[2] ) );
 }
 
 double NCU::maxAbs( const Uij& u )
@@ -180,57 +190,67 @@ double NCU::maxAbs( const Uij& u )
 NC::UijEigenvalues NCU::calcUcartEigenvalues( const Uij& u,
                                               const CellMetric& m )
 {
-  //Eigenvalues of Ustar*G (those of Ucart), as those of the symmetric
-  //S=L^T*Ustar*L with G=L*L^T (Cholesky), by cyclic Jacobi rotations. Unlike
-  //the roots of the characteristic polynomial, these are accurate to
-  //rounding also for (nearly) equal eigenvalues:
+  //Eigenvalues of S = L^T*Ustar*L with G = L*L^T (Cholesky), which is Ucart
+  //in a Cartesian frame, by cyclic Jacobi rotations (Golub and Van Loan,
+  //Matrix Computations, sec. 8.5). Unlike roots of the characteristic
+  //polynomial, equal eigenvalues come out equal to rounding precision. Only
+  //+-*/ and sqrt, with explicit FMA, so results are fully reproducible:
   const auto& g = m.g;
-  double L[3][3] = {};
-  L[0][0] = std::sqrt( g[0] );
-  L[1][0] = g[3] / L[0][0];
-  L[2][0] = g[6] / L[0][0];
-  L[1][1] = std::sqrt( g[4] - L[1][0] * L[1][0] );
-  L[2][1] = ( g[7] - L[2][0] * L[1][0] ) / L[1][1];
-  L[2][2] = std::sqrt( g[8] - L[2][0] * L[2][0] - L[2][1] * L[2][1] );
-  double S[3][3];
-  for ( unsigned i = 0; i < 3; ++i ) {
-    for ( unsigned j = 0; j < 3; ++j ) {
-      double sum = 0.0;
-      for ( unsigned k = 0; k < 3; ++k )
-        for ( unsigned l = 0; l < 3; ++l )
-          sum += L[k][i] * u[uijIdx(k,l)] * L[l][j];
-      S[i][j] = sum;
-    }
-  }
+  const double l00 = std::sqrt( g[0] );
+  const double l10 = g[3] / l00;
+  const double l20 = g[6] / l00;
+  const double l11 = std::sqrt( ncfma( -l10, l10, g[4] ) );
+  const double l21 = ncfma( -l20, l10, g[7] ) / l11;
+  const double l22 = std::sqrt( ncfma( -l21, l21, ncfma( -l20, l20, g[8] ) ) );
+  const double L[3][3] = { { l00, 0.0, 0.0 }, { l10, l11, 0.0 },
+                           { l20, l21, l22 } };
+  double T[3][3];//Ustar*L
   for ( unsigned i = 0; i < 3; ++i )
-    for ( unsigned j = 0; j < i; ++j )
-      S[i][j] = S[j][i] = 0.5 * ( S[i][j] + S[j][i] );
-  constexpr unsigned pairs[3][2] = { { 0, 1 }, { 0, 2 }, { 1, 2 } };
-  for ( unsigned sweep = 0; sweep < 50; ++sweep ) {
-    bool rotated = false;
-    for ( auto& pq : pairs ) {
-      const unsigned p = pq[0], q = pq[1];
-      const double apq = S[p][q];
-      if ( !( ncabs( apq ) > 1e-17 * ( ncabs( S[p][p] ) + ncabs( S[q][q] ) ) ) )
-        continue;
-      rotated = true;
-      const double theta = ( S[q][q] - S[p][p] ) / ( 2.0 * apq );
-      const double tt = ( theta >= 0.0 ? 1.0 : -1.0 )
-        / ( ncabs( theta ) + std::sqrt( theta * theta + 1.0 ) );
-      const double c = 1.0 / std::sqrt( tt * tt + 1.0 );
-      const double s = tt * c;
-      S[p][p] -= tt * apq;
-      S[q][q] += tt * apq;
-      S[p][q] = S[q][p] = 0.0;
-      const unsigned r = 3 - p - q;
-      const double srp = S[r][p], srq = S[r][q];
-      S[r][p] = S[p][r] = c * srp - s * srq;
-      S[r][q] = S[q][r] = s * srp + c * srq;
+    for ( unsigned j = 0; j < 3; ++j )
+      T[i][j] = ncfma( u[uijIdx(i,0)], L[0][j],
+                       ncfma( u[uijIdx(i,1)], L[1][j],
+                              u[uijIdx(i,2)] * L[2][j] ) );
+  double a[3][3];//L^T*T, only the upper triangle is used
+  for ( unsigned i = 0; i < 3; ++i )
+    for ( unsigned j = i; j < 3; ++j )
+      a[i][j] = ncfma( L[0][i], T[0][j],
+                       ncfma( L[1][i], T[1][j], L[2][i] * T[2][j] ) );
+  auto at = [&a]( unsigned i, unsigned j ) -> double&
+  {
+    return i <= j ? a[i][j] : a[j][i];
+  };
+  for ( unsigned sweep = 0; sweep < 20; ++sweep ) {
+    bool done = true;
+    for ( unsigned p = 0; p < 2; ++p ) {
+      for ( unsigned q = p + 1; q < 3; ++q ) {
+        const double apq = a[p][q];
+        const double app = a[p][p];
+        const double aqq = a[q][q];
+        if ( !( ncabs( apq ) > 1e-18 * ( ncabs( app ) + ncabs( aqq ) ) ) ) {
+          a[p][q] = 0.0;
+          continue;
+        }
+        done = false;
+        //Rotation zeroing a[p][q], with t=tan(angle) of the smaller root:
+        const double theta = ( aqq - app ) / ( 2.0 * apq );
+        const double t = std::copysign( 1.0, theta )
+          / ( ncabs( theta ) + std::sqrt( ncfma( theta, theta, 1.0 ) ) );
+        const double c = 1.0 / std::sqrt( ncfma( t, t, 1.0 ) );
+        const double s = t * c;
+        a[p][p] = ncfma( -t, apq, app );
+        a[q][q] = ncfma( t, apq, aqq );
+        a[p][q] = 0.0;
+        const unsigned r = 3 - p - q;
+        const double arp = at( r, p );
+        const double arq = at( r, q );
+        at( r, p ) = ncfma( c, arp, -( s * arq ) );
+        at( r, q ) = ncfma( s, arp, c * arq );
+      }
     }
-    if ( !rotated )
+    if ( done )
       break;
   }
-  UijEigenvalues res{ S[0][0], S[1][1], S[2][2] };
+  UijEigenvalues res{ a[0][0], a[1][1], a[2][2] };
   std::sort( res.begin(), res.end() );
   return res;
 }
@@ -248,18 +268,26 @@ std::vector<NC::PairDD> NCU::directionalMSDs( const Uij& u,
     x[gl.nhalf+i] = gl.x[i];
     w[gl.nhalf-1-i] = w[gl.nhalf+i] = gl.w[i];
   }
+  //cos^2(phi) at phi=pi/4*(x[j]+1) in [0,pi/2] (mpmath, as a table so
+  //results do not depend on the libm):
+  static constexpr double cp2[n] = { 0.9971895734486354688932,
+                                     0.930853749579797184105,
+                                     0.6830535120703049325173,
+                                     0.3169464879296950674827,
+                                     0.06914625042020281589502,
+                                     0.002810426551364531106829 };
   const auto ev = calcUcartEigenvalues( u, m );
+  const double dev01 = ev[0] - ev[1];
   std::vector<PairDD> res;
   res.reserve( 36 );
   for ( auto i : ncrange(n) ) {
     const double ct = 0.5 * ( x[i] + 1.0 );//cos(theta) in [0,1]
-    const double st2 = 1.0 - ct * ct;
+    const double ct2 = ct * ct;
+    const double st2 = ncfma( -ct, ct, 1.0 );
     for ( auto j : ncrange(n) ) {
-      const double ph = 0.25 * kPi * ( x[j] + 1.0 );//phi in [0,pi/2]
-      const double cp = std::cos( ph );
-      const double cp2 = cp * cp;
-      const double msd = ( ev[0] * st2 * cp2 + ev[1] * st2 * ( 1.0 - cp2 )
-                           + ev[2] * ct * ct );
+      //ev0*st2*cp2 + ev1*st2*(1-cp2) + ev2*ct2, contraction independent:
+      const double msd = ncfma( ev[2], ct2,
+                                st2 * ncfma( dev01, cp2[j], ev[1] ) );
       res.emplace_back( msd, 0.25 * w[i] * w[j] );
     }
   }

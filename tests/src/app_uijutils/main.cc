@@ -430,6 +430,49 @@ namespace {
   }
 }
 
+namespace {
+  void testContraction()
+  {
+    //Results printed with all digits, to catch dependence on FP contraction
+    //(e.g. with "ncdevtool sb -X fma"), for pseudo-random triclinic cells
+    //and tensors:
+    std::cout << "Contraction independence:" << std::endl;
+    NC::RandXRSRImpl rng( 12345 );
+    auto rnd = [&rng]() {
+      return 1.0 - rng.generate();//[0,1)
+    };
+    for ( int i = 0; i < 6; ++i ) {
+      //(inputs with explicit FMA, to be independent of contraction too):
+      auto lin = [&rnd]( double x0, double w ) {
+        return NC::ncfma( w, rnd(), x0 );
+      };
+      const double a = lin( 3.0, 5.0 ), b = lin( 3.0, 5.0 );
+      const double c = lin( 3.0, 5.0 );
+      const double al = lin( 70.0, 40.0 ), be = lin( 70.0, 40.0 );
+      const double ga = lin( 70.0, 40.0 );
+      const auto m = U::cellMetric( a, b, c, al, be, ga );
+      const double d = lin( 0.01, 0.01 );
+      const double f1 = lin( 0.8, 0.4 ), f2 = lin( 0.8, 0.4 );
+      const double o1 = lin( -0.001, 0.002 ), o2 = lin( -0.001, 0.002 );
+      const double o3 = lin( -0.001, 0.002 );
+      const U::Uij ustd{ d, d * f1, d * f2, o1, o2, o3 };
+      const auto ust = U::convertUstdToUstar( ustd, m );
+      const auto ev = U::calcUcartEigenvalues( ust, m );
+      std::cout << "  Ueq " << NC::fmt( U::calcUeqFromUstar( ust, m ), "%.17g" )
+                << ", eigenvalues " << NC::fmt( ev[0], "%.17g" ) << ' '
+                << NC::fmt( ev[1], "%.17g" ) << ' ' << NC::fmt( ev[2], "%.17g" )
+                << std::endl;
+    }
+    //Singular, with leading minor x*x-x*x, exactly the rounding error of x*x
+    //with explicit FMA (sometimes positive), but 0 if evaluated without:
+    for ( double x : { 0.1, 0.3, 0.7, 1.1 } ) {
+      const U::Uij u{ x, x, 1.0, x, 0.0, 0.0 };
+      std::cout << "  positive definite (x=" << x << "): "
+                << ( U::isPositiveDefinite( u ) ? "yes" : "no" ) << std::endl;
+    }
+  }
+}
+
 int main()
 {
   testConversions();
@@ -439,5 +482,6 @@ int main()
   testExactSnapping();
   testStructureOfAllSiteSymmetries();
   testOrbits();
+  testContraction();
   return 0;
 }
