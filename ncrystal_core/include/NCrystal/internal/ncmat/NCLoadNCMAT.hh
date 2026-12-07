@@ -79,6 +79,10 @@ namespace NCRYSTAL_NAMESPACE {
   //they, contain both configuration and TextData:
   NCRYSTAL_API Info loadNCMAT( const FactImpl::InfoRequest& );
 
+  //Same, but with the NCMAT data given separately (e.g. generated from the
+  //data of the request):
+  NCRYSTAL_API Info loadNCMAT( const TextData&, const FactImpl::InfoRequest& );
+
   //@CUSTOM_xxx sections in NCMAT input will produce warnings by default, unless
   //the env var NCRYSTAL_NCMAT_NOWARNFORCUSTOM was set when NCrystal was
   //loaded. In any case, the behaviour can be queried and modified with:
