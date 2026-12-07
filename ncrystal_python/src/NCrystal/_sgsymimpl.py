@@ -249,12 +249,24 @@ def _transform_ustar( m, ustar ):
     #(m=R). Computed in rational arithmetic (cross-platform reproducible), with
     #the entries of m snapped to simple rationals (spglib gives them as
     #floats).
+    return _transform_ustar_rational( _snap_matrix( m ),
+                                      _rational_matrix( ustar ) )
+
+def _snap_matrix( m ):
+    #The entries of m snapped to simple rationals (cf. _transform_ustar):
+    sm = _nc_stablemath
+    return [ [ sm.snap_rational( float( v ) ) for v in row ] for row in m ]
+
+def _rational_matrix( u ):
+    #The (float) entries of u as exact rationals (cf. _transform_ustar):
+    from fractions import Fraction
+    return [ [ Fraction( float( v ) ) for v in row ] for row in u ]
+
+def _transform_ustar_rational( m, u ):
+    #_transform_ustar with m from _snap_matrix and u from _rational_matrix:
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
-    sm = _nc_stablemath
-    m = [ [ sm.snap_rational( float( v ) ) for v in row ] for row in m ]
-    u = [ [ float( v ) for v in row ] for row in ustar ]
-    return np.asarray( sm.transform_sym( m, u ), dtype = float )
+    return np.asarray( _nc_stablemath.transform_sym( m, u ), dtype = float )
 
 def _transformed_ustd( R, ustd, ustar, cellsg ):
     #ustd transformed by the matrix R (symmetry operation or basis change),
@@ -295,30 +307,24 @@ def _resolve_tolerances( *, tol_symprec = None, tol_uij = None,
     return { 'symprec': r['tol_symprec'], 'uij': r['tol_uij'],
              'occu': r['tol_occu'] }
 
-def _relclose( a, b, tol ):
-    return abs( a - b ) <= tol * max( abs( a ), abs( b ) )
-
-def _eigclose( e1, e2, tol ):
-    #Whether the sorted tensor eigenvalues e1 and e2 agree within the tolerance
-    #tol, relative to the largest of them.
-    scale = max( max( abs( x ) for x in e1 ), max( abs( x ) for x in e2 ) )
-    return all( abs( x1 - x2 ) <= tol * scale for x1, x2 in zip( e1, e2 ) )
-
-def _group_indices( items, same ):
-    #Partitions items into groups whose items are the same according to
-    #same(a,b), and returns the group index (0,1,2,... by first appearance) of
-    #each item. An item joins the first group whose first item is the same as
-    #it, so groups do not drift through chains of near-equal items.
-    reps, res = [], []
-    for it in items:
-        for i, r in enumerate( reps ):
-            if same( r, it ):
-                res.append( i )
-                break
-        else:
-            res.append( len( reps ) )
-            reps.append( it )
-    return res
+def _linked_groups( classes, variables ):
+    #Group index of each item (0,1,2,... by smallest item) from the C++
+    #linkedGroups function (cf. NCLinkedGroups.hh). classes: the class of each
+    #item (hashable). variables: (values,scales,tol), with values and scales
+    #being lists with an entry for each item (None if absent, which must
+    #then be so for all items of the class).
+    from ._fmt import _hexdoubles
+    from .misc import evaluate_query
+    ids = {}
+    q = [ 'util', 'linkedgroups',
+          _hexdoubles( [ float( ids.setdefault( c, len( ids ) ) )
+                         for c in classes ] ) ]
+    for values, scales, tol in variables:
+        q.append( repr( float( tol ) ) )
+        for v in ( values, scales ):
+            q.append( _hexdoubles( [ 0.0 if x is None else float( x )
+                                     for x in v ] ) )
+    return evaluate_query( q ) if ids else []
 
 ################################################################################
 #Orbits of sites with symmetry detection based on positions and site data.
