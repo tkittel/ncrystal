@@ -304,3 +304,19 @@ cs0521.cif:
 cs0522.cif:
   default warning: Structure received minor corrections by spglib (at the 0.00395371% level)
   default: SG-158 (158), 6 sites, 2 atoms, 0 with uij
+cs0524.cif:
+  default error: NCBadInput: CIF site "O2" in "cs0524.cif" (data_cs0524, line 31) has Uiso=0.0153 which differs from the Ueq=0.0117216 of its anisotropic displacements by 23%, which is more than the limit of 15% plus 4 sigma from uncertainties and rounding errors (try permissive mode, which accepts up to 30%, to use the Ueq value)
+  permissive warning: CIF site "Ca1" in "cs0524.cif" (data_cs0524, line 28) has Uiso=0.012 which differs from the Ueq=0.010995 of its anisotropic displacements by 8.4%, which is more than 5% plus 4 sigma from uncertainties and rounding errors, so the Ueq value is used
+  permissive warning: CIF site "O2" in "cs0524.cif" (data_cs0524, line 31) has Uiso=0.0153 which differs from the Ueq=0.0117216 of its anisotropic displacements by 23%, which is more than 5% plus 4 sigma from uncertainties and rounding errors, so the Ueq value is used (accepted due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-14 (14:b1), 5 sites, 5 atoms, 5 with uij
+  material: 3323 hkl families, dmax=7.6749
+cs0525.cif:
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-186 (186), 2 sites, 2 atoms, 2 with uij
+cs0526.cif:
+  default error: NCBadInput: The uij values of the site "Sr1" at (0, 0, 0) do not obey the site symmetry
+  permissive error: NCBadInput: The uij values of the site "Sr1" at (0, 0, 0) do not obey the site symmetry
+cs0527.cif:
+  default error: NCBadInput: The uij values of the site "O2" at (0.2817, 0.0362, 0.7193) do not form a positive definite matrix
+  permissive error: NCBadInput: The uij values of the site "O2" at (0.2817, 0.0362, 0.7193) do not form a positive definite matrix
