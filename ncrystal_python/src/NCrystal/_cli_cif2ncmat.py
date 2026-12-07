@@ -126,7 +126,9 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
     parser.add_argument("--refiner",default='spglib',type=str,
                         help=wrap('Structure refiner verifying and refining the'
                                   ' structure: "spglib" (default) or "none"'
-                                  ' (also "0", not recommended).'))
+                                  ' (also "0", not recommended). Note that'
+                                  ' CIF data in cfg-strings is not refined'
+                                  ' by default (cf. cif.refiner).'))
 
     parser.add_argument('--nomerge',default=False,action='store_true',
                         help=wrap('Do not use same label for different non-equivalent positions of the same atom species.'))

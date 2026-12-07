@@ -171,6 +171,12 @@ NC::Info NC::loadNCMAT( const TextData& inputText,
 
 NC::Info NC::loadNCMAT( const FactImpl::InfoRequest& cfg )
 {
+  return loadNCMAT( cfg.textData(), cfg );
+}
+
+NC::Info NC::loadNCMAT( const TextData& inputText,
+                        const FactImpl::InfoRequest& cfg )
+{
   NCMATCfgVars ncmatcfgvars;
   ncmatcfgvars.temp      = cfg.get_temp();
   ncmatcfgvars.dcutoff   = cfg.get_dcutoff();
@@ -179,7 +185,7 @@ NC::Info NC::loadNCMAT( const FactImpl::InfoRequest& cfg )
   ncmatcfgvars.atomdb    = cfg.get_atomdb_parsed();
   ncmatcfgvars.dataSourceName = cfg.dataSourceName();
   ncmatcfgvars.originalInfoRequest = &cfg;
-  return loadNCMAT( cfg.textData(), std::move(ncmatcfgvars) );
+  return loadNCMAT( inputText, std::move(ncmatcfgvars) );
 }
 
 NC::Info NC::loadNCMAT( NCMATData&& data,

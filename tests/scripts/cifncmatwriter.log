@@ -88,3 +88,4 @@ cs0519.cif: not loadable
 cs0520.cif: not loadable
 cs0521.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cs0522.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
+Wyckoff1963_Sulphor_0011255.cif with cif.refiner=spglib in NCRYSTAL_SLIMPYINIT mode: 1 atoms

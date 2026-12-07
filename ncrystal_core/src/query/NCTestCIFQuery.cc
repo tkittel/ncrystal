@@ -19,7 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCTestCIFQuery.hh"
-#include "NCCIFQuery.hh"
+#include "NCrystal/internal/cif_fact/NCCIFFact.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/cif/NCCIFItems.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
@@ -360,7 +360,7 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
   rv.spacegroup = optArg( 3 );
   rv.tol_uij = optArg( 4 );
   rv.tol_symprec = optArg( 5 );
-  const auto cfg = CIFQuery::cifFactVars().loadCfg( rv );
+  const auto cfg = CIF::cifFactVars().loadCfg( rv );
   const auto perm = cfg.permissive;
   const StrView overrideSG = ( cfg.spacegroup.empty()
                                ? StrView( NullOpt )
