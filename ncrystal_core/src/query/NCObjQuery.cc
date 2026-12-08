@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
+#include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCQueryImpl.hh"
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
@@ -165,6 +166,58 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    void queryimpl_kernel( std::ostream& os, const Info& info,
+                           const Query& query )
+    {
+      //["kernel",IDX,VDOSLUX,EMAX,ORDERS]: the kernel of entry IDX of the
+      //dynamic info list, as used in scattering (see
+      //DynInfoUtils::extractSABDataFromDynInfo), with EMAX the maximum
+      //energy (0: none) and ORDERS phonon order scale factors (see
+      //VDOS::PhononOrderScaling). The suggested_emax is null if ORDERS is not
+      //empty:
+      if ( query.size() != 5 )
+        NCRYSTAL_THROW(BadInput, "Invalid Info JSON query (\"kernel\" needs"
+                       " 4 arguments)");
+      const auto idx = str2uint64( query.at(1), "Invalid dynamic info index"
+                                   " in Info JSON query" );
+      if ( !info.hasDynamicInfo()
+           || !( idx < info.getDynamicInfoList().size() ) )
+        NCRYSTAL_THROW(BadInput,"Invalid dynamic info index in Info JSON"
+                       " query");
+      auto di = dynamic_cast<const DI_ScatKnl*>
+        ( info.getDynamicInfoList().at( static_cast<std::size_t>( idx ) ).get() );
+      if ( !di )
+        NCRYSTAL_THROW(BadInput,"Dynamic info entry has no kernel");
+      DynInfoUtils::KernelOptions opts;
+      opts.vdoslux = VDOS::VDOSLux( str2int( query.at(2), "Invalid vdoslux in"
+                                             " Info JSON query" ) );
+      const double emax = str2dbl( query.at(3), "Invalid maximum energy in"
+                                   " Info JSON query" );
+      if ( !std::isfinite( emax ) || emax < 0.0 )
+        NCRYSTAL_THROW2( BadInput, "Invalid maximum energy in Info JSON query: "
+                         << query.at(3) );
+      if ( emax != 0.0 )
+        opts.emax = NeutronEnergy{ emax };
+      opts.orderScaling = VDOS::PhononOrderScaling( query.at(4).to_string() );
+      auto sabdata = DynInfoUtils::extractSABDataFromDynInfo( di, opts );
+      os << "{\"alpha\":";
+      streamJSON( os, sabdata->alphaGrid() );
+      os << ",\"beta\":";
+      streamJSON( os, sabdata->betaGrid() );
+      os << ",\"sab\":";
+      streamJSON( os, sabdata->sab() );
+      os << ",\"suggested_emax\":";
+      if ( opts.orderScaling.isTrivial() )
+        streamJSON( os, sabdata->suggestedEmax() );
+      else
+        os << "null";
+      os << '}';
+    }
+  }
+}
+
 void NC::JSONQueryInfo( std::ostream& os, const Info& info,
                         const Query& query )
 {
@@ -175,11 +228,17 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
   constexpr auto sv_sites = StrView::make("sites");
   constexpr auto sv_occupancies = StrView::make("occupancies");
   constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
+  constexpr auto sv_kernel = StrView::make("kernel");
+  if ( key == sv_kernel ) {
+    queryimpl_kernel( os, info, query );
+    return;
+  }
   if ( query.size() != 1 )
     NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
                     " should follow key \""<<key<<"\")");
   if ( key == sv_list ) {
-    os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\"]";
+    os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
+       << "\"kernel\"]";
   } else if ( key == sv_structure ) {
     queryimpl_structure( os, info );
   } else if ( key == sv_sites ) {

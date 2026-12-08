@@ -297,27 +297,16 @@ class NuclearData:
         if cacheobj is not None:
             return cacheobj
 
-        from .vdos import _displacement_shapes_of_dyninfo, extractKnl
-        #Note: Using the extractKnl function rather than di.loadKernel means
-        #that there will be no reduction of vdoslux for VDOSDebye objects, even
-        #in legacy vdos expansion mode. This is why we use this function here,
-        #since ENDF files need the higher energy range of the resulting
-        #sab. Once we do no longer need to support the legacy mode, we can
-        #revisit this.
-
-        kwargs = { 'vdos': di,
-                   'mass_amu': di.atomData.averageMassAMU(),
-                   'temperature': di.temperature,
-                   'scatxs': 1.0,# seems to be the right thing
-                   'vdoslux': self.__loaded['vdoslux'],
-                   'displacement_shapes': _displacement_shapes_of_dyninfo(di) }
-
-        k = extractKnl( target_emax = None, **kwargs )
+        #The kernel used by the library for the entry, extended to the energy
+        #needed in the ENDF file if it would otherwise not reach it:
+        kwargs = { 'vdoslux': self.__loaded['vdoslux'],
+                   'without_xsect': True }# seems to be the right thing
+        k = di.extract_custom_knl( **kwargs )
         emax0 = k.get('suggested_emax',0.0)
 
         req_emax = self._requested_emax
         if abs(emax0-req_emax) > 1e-9*abs(emax0+req_emax):
-            k = extractKnl( target_emax = req_emax, **kwargs )
+            k = di.extract_custom_knl( target_emax = req_emax, **kwargs )
             lbl = di.atomData.displayLabel()
             ncwarn(f'The extracted kernel for "{lbl}" would normally cover'
                    f' energies up to Emax={emax0:g}eV with the provided'
