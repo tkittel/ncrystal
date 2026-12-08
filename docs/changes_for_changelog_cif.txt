@@ -42,6 +42,10 @@ into the real CHANGELOG at release time, after which this file is dropped).
        and tables are only checked for syntax), as are the dotted item names of
        the current dictionaries (e.g. _cell.length_a). Macromolecular data
        with sites only in Cartesian coordinates is not supported.
+     * New option to select the data block with the crystal structure in CIF
+       data with several (e.g. the phases of a powder diffraction report):
+       CIFLoader(block=...), cif2ncmat --block and the cfg variable cif.block
+       (e.g. "x.cif;cif.block=si").
      * CIFLoader.raw_cif_dict is removed (incompatible change for code using
        it).
      * Fixed author names in the comments of NCMAT data created from CIF data
