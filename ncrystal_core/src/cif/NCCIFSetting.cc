@@ -103,6 +103,7 @@ namespace NCRYSTAL_NAMESPACE {
       struct SymbolSettings {
         std::vector<SpaceGroup> settings;
         std::string descr;
+        bool fromHM = false;
       };
       SymbolSettings symbolSettings( const StructureItems& s )
       {
@@ -118,7 +119,8 @@ namespace NCRYSTAL_NAMESPACE {
         if ( hm.has_value() ) {
           res.descr = "space group symbol \"" + hm.to_string() + "\"";
           res.settings = settingsFromHMSymbol( hm );
-          if ( !res.settings.empty() )
+          res.fromHM = !res.settings.empty();
+          if ( res.fromHM )
             return res;
         }
         const auto n = firstValue( s.itNumber );
@@ -193,6 +195,66 @@ namespace NCRYSTAL_NAMESPACE {
           why.front() = static_cast<char>( why.front() - 'A' + 'a' );
         NCRYSTAL_THROW2( BadInput, "Unknown spacegroup \"" << t << "\": not a"
                          " known Hermann-Mauguin or Hall symbol, and " << why );
+      }
+
+      //Splits a (lower-cased) setting code into a leading or trailing origin
+      //or cell choice digit (1-3, else 0), and the rest:
+      std::pair<char,std::string> splitCode( std::string c )
+      {
+        auto isDigit = []( char ch ) { return ch >= '1' && ch <= '3'; };
+        if ( c.size() > 1 && isDigit( c.front() ) )
+          return { c.front(), c.substr( 1 ) };
+        if ( !c.empty() && isDigit( c.back() ) )
+          return { c.back(), c.substr( 0, c.size() - 1 ) };
+        return { 0, c };
+      }
+
+      //Whether a _space_group_IT_coordinate_system_code (trimmed, non-empty)
+      //fits a setting: the digit and the rest (if given) must equal those of
+      //the choice code, ignoring case (so "abc" fits both 70:1 and 70:2,
+      //which are 70:1abc and 70:2abc, and "2" fits 14:b2). Also fitting are
+      //any digit for a monoclinic choice without one (e.g. "b1" for 3:b), and
+      //the redundant "1" for tetragonal and cubic groups with one setting,
+      //and "h" for trigonal and hexagonal groups without a choice code:
+      bool codeFits( StrView code, const SpaceGroup& sg )
+      {
+        const auto c = splitCode( lowerCase( code.to_string() ) );
+        auto s = splitCode( lowerCase( sg.choice() ) );
+        const auto cs = sg.crystalSystem();
+        if ( cs == SGCrystalSystem::Orthorhombic && s.second.empty() )
+          s.second = "abc";//(e.g. 70:2 is 70:2abc)
+        if ( c.first && c.first != s.first ) {
+          const bool anyDigit = ( cs == SGCrystalSystem::Monoclinic
+                                  && !s.first );
+          const bool redundant1 = ( c.first == '1' && c.second.empty()
+                                    && !sg.hasMultipleSettings()
+                                    && ( cs == SGCrystalSystem::Tetragonal
+                                         || cs == SGCrystalSystem::Cubic ) );
+          if ( !anyDigit && !redundant1 )
+            return false;
+        }
+        if ( !c.second.empty() && c.second != s.second ) {
+          const bool trigHex = ( cs == SGCrystalSystem::Trigonal
+                                 || cs == SGCrystalSystem::Hexagonal );
+          const bool redundantH = ( trigHex && c.second == "h" && !c.first
+                                    && s.second.empty() && !s.first );
+          if ( !redundantH )
+            return false;
+        }
+        return true;
+      }
+
+      //E.g. "both 227:1 and 227:2", or "68:1, 68:2, and 68:1ba-c":
+      std::string listBoth( const std::vector<SpaceGroup>& v )
+      {
+        std::string res = ( v.size() == 2 ? "both " : "" );
+        for ( auto i : ncrange( v.size() ) ) {
+          if ( i )
+            res += ( v.size() == 2 ? " and "
+                     : ( i + 1 == v.size() ? ", and " : ", " ) );
+          res += v[i].toString();
+        }
+        return res;
       }
 
       bool containsUncased( StrView hay, StrView needle )
@@ -276,8 +338,73 @@ NCC::CIFSetting NCC::chooseSetting( const Document& doc,
       break;
   }
   const auto sym = symbolSettings( s );
+  const bool isPermissive = ( permissive == CIFPermissive::YES );
+
+  //The setting code (if any), cross-checked against the settings found
+  //without it (any of which must fit):
+  StrView code;
+  std::string codeTag, codeDescr;
+  if ( s.itCoordSystemCode.has_value() ) {
+    code = s.itCoordSystemCode.value().value.text.trimmed();
+    codeTag = s.itCoordSystemCode.value().tag.to_string();
+    codeDescr = codeTag + " \"" + code.to_string() + "\"";
+  }
+  auto checkCode = [&]( const std::vector<SpaceGroup>& v,
+                        const std::string& from )
+  {
+    if ( code.empty() )
+      return;
+    for ( auto& e : v )
+      if ( codeFits( code, e ) )
+        return;
+    const std::string msg = ( "The " + codeDescr + " in the CIF data does not"
+                              " fit the setting " + listSettings( v )
+                              + " given by the " + from );
+    if ( !isPermissive )
+      NCRYSTAL_THROW2( BadInput, msg << ". Please correct the CIF data, or"
+                       " select the setting explicitly with the"
+                       " \"spacegroup\" option. Alternatively, try"
+                       " permissive mode (at your own risk)." );
+    warnfct( msg + ", so it is ignored (accepted due to permissive mode)" );
+  };
+
+  //The setting from the symbol. Where several settings of a Hermann-Mauguin
+  //symbol fit the cell, the setting code decides (with a warning):
+  auto fromSymbol = [&]( bool hasOps )
+  {
+    if ( !code.empty() && sym.fromHM && sym.settings.size() > 1 ) {
+      std::vector<SpaceGroup> fit, match;
+      for ( auto& e : sym.settings )
+        if ( cellFits( e, doc, s ) )
+          fit.push_back( e );
+      for ( auto& e : fit )
+        if ( codeFits( code, e ) )
+          match.push_back( e );
+      if ( fit.size() > 1 ) {
+        const std::string pfx = ( "The " + sym.descr + " fits "
+                                  + listBoth( fit ) + ", and the CIF data has"
+                                  + ( hasOps ? " no usable" : " no" )
+                                  + " symmetry operations or Hall symbol to"
+                                  " decide between them." );
+        if ( match.size() != 1 )
+          NCRYSTAL_THROW2( BadInput, pfx << " The " << codeDescr << " does"
+                           " not single out one of them. Please select the"
+                           " setting explicitly with the \"spacegroup\""
+                           " option." );
+        warnfct( pfx + " Setting " + match.front().toString() + " is used,"
+                 " based only on " + codeTag + ". Please verify this, or"
+                 " select the setting explicitly with the \"spacegroup\""
+                 " option." );
+        return match.front();
+      }
+    }
+    auto setting = resolve( sym.settings, doc, s, sym.descr );
+    checkCode( { setting }, sym.descr );
+    return setting;
+  };
+
   if ( ops.empty() )
-    return { resolve( sym.settings, doc, s, sym.descr ), {} };
+    return { fromSymbol( false ), {} };
 
   std::vector<SpaceGroup> fromOps;
   std::string why;
@@ -301,7 +428,6 @@ NCC::CIFSetting NCC::chooseSetting( const Document& doc,
               " setting (and do not form a group)" );
     }
   }
-  const bool isPermissive = ( permissive == CIFPermissive::YES );
   if ( !fromOps.empty() ) {
     //(a few settings share their operations, then any is fine):
     const auto& setting = fromOps.front();
@@ -321,6 +447,7 @@ NCC::CIFSetting NCC::chooseSetting( const Document& doc,
                  " permissive mode)" );
       }
     }
+    checkCode( fromOps, "symmetry operations listed" );
     return { setting, {} };
   }
   if ( !isPermissive )
@@ -332,7 +459,7 @@ NCC::CIFSetting NCC::chooseSetting( const Document& doc,
     return { SpaceGroup( "1", SpaceGroupParseMode::Strict ),
              std::move( symops ) };
   }
-  auto setting = resolve( sym.settings, doc, s, sym.descr );
+  auto setting = fromSymbol( true );
   warnfct( "The symmetry operations listed in the CIF data " + why + ", so the "
            + sym.descr + " is used (accepted due to permissive mode)" );
   return { setting, {} };
