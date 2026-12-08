@@ -34,7 +34,12 @@ namespace NCRYSTAL_NAMESPACE {
     //symbol (the Hall symbol, else the Hermann-Mauguin symbol, else the
     //number; the first value of each which is not "?" or "."), where several
     //candidate settings are resolved by the cell (lenient tolerances, with
-    //the rounding errors of the printed values). An overrideSpacegroup (if
+    //the rounding errors of the printed values). A setting code
+    //(_space_group_IT_coordinate_system_code) must fit the setting found
+    //(BadInput, or a warning and ignored if permissive), and decides (with a
+    //warning) only where several settings of a Hermann-Mauguin symbol fit
+    //the cell and nothing else does (BadInput if it fits none or several of
+    //them, or is absent). An overrideSpacegroup (if
     //has_value: a setting like "70:1", a Hermann-Mauguin or a Hall symbol,
     //optionally prefixed with "HM:" or "Hall:"; unprefixed symbols whose two
     //readings differ, like "P 2", are BadInput) replaces the symmetry
