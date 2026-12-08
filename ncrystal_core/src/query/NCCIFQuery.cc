@@ -468,7 +468,8 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid( usage );
     std::vector<std::string> warnings;
     const auto r = NCC::resolveUisoTemperature(
-      fields[0], fields[1], chosen,
+      { StrView::make("_diffrn_ambient_temperature"), fields[0] },
+      { StrView::make("_cell_measurement_temperature"), fields[1] }, chosen,
       ( arg(0) == "permissive" ? NCC::CIFPermissive::YES
         : NCC::CIFPermissive::NO ),
       [&warnings]( const std::string& w ) { warnings.push_back( w ); } );

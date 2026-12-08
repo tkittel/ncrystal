@@ -37,7 +37,7 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       struct Field {
-        const char * name;
+        std::string name;
         std::string value;//(printed)
         Optional<double> number;
       };
@@ -46,7 +46,8 @@ namespace NCRYSTAL_NAMESPACE {
 }
 
 NCC::CIFUisoTemperature
-NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
+NCC::resolveUisoTemperature( const CIFTemperatureField& ambient,
+                             const CIFTemperatureField& measurement,
                              Optional<double> chosen, CIFPermissive perm,
                              const CIFWarnFct& warnfct )
 {
@@ -55,21 +56,19 @@ NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
 #endif
   const bool permissive = ( perm == CIFPermissive::YES );
   std::vector<Field> present;
-  auto add = [&present]( const char * name, StrView v ) {
-    if ( !v.has_value() )
-      return;
-    Field f{ name, v.to_string(), NullOpt };
-    const auto x = parseCIFNumber( v );
+  for ( auto& e : { ambient, measurement } ) {
+    if ( !e.value.has_value() )
+      continue;
+    Field f{ e.tag.to_string(), e.value.to_string(), NullOpt };
+    const auto x = parseCIFNumber( e.value );
     if ( x.has_value() )
       f.number = x.value().value;
     present.push_back( std::move( f ) );
-  };
-  add( "_diffrn_ambient_temperature", ambient );
-  add( "_cell_measurement_temperature", measurement );
+  }
   const std::string head = ( "When converting CIF to NCMAT, the Uiso (msd)"
                              " values in the CIF data were" );
   auto quoted = []( const Field& f ) {
-    return std::string( f.name ) + " (\"" + f.value + "\")";
+    return f.name + " (\"" + f.value + "\")";
   };
 
   if ( chosen.has_value() ) {
@@ -83,7 +82,7 @@ NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
                       " temperature of " + dbl2shortstr( T ).to_string()
                       + "K" );
     if ( present.size() == 1 ) {
-      s += ( ", overriding the " + std::string( present.front().name )
+      s += ( ", overriding the " + present.front().name
              + " CIF field (\"" + present.front().value + "\")" );
     } else if ( present.size() == 2 ) {
       const auto& a = present[0];
@@ -110,10 +109,10 @@ NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
                        << f.value << "\") is not a valid temperature. Specify"
                        " the temperature of the Uiso (msd) values explicitly,"
                        " or try permissive mode to ignore it." );
-    warnfct( "The " + std::string( f.name ) + " CIF field (\"" + f.value
+    warnfct( "The " + f.name + " CIF field (\"" + f.value
              + "\") is not a valid temperature and is ignored (accepted due"
              " to permissive mode)." );
-    notes.push_back( "The " + std::string( f.name ) + " CIF field (\""
+    notes.push_back( "The " + f.name + " CIF field (\""
                      + f.value + "\") was not a valid temperature and was"
                      " ignored, which was only accepted because the"
                      " conversion was done in permissive mode." );
@@ -147,7 +146,7 @@ NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
   for ( auto i : ncrange( std::size_t(1), valid.size() ) ) {
     const Field& f = *valid[i];
     if ( consistent( T, f.number.value() ) ) {
-      notes.insert( notes.begin(), "The " + std::string( f.name )
+      notes.insert( notes.begin(), "The " + f.name
                     + " CIF field (\"" + f.value + "\") was consistent with"
                     " this (less than 5% different)." );
       continue;
@@ -163,7 +162,7 @@ NCC::resolveUisoTemperature( StrView ambient, StrView measurement,
              " are inconsistent, so the Uiso (msd) values are assumed to be"
              " associated with a temperature of " + Ts + "K, based on"
              " the former (accepted due to permissive mode)." );
-    notes.insert( notes.begin(), "The " + std::string( f.name ) + " CIF"
+    notes.insert( notes.begin(), "The " + f.name + " CIF"
                   " field differed (\"" + f.value + "\"), an inconsistency"
                   " which was only accepted because the conversion was done"
                   " in permissive mode." );
