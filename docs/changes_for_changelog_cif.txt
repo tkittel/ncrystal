@@ -56,7 +56,10 @@ into the real CHANGELOG at release time, after which this file is dropped).
        D, and amino acids with too few H or D). Sites are labelled like
        "A:DOD57:D1".
        Warnings name unchecked residue types, the missing bulk solvent and
-       ignored anisotropic displacements.
+       ignored anisotropic displacements. The mmCIF temperatures
+       (_diffrn.ambient_temp, _cell_measurement.temp) are used for the Uiso
+       values, averaging those of several experiments (a warning if they
+       differ by more than 5%, an error beyond 30% unless permissive).
      * CIFLoader.raw_cif_dict is removed (incompatible change for code using
        it).
      * Fixed author names in the comments of NCMAT data created from CIF data
