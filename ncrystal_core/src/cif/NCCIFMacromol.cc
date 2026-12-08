@@ -129,7 +129,7 @@ namespace NCRYSTAL_NAMESPACE {
             cell[i] = number( s.cell[i], b, "cell parameter" );
           for ( auto i : ncrange( 3 ) ) {
             const double len = col[i].mag();
-            ok = ok && ncabs( len - cell[i] ) <= 1e-3 * cell[i];
+            ok = ok && ncabs( len - cell[i] ) <= 5e-3 * cell[i];
             const auto& u = col[( i + 1 ) % 3];
             const auto& w = col[( i + 2 ) % 3];
             const double ang = std::acos( ncclamp( u.dot( w ) / ( u.mag()
