@@ -16,7 +16,7 @@ minimal (absent angles):
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 full:
   (block data_full)
@@ -35,7 +35,7 @@ full:
   number: _space_group_IT_number=[194]@10 | _symmetry_Int_Tables_number=[149]@11
   formula: [Al O]@15
   atom type numbers: [2]@18 [2]@18
-  temperatures: _diffrn_ambient_temperature=[293(2)]@16 -
+  temperatures: _diffrn_ambient_temperature=[293(2)]@16 | _cell_measurement_temperature=[?]@17
  provenance:
   (block data_full, other block -)
   title: _publ_section_title=[A title]@30
@@ -64,7 +64,7 @@ single site (no loop), same symmetry operations in both tags:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 only deprecated symmetry tags:
   (block data_dep)
@@ -83,7 +83,7 @@ only deprecated symmetry tags:
   number: _symmetry_Int_Tables_number=[1]@16
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 ==== Aniso ====
 U:
@@ -111,7 +111,7 @@ U:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 B in the loop of the sites:
 WARNING-CALLBACK: Ignoring anisotropic displacements of "O1" in CIF data in "test.cif" (data_b, line 20), which have components "?" or "."
@@ -139,7 +139,7 @@ WARNING-CALLBACK: Ignoring anisotropic displacements of "O1" in CIF data in "tes
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 all unknown (strict): Caught expected BadInput(Invalid CIF data in "test.cif" (data_n, line 24): anisotropic displacements of "O1" have components "?" or ".". Use permissive mode to ignore such entries.)
 all unknown (permissive):
@@ -168,7 +168,7 @@ WARNING-CALLBACK: Ignoring anisotropic displacements of "O1" in CIF data in "tes
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 unknown label (strict): Caught expected BadInput(Invalid CIF data in "test.cif" (data_x, line 23): the label "Al2" of anisotropic displacements is not the label of a site. Use permissive mode to ignore such entries.)
 unknown label (permissive):
@@ -197,7 +197,7 @@ WARNING-CALLBACK: Ignoring anisotropic displacements of "Al2" in CIF data in "te
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 missing component (strict): Caught expected BadInput(Invalid CIF data in "test.cif" (data_x): anisotropic displacements lack the tag _atom_site_aniso_U_11. Use permissive mode to ignore the anisotropic displacements.)
 missing component (permissive):
@@ -218,7 +218,7 @@ WARNING-CALLBACK: Ignoring the anisotropic displacements in CIF data in "test.ci
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 beta: Caught expected BadInput(Invalid CIF data in "test.cif" (data_x, line 15): anisotropic displacements given as beta (tag _atom_site_aniso_beta_11) are not supported)
 U and B: Caught expected BadInput(Invalid CIF data in "test.cif" (data_x, line 24): anisotropic displacements given both as U and as B)
@@ -241,7 +241,7 @@ WARNING-CALLBACK: Ignoring the anisotropic displacements in CIF data in "test.ci
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 ==== Errors ====
 no structure: Caught expected BadInput(Invalid CIF data in "test.cif": no data block has a crystal structure (tags _atom_site_...))
@@ -273,7 +273,7 @@ primary citation fallback:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_c, other block -)
   title: _citation_title=[Primary title]@23
@@ -302,7 +302,7 @@ no primary citation:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 no provenance:
   (block data_n)
@@ -321,7 +321,7 @@ no provenance:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance: none
 several values:
 WARNING-CALLBACK: Ignoring _journal_year in CIF data in "test.cif" (data_c, line 15), which has several values
@@ -341,7 +341,7 @@ WARNING-CALLBACK: Ignoring _journal_year in CIF data in "test.cif" (data_c, line
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_c, other block -)
   title: -
@@ -390,7 +390,7 @@ cif_globalblock.cif:
   number: -
   formula: [H3 K2 O5 P]@23
   atom type numbers: -
-  temperatures: _diffrn_ambient_temperature=[123(2)]@70 _cell_measurement_temperature=[123(2)]@47
+  temperatures: _diffrn_ambient_temperature=[123(2)]@70 | _cell_measurement_temperature=[123(2)]@47
  provenance:
   (block data_I, other block data_global)
   title: _publ_section_title=[Synthetic test structure of K~2~[HPO~4~]\\cdotH~2~O with the publication
@@ -421,7 +421,7 @@ structure block items first:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_s, other block data_g)
   title: -
@@ -450,7 +450,7 @@ no structure block provenance:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_s, other block data_g)
   title: -
@@ -479,7 +479,7 @@ two other blocks (not used):
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_s, other block -)
   title: -
@@ -508,7 +508,7 @@ other block without usable items is ignored:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_s, other block data_g)
   title: -
@@ -537,7 +537,7 @@ other block items all present already:
   number: -
   formula: -
   atom type numbers: -
-  temperatures: - -
+  temperatures: -
  provenance:
   (block data_s, other block -)
   title: -

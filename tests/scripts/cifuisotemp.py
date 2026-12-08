@@ -38,7 +38,12 @@ def cifdata( fields, with_uiso = True ):
     lines = [ 'data_test', "_symmetry_space_group_name_H-M 'F m -3 m'",
               '_cell_length_a 5.64', '_cell_length_b 5.64', '_cell_length_c 5.64',
               '_cell_angle_alpha 90', '_cell_angle_beta 90', '_cell_angle_gamma 90' ]
-    lines += [ f'{k} {v}' for k, v in fields.items() ]
+    for k, v in fields.items():
+        if isinstance( v, list ):#(a loop, e.g. a row per mmCIF experiment)
+            lines += [ 'loop_', '_diffrn.id', k ]
+            lines += [ f'{i+1} {e}' for i, e in enumerate( v ) ]
+        else:
+            lines.append( f'{k} {v}' )
     lines += [ 'loop_', '_atom_site_label', '_atom_site_type_symbol',
                '_atom_site_fract_x', '_atom_site_fract_y', '_atom_site_fract_z' ]
     if with_uiso:
@@ -97,6 +102,21 @@ def main():
     test( 'chosen, inconsistent fields', { a: '100(2)', c: '293(2)' }, chosen = 300 )
     test( 'chosen, invalid', {}, chosen = 0.05 )
     test( 'no Uiso values', { a: '100(2)', c: '293(2)' }, with_uiso = False )
+    m, mc = '_diffrn.ambient_temp', '_cell_measurement.temp'
+    test( 'mmCIF', { m: '100' } )
+    test( 'mmCIF, cell field', { mc: '120' } )
+    test( 'mmCIF rows', { m: [ '100', '103' ] } )
+    test( 'mmCIF rows within 30%', { m: [ '90', '120' ] } )
+    test( 'mmCIF rows beyond 30%', { m: [ '100', '298' ] } )
+    test( 'mmCIF rows beyond 30%', { m: [ '100', '298' ] }, permissive = True )
+    test( 'mmCIF rows, one unknown', { m: [ '298', '?' ] } )
+    test( 'mmCIF rows, all unknown', { m: [ '?', '.' ] } )
+    test( 'mmCIF rows, one invalid', { m: [ '100', 'cold' ] } )
+    test( 'mmCIF rows, one invalid', { m: [ '100', 'cold' ] },
+          permissive = True )
+    test( 'mmCIF and core fields', { a: '100', m: [ '102', '104' ] } )
+    test( 'mmCIF and core fields', { a: '200', m: [ '102', '104' ] } )
+    test( 'mmCIF rows, chosen', { m: [ '100', '298' ] }, chosen = 150 )
 
 if __name__ == '__main__':
     main()
