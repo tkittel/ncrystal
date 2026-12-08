@@ -315,9 +315,11 @@ namespace NCRYSTAL_NAMESPACE {
     namespace {
       //Warns if the spectra are less anisotropic than the shapes: the ratio
       //of the largest to the smallest msd of the principal axes of a site
-      //more than 1e-3 below that of its shape.
+      //more than 1e-3 below that of its shape. With a hint if a higher
+      //vdoslux might do better.
       void warnIfLessAnisotropic( const VDOSData& vd,
-                                  const DirectionalSpectra& dirs )
+                                  const DirectionalSpectra& dirs,
+                                  bool higher_vdoslux_might_help )
       {
         constexpr double kkk = 1e-3;
         const double asked = dirs.msdRatioAsked;
@@ -330,7 +332,9 @@ namespace NCRYSTAL_NAMESPACE {
                       <<": in inelastic scattering the largest principal"
                       " mean-squared displacement is "<<fmt(used,"%.3g")
                       <<" times the smallest instead of "
-                      <<fmt(asked,"%.3g"));
+                      <<fmt(asked,"%.3g")
+                      <<( higher_vdoslux_might_help
+                          ? ". A higher vdoslux value might help." : "" ));
       }
     }
   }
@@ -353,10 +357,16 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
       NCRYSTAL_THROW(BadInput,"Anisotropic displacements are not supported"
                      " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
-    dirs = createDirectionalSpectra
-      ( vdosdata, shapes.value().shapes(),
-        createConfig( vdoslux ).aniso_npoints_triaxial );
-    warnIfLessAnisotropic( vdosdata, dirs );
+    const auto npts = createConfig( vdoslux ).aniso_npoints_triaxial;
+    const auto sh = shapes.value().shapes().entries();
+    dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes(), npts );
+    //Treating all sites together can be out of reach where treating each
+    //by itself (at higher vdoslux) is not, unless the two are the same (a
+    //single uniaxial shape):
+    const bool triaxial = ( sh.front().l[0] < sh.front().l[1]
+                            && sh.front().l[1] < sh.front().l[2] );
+    warnIfLessAnisotropic( vdosdata, dirs, !npts.has_value()
+                           && ( sh.size() > 1 || triaxial ) );
   }
   const bool summed = dirs.entries.size() > 1;
 
