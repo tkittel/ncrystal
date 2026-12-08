@@ -293,7 +293,9 @@ class CIFLoader:
         particular setting when the CIF data does not list its symmetry
         operations, and its space group symbol fits several settings (e.g.
         "F d d d" for origin choices "F d d d:1" and "F d d d:2", which is an
-        error otherwise). It might require some investigation of course to
+        error otherwise, unless _space_group.IT_coordinate_system_code in the
+        CIF data fits only one of them, which is then used with a warning). It
+        might require some investigation of course to
         determine which one is right. The settings and their symbols are
         listed by the spacegroup_settings function of this module (and by
         ncrystal_cif2ncmat --list-spacegroups).
@@ -324,7 +326,9 @@ class CIFLoader:
         tol_uij and tol_occu is 0.05.
 
         CIF data with inconsistent information (e.g. symmetry operations not
-        matching the space group symbol, anisotropic displacements of
+        matching the space group symbol, a setting code in
+        _space_group.IT_coordinate_system_code not matching the setting found
+        from the symmetry operations or symbols, anisotropic displacements of
         equivalent sites which are not each other's symmetry images, or split
         sites, i.e. copies of an atom closer than 0.5Aa) is rejected. With
         permissive=True, some such data is loaded anyway, with warnings, if
