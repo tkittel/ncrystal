@@ -400,6 +400,8 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                              const PhononOrderScaling& orderScaling,
                              Optional<DisplacementShapesPtr> shapes )
 {
+  //(the 100..106 flag of vdoslux only affects the inputs, cf. VDOSLux)
+  nc_assert_always( vdoslux == vdoslux.expansionLux() );
   //With anisotropic displacements, S(alpha,beta) is the weighted sum of
   //ordinary (isotropic) expansions of the spectra seen at a few orientations
   //(see NCVDOSDirSpectra.hh), filled into one table. Shapes more anisotropic

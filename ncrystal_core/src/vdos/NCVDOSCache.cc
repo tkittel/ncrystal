@@ -19,6 +19,9 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
+#include "NCrystal/internal/vdos/NCVDOSEval.hh"
+#include "NCrystal/internal/vdos/NCVDOSCfg.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
 #include "NCrystal/internal/sab/NCSABFactory.hh"
@@ -226,4 +229,47 @@ NC::VDOS::EnergyGridPtr::EnergyGridPtr( const VectD& v )
     m_uid = SAB::egridToUniqueID(v);
     m_data = SAB::egridFromUniqueID(m_uid);
   }
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      Optional<DisplacementShapesPtr>
+      prepareShapes( Optional<DisplacementShapes> sh, VDOSLux vdoslux,
+                     AtomMass mass, double t_over_tdebye, bool debye_model )
+      {
+        if ( sh.has_value() && vdoslux.allowIsotropicApproximation() )
+          sh = snapNearlyIsotropicShapes
+            ( sh.value(),
+              calcIsotropyErrorFactor( mass, t_over_tdebye, debye_model ),
+              createConfig( vdoslux ).aniso_isotropy_threshold );
+        if ( !sh.has_value() )
+          return NullOpt;
+        return getCachedDisplacementShapes( std::move( sh.value() ) );
+      }
+    }
+  }
+}
+
+NC::Optional<NC::VDOS::DisplacementShapesPtr>
+NC::VDOS::prepareInelasticShapes( Optional<DisplacementShapes> sh,
+                                  VDOSLux vdoslux, const VDOSData& vd )
+{
+  if ( !sh.has_value() )
+    return NullOpt;
+  //T/TDebye with TDebye from the msd of the spectrum:
+  const auto tdebye
+    = debyeTempFromIsotropicMSD( VDOSEval( vd ).getMSD(), vd.temperature(),
+                                 vd.elementMassAMU() );
+  return prepareShapes( std::move( sh ), vdoslux, vd.elementMassAMU(),
+                        vd.temperature().dbl() / tdebye.dbl(), false );
+}
+
+NC::Optional<NC::VDOS::DisplacementShapesPtr>
+NC::VDOS::prepareInelasticShapes( Optional<DisplacementShapes> sh,
+                                  VDOSLux vdoslux, DebyeTemperature tdebye,
+                                  Temperature temp, AtomMass mass )
+{
+  return prepareShapes( std::move( sh ), vdoslux, mass,
+                        temp.dbl() / tdebye.dbl(), true );
 }

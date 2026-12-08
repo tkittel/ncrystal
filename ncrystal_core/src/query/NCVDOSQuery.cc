@@ -208,7 +208,7 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       //Shapes like "2:1,1,3;1:0.7,1,1.3" (empty: isotropic):
-      Optional<DisplacementShapesPtr> parseShapes( StrView sv )
+      Optional<DisplacementShapes> parseShapes( StrView sv )
       {
         std::vector<DisplacementShapes::Entry> v;
         for ( auto& e : sv.trimmed().split<4>(';') ) {
@@ -232,7 +232,7 @@ namespace NCRYSTAL_NAMESPACE {
         DisplacementShapes shapes( std::move( v ) );
         if ( shapes.isotropic() )
           return NullOpt;
-        return getCachedDisplacementShapes( std::move( shapes ) );
+        return shapes;
       }
 
       void query_impl_kernel( std::ostream& os, StrView s_egrid,
@@ -252,9 +252,11 @@ namespace NCRYSTAL_NAMESPACE {
         if ( emax != 0.0 )
           targetEmax = NeutronEnergy{ emax };
         const auto scaling = PhononOrderScaling( s_orders.to_string() );
+        auto shapes = prepareInelasticShapes( parseShapes( s_shapes ), lux,
+                                              vdosdata );
         auto sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, lux, targetEmax, scaling,
-                                    parseShapes( s_shapes ) ) );
+          ( createScatteringKernel( vdosdata, lux.expansionLux(), targetEmax,
+                                    scaling, std::move( shapes ) ) );
         os << "{\"alpha\":";
         streamJSON( os, sabdata.alphaGrid() );
         os << ",\"beta\":";
