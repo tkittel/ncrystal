@@ -22,7 +22,10 @@
 #include "NCrystal/factories/NCDataSources.hh"
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/cif_fact/NCCIFFact.hh"
+#include "NCTestUtils/NCTestFindData.hh"
+#include <fstream>
 #include <iostream>
+#include <sstream>
 
 //Tests of the CIF factory: cfg-strings with CIF data, the effect of each
 //cif.* variable, errors, and caching.
@@ -46,6 +49,15 @@ namespace {
   void addFile( const char * name, std::string data )
   {
     NC::DataSources::registerInMemoryFileData( name, std::move( data ) );
+  }
+
+  void addTestDataFile( const char * name )
+  {
+    std::ifstream f( nctest::find_test_data( name ) );
+    nc_assert_always( f.good() );
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    addFile( name, ss.str() );
   }
 
   void show( const char * cfgstr )
@@ -96,6 +108,10 @@ int main()
                                   "Al2 Al 0.5 0.5 0.5 0.9996 0.010005\n",
                                   temp, "P 1" ) );
 
+  //Two phases in one file, one data block each (CIF 1.1 and CIF 2.0):
+  addTestDataFile( "cif_twophases.cif" );
+  addTestDataFile( "cif_twophases_v2.cif" );
+
   for ( auto c : {
       //Plain loading, and with Info variables:
       "cscl.cif",
@@ -123,11 +139,22 @@ int main()
       "bcc_p1.cif;cif.tol_occu=1e-4",
       "cscl_formula.cif",
       "cscl_formula.cif;cif.permissive=1",
+      "cif_twophases.cif;cif.block=nacl",
+      "cif_twophases.cif;cif.block=si",
+      "cif_twophases_v2.cif;cif.block=NaCl",
+      "cif_twophases_v2.cif;cif.block=Si",
       //Errors:
       "cscl.cif;cif.refiner=nosuchrefiner",
       "cscl.cif;cif.tol_symprec=-1",
       "cscl.cif;cif.nomerge=maybe",
       "cscl.cif;cif.nosuchvar=1",
+      "cif_twophases.cif",
+      "cif_twophases_v2.cif",
+      "cif_twophases.cif;cif.block=pattern",
+      "cif_twophases.cif;cif.block=nosuchblock",
+      "cif_twophases.cif;cif.block=data_si",
+      "cscl.cif;cif.block=test",
+      "cscl.cif;cif.block=other",
       "cscl.cif;cif.remap=Cs is Rb@Cs is K",
       "cscl.cif;cif.remap=Q is Al",
       "cscl_p1.cif;cif.spacegroup=-P 4 2 3 @ 0 0 1/2",
@@ -141,6 +168,15 @@ int main()
   std::cout << "Same Info object for the same cfg-string: "
             << ( a->getUniqueID() == b->getUniqueID() ? "yes" : "no" )
             << '\n';
+  auto c = NC::createInfo( NC::MatCfg( "cif_twophases.cif;cif.block=NaCl" ) );
+  auto d = NC::createInfo( NC::MatCfg( "cif_twophases.cif;cif.block=nacl" ) );
+  std::cout << "Same Info object for cif.block=NaCl and cif.block=nacl: "
+            << ( c->getUniqueID() == d->getUniqueID() ? "yes" : "no" )
+            << '\n';
+  for ( auto cs : { "cif_twophases.cif;cif.block=NaCl",
+                    "cif_twophases.cif;cif.block= nacl " } )
+    std::cout << "Normalised \"" << cs << "\": \""
+              << NC::MatCfg( cs ).toStrCfg() << "\"\n";
 
   //The NCMAT text of the factory is only for CIF data:
   try {

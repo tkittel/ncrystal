@@ -1,6 +1,8 @@
 Wyckoff1963_Sulphor_0011255.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 cif_globalblock.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 cif_globalblock_two.cif: not loadable
+cif_twophases.cif: not loadable
+cif_twophases_v2.cif: not loadable
 dummy_D.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 fake_cod_1000257.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)
 fake_cod_9005777.cif: identical states (default, no refinement, nomerge, remapping, atom data, fallback Debye temperature, uiso temperature)

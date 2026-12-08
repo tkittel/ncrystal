@@ -27,7 +27,7 @@ wrong atom count: rejected: The unit cell has 8 atoms in space group setting 14:
 block with the sites selected among two
 missing cell angles: 90 degrees
 missing cell length: rejected: Invalid CIF data in "test.cif" (data_test): missing tag _cell_length_b
-two blocks with sites: rejected: Invalid CIF data in "test.cif": several data blocks have a crystal structure (data_test, data_b)
+two blocks with sites: rejected: Invalid CIF data in "test.cif": several data blocks have a crystal structure (data_test, data_b), please select one with the "block" option (e.g. "test")
 syntax error: rejected: Invalid CIF data in "test.cif" (line 2): value "2" where a tag is expected
 no blocks: rejected: Invalid CIF data in "test.cif" (line 2): no data block found
 reused labels, tensors: [0.011, 0.031, 0.021]

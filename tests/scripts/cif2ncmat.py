@@ -137,6 +137,11 @@ def main():
     test_cli(['Wyckoff1963_Sulphor_0011255.cif','--spacegroup','F d d d:1'],outfile='autogen_S_sg70.ncmat')
     test_cli(['Wyckoff1963_Sulphor_0011255.cif','--spacegroup','F d d d:2'],outfile='autogen_S_sg70.ncmat')
 
+    test_cli('cif_twophases.cif --block nacl',outfile='autogen_ClNa_sg225.ncmat')
+    test_cli('cif_twophases_v2.cif --block si',outfile='autogen_Si_sg227.ncmat')
+    with ensure_error(NCBadInput,'Invalid CIF data in "cif_twophases_v2.cif": several data blocks have a crystal structure (data_nacl, data_Si), please select one with the "block" option (e.g. "nacl")'):
+        test_cli('cif_twophases_v2.cif')
+
     test_cli('mp_55_unrefined_conventional.cif',outfile='autogen_Sn_sg139.ncmat')
     test_cli('mp_55_unrefined_primitive.cif',outfile='autogen_Sn_sg139.ncmat')
 
