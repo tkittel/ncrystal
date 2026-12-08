@@ -35,7 +35,7 @@ full:
   number: _space_group_IT_number=[194]@10 | _symmetry_Int_Tables_number=[149]@11
   formula: [Al O]@15
   atom type numbers: [2]@18 [2]@18
-  temperatures: [293(2)]@16 -
+  temperatures: _diffrn_ambient_temperature=[293(2)]@16 -
  provenance:
   (block data_full, other block -)
   title: _publ_section_title=[A title]@30
@@ -390,7 +390,7 @@ cif_globalblock.cif:
   number: -
   formula: [H3 K2 O5 P]@23
   atom type numbers: -
-  temperatures: [123(2)]@70 [123(2)]@47
+  temperatures: _diffrn_ambient_temperature=[123(2)]@70 _cell_measurement_temperature=[123(2)]@47
  provenance:
   (block data_I, other block data_global)
   title: _publ_section_title=[Synthetic test structure of K~2~[HPO~4~]\\cdotH~2~O with the publication
