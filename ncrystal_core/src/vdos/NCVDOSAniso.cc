@@ -1014,6 +1014,62 @@ NC::VDOS::extractDisplacementShapes( const AtomInfo& ai )
   return res;
 }
 
+NC::VDOS::PowderAveragePoints
+NC::VDOS::createPowderAveragePoints( const UijShape& l,
+                                     unsigned npoints_triaxial )
+{
+#ifndef NDEBUG
+  nc_assert_always( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] );
+  nc_assert_always( floateq( l[0] + l[1] + l[2], 3.0, 1e-12, 0.0 ) );
+  nc_assert_always( npoints_triaxial == 3 || npoints_triaxial == 6 );
+#endif
+  PowderAveragePoints res;
+  if ( l[0] == l[2] ) {
+    res.push_back( { 1.0, { 1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0 } } );
+    return res;
+  }
+  if ( l[0] == l[1] || l[1] == l[2] ) {
+    //Uniaxial. The fraction of the unique axis is mu^2, with mu the cosine
+    //of the angle between Q and that axis, uniformly distributed in a
+    //powder. The positive points of the 6 point Gauss-Legendre rule in mu
+    //are exact for even polynomials in mu up to order 10, i.e. up to order
+    //5 in mu^2. The other two axes share the rest equally:
+    const std::size_t iunique = ( l[0] == l[1] ? 2 : 0 );
+    const auto gl = gaussLegendreRule( 6 );
+    for ( unsigned k = 0; k < gl.nhalf; ++k ) {
+      const double f = ncsquare( gl.x[k] );
+      const double rest = 0.5 * ( 1.0 - f );
+      PowderAveragePoint p{ gl.w[k], { rest, rest, rest } };
+      p.q2fractions[iunique] = f;
+      res.push_back( p );
+    }
+    return res;
+  }
+  //Triaxial. The powder distribution of the fractions f_i is symmetric under
+  //permutations of the axes, and so are the points: sets of the three
+  //permutations of (1-2a,a,a), with equal weights within a set. With that
+  //symmetry, all averages up to 2nd order are exact if that of f_1^2 (1/5)
+  //is, which fixes a for one set. All up to 4th order are exact if those of
+  //e2, e3 and e2^2 (1/5, 1/105 and 1/21, with e2=f_1*f_2+f_1*f_3+f_2*f_3 and
+  //e3=f_1*f_2*f_3) are, which fixes a and the weights for two sets:
+  auto addSet = [&res]( double weight, double a )
+  {
+    for ( std::size_t i = 0; i < 3; ++i ) {
+      PowderAveragePoint p{ weight, { a, a, a } };
+      p.q2fractions[i] = 1.0 - 2.0 * a;
+      res.push_back( p );
+    }
+  };
+  if ( npoints_triaxial == 3 ) {
+    addSet( 1.0 / 3.0, ( 4.0 - std::sqrt( 6.4 ) ) / 12.0 );
+  } else {
+    constexpr double kkk = 0.15517806306849048;
+    addSet( kkk, 0.058342546870915313 );
+    addSet( 1.0 / 3.0 - kkk, 0.46482382844806456 );
+  }
+  return res;
+}
+
 std::vector<NC::PairDD>
 NC::VDOS::createRelativeMsdRule( const DisplacementShapes& shapes, unsigned n,
                                  Optional<double> axis )

@@ -23,6 +23,7 @@
 
 #include "NCrystal/core/NCTypes.hh"
 #include "NCrystal/internal/utils/NCSpan.hh"
+#include "NCrystal/internal/utils/NCTinyVector.hh"
 #include "NCrystal/internal/vdos/NCVDOSCfg.hh"
 #include "NCrystal/interfaces/NCInfoTypes.hh"
 
@@ -64,6 +65,40 @@ namespace NCRYSTAL_NAMESPACE {
     std::vector<PairDD>
     createRelativeMsdRule( const DisplacementShapes&, unsigned n,
                            Optional<double> axis = NullOpt );
+
+    //An atom with an anisotropic displacement tensor has a scattering
+    //function S(Q,omega) which, for a momentum transfer Q of a given size
+    //|Q|, depends on the orientation of Q relative to the principal axes of
+    //the tensor. In a powder all orientations occur, and what is observed is
+    //the powder average of S: the integral of S over all orientations of Q,
+    //divided by the solid angle 4pi. With Q_i the component of Q along
+    //principal axis i (i=1,2,3), S only depends on the orientation through
+    //the three fractions (Q_i/|Q|)^2. The integral can then be approximated
+    //by a weighted sum of S at a few orientations (a quadrature rule, with
+    //the orientations placed for the highest order as in Gauss-Legendre
+    //quadrature).
+
+    //One orientation of such a sum: its weight, and its three fractions
+    //(Q_i/|Q|)^2, which sum to 1.
+    struct PowderAveragePoint {
+      double weight;
+      std::array<double,3> q2fractions;
+    };
+
+    //Creates the points of the sum for a tensor of the shape passed in
+    //(q2fractions[i] belongs to its eigenvalue i). The weights sum to 1, so the
+    //powder average of S is estimated as the sum over the points of weight
+    //times S at q2fractions. This is exact if S is a polynomial of low enough
+    //order in the fractions:
+    //  isotropic (all eigenvalues equal): 1 point, exact for any S
+    //  uniaxial (two equal)             : 3 points, exact to 5th order in the
+    //                                     fraction of the unique axis
+    //  triaxial (all different)         : npoints_triaxial (3 or 6) points,
+    //                                     exact to 2nd or 4th order
+    using PowderAveragePoints = TinyVector<PowderAveragePoint,6>;
+    PowderAveragePoints
+    createPowderAveragePoints( const UijShape& shape_of_tensor,
+                               unsigned npoints_triaxial );
 
     //Interval where f(x) = x^n*exp(-x) is above eps*fpeak, with the ends found
     //to a relative precision of accuracy (in [1e-13,1e-5]). The interval may
