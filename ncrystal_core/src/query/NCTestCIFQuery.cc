@@ -185,8 +185,14 @@ namespace NCRYSTAL_NAMESPACE {
         streamKey( os, "_atom_type_number_in_cell", first );
         streamValues( os, s.atomTypeNumberInCell );
       }
-      optional( "_diffrn_ambient_temperature", s.ambientTemperature );
-      optional( "_cell_measurement_temperature", s.measurementTemperature );
+      auto tvalue = []( const Optional<NCC::TaggedValue>& v )
+      {
+        return ( v.has_value() ? Optional<NCC::Value>( v.value().value )
+                 : Optional<NCC::Value>() );
+      };
+      optional( "_diffrn_ambient_temperature", tvalue( s.ambientTemperature ) );
+      optional( "_cell_measurement_temperature",
+                tvalue( s.measurementTemperature ) );
       os << '}';
     }
 
