@@ -362,6 +362,11 @@ cs0544.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-146 (146:h), 8 sites, 3 atoms, 0 with uij
   material: 2192 hkl families, dmax=11.339
+cs0545.cif:
+  default warning: The macromolecular CIF data in "cs0545.cif" (data_cs0545) does not include the disordered (bulk) solvent of the crystal, which is therefore missing from the material.
+  default warning: The structure has no symmetry beyond space group 1 (P1). This is rare for real crystals and might indicate a supercell or low-precision coordinates. Be wary!
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-1 (1), 11 sites, 9 atoms, 0 with uij
 cs0546.cif:
   default error: NCBadInput: The macromolecular CIF data in "cs0546.cif" (data_cs0546) lacks atoms: 1 amino acid residue lacks H or D atoms. NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
   permissive error: NCBadInput: The macromolecular CIF data in "cs0546.cif" (data_cs0546) lacks atoms: 1 amino acid residue lacks H or D atoms. NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
