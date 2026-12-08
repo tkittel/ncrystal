@@ -55,31 +55,33 @@ in `ncrystal_core/src/cif/` and `ncrystal_core/src/cif_fact/`.
 
 ## CIF import (`cif2ncmat`, `cifutils`)
 
-`CIFLoader` reads CIF text, files or online entries with NCrystal's own C++
-CIF 1.1 and 2.0 parser (the `["cif","load",...]` JSON query), by default uses spglib
-(`refiner`) to standardise and verify the structure, merges
-symmetry-equivalent atoms into sites (with a common label for equivalent
-sites unless `nomerge`), handles isotropic displacement
-parameters (`Uiso`, converted to the v8 `msd` keyword, at the temperature
-`uisotemp` or from the CIF data), gives other atoms the fallback Debye
-temperature `fallbackdt` (default 300 K), and hands the result to the
-composer. `ncrystal_cif2ncmat` has the same options, and adds validation
-plots of the generated cross sections. CIF data with several structures (one
-data block each, e.g. the phases of a powder diffraction report) needs the
-`block` option (`--block`, `cif.block`) naming the block. The setting code
-`_space_group.IT_coordinate_system_code` (e.g. `2`, `h`, `b1`) must fit the
-setting found (error, or warning in permissive mode), and decides (with a
-warning) only between settings of a Hermann-Mauguin symbol which fit the cell
-when there are no symmetry operations or Hall symbol. This follows other
-readers (Open Babel, Dissolve, atomes) rather than the CIF dictionary, which
-calls the code not computer-interpretable. Macromolecular (mmCIF) data, with
-sites in Cartesian coordinates, is converted with its fractionalisation matrix
-and labelled like `A:DOD57:D1` (chain, residue, atom, alternative location).
-It is rejected if atoms are missing: occupancy 0, waters with fewer than two H
-or D, or standard amino acids with too few H or D (other residue types are not
-checked, with a warning). The bulk solvent is always missing (a warning), and
-anisotropic displacements are ignored. 5.0.0 made the import robust across
-all 230 space groups and many CIF styles (tested with synthetic CIF data).
+`CIFLoader` reads CIF text, files or online entries with NCrystal's own C++ CIF
+1.1 and 2.0 parser (the `["cif","load",...]` JSON query), by default uses
+spglib (`refiner`) to standardise and verify the structure, merges
+symmetry-equivalent atoms into sites (with a common label for equivalent sites
+unless `nomerge`), handles isotropic displacement parameters (`Uiso`, converted
+to the v8 `msd` keyword, at the temperature `uisotemp` or from the CIF data),
+gives other atoms the fallback Debye temperature `fallbackdt` (default 300 K),
+and hands the result to the composer. `ncrystal_cif2ncmat` has the same
+options, and adds validation plots of the generated cross sections. CIF data
+with several structures (one data block each, e.g. the phases of a powder
+diffraction report) needs the `block` option (`--block`, `cif.block`) naming
+the block. The setting code `_space_group.IT_coordinate_system_code` (e.g. `2`,
+`h`, `b1`) must fit the setting found (error, or warning in permissive mode),
+and decides (with a warning) only between settings of a Hermann-Mauguin symbol
+which fit the cell when there are no symmetry operations or Hall symbol. This
+follows other readers (Open Babel, Dissolve, atomes) rather than the CIF
+dictionary, which calls the code not computer-interpretable. Macromolecular
+(mmCIF) data, with sites in Cartesian coordinates, is converted with its
+fractionalisation matrix and labelled like `A:DOD57:D1` (chain, residue, atom,
+alternative location). It is rejected if atoms are missing: occupancy 0, waters
+with fewer than two H or D, or standard amino acids with too few H or D (other
+residue types are not checked, with a warning). The bulk solvent is always
+missing (a warning), and anisotropic displacements are ignored. The
+temperatures of several experiments (e.g. X-ray and neutron) are averaged, with
+a warning if they differ by more than 5% and an error beyond 30% (unless
+permissive). 5.0.0 made the import robust across all 230 space groups and many
+CIF styles (tested with synthetic CIF data).
 
 CIF files also load directly in cfg-strings (e.g.
 `"foo.cif;cif.refiner=spglib;temp=200K"`): the `stdcif` factory loads the
