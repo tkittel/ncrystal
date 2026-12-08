@@ -487,6 +487,65 @@ void test_cmpnatural() {
             << std::endl;
 }
 
+void test_utf8() {
+  //All code points in all encoding lengths (i.e. also overlong ones and
+  //those beyond Unicode), and with truncations:
+  auto encode = []( std::uint32_t cp, int len, char* out ) {
+    if ( len == 1 ) {
+      out[0] = static_cast<char>( cp );
+    } else {
+      constexpr unsigned lead[] = { 0, 0, 0xC0, 0xE0, 0xF0 };
+      for ( int i = len - 1; i > 0; --i, cp >>= 6 )
+        out[i] = static_cast<char>( 0x80 | ( cp & 0x3F ) );
+      out[0] = static_cast<char>( lead[len] | cp );
+    }
+  };
+  constexpr std::uint32_t cpend[] = { 0, 0x80, 0x800, 0x10000, 0x200000 };
+  constexpr std::uint32_t dangerous[] = {
+    0x061C, 0x200E, 0x200F, 0x2028, 0x2029, 0x202A, 0x202B, 0x202C, 0x202D,
+    0x202E, 0x2066, 0x2067, 0x2068, 0x2069 };
+  for ( int len = 1; len <= 4; ++len ) {
+    for ( std::uint32_t cp = 0; cp < cpend[len]; ++cp ) {
+      char buf[5] = { 'a', 0, 0, 0, 0 };
+      encode( cp, len, buf + 1 );
+      bool ok = ( cp >= cpend[len-1] && cp <= 0x10FFFF
+                  && !( cp >= 0xD800 && cp <= 0xDFFF )
+                  && !( cp < 0x20 || ( cp >= 0x7F && cp < 0xA0 ) )
+                  && !( cp >= 0xFDD0 && cp <= 0xFDEF )
+                  && ( cp & 0xFFFE ) != 0xFFFE );
+      for ( auto d : dangerous )
+        ok = ok && cp != d;
+      const bool tab = ( len == 1 && cp == '\t' );
+      const bool nl = ( len == 1 && ( cp == '\n' || cp == '\r' ) );
+      const char* bad = buf + 1;
+      const std::size_t n = 1 + len;
+      using T = NC::AllowTabs;
+      using N = NC::AllowNewLine;
+      REQUIRE( NC::findNonSimpleUTF8( buf, n )
+               == ( ok || tab || nl ? nullptr : bad ) );
+      REQUIRE( NC::findNonSimpleUTF8( buf, n, T::No, N::Yes )
+               == ( ok || nl ? nullptr : bad ) );
+      REQUIRE( NC::findNonSimpleUTF8( buf, n, T::Yes, N::No )
+               == ( ok || tab ? nullptr : bad ) );
+      REQUIRE( NC::isSimpleUTF8( buf, n, T::No, N::No ) == ok );
+      for ( int k = 1; k < len; ++k )
+        REQUIRE( NC::findNonSimpleUTF8( buf, 1 + k ) == bad );
+    }
+  }
+  //Stray continuation and invalid lead bytes, and a bad continuation byte:
+  for ( unsigned u = 0x80; u < 0x100; ++u ) {
+    if ( u >= 0xC0 && u < 0xF8 )
+      continue;
+    const char buf[2] = { 'a', static_cast<char>( u ) };
+    REQUIRE( NC::findNonSimpleUTF8( buf, 2 ) == buf + 1 );
+  }
+  const char badcont[] = "ab\xe2\x28\xa1";
+  REQUIRE( NC::findNonSimpleUTF8( badcont, 5 ) == badcont + 2 );
+  const char ok[] = "a\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80\t\n";
+  REQUIRE( NC::isSimpleUTF8( ok, sizeof(ok) - 1 ) );
+  REQUIRE( NC::isSimpleUTF8( ok, 0 ) );
+}
+
 int main(int,char**) {
   //constexpr string helpers and ShortStr::constexpr_make work at compile time:
   static_assert( NC::constexpr_strlen("hello") == 5, "" );
@@ -509,6 +568,7 @@ int main(int,char**) {
   std::cout<<"test_misc emd"<<std::endl;
   test_str2dblconverter();
   test_cmpnatural();
+  test_utf8();
   std::cout<<"all done"<<std::endl;
   return 0;
 }
