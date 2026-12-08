@@ -74,6 +74,20 @@ namespace NCRYSTAL_NAMESPACE {
       Optional<VDOS::DisplacementShapesPtr> shapes;//if anisotropic
     };
 
+    //Kernel options of an entry, with the order scale factors (if any) only
+    //for VDOS entries:
+    NCDI::KernelOptions
+    kernelOptions( const DI_ScatKnl* di, VDOS::VDOSLux vdoslux,
+                   const std::function<VDOS::PhononOrderScaling
+                                       (const AtomData&)>& orderScaling )
+    {
+      NCDI::KernelOptions opts;
+      opts.vdoslux = vdoslux;
+      if ( orderScaling && dynamic_cast<const DI_VDOS*>( di ) )
+        opts.orderScaling = orderScaling( di->atomData() );
+      return opts;
+    }
+
     //The shapes of the anisotropic displacements of an atom, if any:
     Optional<VDOS::DisplacementShapesPtr> shapesOfAtom( const AtomInfo* ai )
     {
@@ -497,23 +511,40 @@ namespace NCRYSTAL_NAMESPACE {
                            " possible that other modes might work (try"
                            " e.g. inelas=auto instead).");
 
-          std::uint32_t vdos2sabExcludeFlag = 0;
+          //Unofficial hack (for testing), excluding the coherent and/or
+          //incoherent part of a range of phonon orders of VDOS entries, as
+          //scale factors for those orders. Syntax:
+          //  vdos2sab_ignorecontrib low [high] [coherent|incoherent]
+          //where high=9999 means no upper limit:
+          std::function<VDOS::PhononOrderScaling(const AtomData&)> orderScaling;
           auto specialIgnoreContribs = getUnofficialHack("vdos2sab_ignorecontrib");
           if ( specialIgnoreContribs.has_value() ) {
-            //Parse syntax:  vdos2sab_ignorecontrib low [high] [coherent|incoherent]
-            auto& l = specialIgnoreContribs.value();
+            auto l = specialIgnoreContribs.value();
             nc_assert_always(l.size()>=1);
-            unsigned mode = 3;
+            std::string mode;
             if ( isOneOf(l.back(),"coherent","incoherent") ) {
-              mode = l.back()=="coherent" ? 1 : 2;
+              mode = l.back();
               l.pop_back();
             }
-            nc_assert_always(l.size()>=1);
-            unsigned low = str2int(l.at(0));
-            unsigned high = l.size()==2 ? str2int(l.at(1)) : low;
-            nc_assert_always(low>=1&&high>=low);
-            nc_assert(high<=9999);
-            vdos2sabExcludeFlag = mode + 4*low + 40000*high;
+            nc_assert_always(l.size()>=1&&l.size()<=2);
+            const unsigned low = str2int(l.at(0));
+            const unsigned high = l.size()==2 ? str2int(l.at(1)) : low;
+            nc_assert_always(low>=1&&high>=low&&high<=9999);
+            orderScaling = [low,high,mode]( const AtomData& ad )
+            {
+              //Factor keeping the part which is not excluded:
+              const double f = ( mode.empty() ? 0.0
+                                 : ( mode == "coherent"
+                                     ? ad.incoherentXS().dbl()
+                                     : ad.coherentXS().dbl() )
+                                 / ad.scatteringXS().dbl() );
+              std::ostringstream ss;
+              ss << low << '-';
+              if ( high < 9999 )
+                ss << high;
+              ss << ':' << fmt( f );
+              return VDOS::PhononOrderScaling( ss.str() );
+            };
           }
 
           //At vdoslux 0-5, VDOSDebye entries with the same mass and
@@ -543,14 +574,14 @@ namespace NCRYSTAL_NAMESPACE {
             if (di_scatknl) {
               if ( knllux == -1 ) {
                 //legacy:
-                components.addfct_cl([di_scatknl,vdoslux,vdos2sabExcludeFlag]()
+                components.addfct_cl([di_scatknl,vdoslux,orderScaling]()
                 {
                   ProcImpl::ProcComposition::ComponentList complist;
                   const double scale = di_scatknl->fraction();
 
-                  auto sabdata = NCDI::extractSABDataFromDynInfo( di_scatknl, vdoslux,
-                                                                  true/*use cache*/,
-                                                                  vdos2sabExcludeFlag );
+                  auto sabdata = NCDI::extractSABDataFromDynInfo
+                    ( di_scatknl, kernelOptions( di_scatknl, vdoslux,
+                                                 orderScaling ) );
                   if ( !sabdata->boundXS() )
                     return complist;
 
@@ -567,13 +598,13 @@ namespace NCRYSTAL_NAMESPACE {
                 });
               } else {
                 components.addfct_cl([di_scatknl,vdoslux,knllux,
-                                      vdos2sabExcludeFlag]()
+                                      orderScaling]()
                 {
                   ProcImpl::ProcComposition::ComponentList complist;
                   const double scale = di_scatknl->fraction();
-                  auto sabdata = NCDI::extractSABDataFromDynInfo( di_scatknl, vdoslux,
-                                                                  true/*use cache*/,
-                                                                  vdos2sabExcludeFlag );
+                  auto sabdata = NCDI::extractSABDataFromDynInfo
+                    ( di_scatknl, kernelOptions( di_scatknl, vdoslux,
+                                                 orderScaling ) );
                   if ( sabdata->boundXS() ) {
                     nc_assert( knllux >= 0 && knllux <= 6 );
                     //Effective temperature for the (default) SCT
