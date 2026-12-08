@@ -64,7 +64,9 @@ parameters (`Uiso`, converted to the v8 `msd` keyword, at the temperature
 `uisotemp` or from the CIF data), gives other atoms the fallback Debye
 temperature `fallbackdt` (default 300 K), and hands the result to the
 composer. `ncrystal_cif2ncmat` has the same options, and adds validation
-plots of the generated cross sections. 5.0.0 made the import robust across
+plots of the generated cross sections. CIF data with several structures (one
+data block each, e.g. the phases of a powder diffraction report) needs the
+`block` option (`--block`, `cif.block`) naming the block. 5.0.0 made the import robust across
 all 230 space groups and many CIF styles (tested with synthetic CIF data).
 
 CIF files also load directly in cfg-strings (e.g.
