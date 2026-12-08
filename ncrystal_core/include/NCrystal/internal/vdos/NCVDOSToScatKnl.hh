@@ -35,10 +35,12 @@ namespace NCRYSTAL_NAMESPACE {
     // full-blown scattering kernel.                                //
     //////////////////////////////////////////////////////////////////
 
-    //Scale factors for the contributions of phonon orders: ranges of orders
-    //[low,high] (no high: all orders from low) with one factor each, and 1
-    //for all other orders. Ranges must not overlap. Ranges with factor 1 are
-    //dropped, the rest sorted.
+    //Scale factors for the contributions of phonon orders, given as a string
+    //like "2-5:0.5;7-:0": ranges of orders LOW-HIGH (LOW-: all orders from
+    //LOW) with one factor each, separated by ';'. Other orders get a factor of
+    //1. Ranges must not overlap. The string is kept in a normalised form
+    //(sorted, adjacent ranges with equal factors merged, ranges with factor 1
+    //dropped), so equal scalings have equal strings (empty if trivial):
     class PhononOrderScaling final {
     public:
       struct Range {
@@ -47,17 +49,15 @@ namespace NCRYSTAL_NAMESPACE {
         double factor;
       };
       PhononOrderScaling() = default;//all factors are 1
-      explicit PhononOrderScaling( std::vector<Range> );//BadInput if invalid
-      bool isTrivial() const { return m_ranges.empty(); }
-      const std::vector<Range>& ranges() const { return m_ranges; }
-      double factor( unsigned order ) const;
-      bool operator<( const PhononOrderScaling& ) const;
-      bool operator==( const PhononOrderScaling& ) const;
-      bool operator!=( const PhononOrderScaling& o ) const { return !(*this==o); }
-      //Format like "2-5:0.5;7-:0" (empty if trivial):
-      std::string toString() const;
+      explicit PhononOrderScaling( const std::string& );//BadInput if invalid
+      bool isTrivial() const { return m_str.empty(); }
+      const std::string& toString() const { return m_str; }
+      std::vector<Range> createRanges() const;
+      bool operator<( const PhononOrderScaling& o ) const { return m_str < o.m_str; }
+      bool operator==( const PhononOrderScaling& o ) const { return m_str == o.m_str; }
+      bool operator!=( const PhononOrderScaling& o ) const { return m_str != o.m_str; }
     private:
-      std::vector<Range> m_ranges;
+      std::string m_str;
     };
 
     SAB::ScatKnlData

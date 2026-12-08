@@ -207,44 +207,6 @@ namespace NCRYSTAL_NAMESPACE {
         return res;
       }
 
-      unsigned parseOrder( StrView sv )
-      {
-        const auto v = str2uint64( sv, "Invalid phonon order in VDOS JSON query" );
-        if ( v > std::numeric_limits<unsigned>::max() )
-          NCRYSTAL_THROW2( BadInput, "Phonon order too large: " << sv );
-        return static_cast<unsigned>( v );
-      }
-
-      //Ranges like "2-5:0.5;7-:0" (empty: no scaling):
-      PhononOrderScaling parseOrderScaling( StrView sv )
-      {
-        std::vector<PhononOrderScaling::Range> v;
-        for ( auto& e : sv.trimmed().split<4>(';') ) {
-          if ( e.trimmed().empty() )
-            continue;
-          auto bad = [&e]()
-          {
-            NCRYSTAL_THROW2( BadInput, "Invalid phonon order range in VDOS"
-                             " JSON query: \"" << e << "\" (expected format"
-                             " LOW-HIGH:FACTOR or LOW-:FACTOR)" );
-          };
-          const auto parts = e.split<2>(':');
-          if ( parts.size() != 2 )
-            bad();
-          const auto bounds = parts.front().split<2>('-');
-          if ( bounds.size() != 2 )
-            bad();
-          PhononOrderScaling::Range r;
-          r.low = parseOrder( bounds.front() );
-          if ( !bounds.back().trimmed().empty() )
-            r.high = parseOrder( bounds.back() );
-          r.factor = str2dbl( parts.back(), "Invalid scale factor in VDOS"
-                              " JSON query" );
-          v.push_back( r );
-        }
-        return PhononOrderScaling( std::move( v ) );
-      }
-
       //Shapes like "2:1,1,3;1:0.7,1,1.3" (empty: isotropic):
       Optional<DisplacementShapesPtr> parseShapes( StrView sv )
       {
@@ -289,7 +251,7 @@ namespace NCRYSTAL_NAMESPACE {
         Optional<NeutronEnergy> targetEmax;
         if ( emax != 0.0 )
           targetEmax = NeutronEnergy{ emax };
-        const auto scaling = parseOrderScaling( s_orders );
+        const auto scaling = PhononOrderScaling( s_orders.to_string() );
         auto sabdata = SAB::transformKernelToStdFormat
           ( createScatteringKernel( vdosdata, lux, targetEmax, scaling,
                                     parseShapes( s_shapes ) ) );
