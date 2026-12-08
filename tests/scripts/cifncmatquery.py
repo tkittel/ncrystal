@@ -137,12 +137,13 @@ def main():
                { 'spacegroup': 'P 62 2 (0 0 4)' },
                #(empty values are values, not the defaults):
                { 'refiner': '' }, { 'spacegroup': '' }, { 'remap': '' },
-               { 'atomdata': '' }, { 'uisotemp': '' } ):
+               { 'atomdata': '' }, { 'uisotemp': '' }, { 'block': '' },
+               { 'block': 'a b' }, { 'block': 'nosuchblock' } ):
         bad( f'bad option {o!r}', nacl, **o )
     #Malformed queries (argument counts, PERMISSIVE or NOMERGE not "0" or
     #"1", option values without "_", bad or released handles, unknown key
     #"ncmat"):
-    ok = [ '0', '0', 'RAWMODE', *( [ '' ] * 9 ), 'x', 'y' ]
+    ok = [ '0', '0', 'RAWMODE', *( [ '' ] * 10 ), 'x', 'y' ]
     h, _ = load_crystal_raw( 'x.cif', '', nacl, options = {}, quiet = True )
     released = h.hid()
     h.release()

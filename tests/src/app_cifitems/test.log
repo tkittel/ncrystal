@@ -245,7 +245,7 @@ WARNING-CALLBACK: Ignoring the anisotropic displacements in CIF data in "test.ci
  provenance: none
 ==== Errors ====
 no structure: Caught expected BadInput(Invalid CIF data in "test.cif": no data block has a crystal structure (tags _atom_site_...))
-two structures: Caught expected BadInput(Invalid CIF data in "test.cif": several data blocks have a crystal structure (data_a, data_b))
+two structures: Caught expected BadInput(Invalid CIF data in "test.cif": several data blocks have a crystal structure (data_a, data_b), please select one with the "block" option (e.g. "a"))
 broken second structure: Caught expected BadInput(Invalid CIF data in "test.cif" (data_b): missing tag _cell_length_a)
 missing cell length: Caught expected BadInput(Invalid CIF data in "test.cif" (data_a): missing tag _cell_length_c)
 unknown cell length: Caught expected BadInput(Invalid CIF data in "test.cif" (data_a, line 2): tag _cell_length_a must have a single value which is not "?" or ".")
@@ -403,7 +403,7 @@ data in a separate block]@255
   mp: -
   audit: [TESTXL-1 CIF writer, edited test template]@15 - -
   original formula: -
-cif_globalblock_two.cif: Caught expected BadInput(Invalid CIF data in "cif_globalblock_two.cif": several data blocks have a crystal structure (data_I, data_II))
+cif_globalblock_two.cif: Caught expected BadInput(Invalid CIF data in "cif_globalblock_two.cif": several data blocks have a crystal structure (data_I, data_II), please select one with the "block" option (e.g. "I"))
 structure block items first:
   (block data_s)
   cell: [5.43(1)]@2 [5.43]@3 [6]@4 [90]@5 [90.0]@6 [120]@7
