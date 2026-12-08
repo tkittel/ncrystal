@@ -696,8 +696,14 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
     res.itCoordSystemCode = NullOpt;
   res.formulaSum = single( b, "_chemical_formula_sum" );
   res.atomTypeNumberInCell = values( b, "_atom_type_number_in_cell" );
-  res.ambientTemperature = tagged( "_diffrn_ambient_temperature" );
-  res.measurementTemperature = tagged( "_cell_measurement_temperature" );
+  for ( auto name : { "_diffrn_ambient_temperature", "_diffrn.ambient_temp",
+                      "_cell_measurement_temperature",
+                      "_cell_measurement.temp" } ) {
+    const auto tag = fileTag( b, StrView( name ) );
+    auto v = plainValues( b, tag );
+    if ( !v.empty() )
+      res.temperatures.push_back( TaggedColumn{ tag, std::move( v ) } );
+  }
   return Optional<StructureItems>( std::move( res ) );
 }
 

@@ -143,9 +143,11 @@ namespace NCRYSTAL_NAMESPACE {
 
       Optional<Value> formulaSum;//_chemical_formula_sum
       ValueColumn atomTypeNumberInCell;//_atom_type_number_in_cell
-      //_diffrn_ambient_temperature and _cell_measurement_temperature:
-      Optional<TaggedValue> ambientTemperature;
-      Optional<TaggedValue> measurementTemperature;
+      //Temperatures, in order of preference: _diffrn_ambient_temperature,
+      //_diffrn.ambient_temp (mmCIF), _cell_measurement_temperature and
+      //_cell_measurement.temp (mmCIF). An entry per tag present, with a value
+      //per row (e.g. per experiment of mmCIF data):
+      SmallVector<TaggedColumn,4> temperatures;
 
       StructureItems( StructureItems&& ) = default;
       StructureItems& operator=( StructureItems&& ) = default;

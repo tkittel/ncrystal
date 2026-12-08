@@ -433,18 +433,17 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     }
     os << ']';
   } else if ( key == sv_uisotemp ) {
-    //["cif","uisotemperature",PERMISSIVE,CHOSEN,AMBIENT,MEASUREMENT]: the
-    //temperature associated with the Uiso values of CIF data (cf.
-    //resolveUisoTemperature), with PERMISSIVE "strict" or "permissive", CHOSEN
-    //"none" or a temperature (K), and the printed values of
-    //_diffrn_ambient_temperature and _cell_measurement_temperature each
-    //"none" (absent) or "RAWDATA",TEXT. Result: {"temperature":T,
+    //["cif","uisotemperature",PERMISSIVE,CHOSEN,FIELDS..]: the temperature
+    //associated with the Uiso values of CIF data (cf. resolveUisoTemperature),
+    //with PERMISSIVE "strict" or "permissive", CHOSEN "none" or a temperature
+    //(K), and the fields (in order of preference) each as TAG,"RAWDATA",TEXT
+    //with a printed value per line of TEXT. Result: {"temperature":T,
     //"comment":..,"is_warning":b,"warnings":[..]}:
     const auto usage = "correct usage: [\"cif\",\"uisotemperature\","
-      "PERMISSIVE,CHOSEN,AMBIENT,MEASUREMENT], with PERMISSIVE \"strict\" or"
-      " \"permissive\", CHOSEN \"none\" or a temperature, and AMBIENT and"
-      " MEASUREMENT each \"none\" or \"RAWDATA\",TEXT";
-    if ( nargs < 4 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
+      "PERMISSIVE,CHOSEN,FIELDS..], with PERMISSIVE \"strict\" or"
+      " \"permissive\", CHOSEN \"none\" or a temperature, and each field as"
+      " TAG,\"RAWDATA\",TEXT with a value per line";
+    if ( nargs < 2 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
       invalid( usage );
     Optional<double> chosen;
     if ( arg(1) != "none" ) {
@@ -452,24 +451,19 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       if ( !chosen.has_value() )
         invalid( usage );
     }
-    StrView fields[2];
-    std::size_t i = 2;
-    for ( auto& fv : fields ) {
-      if ( i < nargs && arg(i) == "none" ) {
-        ++i;
-      } else if ( i + 1 < nargs && arg(i) == sv_rawdata ) {
-        fv = arg(i+1);
-        i += 2;
-      } else {
+    std::vector<NCC::CIFTemperatureField> fields;
+    for ( std::size_t i = 2; i < nargs; i += 3 ) {
+      if ( i + 2 >= nargs || arg(i+1) != sv_rawdata )
         invalid( usage );
-      }
+      fields.push_back( NCC::CIFTemperatureField{ arg(i), {} } );
+      for ( auto& v : arg(i+2).splitTrimmedNoEmpty( '\n' ) )
+        fields.back().values.push_back( v );
+      if ( fields.back().values.empty() )
+        invalid( usage );
     }
-    if ( i != nargs )
-      invalid( usage );
     std::vector<std::string> warnings;
     const auto r = NCC::resolveUisoTemperature(
-      { StrView::make("_diffrn_ambient_temperature"), fields[0] },
-      { StrView::make("_cell_measurement_temperature"), fields[1] }, chosen,
+      fields, chosen,
       ( arg(0) == "permissive" ? NCC::CIFPermissive::YES
         : NCC::CIFPermissive::NO ),
       [&warnings]( const std::string& w ) { warnings.push_back( w ); } );
