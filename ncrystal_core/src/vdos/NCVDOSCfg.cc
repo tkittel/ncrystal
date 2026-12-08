@@ -47,6 +47,8 @@ NC::VDOS::Cfg NC::VDOS::createConfig( VDOSLux vdoslux )
   //of each site shape costs one expansion).
   if ( lvl >= 2 )
     cfg.aniso_npoints_triaxial = ( lvl == 2 ? 3 : 6 );
+  constexpr double isothr[7] = { 0.1, 0.05, 5e-3, 1e-3, 5e-4, 1e-4, 5e-5 };
+  cfg.aniso_isotropy_threshold = isothr[lvl];
   const unsigned override_nbins = ncgetenv_int("HACK_NBINS");
   if ( override_nbins )
     cfg.grid_nalpha = cfg.grid_nbeta = override_nbins;

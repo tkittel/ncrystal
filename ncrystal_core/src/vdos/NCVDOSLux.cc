@@ -95,6 +95,11 @@ NC::VDOS::VDOSLux NC::VDOS::VDOSLux::reduceLvl( unsigned v ) const
                                     static_cast<bool>( m_v & noGroupingBit ) ) );
 }
 
+bool NC::VDOS::VDOSLux::allowIsotropicApproximation() const
+{
+  return !isLegacy() && !( m_v & noGroupingBit );
+}
+
 NC::VDOS::VDOSLux NC::VDOS::VDOSLux::expansionLux() const
 {
   return VDOSLux( vdosluxEncodeRaw( lvl(), isLegacy(), false ) );

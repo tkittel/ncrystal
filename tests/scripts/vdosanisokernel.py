@@ -89,7 +89,8 @@ for lux in ( 1, 101 ):
 
 #The grouped treatment of VDOSDebye entries (vdoslux 0-5) agrees with phonon
 #expansions per entry (vdoslux 100-105), also for many anisotropic entries
-#of the same mass:
+#of the same mass (at vdoslux 3, where these tensors are not taken as
+#isotropic):
 def manysites( n ):
     def lbl( i ):
         return 'X' if i == 0 else f'X{i}'
@@ -110,7 +111,7 @@ def manysites( n ):
     return '\n'.join( ll ) + '\n'
 NC.registerInMemoryFileData( 'many_vdosdebye.ncmat', manysites( 8 ) )
 xg, xu = ( NC.createScatter( f'many_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' )
-           .crossSectionIsotropic( energies ) for lux in ( 1, 101 ) )
+           .crossSectionIsotropic( energies ) for lux in ( 3, 103 ) )
 for descr, dev in ( ( 'one entry', xs_ani['vdosdebye',3]
                       / xs_ani['vdosdebye',103] ),
                     ( '8 entries', xg / xu ) ):
@@ -217,3 +218,16 @@ assert all( np.array_equal( a, b ) for a, b in
             zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
 assert k1['suggested_emax'] is None and k2['suggested_emax'] is None
 print( 'extract_custom_knl with order weights OK' )
+
+#Nearly isotropic tensors are taken as isotropic at low vdoslux, unless 100
+#is added to it (here an estimated change of 0.046, below the threshold of
+#vdoslux 1 but not of vdoslux 2):
+info_a = NC.createInfo( 'ani_vdosdebye.ncmat' )
+info_i = NC.createInfo( 'iso_vdosdebye.ncmat' )
+for lux, same in ( ( 1, True ), ( 101, False ), ( 2, False ) ):
+    ka, ki = ( i.dyninfos[0].extract_custom_knl( vdoslux = lux )
+               for i in ( info_a, info_i ) )
+    assert same == all( np.array_equal( a, b ) for a, b in
+                        zip( kernel_arrays( ka ), kernel_arrays( ki ) ) )
+    print( f'vdosdebye vdoslux={lux}: kernel is',
+           'isotropic' if same else 'anisotropic' )

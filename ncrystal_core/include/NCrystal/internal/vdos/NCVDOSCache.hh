@@ -112,6 +112,18 @@ namespace NCRYSTAL_NAMESPACE {
     //and clearCaches() empties the list.
     DisplacementShapesPtr getCachedDisplacementShapes( DisplacementShapes&& );
 
+    //The displacement shapes for inelastic scattering, with nearly isotropic
+    //ones taken as isotropic (snapNearlyIsotropicShapes with the threshold of
+    //Cfg::aniso_isotropy_threshold) if vdoslux.allowIsotropicApproximation().
+    //NullOpt if then isotropic. The first version is for a phonon spectrum,
+    //the second for the Debye model:
+    Optional<DisplacementShapesPtr>
+    prepareInelasticShapes( Optional<DisplacementShapes>, VDOSLux,
+                            const VDOSData& );
+    Optional<DisplacementShapesPtr>
+    prepareInelasticShapes( Optional<DisplacementShapes>, VDOSLux,
+                            DebyeTemperature, Temperature, AtomMass );
+
     //Specialisation of DI_VDOS which supports keeping and accessing the
     //VDOSData as a VDOSDataHashPtr, and the energy grid as an EnergyGridPtr:
     class DI_VDOSShPtr : public DI_VDOS {
