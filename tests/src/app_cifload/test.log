@@ -490,7 +490,7 @@ dotted names:
     site 0 0 0 (multiplicity 4) from Al
   metadata name: test.cif
   notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
-  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn_ambient_temperature CIF field ("250").
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn.ambient_temperature CIF field ("250").
 list value:
   BadInput: Invalid CIF data in "test.cif" (data_al, line 3): tag _cell.length_a has a list or table value, which is not supported
 replaced bytes:

@@ -1808,7 +1808,7 @@ OUT>#   CIF data: cif_twophases.cif
 OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were assumed to be associated with a temperature of 293K, based on the
-OUT>#         _diffrn_ambient_temperature CIF field ("293").
+OUT>#         _diffrn.ambient_temperature CIF field ("293").
 OUT>#
 OUT>@CELL
 OUT>  cubic 5.6402
@@ -1846,7 +1846,7 @@ OUT>#   CIF data: cif_twophases_v2.cif
 OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were assumed to be associated with a temperature of 293K, based on the
-OUT>#         _diffrn_ambient_temperature CIF field ("293").
+OUT>#         _diffrn.ambient_temperature CIF field ("293").
 OUT>#
 OUT>@CELL
 OUT>  cubic 5.43102
