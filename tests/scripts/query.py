@@ -723,10 +723,16 @@ _atom_site_fract_z 0
 
 def test_uisotemperature():
     #Temperature of the Uiso values of CIF data (cf. the cifuisotemp test):
-    for args in ( [ 'strict', 'none', 'none', 'none' ],
-                  [ 'strict', '100', 'RAWDATA', '120(2)', 'none' ],
-                  [ 'strict', 'none', 'RAWDATA', '120(2)', 'RAWDATA', '121' ],
-                  [ 'permissive', 'none', 'RAWDATA', '120', 'RAWDATA', '300' ] ):
+    a, c = '_diffrn_ambient_temperature', '_cell_measurement_temperature'
+    m = '_diffrn.ambient_temp'
+    def f( tag, *values ):
+        return [ tag, 'RAWDATA', '\n'.join( values ) ]
+    for args in ( [ 'strict', 'none' ],
+                  [ 'strict', '100', *f( a, '120(2)' ) ],
+                  [ 'strict', 'none', *f( a, '120(2)' ), *f( c, '121' ) ],
+                  [ 'permissive', 'none', *f( a, '120' ), *f( c, '300' ) ],
+                  [ 'strict', 'none', *f( m, '100', '?', '103' ) ],
+                  [ 'permissive', 'none', *f( m, '100', '298' ) ] ):
         test( 'cif', 'uisotemperature', *args )
     with ensure_error( NCBadInput, 'The _diffrn_ambient_temperature ("120")'
                        ' and _cell_measurement_temperature ("300") CIF fields'
@@ -735,11 +741,11 @@ def test_uisotemperature():
                        ' Specify the temperature explicitly, or try'
                        ' permissive mode to use the'
                        ' _diffrn_ambient_temperature value.' ):
-        ncquery( [ 'cif', 'uisotemperature', 'strict', 'none', 'RAWDATA',
-                   '120', 'RAWDATA', '300' ] )
-    for bad in ( [ 'strict', 'none', 'none' ], [ 'x', 'none', 'none', 'none' ],
-                 [ 'strict', 'abc', 'none', 'none' ],
-                 [ 'strict', 'none', 'RAWDATA', '1', 'none', 'none' ] ):
+        ncquery( [ 'cif', 'uisotemperature', 'strict', 'none',
+                   *f( a, '120' ), *f( c, '300' ) ] )
+    for bad in ( [ 'strict' ], [ 'x', 'none' ], [ 'strict', 'abc' ],
+                 [ 'strict', 'none', a ], [ 'strict', 'none', a, '1', '2' ],
+                 [ 'strict', 'none', *f( a ) ] ):
         try:
             ncquery( [ 'cif', 'uisotemperature', *bad ] )
         except NCBadInput as e:
