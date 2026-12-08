@@ -132,13 +132,16 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
                                    AtomMass mass,
                                    const VDOS::DisplacementShapes& shapes )
 {
-  //Directions enter via Gauss rules over the factor lambda of the msd. Two
-  //nodes are used: a third in the one-phonon part changes the cross sections
-  //by ~1e-3 (1e-2 for hydrogen at an eigenvalue ratio of 4), below the
-  //accuracy of the multi-phonon part, and costs 15-20% more time:
-  constexpr unsigned kNodes = 2;
+  //Directions enter via Gauss rules over the relative msd lambda. The
+  //multi-phonon part uses two nodes. The one-phonon part uses three: against
+  //kernels of the model, this takes the largest error for hydrogen at an
+  //eigenvalue ratio of 4 from 3.1% to 1.7% (293K) and from 5.6% to 4.0%
+  //(20K), the rest being the multi-phonon approximation, for 25-30% more
+  //time in these tables (a fourth node gains nothing):
+  constexpr unsigned kNodesMulti = 2;
+  constexpr unsigned kNodesOne = 3;
   const auto axes = createDebyeAxes( td, temp, mass, shapes );
-  const auto rule = VDOS::createRelativeMsdRule( shapes, kNodes );
+  const auto rule = VDOS::createRelativeMsdRule( shapes, kNodesMulti );
   const double msd = debyeIsotropicMSD( td, temp, mass );
   using XS = VDOS::VDOSDebyeXS;
   using Parts = std::vector<std::pair<double,const IsoXSTable*>>;
@@ -173,7 +176,7 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
   res.reserve( axes.size() );
   for ( auto& a : axes ) {
     std::vector<PairDD> dwterms;
-    for ( auto& r : VDOS::createRelativeMsdRule( shapes, kNodes,
+    for ( auto& r : VDOS::createRelativeMsdRule( shapes, kNodesOne,
                                                  a.relativeMsd ) )
       dwterms.emplace_back( r.second, r.first );
     const auto one = XS( XS::OnePhononOnly_t{}, a.debyeTemperature, temp,
