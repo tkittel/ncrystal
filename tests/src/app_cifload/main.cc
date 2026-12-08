@@ -594,8 +594,9 @@ int main()
     }
     //An item under both names:
     test( "both names", dotted + "\n_cell_length_a 4.05\n", defaultCfg() );
-    //Sites of macromolecular mmCIF data have no fractional coordinates:
-    test( "Cartesian coordinates only",
+    //Sites of macromolecular mmCIF data (Cartesian coordinates) need their
+    //residue columns:
+    test( "Cartesian coordinates without residues",
           "data_x\n_cell.length_a" + cell + "_symmetry.space_group_name_H-M"
           " 'P 1'\nloop_\n_atom_site.id\n_atom_site.type_symbol\n"
           "_atom_site.label_atom_id\n_atom_site.Cartn_x\n"

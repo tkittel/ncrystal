@@ -504,8 +504,8 @@ replaced bytes:
   warning: CIF data in "test.cif" has 1 byte(s) in values which are not accepted as UTF-8 text (first in line 22), and which were replaced by "?"
 both names:
   BadInput: Invalid CIF data in "test.cif" (data_al, line 2): the tags _cell_length_a and _cell.length_a are two names of the same item
-Cartesian coordinates only:
-  BadInput: Invalid CIF data in "test.cif" (data_x): sites are only given with Cartesian coordinates, which is not supported
+Cartesian coordinates without residues:
+  BadInput: Invalid CIF data in "test.cif" (data_x): missing tag _atom_site.label_comp_id
 code 2 decides:
   setting 227:2, cell 5.4 5.4 5.4 90 90 90
   role 1 Si, occupancy 1, uiso 0.005 at 300K
