@@ -598,6 +598,55 @@ int main()
           "_atom_site.Cartn_y\n_atom_site.Cartn_z\n1 N N 1.0 2.0 3.0\n",
           defaultCfg() );
   }
+  {
+    //The setting code (_space_group_IT_coordinate_system_code):
+    const std::string si = "Si1 Si 0.125 0.125 0.125 1 0.005\n";
+    const std::string cs = "Cs1 Cs 0 0 0 1 0.02\nCl1 Cl 0.5 0.5 0.5 1 0.02\n";
+    const std::string x = "X1 Al 0.1 0.2 0.3 1 0.01\n";
+    const std::string dot = "_space_group.IT_coordinate_system_code ";
+    const std::string old = "_space_group_IT_coordinate_system_code ";
+    //(no symmetry search, which would find higher symmetry for some):
+    auto cfg = defaultCfg();
+    cfg.tol_symprec = 0.0;
+    auto pcfg = defaultCfg();
+    pcfg.tol_symprec = 0.0;
+    pcfg.permissive = NCC::CIFPermissive::YES;
+    auto t = [&]( const char * descr, const std::string& sites,
+                  const std::string& extra, const char * abc, const char * sg,
+                  const char * gamma = "90", bool perm = false )
+    {
+      const auto d = cifData( sites, extra, abc, sg, gamma );
+      if ( perm )
+        test( descr, d, pcfg );
+      else
+        test( descr, d, cfg );
+    };
+    t( "code 2 decides", si, dot + "2\n", "5.4 5.4 5.4", "F d -3 m" );
+    t( "code 1 decides", si, old + "'1'\n", "5.4 5.4 5.4", "F d -3 m" );
+    t( "code ?", si, dot + "?\n", "5.4 5.4 5.4", "F d -3 m" );
+    t( "code fits neither", si, dot + "3\n", "5.4 5.4 5.4", "F d -3 m" );
+    t( "code fits neither (permissive)", si, dot + "h\n", "5.4 5.4 5.4",
+       "F d -3 m", "90", true );
+    t( "code fits both", x, dot + "abc\n", "4 5 6", "P n n n" );
+    t( "code fits one", x, dot + "2ABC\n", "4 5 6", "P n n n" );
+    t( "number and code only", si, dot + "2\n_space_group_IT_number 227\n",
+       "5.4 5.4 5.4", "?" );
+    {
+      auto ocfg = defaultCfg();
+      ocfg.spacegroup = "227:1";
+      test( "code ignored with spacegroup option",
+            cifData( si, dot + "2\n", "5.4 5.4 5.4", "F d -3 m" ), ocfg );
+    }
+    t( "redundant code 1", cs, dot + "1\n", "4 4 4", "P m -3 m" );
+    t( "contradicting code 2", cs, dot + "2\n", "4 4 4", "P m -3 m" );
+    t( "contradicting code 2 (permissive)", cs, dot + "2\n", "4 4 4",
+       "P m -3 m", "90", true );
+    t( "code H with hexagonal axes", x, dot + "H\n", "5 5 7", "R -3", "120" );
+    t( "code R with hexagonal axes", x, dot + "R\n", "5 5 7", "R -3", "120" );
+    t( "redundant code h", x, dot + "h\n", "5 5 7", "P -3", "120" );
+    t( "monoclinic code b1", x, dot + "b1\n", "4 5 6", "P 1 2 1" );
+    t( "monoclinic code b2", x, dot + "b2\n", "4 5 6", "P 1 21/c 1" );
+  }
   testFactVars();
   return 0;
 }
