@@ -814,6 +814,150 @@ namespace {
               << ev[1] << " " << ev[2] << ")" << std::endl;
   }
 
+  //Powder averages of f_1^a*f_2^b*f_3^c, with f_i=(Q_i/|Q|)^2:
+  //(2a-1)!!(2b-1)!!(2c-1)!!/(2(a+b+c)+1)!!
+  double powderMoment( unsigned a, unsigned b, unsigned c )
+  {
+    auto oddfact = []( unsigned n )
+    {
+      double r = 1.0;
+      for ( unsigned k = 3; k <= n; k += 2 )
+        r *= k;
+      return r;
+    };
+    //(2n-1)!!, which is 1 for n=0:
+    auto dfm1 = [&oddfact]( unsigned n )
+    {
+      return n ? oddfact( 2 * n - 1 ) : 1.0;
+    };
+    return dfm1( a ) * dfm1( b ) * dfm1( c ) / oddfact( 2 * ( a + b + c ) + 1 );
+  }
+
+  void testPowderAveragePoints()
+  {
+    //The estimate of the powder average of f_1^a*f_2^b*f_3^c:
+    auto estimate = []( const NCV::PowderAveragePoints& pts,
+                        unsigned a, unsigned b, unsigned c )
+    {
+      NC::StableSum sum;
+      for ( auto& p : pts )
+        sum.add( p.weight * std::pow( p.q2fractions[0], double(a) )
+                 * std::pow( p.q2fractions[1], double(b) )
+                 * std::pow( p.q2fractions[2], double(c) ) );
+      return sum.sum();
+    };
+    //Largest error over all a+b+c=order (only powers of the unique axis iu if
+    //given):
+    auto maxError = [&estimate]( const NCV::PowderAveragePoints& pts,
+                                 unsigned order, int iu = -1 )
+    {
+      double err = 0.0;
+      for ( unsigned a = 0; a <= order; ++a ) {
+        for ( unsigned b = 0; a + b <= order; ++b ) {
+          const unsigned c = order - a - b;
+          if ( iu >= 0 && order != ( iu == 0 ? a : ( iu == 1 ? b : c ) ) )
+            continue;
+          err = NC::ncmax( err, NC::ncabs( estimate( pts, a, b, c )
+                                           - powderMoment( a, b, c ) ) );
+        }
+      }
+      return err;
+    };
+    auto checkBasics = []( const NCV::PowderAveragePoints& pts,
+                           std::size_t n )
+    {
+      REQUIRE( pts.size() == n );
+      double wsum = 0.0;
+      for ( auto& p : pts ) {
+        REQUIRE( p.weight > 0.0 );
+        wsum += p.weight;
+        for ( auto f : p.q2fractions )
+          REQUIRE( f > 0.0 && f < 1.0 );
+        REQUIRE( NC::floateq( p.q2fractions[0] + p.q2fractions[1]
+                              + p.q2fractions[2], 1.0, 1e-14, 0.0 ) );
+      }
+      REQUIRE( NC::floateq( wsum, 1.0, 1e-14, 0.0 ) );
+    };
+    //Isotropic: one point.
+    {
+      const auto pts = NCV::createPowderAveragePoints( { 1.0, 1.0, 1.0 }, 6 );
+      checkBasics( pts, 1 );
+      for ( auto f : pts[0].q2fractions )
+        REQUIRE( f == 1.0 / 3.0 );
+    }
+    //Uniaxial, with the unique axis the softest or the stiffest: exact up
+    //to 5th order in its fraction (not 6th), and the other two axes sharing
+    //the rest.
+    for ( int iu : { 0, 2 } ) {
+      const L3 l = ( iu == 2 ? L3{ 0.75, 0.75, 1.5 } : L3{ 0.5, 1.25, 1.25 } );
+      const auto pts = NCV::createPowderAveragePoints( l, 3 );
+      checkBasics( pts, 3 );
+      for ( auto& p : pts )
+        REQUIRE( p.q2fractions[(iu+1)%3] == p.q2fractions[(iu+2)%3] );
+      for ( unsigned order = 0; order <= 5; ++order )
+        REQUIRE( maxError( pts, order, iu ) < 1e-14 );
+      REQUIRE( maxError( pts, 6, iu ) > 1e-4 );
+      //Same points as createRelativeMsdRule for that shape:
+      const auto rule = NCV::createRelativeMsdRule
+        ( NCV::DisplacementShapes( { { 1.0, l } } ), 3 );
+      REQUIRE( rule.size() == 3 );
+      for ( std::size_t k = 0; k < 3; ++k ) {
+        const double lambda = l[0] * pts[k].q2fractions[0]
+          + l[1] * pts[k].q2fractions[1] + l[2] * pts[k].q2fractions[2];
+        //(the rule is sorted by lambda, the points by the fraction)
+        const auto& node = rule[ iu == 2 ? k : 2 - k ];
+        REQUIRE( NC::floateq( node.first, lambda, 1e-12, 0.0 ) );
+        REQUIRE( NC::floateq( node.second, pts[k].weight, 1e-12, 0.0 ) );
+      }
+    }
+    //Triaxial: 3 points exact up to 2nd order (not 3rd), 6 points up to 4th
+    //order (not 5th), whatever the eigenvalues:
+    for ( auto& l : { L3{ 0.5, 1.0, 1.5 }, L3{ 0.1, 0.9, 2.0 } } ) {
+      const auto p3 = NCV::createPowderAveragePoints( l, 3 );
+      checkBasics( p3, 3 );
+      for ( unsigned order = 0; order <= 2; ++order )
+        REQUIRE( maxError( p3, order ) < 1e-14 );
+      REQUIRE( maxError( p3, 3 ) > 5e-4 );
+      const auto p6 = NCV::createPowderAveragePoints( l, 6 );
+      checkBasics( p6, 6 );
+      for ( unsigned order = 0; order <= 4; ++order )
+        REQUIRE( maxError( p6, order ) < 1e-14 );
+      REQUIRE( maxError( p6, 5 ) > 1e-5 );
+    }
+    //A Debye-Waller factor, exp(-x*sum(l_i*f_i)), against a fine powder
+    //average (the polar cosine and a quarter turn of the azimuth):
+    const L3 l = { 0.4, 0.8, 1.8 };
+    const auto gl = NC::gaussLegendreRule( 24 );
+    for ( double x : { 0.5, 2.0, 5.0 } ) {
+      NC::StableSum ref;
+      for ( unsigned i = 0; i < gl.nhalf; ++i ) {
+        for ( unsigned j = 0; j < gl.nhalf; ++j ) {
+          for ( double sgn : { -1.0, 1.0 } ) {
+            const double mu2 = NC::ncsquare( gl.x[i] );
+            const double phi = 0.25 * NC::kPi * ( 1.0 + sgn * gl.x[j] );
+            const double c2 = NC::ncsquare( std::cos( phi ) );
+            ref.add( 0.5 * gl.w[i] * gl.w[j]
+                     * std::exp( -x * ( ( 1.0 - mu2 ) * ( l[0] * c2
+                                                        + l[1] * ( 1.0 - c2 ) )
+                                        + mu2 * l[2] ) ) );
+          }
+        }
+      }
+      auto est = [&l,x]( unsigned n )
+      {
+        double sum = 0.0;
+        for ( auto& p : NCV::createPowderAveragePoints( l, n ) )
+          sum += p.weight * std::exp( -x * ( l[0] * p.q2fractions[0]
+                                             + l[1] * p.q2fractions[1]
+                                             + l[2] * p.q2fractions[2] ) );
+        return sum;
+      };
+      REQUIRE( NC::ncabs( est( 3 ) - ref.sum() ) < 6e-3 );
+      REQUIRE( NC::ncabs( est( 6 ) - ref.sum() ) < 6e-4 );
+    }
+    std::cout << "createPowderAveragePoints ok" << std::endl;
+  }
+
   void testShapeFactorRule()
   {
     //Isotropic: one node. Others: exact moments of lambda (reference:
@@ -949,6 +1093,7 @@ namespace {
 int main()
 {
   testShapeFactorRule();
+  testPowderAveragePoints();
   testShapes();
   testShapesOfSites();
   testShapesCache();
