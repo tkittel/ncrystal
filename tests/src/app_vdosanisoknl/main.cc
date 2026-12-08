@@ -157,7 +157,15 @@ namespace {
       if ( !c.entries.empty() ) {
         const Shapes shapes = toShapes( c.entries );
         rule = NCV::createRelativeMsdRule( shapes, 8 );//many directions
-        scale = NCV::createDirectionalSpectra( vd, shapes ).msdFactorScale;
+        //(with one uniaxial site the relative msd of all orientations is
+        //1+(lambda-1)*scale when the shape is out of reach)
+        const auto dirs = NCV::createDirectionalSpectra( vd, shapes, 6 );
+        if ( dirs.msdRatioUsed < dirs.msdRatioAsked ) {
+          REQUIRE( c.entries.size() == 1 );
+          const auto l = shapes.entries().front().l;
+          const double u = dirs.msdRatioUsed;
+          scale = ( u - 1.0 ) / ( ( l[2] - 1.0 ) - u * ( l[0] - 1.0 ) );
+        }
       }
       REQUIRE( ( scale == 1.0 ) == c.reached );
       if ( !c.reached )
