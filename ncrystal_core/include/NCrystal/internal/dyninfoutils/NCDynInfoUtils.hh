@@ -25,35 +25,39 @@
 #include "NCrystal/interfaces/NCSABData.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
+#include "NCrystal/internal/vdos/NCVDOSToScatKnl.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
   namespace DynInfoUtils {
 
-    //Access SABData from DynInfo object (or just expand from VDOSDebye model).
-    //This might result in some calculations carried out in order to either
-    //convert scattering kernels to the correct format or create it by expansion
-    //from a VDOS. The vdoslux parameter is used as described in NCMatCfg.hh,
-    //and only affects VDOS-based scattering kernels. For the special case of
-    //VDOSDebye based kernels with a legacy vdoslux value, the vdoslux is
-    //reduced by 3 levels for backwards compatibility reasons.
-    //
-    //The vdos2sabExcludeFlag is for special use-cases (testing) only, and only
-    //affects DI_VDOS, and can be used to selectively exclude parts or all of
-    //certain phonon-orders from the S(alpha,beta) when expanded from a VDOS. It
-    //should be composed according to the formula: MODE + 4*LOW + 40000*HIGH
-    //Here, MODE indicates what to exclude (0x0 nothing, 0x1 sigma_coherent, 0x2
-    //sigma_incoherent, 0x3 both). LOW is the lowest order to exclude something
-    //from, and HIGH is the highest. Both LOW and HIGH must be in [1,9999] where
-    //a value of 9999 is interpreted as infinity.
+    //Options for kernels expanded from a phonon spectrum (VDOS or Debye
+    //model): vdoslux as described in NCMatCfg.hh (for VDOSDebye entries with
+    //a legacy vdoslux value, the level is reduced by 3 for backwards
+    //compatibility), scale factors for the phonon orders, and the maximum
+    //neutron energy targeted by the expansion (otherwise the upper end of the
+    //energy grid of a VDOS entry, if any, or a default from vdoslux):
+    struct KernelOptions {
+      KernelOptions() = default;
+      KernelOptions( VDOS::VDOSLux l ) : vdoslux( l ) {}
+      VDOS::VDOSLux vdoslux;
+      VDOS::PhononOrderScaling orderScaling;
+      Optional<NeutronEnergy> emax;
+    };
+
+    //Access SABData from DynInfo object. This might result in some
+    //calculations carried out in order to either convert scattering kernels
+    //to the correct format or create it by expansion from a phonon spectrum.
+    //This is the kernel used in scattering (except where VDOSDebye entries
+    //are treated without kernels, see NCVDOSDebyeGroup.hh). For directly
+    //specified kernels, the options must have their default values.
     //
     //Unless useCache=false is set, a MT-safe caching mechanism will be employed
     //behind the scene in order to prevent duplication of work in case of
     //repeated calls. The cache is cleared by the global clearCaches function:
     shared_obj<const SABData>
-    extractSABDataFromDynInfo( const DI_ScatKnl*, VDOS::VDOSLux = {},
-                               bool useCache = true,
-                               std::uint32_t vdos2sabExcludeFlag = 0 );
+    extractSABDataFromDynInfo( const DI_ScatKnl*, const KernelOptions& = {},
+                               bool useCache = true );
 
     //Effective temperature and mean-squared displacement associated
     //with a dyninfo, when available:
@@ -63,7 +67,7 @@ namespace NCRYSTAL_NAMESPACE {
     shared_obj<const SABData>
     extractSABDataFromVDOSDebyeModel( DebyeTemperature, Temperature,
                                       SigmaBound, AtomMass,
-                                      VDOS::VDOSLux = {},
+                                      const KernelOptions& = {},
                                       bool useCache = true,
                                       Optional<VDOS::DisplacementShapesPtr>
                                       shapes = NullOpt );

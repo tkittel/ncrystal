@@ -50,12 +50,12 @@ NC::SABLegacy::SABScatterLegacy::SABScatterLegacy( SABLegacy::SABScatterHelper&&
 }
 
 NC::SABLegacy::SABScatterLegacy::SABScatterLegacy( const DI_ScatKnl& di_sk, VDOS::VDOSLux vdoslux,
-                                        bool useCache, uint32_t vdos2sabExcludeFlag )
-  : SABScatterLegacy( [&di_sk,vdoslux,useCache,vdos2sabExcludeFlag]()
+                                        bool useCache )
+  : SABScatterLegacy( [&di_sk,vdoslux,useCache]()
                       {
                         auto sabdata_ptr
                           = DynInfoUtils::extractSABDataFromDynInfo(
-                              &di_sk, vdoslux, useCache, vdos2sabExcludeFlag );
+                              &di_sk, vdoslux, useCache );
                         nc_assert_always(!!sabdata_ptr);
                         const auto thk
                           = ( dynamic_cast<const DI_ScatKnlDirect*>( &di_sk )
