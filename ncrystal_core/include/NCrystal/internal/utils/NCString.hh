@@ -38,6 +38,16 @@ namespace NCRYSTAL_NAMESPACE {
   bool isSimpleASCII(const std::string&, AllowTabs = AllowTabs::Yes, AllowNewLine = AllowNewLine::Yes) noexcept;
   bool isSimpleASCII(const char*, AllowTabs = AllowTabs::Yes, AllowNewLine = AllowNewLine::Yes) noexcept;
 
+  //Like isSimpleASCII, but also accepting non-ASCII characters in valid
+  //UTF-8 encoding. Never accepted are control characters (U+0080 to U+009F),
+  //noncharacters (U+FDD0 to U+FDEF and the last two code points of each
+  //plane), characters changing the text direction (U+061C, U+200E, U+200F,
+  //U+202A to U+202E, U+2066 to U+2069) and the line and paragraph separators
+  //U+2028 and U+2029. findNonSimpleUTF8 returns the first byte which is not
+  //part of an accepted character (nullptr if there is none).
+  bool isSimpleUTF8(const char* str_begin, std::size_t len, AllowTabs = AllowTabs::Yes, AllowNewLine = AllowNewLine::Yes) noexcept;
+  const char* findNonSimpleUTF8(const char* str_begin, std::size_t len, AllowTabs = AllowTabs::Yes, AllowNewLine = AllowNewLine::Yes) noexcept;
+
   //Strip excess whitespace (" \t\r\n") from both ends of string:
   void trim( std::string& );
   std::string trim2( std::string );
@@ -284,6 +294,65 @@ namespace NCRYSTAL_NAMESPACE {
       if ( *c1 != *c2 )
         return *c1 - *c2;
     return l1 ? 1 : ( l2 ? -1 : 0 );
+  }
+
+  inline const char* findNonSimpleUTF8( const char* p, std::size_t len,
+                                        AllowTabs allow_tab,
+                                        AllowNewLine allow_newline ) noexcept
+  {
+    //FIXME: NCMAT comments and file names in cfg-strings should possibly be
+    //checked with this function.
+    const char* const e = p + len;
+    while ( p < e ) {
+      const unsigned u = static_cast<unsigned char>( *p );
+      if ( u < 0x80 ) {
+        if ( !isSimpleASCII( *p, allow_tab, allow_newline ) )
+          return p;
+        ++p;
+        continue;
+      }
+      //Number of continuation bytes, bits of the first byte, and lowest code
+      //point which needs this many bytes:
+      int n;
+      std::uint32_t cp, cpmin;
+      if ( ( u & 0xE0 ) == 0xC0 ) {
+        n = 1; cp = u & 0x1F; cpmin = 0x80;
+      } else if ( ( u & 0xF0 ) == 0xE0 ) {
+        n = 2; cp = u & 0x0F; cpmin = 0x800;
+      } else if ( ( u & 0xF8 ) == 0xF0 ) {
+        n = 3; cp = u & 0x07; cpmin = 0x10000;
+      } else {
+        return p;
+      }
+      if ( e - p <= n )
+        return p;
+      for ( int i = 1; i <= n; ++i ) {
+        const unsigned c = static_cast<unsigned char>( p[i] );
+        if ( ( c & 0xC0 ) != 0x80 )
+          return p;
+        cp = ( cp << 6 ) | ( c & 0x3F );
+      }
+      //Overlong encodings, beyond Unicode, surrogates, control characters
+      //and noncharacters:
+      if ( cp < cpmin || cp > 0x10FFFF || ( cp >= 0xD800 && cp <= 0xDFFF )
+           || cp < 0xA0 || ( cp >= 0xFDD0 && cp <= 0xFDEF )
+           || ( cp & 0xFFFE ) == 0xFFFE )
+        return p;
+      //Direction changes, and line and paragraph separators:
+      if ( cp == 0x061C || ( cp >= 0x200E && cp <= 0x200F )
+           || ( cp >= 0x2028 && cp <= 0x202E )
+           || ( cp >= 0x2066 && cp <= 0x2069 ) )
+        return p;
+      p += n + 1;
+    }
+    return nullptr;
+  }
+
+  inline bool isSimpleUTF8( const char* str_begin, std::size_t len,
+                            AllowTabs allow_tab,
+                            AllowNewLine allow_newline ) noexcept
+  {
+    return !findNonSimpleUTF8( str_begin, len, allow_tab, allow_newline );
   }
 
   inline bool isSimpleASCII(const char * cstr, AllowTabs allow_tab, AllowNewLine allow_newline) noexcept
