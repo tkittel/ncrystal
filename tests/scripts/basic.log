@@ -655,6 +655,14 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                                  'by "@").',
                   'name': 'cif.atomdata',
                   'type': 'string'},
+                 {'allowed_input_units': None,
+                  'default_value': None,
+                  'default_value_str': None,
+                  'description': 'Name of the data block with the crystal '
+                                 'structure (without "data_"), needed if there '
+                                 'are several.',
+                  'name': 'cif.block',
+                  'type': 'string'},
                  {'allowed_input_units': 'K [default], C, F',
                   'default_value': 300.0,
                   'default_value_str': '300',

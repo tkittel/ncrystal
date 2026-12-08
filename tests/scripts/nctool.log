@@ -235,6 +235,7 @@ Special parameters:
   phasechoice
 Parameters with prefix "cif." (provided by Info factory "stdcif"):
   cif.atomdata
+  cif.block
   cif.fallbackdt
   cif.nomerge
   cif.permissive
@@ -599,6 +600,12 @@ Parameters with prefix "cif." (provided by Info factory "stdcif"):
     No default value.
     Description: Atom data lines for NCMAT, e.g. "Si 28.09u 4.1491fm 0.004b
                  0.171b" (several separated by "@").
+
+  cif.block:
+    Type: string
+    No default value.
+    Description: Name of the data block with the crystal structure (without
+                 "data_"), needed if there are several.
 
   cif.fallbackdt:
     Type: floating point number

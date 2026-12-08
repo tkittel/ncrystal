@@ -1,6 +1,8 @@
 Wyckoff1963_Sulphor_0011255.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cif_globalblock.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 cif_globalblock_two.cif: not loadable
+cif_twophases.cif: not loadable
+cif_twophases_v2.cif: not loadable
 dummy_D.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 fake_cod_1000257.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
 fake_cod_9005777.cif: identical texts (default, no refinement, fallback Debye temperature, uiso temperature, remapping, atom data)
