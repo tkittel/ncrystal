@@ -64,6 +64,8 @@ namespace NCRYSTAL_NAMESPACE {
     Optional<Temperature> extractTeffFromDynInfo( const DI_ScatKnl* );
     Optional<double> extractMSDFromDynInfo( const DI_ScatKnl* );//[Aa^2]
 
+    //Kernel of the Debye model, as for VDOSDebye entries, with the shapes as
+    //from VDOS::prepareInelasticShapes:
     shared_obj<const SABData>
     extractSABDataFromVDOSDebyeModel( DebyeTemperature, Temperature,
                                       SigmaBound, AtomMass,

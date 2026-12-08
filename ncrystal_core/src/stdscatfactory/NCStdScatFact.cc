@@ -88,15 +88,17 @@ namespace NCRYSTAL_NAMESPACE {
       return opts;
     }
 
-    //The shapes of the anisotropic displacements of an atom, if any:
-    Optional<VDOS::DisplacementShapesPtr> shapesOfAtom( const AtomInfo* ai )
+    //The shapes of the anisotropic displacements of an atom with a Debye
+    //model, if any, for its inelastic scattering at vdoslux:
+    Optional<VDOS::DisplacementShapesPtr>
+    shapesOfAtom( const AtomInfo* ai, VDOS::VDOSLux vdoslux,
+                  DebyeTemperature tdebye, Temperature temp )
     {
       if ( !ai )
         return NullOpt;
-      auto sh = VDOS::extractDisplacementShapes( *ai );
-      if ( !sh.has_value() )
-        return NullOpt;
-      return VDOS::getCachedDisplacementShapes( std::move( sh.value() ) );
+      return VDOS::prepareInelasticShapes
+        ( VDOS::extractDisplacementShapes( *ai ), vdoslux, tdebye, temp,
+          ai->atomData().averageMassAMU() );
     }
     using DebyeGroups = std::map<std::pair<double,double>,
                                  std::vector<DebyeEntry>>;
@@ -365,10 +367,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       const Info& info = cfg.info();
       const auto& inelas = ana.inelas;
-      //The expansions do not depend on whether VDOSDebye entries are grouped
-      //(cfg values 100..106), so vdoslux (for expansions) ignores that:
       const VDOS::VDOSLux vdosluxCfg( cfg.get_vdoslux() );
-      const VDOS::VDOSLux vdoslux = vdosluxCfg.expansionLux();
 
       nc_assert_always(isOneOf(inelas,"0","external","dyninfo","vdosdebye","freegas"));
 
@@ -559,7 +558,9 @@ namespace NCRYSTAL_NAMESPACE {
                 .push_back( { dd, info.displayLabel( dd->atom().index ),
                               dd->fraction(), dd->atomData().scatteringXS(),
                               dd->debyeTemperature(),
-                              shapesOfAtom( dd->correspondingAtomInfo() ) } );
+                              shapesOfAtom( dd->correspondingAtomInfo(),
+                                            vdosluxCfg, dd->debyeTemperature(),
+                                            dd->temperature() ) } );
           }
           const auto inDebyeGroup
             = addVDOSDebyeGroups( components, std::move( debyeGroups ),
@@ -574,13 +575,13 @@ namespace NCRYSTAL_NAMESPACE {
             if (di_scatknl) {
               if ( knllux == -1 ) {
                 //legacy:
-                components.addfct_cl([di_scatknl,vdoslux,orderScaling]()
+                components.addfct_cl([di_scatknl,vdosluxCfg,orderScaling]()
                 {
                   ProcImpl::ProcComposition::ComponentList complist;
                   const double scale = di_scatknl->fraction();
 
                   auto sabdata = NCDI::extractSABDataFromDynInfo
-                    ( di_scatknl, kernelOptions( di_scatknl, vdoslux,
+                    ( di_scatknl, kernelOptions( di_scatknl, vdosluxCfg,
                                                  orderScaling ) );
                   if ( !sabdata->boundXS() )
                     return complist;
@@ -597,13 +598,13 @@ namespace NCRYSTAL_NAMESPACE {
                   return complist;
                 });
               } else {
-                components.addfct_cl([di_scatknl,vdoslux,knllux,
+                components.addfct_cl([di_scatknl,vdosluxCfg,knllux,
                                       orderScaling]()
                 {
                   ProcImpl::ProcComposition::ComponentList complist;
                   const double scale = di_scatknl->fraction();
                   auto sabdata = NCDI::extractSABDataFromDynInfo
-                    ( di_scatknl, kernelOptions( di_scatknl, vdoslux,
+                    ( di_scatknl, kernelOptions( di_scatknl, vdosluxCfg,
                                                  orderScaling ) );
                   if ( sabdata->boundXS() ) {
                     nc_assert( knllux >= 0 && knllux <= 6 );
@@ -664,7 +665,9 @@ namespace NCRYSTAL_NAMESPACE {
                               ai.averageNumberOfAtoms() / ntot,
                               ai.atomData().scatteringXS(),
                               ai.debyeTemp().value(),
-                              shapesOfAtom( &ai ) } );
+                              shapesOfAtom( &ai, vdosluxCfg,
+                                            ai.debyeTemp().value(),
+                                            info.getTemperature() ) } );
           }
           const auto inDebyeGroup
             = addVDOSDebyeGroups( components, std::move( debyeGroups ),
@@ -673,17 +676,19 @@ namespace NCRYSTAL_NAMESPACE {
             if ( inDebyeGroup.count( &ai_orig ) )
               continue;//handled above
             auto * ai_ptr = &ai_orig;
-            components.addfct_cl([&info,ai_ptr,vdoslux,knllux,ntot]()
+            components.addfct_cl([&info,ai_ptr,vdosluxCfg,knllux,ntot]()
             {
               ProcImpl::ProcComposition::ComponentList complist;
               auto& ai = *ai_ptr;
               nc_assert_always( ai.debyeTemp().has_value() );
-              const auto shapes = shapesOfAtom( &ai );
+              const auto shapes = shapesOfAtom( &ai, vdosluxCfg,
+                                                ai.debyeTemp().value(),
+                                                info.getTemperature() );
               auto sabdata =  NCDI::extractSABDataFromVDOSDebyeModel( ai.debyeTemp().value(),
                                                                       info.getTemperature(),
                                                                       ai.atomData().scatteringXS(),
                                                                       ai.atomData().averageMassAMU(),
-                                                                      vdoslux, true,
+                                                                      vdosluxCfg, true,
                                                                       shapes );
               const double scale = ai.averageNumberOfAtoms() / ntot;
               if ( knllux == -1 ) {

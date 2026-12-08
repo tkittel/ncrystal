@@ -1,3 +1,13 @@
+calcRelativeMsdVariance({ 0.5, 1, 1.5 }) = 0.0666667
+calcRelativeMsdVariance({ 0.75, 0.75, 1.5 }) = 0.05
+calcRelativeMsdVariance({ 1, 1, 1 }) = 0
+K(T/TD=0.001): H 12.7, Mg 0.579174, Pb 0.405, Debye 11.4
+K(T/TD=0.01): H 12.7, Mg 0.579174, Pb 0.405, Debye 11.4
+K(T/TD=0.05): H 10.8007, Mg 0.515403, Pb 0.410877, Debye 8.70203
+K(T/TD=0.3): H 2.97, Mg 0.459835, Pb 0.425, Debye 1.46
+K(T/TD=1): H 0.951, Mg 0.474863, Pb 0.446, Debye 0.912
+K(T/TD=5): H 0.951, Mg 0.474863, Pb 0.446, Debye 0.912
+isotropy shortcut ok
 createRelativeMsdRule ok
 createPowderAveragePoints ok
 DisplacementShapes ok

@@ -34,8 +34,9 @@ namespace NCRYSTAL_NAMESPACE {
     class VDOSLux final {
     public:
       //Raw values: 0..6 (2000..2006 are synonyms), 1000..1005 (legacy
-      //expansion), and 100..106 (like 0..6, but without the grouped
-      //treatment of VDOSDebye entries, cf. NCVDOSDebyeGroup.hh):
+      //expansion), and 100..106 (like 0..6, but without shortcuts: no
+      //grouped treatment of VDOSDebye entries, cf. NCVDOSDebyeGroup.hh, and
+      //no nearly isotropic displacement tensors taken as isotropic):
       explicit VDOSLux( int vdoslux_raw );
       VDOSLux();
       VDOSLux reduceLvl( unsigned ) const;
@@ -46,8 +47,12 @@ namespace NCRYSTAL_NAMESPACE {
       //Whether VDOSDebye entries get the grouped treatment (0..5):
       bool allowGrouping() const { return m_v <= 5u; }
 
+      //Whether nearly isotropic displacement tensors may be taken as
+      //isotropic in inelastic scattering:
+      bool allowIsotropicApproximation() const;
+
       //The same without the 100..106 flag, for the expansions themselves
-      //(which do not depend on it, so their caches are shared):
+      //(the flag only affects their inputs, so their caches are shared):
       VDOSLux expansionLux() const;
       bool operator==(const VDOSLux& o) const { return m_v == o.m_v; }
       bool operator!=(const VDOSLux& o) const { return m_v != o.m_v; }

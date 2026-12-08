@@ -53,6 +53,34 @@ namespace NCRYSTAL_NAMESPACE {
     //sites isotropic):
     Optional<DisplacementShapes> extractDisplacementShapes( const AtomInfo& );
 
+    //A nearly isotropic displacement tensor can be taken as isotropic in
+    //inelastic scattering, which saves expansions (or grouped Debye tables).
+    //The largest relative change of the inelastic cross section this causes
+    //(where it is above 1e-3 of the bound one) is about K times the variance
+    //of the relative msd over orientations, (2/15)*sum_i(l_i-1)^2:
+    double calcRelativeMsdVariance( const UijShape& );
+
+    //The factor K above, at T/TDebye, for an atom with its spectrum given as a
+    //VDOS (TDebye then being the Debye temperature with the msd of the
+    //spectrum) or by the Debye model. For a VDOS, it is tabulated from phonon
+    //expansions over masses 1-56 (neutron masses), T/TDebye 0.01-1 and
+    //eigenvalue ratios 1.05-5, taking the largest value of a Debye-shaped and
+    //a two-peak spectrum, times a safety factor (2 below 5 neutron masses,
+    //where K depends most on the spectrum, else 1.3). For the Debye model
+    //(grouped Debye tables), the mass is not used: the table holds the largest
+    //value over those masses, times 1.3, so it is conservative for heavy
+    //atoms. Beyond the tabulated ranges the value at the nearest end is used
+    //(K changes little there):
+    double calcIsotropyErrorFactor( AtomMass, double t_over_tdebye,
+                                    bool debye_model );
+
+    //The shapes, with those of the sites for which error_factor times
+    //calcRelativeMsdVariance is below threshold made isotropic. NullOpt if
+    //all are then isotropic:
+    Optional<DisplacementShapes>
+    snapNearlyIsotropicShapes( const DisplacementShapes&, double error_factor,
+                               double threshold );
+
     //Creates a quadrature rule for averages over the directions of the shapes
     //(and over the shapes, by weight): at most n nodes (lambda_k,p_k), sorted,
     //with sum(p_k)=1 and sum(p_k*h(lambda_k)) the average of h(lambda), where

@@ -1014,6 +1014,77 @@ NC::VDOS::extractDisplacementShapes( const AtomInfo& ai )
   return res;
 }
 
+double NC::VDOS::calcRelativeMsdVariance( const UijShape& l )
+{
+  return ( 2.0 / 15.0 ) * ( ncsquare( l[0] - 1.0 ) + ncsquare( l[1] - 1.0 )
+                            + ncsquare( l[2] - 1.0 ) );
+}
+
+double NC::VDOS::calcIsotropyErrorFactor( AtomMass mass, double t_over_tdebye,
+                                          bool debye_model )
+{
+#ifndef NDEBUG
+  mass.validate();
+  nc_assert_always( t_over_tdebye > 0.0 && std::isfinite( t_over_tdebye ) );
+#endif
+  //Tables in neutron masses and T/TDebye (from scans of the largest change of
+  //the inelastic cross section, with phonon expansions at vdoslux 6):
+  constexpr double kA[9] = { 1., 2., 4., 7., 9., 12., 16., 24., 56. };
+  constexpr double kX[5] = { 0.01, 0.033, 0.1, 0.3, 1.0 };
+  constexpr double kVDOS[9][5] = {
+    { 12.7, 12., 8.8, 2.97, 0.951 },
+    { 8.25, 7.85, 5.9, 2.37, 0.951 },
+    { 4.75, 4.55, 3.49, 1.69, 0.951 },
+    { 1.88, 1.8, 1.4, 0.755, 0.596 },
+    { 1.49, 1.43, 1.11, 0.626, 0.571 },
+    { 1.13, 1.09, 0.852, 0.524, 0.535 },
+    { 0.861, 0.828, 0.651, 0.489, 0.476 },
+    { 0.58, 0.559, 0.444, 0.46, 0.475 },
+    { 0.405, 0.415, 0.404, 0.425, 0.446 } };
+  constexpr double kDebye[5] = { 11.4, 10.1, 6.37, 1.46, 0.912 };
+  //Position in a table, linear in the log of the coordinate (clamped):
+  auto locate = []( const double * g, std::size_t n, double v,
+                    std::size_t& i, double& f )
+  {
+    if ( !( v > g[0] ) ) { i = 0; f = 0.0; return; }
+    if ( !( v < g[n-1] ) ) { i = n - 2; f = 1.0; return; }
+    i = 0;
+    while ( v >= g[i+1] )
+      ++i;
+    f = std::log( v / g[i] ) / std::log( g[i+1] / g[i] );
+  };
+  std::size_t ix;
+  double fx;
+  locate( kX, 5, t_over_tdebye, ix, fx );
+  if ( debye_model )
+    return kDebye[ix] + fx * ( kDebye[ix+1] - kDebye[ix] );
+  std::size_t ia;
+  double fa;
+  locate( kA, 9, mass.dbl() * const_inv_neutron_mass_amu, ia, fa );
+  auto atA = [&]( std::size_t j )
+  {
+    return kVDOS[j][ix] + fx * ( kVDOS[j][ix+1] - kVDOS[j][ix] );
+  };
+  return atA( ia ) + fa * ( atA( ia + 1 ) - atA( ia ) );
+}
+
+NC::Optional<NC::VDOS::DisplacementShapes>
+NC::VDOS::snapNearlyIsotropicShapes( const DisplacementShapes& shapes,
+                                     double error_factor, double threshold )
+{
+  std::vector<DisplacementShapes::Entry> v;
+  v.reserve( shapes.entries().size() );
+  for ( auto& e : shapes.entries() ) {
+    v.push_back( e );
+    if ( error_factor * calcRelativeMsdVariance( e.l ) < threshold )
+      v.back().l = UijShape{ 1.0, 1.0, 1.0 };
+  }
+  DisplacementShapes res( std::move( v ) );
+  if ( res.isotropic() )
+    return NullOpt;
+  return res;
+}
+
 NC::VDOS::PowderAveragePoints
 NC::VDOS::createPowderAveragePoints( const UijShape& l,
                                      unsigned npoints_triaxial )
