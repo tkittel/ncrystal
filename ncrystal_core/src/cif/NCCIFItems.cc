@@ -181,12 +181,26 @@ namespace NCRYSTAL_NAMESPACE {
           if ( !t.has_value() )
             continue;
           if ( res.has_value() )
-            throwItemError( b, b.values( t.value() )[0].line, "the tags " + res.value().to_string()
-                            + " and " + t.value().to_string()
+            throwItemError( b, b.values( t.value() )[0].line, "the tags "
+                            + res.value().to_string() + " and "
+                            + t.value().to_string()
                             + " are two names of the same item" );
           res = t;
         }
         return res.has_value() ? res.value() : tag;
+      }
+
+      //Values of the tag (as BlockView::values), which can not be lists or
+      //tables:
+      ValueColumn plainValues( BlockView b, StrView tag )
+      {
+        const auto v = b.values( tag );
+        for ( auto i : ncrange( v.size() ) )
+          if ( v[i].kind == ValueKind::List || v[i].kind == ValueKind::Table )
+            throwItemError( b, v[i].line, "tag " + tag.to_string()
+                            + " has a list or table value, which is not"
+                            " supported" );
+        return v;
       }
 
       //As the BlockView methods, but for the item under any of its names:
@@ -196,7 +210,7 @@ namespace NCRYSTAL_NAMESPACE {
       }
       ValueColumn values( BlockView b, StrView tag )
       {
-        return b.values( fileTag( b, tag ) );
+        return plainValues( b, fileTag( b, tag ) );
       }
 
       //The value of a single item, NullOpt if absent or "?" or ".". Several
@@ -206,7 +220,7 @@ namespace NCRYSTAL_NAMESPACE {
                                   const CIFWarnFct* warnfct )
       {
         tag = fileTag( b, tag );
-        const auto v = b.values( tag );
+        const auto v = plainValues( b, tag );
         if ( v.empty() )
           return NullOpt;
         if ( v.size() != 1 ) {
@@ -269,7 +283,7 @@ namespace NCRYSTAL_NAMESPACE {
       {
         for ( auto t : { cur, dep } ) {
           const auto tag = fileTag( b, t );
-          auto v = b.values( tag );
+          auto v = plainValues( b, tag );
           if ( v.empty() )
             continue;
           auto sameAsFirst = [&out,&v]()
@@ -541,7 +555,7 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
 
   for ( auto i : ncrange( 6 ) ) {
     const auto tag = fileTag( b, s_cellTags[i] );
-    const auto v = b.values( tag );
+    const auto v = plainValues( b, tag );
     if ( v.empty() ) {
       if ( i < 3 )
         throwItemError( b, 0, "missing tag " + tag.to_string() );
@@ -573,7 +587,7 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                        { t_occ, &s.occupancy, false } };
   for ( auto& c : cols ) {
     const auto tag = fileTag( b, c.tag );
-    *c.col = b.values( tag );
+    *c.col = plainValues( b, tag );
     if ( c.required && c.col->empty() ) {
       //Sites of macromolecular (mmCIF) data:
       if ( !has( b, t_x ) && ( b.has( "_atom_site.Cartn_x" )
@@ -636,7 +650,7 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
     if ( !citRow.has_value() )
       return NullOpt;
     tag = fileTag( b, tag );
-    const auto v = b.values( tag );
+    const auto v = plainValues( b, tag );
     if ( v.size() != values( b, "_citation_id" ).size()
          || isNull( v[citRow.value()] ) )
       return NullOpt;

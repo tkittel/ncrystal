@@ -121,6 +121,26 @@ namespace NCRYSTAL_NAMESPACE {
                         " materialsproject.org / mp-");
     }
 
+    //Known deviations from the specifications (besides those of lenient
+    //mode, cf. Document::parse):
+    //  * Save frames, global_ and stop_ are errors.
+    //  * Data without any data block is an error.
+    //  * CIF 2.0: tags and block names are compared case-insensitively for
+    //    ASCII letters only, without the Unicode normalisation and case
+    //    folding of the specification.
+    //  * CIF 2.0: the text prefix and line folding protocols are not applied
+    //    to text fields, whose text is kept as written.
+    //  * CIF 2.0: besides the characters outside its character set, the
+    //    characters changing the text direction and U+2028 and U+2029 are
+    //    errors (cf. isSimpleUTF8), in all modes.
+    //  * CIF 2.0: lists and tables are checked for syntax, but kept as one
+    //    value with the text as written.
+    //  * CIF 2.0: a comment is accepted directly after "[", "{" or the ":"
+    //    of a table entry. The grammar only allows it there when values
+    //    follow ("[" and "{") or when a text field follows (":").
+    //  * CIF 2.0: an unquoted value directly followed by a comment in the
+    //    last line, without line ending, is one value (also valid) even if
+    //    this makes it contain a bracket (an error, e.g. "1#[").
     class Document::Parser {
     public:
       Parser( shared_obj<const TextData>, CIFParseLenient,
@@ -135,6 +155,7 @@ namespace NCRYSTAL_NAMESPACE {
         ValueKind kind;
         std::uint32_t line;
         bool hasCR;//text field with CR line endings
+        bool extra = false;//has bytes other than printable ASCII and tab
       };
 
       Document m_doc;
@@ -144,11 +165,17 @@ namespace NCRYSTAL_NAMESPACE {
       const char* m_lineStart;
       std::uint32_t m_line = 1;
       bool m_strict;
+      bool m_v2 = false;//CIF 2.0 data
+      bool m_inContainer = false;//inside a list or table
 
       [[noreturn]] void throwBadInput( std::uint32_t line,
                                        const std::string& reason );
-      //For text containing bytes outside the CIF 1.1 character set:
+      //For text containing bytes outside the character set:
       [[noreturn]] void throwBadByte( std::uint32_t line, StrView text );
+      //For text with bytes other than printable ASCII and tab: accepted if
+      //simple UTF-8 in CIF 2.0 data, or if tolerable in CIF 1.1 data (lenient
+      //mode, in values and comments). Otherwise throws:
+      void checkExtraBytes( std::uint32_t line, StrView text, bool tolerable );
       void checkLineLength( const char* eol );
       //Advance to the next line ending or the end of the data, returning
       //whether bytes outside the CIF 1.1 character set were passed:
@@ -158,6 +185,12 @@ namespace NCRYSTAL_NAMESPACE {
       void skipWhiteSpace();
       Token nextToken();
       Token lexQuoted();
+      Token lexQuoted2();//CIF 2.0
+      //Whether a CIF 2.0 value can end at m_p: at white space, the end of
+      //the data, or a comment which is the last line or is followed by a
+      //text field (CIF 2.0 grammar, CIF2-file and wspace-data-value):
+      bool isValueEnd2() const;
+      Token lexContainer();//CIF 2.0 list or table
       Token lexTextField();
       Token lexWord();
       bool storeValues( StrView tag ) const;
@@ -201,8 +234,23 @@ void NCC::Document::Parser::throwBadInput( std::uint32_t line,
                    << "\" (line " << line << "): " << reason );
 }
 
+void NCC::Document::Parser::checkExtraBytes( std::uint32_t line,
+                                             StrView text, bool tolerable )
+{
+  if ( m_v2 ? !isSimpleUTF8( text.begin(), text.size() )
+       : ( !tolerable || m_strict ) )
+    throwBadByte( line, text );
+}
+
 void NCC::Document::Parser::throwBadByte( std::uint32_t line, StrView text )
 {
+  if ( m_v2 ) {
+    const char* p = findNonSimpleUTF8( text.begin(), text.size() );
+    nc_assert_always( p );
+    throwBadInput( line, "byte " + hexByte( *p ) + " is not part of an"
+                   " accepted character (UTF-8 without control or direction"
+                   " changing characters)" );
+  }
   for ( char c : text ) {
     if ( !isSimpleASCII( c ) ) {
       if ( m_strict )
@@ -235,8 +283,14 @@ bool NCC::Document::Parser::skipToLineEnd()
 
 void NCC::Document::Parser::checkLineLength( const char* eol )
 {
-  //CIF 1.1 syntax, paragraph 28 (not counting the line ending):
-  if ( m_strict && eol - m_lineStart > 2048 )
+  //CIF 1.1 syntax, paragraph 28 (not counting the line ending). Also in the
+  //CIF 2.0 grammar, where characters can be several bytes:
+  if ( !m_strict || eol - m_lineStart <= 2048 )
+    return;
+  std::size_t n = 0;
+  for ( const char* p = m_lineStart; p != eol; ++p )
+    n += ( !m_v2 || ( static_cast<unsigned char>( *p ) & 0xC0 ) != 0x80 );
+  if ( n > 2048 )
     throwBadInput( m_line, "line longer than 2048 characters" );
 }
 
@@ -258,8 +312,8 @@ void NCC::Document::Parser::skipComment()
 {
   nc_assert( *m_p == '#' );
   const char* b = m_p;
-  if ( skipToLineEnd() && m_strict )
-    throwBadByte( m_line, StrView( b, m_p - b ) );
+  if ( skipToLineEnd() )
+    checkExtraBytes( m_line, StrView( b, m_p - b ), true );
 }
 
 void NCC::Document::Parser::skipWhiteSpace()
@@ -293,7 +347,9 @@ NCC::Document::Parser::Token NCC::Document::Parser::nextToken()
   if ( c == ';' && m_p == m_lineStart )
     return lexTextField();
   if ( c == '\'' || c == '"' )
-    return lexQuoted();
+    return m_v2 ? lexQuoted2() : lexQuoted();
+  if ( m_v2 && ( c == '[' || c == '{' ) )
+    return lexContainer();
   return lexWord();
 }
 
@@ -320,11 +376,141 @@ NCC::Document::Parser::Token NCC::Document::Parser::lexQuoted()
   }
   StrView text( b, m_p - b );
   ++m_p;
-  if ( bad && m_strict )
-    throwBadByte( m_line, text );
+  if ( bad )
+    checkExtraBytes( m_line, text, true );
   return { TokType::Value, text,
            q == '\'' ? ValueKind::SingleQuoted : ValueKind::DoubleQuoted,
-           m_line, false };
+           m_line, false, bad };
+}
+
+bool NCC::Document::Parser::isValueEnd2() const
+{
+  if ( isTokenEnd( *m_p ) )
+    return true;
+  if ( *m_p != '#' )
+    return false;
+  const char* p = m_p;
+  while ( *p && !isLineEnd( *p ) )
+    ++p;
+  if ( *p == '\r' && p[1] == '\n' )
+    ++p;
+  return *p == '\0' || p[1] == ';';
+}
+
+NCC::Document::Parser::Token NCC::Document::Parser::lexQuoted2()
+{
+  //CIF 2.0 grammar, quoted-string and triple-quoted-string: ends at the
+  //first delimiter (one quote, on the same line, or three quotes, on any
+  //line), so the value can not contain it:
+  const char q = *m_p;
+  const std::uint32_t line0 = m_line;
+  const bool triple = ( m_p[1] == q && m_p[2] == q );
+  m_p += ( triple ? 3 : 1 );
+  const char* b = m_p;
+  bool bad = false;
+  bool hasCR = false;
+  while ( true ) {
+    const char c = *m_p;
+    if ( c == q && ( !triple || ( m_p[1] == q && m_p[2] == q ) ) )
+      break;
+    if ( isPrintable( c ) || c == '\t' ) {
+      ++m_p;
+    } else if ( c == '\0' || ( !triple && isLineEnd( c ) ) ) {
+      throwBadInput( line0, std::string( "unterminated " )
+                     + ( triple ? "triple-" : "" )
+                     + ( q == '\'' ? "single" : "double" )
+                     + "-quoted value" );
+    } else if ( isLineEnd( c ) ) {
+      hasCR = hasCR || c == '\r';
+      consumeEOL();
+    } else {
+      bad = true;
+      ++m_p;
+    }
+  }
+  StrView text( b, m_p - b );
+  m_p += ( triple ? 3 : 1 );
+  if ( bad )
+    checkExtraBytes( line0, text, true );
+  if ( !m_inContainer && !isValueEnd2() )
+    throwBadInput( m_line, "closing quote not followed by white space (CIF"
+                   " 2.0 values can not contain their quote delimiter)" );
+  return { TokType::Value, text,
+           q == '\'' ? ValueKind::SingleQuoted : ValueKind::DoubleQuoted,
+           line0, hasCR };
+}
+
+NCC::Document::Parser::Token NCC::Document::Parser::lexContainer()
+{
+  //CIF 2.0 grammar, list and table (which can be nested): the syntax is
+  //checked, and the result is a single value with the text from the opening
+  //to the closing bracket as written in the data. Elements are separated by
+  //white space, which is optional next to the brackets and after the ":" of
+  //table entries:
+  nc_assert( !m_inContainer && ( *m_p == '[' || *m_p == '{' ) );
+  const char* b = m_p;
+  const std::uint32_t line0 = m_line;
+  const bool isList = ( *m_p == '[' );
+  const char* const what = ( isList ? "list" : "table" );
+  m_inContainer = true;
+  std::string closers;//of the open lists and tables
+  bool first = true;//at the first element of a list or table
+  auto open = [this,&closers,&first]()
+  {
+    closers += ( *m_p == '[' ? ']' : '}' );
+    ++m_p;
+    first = true;
+  };
+  open();
+  while ( !closers.empty() ) {
+    if ( *m_p == '#' && !first && !isValueEnd2() )
+      throwBadInput( m_line, "comment not preceded by white space" );
+    const bool sep = ( first || isWhiteSpace( *m_p ) || *m_p == '#' );
+    skipWhiteSpace();
+    char c = *m_p;
+    if ( c == '\0' )
+      throwBadInput( line0, std::string( "unterminated " ) + what );
+    if ( c == ']' || c == '}' ) {
+      if ( c != closers.back() )
+        throwBadInput( m_line, std::string( "unexpected \"" ) + c + "\" in "
+                       + ( closers.back() == ']' ? "list" : "table" ) );
+      closers.pop_back();
+      ++m_p;
+      first = false;
+      continue;
+    }
+    if ( !sep )
+      throwBadInput( m_line, "elements of lists and tables must be separated"
+                     " by white space" );
+    if ( closers.back() == '}' ) {
+      if ( c != '\'' && c != '"' )
+        throwBadInput( m_line, "table key is not a quoted value" );
+      lexQuoted2();
+      if ( *m_p != ':' )
+        throwBadInput( m_line, "table key not followed by \":\"" );
+      ++m_p;
+      skipWhiteSpace();
+      c = *m_p;
+      if ( c == '\0' || c == ']' || c == '}' )
+        throwBadInput( m_line, "table key without a value" );
+    }
+    if ( c == '[' || c == '{' ) {
+      open();
+      continue;
+    }
+    const Token t = ( ( c == ';' && m_p == m_lineStart ) ? lexTextField()
+                      : ( ( c == '\'' || c == '"' ) ? lexQuoted2()
+                          : lexWord() ) );
+    if ( t.type != TokType::Value )
+      throwUnexpectedToken( t, "inside a list or table" );
+    first = false;
+  }
+  m_inContainer = false;
+  if ( !isValueEnd2() )
+    throwBadInput( m_line, std::string( what )
+                   + " not followed by white space" );
+  return { TokType::Value, StrView( b, m_p - b ),
+           isList ? ValueKind::List : ValueKind::Table, line0, false };
 }
 
 NCC::Document::Parser::Token NCC::Document::Parser::lexTextField()
@@ -351,12 +537,14 @@ NCC::Document::Parser::Token NCC::Document::Parser::lexTextField()
     if ( *m_p == ';' ) {
       StrView text( b, eol >= b ? eol - b : 0 );
       ++m_p;
-      if ( !isTokenEnd( *m_p ) )
+      if ( !m_inContainer
+           && !( m_v2 ? isValueEnd2() : isTokenEnd( *m_p ) ) )
         throwBadInput( m_line, "text field terminator \";\" not followed by"
                        " white space" );
-      if ( bad && m_strict )
-        throwBadByte( line0, text );
-      return { TokType::Value, text, ValueKind::TextField, line0, hasCR };
+      if ( bad )
+        checkExtraBytes( line0, text, true );
+      return { TokType::Value, text, ValueKind::TextField, line0, hasCR,
+               bad };
     }
   }
 }
@@ -376,22 +564,22 @@ NCC::Document::Parser::Token NCC::Document::Parser::lexWord()
       ++m_p;
     }
   }
-  const StrView w( b, m_p - b );
+  StrView w( b, m_p - b );
   Token t{ TokType::Value, w, ValueKind::Unquoted, m_line, false };
   const char c = w[0];
   if ( c == '_' ) {
     if ( extra )
-      throwBadByte( m_line, w );
-    //CIF 1.1 syntax, paragraphs 29 and 57:
+      checkExtraBytes( m_line, w, false );
+    //CIF 1.1 syntax, paragraphs 29 and 57 (no length limit in CIF 2.0):
     if ( w.size() == 1 )
       throwBadInput( m_line, "tag \"_\" without a name" );
-    if ( m_strict && w.size() > 75 )
+    if ( m_strict && !m_v2 && w.size() > 75 )
       throwBadInput( m_line, "tag longer than 75 characters" );
     t.type = TokType::Tag;
     return t;
   }
-  //CIF 1.1 syntax, paragraphs 19, 32 and 50:
-  if ( c == '[' || c == ']' || c == '$' )
+  //CIF 1.1 syntax, paragraphs 19, 32 and 50 (CIF 2.0 grammar: lead-char):
+  if ( c == '[' || c == ']' || c == '$' || ( m_v2 && c == '}' ) )
     throwBadInput( m_line, std::string( "unquoted value starting with"
                                         " reserved character \"" )
                    + c + "\"" );
@@ -399,19 +587,37 @@ NCC::Document::Parser::Token NCC::Document::Parser::lexWord()
   //"save_" as prefixes):
   if ( w.startswithUncased( "data_" ) ) {
     if ( extra )
-      throwBadByte( m_line, w );
+      checkExtraBytes( m_line, w, false );
     t.type = TokType::Data;
     t.text = w.substr( 5 );
     if ( t.text.empty() )
       throwBadInput( m_line, "empty block name" );
     //CIF 1.1 syntax, paragraph 30:
-    if ( m_strict && t.text.size() > 75 )
+    if ( m_strict && !m_v2 && t.text.size() > 75 )
       throwBadInput( m_line, "block name longer than 75 characters" );
     return t;
   }
-  if ( w.startswithUncased( "save_" ) )
+  if ( w.startswithUncased( "save_" ) ) {
     t.type = TokType::Save;
-  else if ( w.compareUncased( "loop_" ) == 0 )
+    return t;
+  }
+  if ( m_v2 ) {
+    //CIF 2.0 grammar, restrict-char: unquoted values end at brackets, which
+    //can only be those closing a list or table:
+    for ( auto i : ncrange( w.size() ) ) {
+      const char ch = w[i];
+      if ( ch != '[' && ch != ']' && ch != '{' && ch != '}' )
+        continue;
+      if ( !m_inContainer || ch == '[' || ch == '{' )
+        throwBadInput( m_line, std::string( "unquoted value containing"
+                                            " reserved character \"" )
+                       + ch + "\"" );
+      m_p = b + i;
+      t.text = w = StrView( b, i );
+      break;
+    }
+  }
+  if ( w.compareUncased( "loop_" ) == 0 )
     t.type = TokType::Loop;
   else if ( w.compareUncased( "global_" ) == 0 )
     t.type = TokType::Global;
@@ -419,8 +625,9 @@ NCC::Document::Parser::Token NCC::Document::Parser::lexWord()
     t.type = TokType::Stop;
   if ( t.type != TokType::Value )
     return t;
-  if ( m_strict && extra )
-    throwBadByte( m_line, w );
+  if ( extra )
+    checkExtraBytes( m_line, w, true );
+  t.extra = extra;
   //CIF 1.1 syntax, paragraph 57:
   if ( w.size() == 1 && ( c == '?' || c == '.' ) )
     t.kind = ( c == '?' ? ValueKind::Unknown : ValueKind::Inapplicable );
@@ -447,12 +654,27 @@ std::uint32_t NCC::Document::Parser::u32( std::size_t n, std::uint32_t line )
 void NCC::Document::Parser::addValue( const Token& t )
 {
   nc_assert( t.type == TokType::Value );
-  if ( !t.hasCR ) {
+  //Bytes of CIF 1.1 data to replace (lenient mode, cf. Document::parse):
+  const bool fix = ( t.extra && !m_v2
+                     && !isSimpleUTF8( t.text.begin(), t.text.size() ) );
+  if ( !t.hasCR && !fix ) {
     m_doc.m_values.push_back( Value{ t.text, t.kind, t.line } );
     return;
   }
-  const auto& s = *m_doc.m_normalised.insert( normaliseLineEndings( t.text ) )
-    .first;
+  std::string txt = ( t.hasCR ? normaliseLineEndings( t.text )
+                      : t.text.to_string() );
+  if ( fix ) {
+    if ( !m_doc.m_nReplaced )
+      m_doc.m_replacedLine = t.line;
+    const char* const e = txt.data() + txt.size();
+    for ( const char* p = txt.data();
+          ( p = findNonSimpleUTF8( p, e - p ) ) != nullptr; ++p ) {
+      txt[p - txt.data()] = '?';
+      if ( m_doc.m_nReplaced != s_maxU32 )
+        ++m_doc.m_nReplaced;
+    }
+  }
+  const auto& s = *m_doc.m_altered.insert( std::move( txt ) ).first;
   m_doc.m_values.push_back( Value{ StrView( s ), t.kind, t.line } );
 }
 
@@ -482,7 +704,8 @@ void NCC::Document::Parser::throwUnexpectedToken( const Token& t,
   const std::string what
     = ( t.type == TokType::Tag ? "tag " + t.text.to_string()
         : ( t.type == TokType::Loop ? std::string( "loop_" )
-            : "value \"" + shortText( t.text ) + "\"" ) );
+            : ( t.type == TokType::Data ? "data_" + shortText( t.text )
+                : "value \"" + shortText( t.text ) + "\"" ) ) );
   throwBadInput( t.line, what + " " + context );
 }
 
@@ -598,13 +821,24 @@ NCC::Document NCC::Document::Parser::parse()
   d.m_blocks.reserve( 16 );
   d.m_lookup.reserve( 1024 );
 
-  if ( !m_strict && std::strncmp( m_p, "\xEF\xBB\xBF", 3 ) == 0 )
-    m_lineStart = ( m_p += 3 );
-
-  //CIF 2.0 starts with this version comment (CIF 1.1 uses "#\#CIF_1.1",
-  //paragraph 34):
-  if ( std::strncmp( m_p, "#\\#CIF_2.0", 10 ) == 0 )
-    throwBadInput( 1, "CIF 2.0 data is not supported" );
+  //CIF 2.0 data starts with this version comment, optionally after a
+  //byte-order mark (CIF 2.0 grammar, file-heading). CIF 1.1 uses
+  //"#\#CIF_1.1" (paragraph 34):
+  const bool bom = ( std::strncmp( m_p, "\xEF\xBB\xBF", 3 ) == 0 );
+  const char* const h = m_p + ( bom ? 3 : 0 );
+  if ( std::strncmp( h, "#\\#CIF_2.0", 10 ) == 0 && isTokenEnd( h[10] ) ) {
+    m_v2 = true;
+    m_p = h;//(m_lineStart stays, as the mark counts in the line length)
+    if ( m_strict ) {
+      const char* e = h + 10;
+      while ( *e == ' ' || *e == '\t' )
+        ++e;
+      if ( *e != '\0' && !isLineEnd( *e ) )
+        throwBadInput( 1, "text after the CIF 2.0 version comment" );
+    }
+  } else if ( bom && !m_strict ) {
+    m_lineStart = m_p = h;
+  }
 
   Token t = nextToken();
   if ( t.type == TokType::End )

@@ -624,6 +624,12 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
   {
     res.warnings.push_back( w );
   };
+  if ( doc.nReplacedBytes() )
+    warnfct( "CIF data in \"" + doc.dataSourceName().str() + "\" has "
+             + std::to_string( doc.nReplacedBytes() ) + " byte(s) in values"
+             " which are not accepted as UTF-8 text (first in line "
+             + std::to_string( doc.firstReplacedLine() ) + "), and which"
+             " were replaced by \"?\"" );
   const auto items = findUniqueStructProvItems( doc, cfg.permissive, warnfct );
   const auto& st = items.structureItems;
   const StrView overrideSG = ( cfg.spacegroup.empty()

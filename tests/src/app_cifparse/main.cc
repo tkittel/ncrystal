@@ -83,6 +83,8 @@ namespace {
     case NCC::ValueKind::TextField: return "T";
     case NCC::ValueKind::Unknown: return "?";
     case NCC::ValueKind::Inapplicable: return ".";
+    case NCC::ValueKind::List: return "L";
+    case NCC::ValueKind::Table: return "M";
     }
     return "!";
   }

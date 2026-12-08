@@ -30,21 +30,32 @@ namespace NCRYSTAL_NAMESPACE {
 
   namespace CIF {
 
-    //Parser for the syntax of CIF 1.1 data files (data blocks with single
-    //data items and loops, no save frames or global_ blocks).
+    //Parser for the syntax of CIF 1.1 and CIF 2.0 data files (data blocks
+    //with single data items and loops, no save frames or global_ blocks).
+    //Data starting with the version comment "#\#CIF_2.0" is CIF 2.0, and all
+    //other data is CIF 1.1. CIF 2.0 data is UTF-8 encoded (it must be simple
+    //UTF-8, cf. isSimpleUTF8), its values can not contain their quote
+    //delimiter, and it adds triple-quoted values (which can span lines),
+    //lists and tables. Tags and block names are only compared
+    //case-insensitively for ASCII letters.
 
     //Whether Document::parse accepts some deviations from the specification
-    //(line and name lengths, non-ASCII bytes in values and comments):
+    //(line and name lengths, and in CIF 1.1 data non-ASCII bytes in values
+    //and comments):
     enum class CIFParseLenient { YES, NO };
 
     //A data value. Text is without quotes or text field delimiters (text
     //fields have their line endings normalised to "\n", and in lenient mode
     //do not start with the line ending after the opening ";" if nothing else
     //is on that line, cf. Document::parse). Unknown and Inapplicable are the
-    //unquoted "?" and "." (text is then "?" or "."):
+    //unquoted "?" and "." (text is then "?" or "."). Triple-quoted values
+    //are SingleQuoted or DoubleQuoted (line endings normalised to "\n").
+    //The contents of lists and tables are only checked for syntax, and
+    //their text is as written in the data from "[" to "]" or "{" to "}":
     enum class ValueKind : std::uint8_t { Unquoted, SingleQuoted,
                                           DoubleQuoted, TextField,
-                                          Unknown, Inapplicable };
+                                          Unknown, Inapplicable,
+                                          List, Table };
     struct Value {
       StrView text;
       ValueKind kind;
@@ -138,14 +149,14 @@ namespace NCRYSTAL_NAMESPACE {
       std::uint32_t m_block;
     };
 
-    //A parsed CIF 1.1 document. Keeps the TextData alive, and all StrView's
+    //A parsed CIF document. Keeps the TextData alive, and all StrView's
     //point into it (or into an internal store of normalised text fields),
     //so they stay valid as long as the document exists, also after moves.
     //Views (BlockView etc.) refer to the Document object itself, so must be
     //obtained after any moves:
     class Document final : private MoveOnly {
     public:
-      //Parse CIF 1.1 data. Throws BadInput, with the data source name and
+      //Parse CIF data. Throws BadInput, with the data source name and
       //line number, on any syntax error. If filterValuesByPrefixes is given,
       //values are only stored for tags starting with one of the prefixes
       //(case-insensitive, e.g. "_cell_"); a loop is stored if any of its tags
@@ -153,9 +164,12 @@ namespace NCRYSTAL_NAMESPACE {
       //stores no values at all). Tags are always stored, and all syntax
       //checks are done in all cases. With CIFParseLenient::YES, besides the
       //deviations named above, a leading UTF-8 byte-order mark (EF BB BF) is
-      //skipped, and a text field with nothing after the opening ";" on its
-      //line does not include that line's ending (";\nfoo\n;" gives "foo",
-      //strictly it is "\nfoo").
+      //skipped (it is always allowed before the CIF 2.0 version comment),
+      //and a text field with nothing after the opening ";" on its line does
+      //not include that line's ending (";\nfoo\n;" gives "foo", strictly it
+      //is "\nfoo"). Bytes in values of CIF 1.1 data which are not part of
+      //simple UTF-8 text (cf. isSimpleUTF8) are replaced by "?" (cf.
+      //nReplacedBytes), so the text of all values is always simple UTF-8.
       //
       //NB: Fallback for CIF data downloaded from materialsproject.org by
       //older NCrystal versions, which only noted the id in a final comment
@@ -173,6 +187,10 @@ namespace NCRYSTAL_NAMESPACE {
       Optional<BlockView> findBlock( StrView name ) const;//case-insensitive
       const DataSourceName& dataSourceName() const;
       const TextData& textData() const { return *m_data; }
+      //Number of bytes replaced by "?" in values (cf. parse), and the line of
+      //the first value with such bytes (0 if none):
+      std::uint32_t nReplacedBytes() const { return m_nReplaced; }
+      std::uint32_t firstReplacedLine() const { return m_replacedLine; }
       //Unique per parsed document (kept when moved):
       UniqueIDValue getUniqueID() const noexcept;
       Document( Document&& ) = default;
@@ -203,7 +221,9 @@ namespace NCRYSTAL_NAMESPACE {
       };
       shared_obj<const TextData> m_data;
       UniqueID m_uid;
-      std::set<std::string> m_normalised;//text fields with changed endings
+      std::set<std::string> m_altered;//values with altered text
+      std::uint32_t m_nReplaced = 0;
+      std::uint32_t m_replacedLine = 0;
       std::vector<Value> m_values;
       std::vector<Tag> m_tags;
       std::vector<Item> m_items;
