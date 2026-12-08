@@ -40,8 +40,7 @@ into the real CHANGELOG at release time, after which this file is dropped).
        converted to U (B = 8 pi^2 U), like Biso.
      * CIF 2.0 data is supported (UTF-8 and triple-quoted values, but lists
        and tables are only checked for syntax), as are the dotted item names of
-       the current dictionaries (e.g. _cell.length_a). Macromolecular data
-       with sites only in Cartesian coordinates is not supported.
+       the current dictionaries (e.g. _cell.length_a).
      * New option to select the data block with the crystal structure in CIF
        data with several (e.g. the phases of a powder diffraction report):
        CIFLoader(block=...), cif2ncmat --block and the cfg variable cif.block
@@ -52,6 +51,12 @@ into the real CHANGELOG at release time, after which this file is dropped).
        When the space group symbol fits several settings and there are no
        symmetry operations or Hall symbol, the code selects the setting, with
        a warning.
+     * Macromolecular (mmCIF) data is supported if no atoms are missing (an
+       error names atoms with occupancy 0, waters with fewer than two H or
+       D, and amino acids with too few H or D, counted for each alternative
+       position). Sites are labelled like "A:DOD57:D1".
+       Warnings name unchecked residue types, the missing bulk solvent and
+       ignored anisotropic displacements.
      * CIFLoader.raw_cif_dict is removed (incompatible change for code using
        it).
      * Fixed author names in the comments of NCMAT data created from CIF data
