@@ -38,6 +38,10 @@ into the real CHANGELOG at release time, after which this file is dropped).
        error even if unoccupied. Space group symbols which are "?" are skipped
        in favour of alternative tags. Anisotropic displacements given as B are
        converted to U (B = 8 pi^2 U), like Biso.
+     * CIF 2.0 data is supported (UTF-8 and triple-quoted values, but lists
+       and tables are only checked for syntax), as are the dotted item names of
+       the current dictionaries (e.g. _cell.length_a). Macromolecular data
+       with sites only in Cartesian coordinates is not supported.
      * CIFLoader.raw_cif_dict is removed (incompatible change for code using
        it).
      * Fixed author names in the comments of NCMAT data created from CIF data
