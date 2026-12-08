@@ -119,6 +119,14 @@ namespace NCRYSTAL_NAMESPACE {
         if ( hm.has_value() ) {
           res.descr = "space group symbol \"" + hm.to_string() + "\"";
           res.settings = settingsFromHMSymbol( hm );
+          //(the PDB writes rhombohedral groups on hexagonal axes as "H 3",
+          //"H 3 2", etc.):
+          const auto hmt = hm.trimmed();
+          if ( res.settings.empty() && s.macromolecular.has_value()
+               && hmt.size() > 2 && hmt.startswith( StrView::make("H ") ) ) {
+            const std::string r = "R" + hmt.substr( 1 ).to_string() + ":h";
+            res.settings = settingsFromHMSymbol( r );
+          }
           res.fromHM = !res.settings.empty();
           if ( res.fromHM )
             return res;
