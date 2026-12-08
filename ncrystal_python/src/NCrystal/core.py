@@ -985,7 +985,8 @@ class Info(RCBase):
         def _loadKernel( self, vdoslux = 3 ):
             import numbers
             assert isinstance(vdoslux,numbers.Integral)
-            assert 0<=vdoslux<=6 or 1000<=vdoslux<=1005 or 2000<=vdoslux<=2006
+            assert ( 0<=vdoslux<=6 or 100<=vdoslux<=106
+                     or 1000<=vdoslux<=1005 or 2000<=vdoslux<=2006 )
             vdoslux=int(vdoslux)
             if 2000<=vdoslux<=2006:
                 vdoslux -= 2000
