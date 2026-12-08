@@ -587,31 +587,89 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
   constexpr auto t_uiso = StrView::make("_atom_site_U_iso_or_equiv");
   constexpr auto t_biso = StrView::make("_atom_site_B_iso_or_equiv");
   constexpr auto t_occ = StrView::make("_atom_site_occupancy");
+  //(sites of macromolecular data are only given in Cartesian coordinates):
+  constexpr auto t_cartx = StrView::make("_atom_site.Cartn_x");
+  const bool mm = !has( b, t_x ) && has( b, t_cartx );
   struct Col { StrView tag; ValueColumn* col; bool required; };
-  const Col cols[] = { { s_atomSiteLabel, &s.label, true },
-                       { t_x, &s.fractX, true }, { t_y, &s.fractY, true },
-                       { t_z, &s.fractZ, true },
-                       { t_type, &s.typeSymbol, false },
-                       { t_uiso, &s.uIsoOrEquiv, false },
-                       { t_biso, &s.bIsoOrEquiv, false },
-                       { t_occ, &s.occupancy, false } };
-  for ( auto& c : cols ) {
-    const auto tag = fileTag( b, c.tag );
-    *c.col = plainValues( b, tag );
-    if ( c.required && c.col->empty() ) {
-      //Sites of macromolecular (mmCIF) data:
-      if ( !has( b, t_x ) && ( b.has( "_atom_site.Cartn_x" )
-                               || b.has( "_atom_site_Cartn_x" ) ) )
-        throwItemError( b, 0, "sites are only given with Cartesian"
-                        " coordinates, which is not supported" );
-      throwItemError( b, 0, "missing tag " + tag.to_string() );
+  auto readCols = [&b]( StrView reftag, const ValueColumn& ref,
+                        std::initializer_list<Col> cols )
+  {
+    for ( auto& c : cols ) {
+      const auto tag = fileTag( b, c.tag );
+      *c.col = plainValues( b, tag );
+      if ( c.required && c.col->empty() )
+        throwItemError( b, 0, "missing tag " + tag.to_string() );
+      checkSameLoop( b, reftag, ref, tag, *c.col );
+      if ( c.required )
+        for ( auto i : ncrange( c.col->size() ) )
+          if ( isNull( (*c.col)[i] ) )
+            throwItemError( b, (*c.col)[i].line, "tag " + tag.to_string()
+                            + " has a value \"?\" or \".\"" );
     }
-    checkSameLoop( b, s_atomSiteLabel, s.label, tag, *c.col );
-    if ( c.required )
-      for ( auto i : ncrange( c.col->size() ) )
-        if ( isNull( (*c.col)[i] ) )
-          throwItemError( b, (*c.col)[i].line, "tag " + tag.to_string()
-                          + " has a value \"?\" or \".\"" );
+  };
+  if ( !mm ) {
+    readCols( s_atomSiteLabel, s.label,
+              { { s_atomSiteLabel, &s.label, true },
+                { t_x, &s.fractX, true }, { t_y, &s.fractY, true },
+                { t_z, &s.fractZ, true } } );
+    readCols( s_atomSiteLabel, s.label,
+              { { t_type, &s.typeSymbol, false },
+                { t_uiso, &s.uIsoOrEquiv, false },
+                { t_biso, &s.bIsoOrEquiv, false },
+                { t_occ, &s.occupancy, false } } );
+  } else {
+    res.macromolecular.emplace();
+    auto& m = res.macromolecular.value();
+    //(the first of the tags present):
+    auto either = [&b]( StrView t1, StrView t2 )
+    {
+      return has( b, t1 ) ? t1 : t2;
+    };
+    readCols( t_cartx, m.cartX,
+              { { t_cartx, &m.cartX, true },
+                { StrView::make("_atom_site.Cartn_y"), &m.cartY, true },
+                { StrView::make("_atom_site.Cartn_z"), &m.cartZ, true },
+                { t_type, &s.typeSymbol, true } } );
+    readCols( t_cartx, m.cartX,
+              { { StrView::make("_atom_site.label_atom_id"), &m.atom, true },
+                { StrView::make("_atom_site.label_comp_id"), &m.comp, true },
+                { either( "_atom_site.auth_asym_id",
+                          "_atom_site.label_asym_id" ), &m.asym, true },
+                { t_uiso, &s.uIsoOrEquiv, false },
+                { t_biso, &s.bIsoOrEquiv, false },
+                { t_occ, &s.occupancy, false },
+                { StrView::make("_atom_site.pdbx_PDB_ins_code"), &m.insCode,
+                  false },
+                { StrView::make("_atom_site.label_alt_id"), &m.altId, false },
+                { StrView::make("_atom_site.pdbx_PDB_model_num"), &m.model,
+                  false } } );
+    //(label_seq_id is "." outside of polymers):
+    const auto tseq = either( "_atom_site.auth_seq_id",
+                              "_atom_site.label_seq_id" );
+    m.seq = values( b, tseq );
+    if ( m.seq.empty() )
+      throwItemError( b, 0, "missing tag " + fileTag( b, tseq ).to_string() );
+    checkSameLoop( b, t_cartx, m.cartX, fileTag( b, tseq ), m.seq );
+    for ( auto i : ncrange( 12 ) ) {
+      const std::string tag = ( i < 9
+                                ? ( "_atom_sites.fract_transf_matrix["
+                                    + std::to_string( i / 3 + 1 ) + "]["
+                                    + std::to_string( i % 3 + 1 ) + "]" )
+                                : ( "_atom_sites.fract_transf_vector["
+                                    + std::to_string( i - 8 ) + "]" ) );
+      const auto v = single( b, tag );
+      if ( v.has_value() )
+        m.fractTransf[i] = v.value();
+      else if ( i < 9 )
+        throwItemError( b, 0, "missing tag " + tag + ", which is required"
+                        " for sites given in Cartesian coordinates" );
+      else
+        m.fractTransf[i] = Value{ StrView::make("0"), ValueKind::Unquoted,
+                                  0 };
+    }
+    for ( auto i : ncrange( b.nTags() ) )
+      if ( b.tag( i ).startswithUncased( "_atom_site_anisotrop." ) )
+        m.anisoGiven = true;
   }
 
   res.aniso = getAniso( b, s.label, permissive, warnfct );
