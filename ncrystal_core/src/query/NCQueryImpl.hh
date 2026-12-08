@@ -22,6 +22,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/query/NCQuery.hh"
+#include "NCrystal/interfaces/NCSABData.hh"
 
 namespace NCRYSTAL_NAMESPACE {
   namespace QueryImpl {
@@ -34,6 +35,11 @@ namespace NCRYSTAL_NAMESPACE {
     //passing many numbers to queries exactly and without slow text
     //conversions. Throws BadInput for invalid texts:
     VectD decodeHexDoubles( StrView );
+
+    //Kernel as a JSON dict with alpha, beta, sab and suggested_emax (null
+    //unless withSuggestedEmax):
+    void streamKernelJSON( std::ostream&, const SABData&,
+                           bool withSuggestedEmax );
   }
 }
 

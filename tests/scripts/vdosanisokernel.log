@@ -18,3 +18,13 @@ extract_custom_knl with order weights OK
 vdosdebye vdoslux=1: kernel is isotropic
 vdosdebye vdoslux=101: kernel is anisotropic
 vdosdebye vdoslux=2: kernel is anisotropic
+extractKnl with debye_temperature OK
+kernel query, nan Emax: BadInput
+kernel query, negative Emax: BadInput
+kernel query, missing argument: BadInput
+vdos kernel query, nan Emax: BadInput
+debyekernel query, mass 0: BadInput
+debyekernel query, nan Emax: BadInput
+extractKnl without vdos and debye_temperature: BadInput
+extractKnl with both vdos and debye_temperature: BadInput
+vdosdebye with two site shapes: grouped and separate cross sections agree within 0.5%
