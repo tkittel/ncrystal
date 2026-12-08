@@ -35,7 +35,8 @@ namespace NCRYSTAL_NAMESPACE {
     //wrapped), converted with the fractionalisation matrix and vector. The
     //data is checked (BadInput otherwise, in permissive mode too):
     //  * At most one model, and a matrix fitting the cell (lengths within
-    //    0.1%, angles within 0.1 degree, positive determinant).
+    //    0.5%, as some data has the matrix of a slightly different cell,
+    //    angles within 0.1 degree, positive determinant).
     //  * No atoms are missing: no atoms with occupancy 0, waters (HOH, DOD)
     //    with two H or D, and the 20 standard amino acids with at least
     //    their number of H bound to carbon, plus one for the backbone N-H
