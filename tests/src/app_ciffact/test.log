@@ -104,6 +104,20 @@ NCrystal WARNING: The chemical formula of the CIF data in "cscl_formula.cif" (da
   space group 221, a=4, temperature 293.15K
   Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
+cif_twophases.cif;cif.block=nacl:
+  space group 225, a=5.6402, temperature 293.15K
+  Na (Na): 4 positions, occupancy 1, msd 0.0112051, Debye temperature 418.066K
+  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.384K
+cif_twophases.cif;cif.block=si:
+  space group 227, a=5.43102, temperature 293.15K
+  Si (Si): 8 positions, occupancy 1, msd 0.00510214, Debye temperature 572.851K
+cif_twophases_v2.cif;cif.block=NaCl:
+  space group 225, a=5.6402, temperature 293.15K
+  Na (Na): 4 positions, occupancy 1, msd 0.0112051, Debye temperature 418.066K
+  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.384K
+cif_twophases_v2.cif;cif.block=Si:
+  space group 227, a=5.43102, temperature 293.15K
+  Si (Si): 8 positions, occupancy 1, msd 0.00510214, Debye temperature 572.851K
 cscl.cif;cif.refiner=nosuchrefiner:
   -> BadInput: No structure refiner named "nosuchrefiner" is available
 cscl.cif;cif.tol_symprec=-1:
@@ -111,7 +125,23 @@ cscl.cif;cif.tol_symprec=-1:
 cscl.cif;cif.nomerge=maybe:
   -> BadInput: Invalid value "maybe" provided for parameter "cif.nomerge" (should be "true", "1", "false" or "0")
 cscl.cif;cif.nosuchvar=1:
-  -> BadInput: Syntax error in parameter string: unknown parameter "cif.nosuchvar" (parameters with the prefix "cif" are: atomdata, fallbackdt, nomerge, permissive, refiner, remap, spacegroup, tol_occu, tol_symprec, tol_uij, uisotemp).
+  -> BadInput: Syntax error in parameter string: unknown parameter "cif.nosuchvar" (parameters with the prefix "cif" are: atomdata, block, fallbackdt, nomerge, permissive, refiner, remap, spacegroup, tol_occu, tol_symprec, tol_uij, uisotemp).
+cif_twophases.cif:
+  -> BadInput: Invalid CIF data in "cif_twophases.cif": several data blocks have a crystal structure (data_nacl, data_Si), please select one with the "block" option (e.g. "nacl")
+cif_twophases_v2.cif:
+  -> BadInput: Invalid CIF data in "cif_twophases_v2.cif": several data blocks have a crystal structure (data_nacl, data_Si), please select one with the "block" option (e.g. "nacl")
+cif_twophases.cif;cif.block=pattern:
+  -> BadInput: Invalid CIF data in "cif_twophases.cif": data block has no crystal structure: data_pattern (blocks with a crystal structure: data_nacl, data_Si)
+cif_twophases.cif;cif.block=nosuchblock:
+  -> BadInput: Invalid CIF data in "cif_twophases.cif": no such data block: data_nosuchblock (blocks with a crystal structure: data_nacl, data_Si)
+cif_twophases.cif;cif.block=data_si:
+  -> BadInput: Invalid CIF data in "cif_twophases.cif": no such data block: data_data_si (blocks with a crystal structure: data_nacl, data_Si)
+cscl.cif;cif.block=test:
+  space group 221, a=4, temperature 293.15K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
+cscl.cif;cif.block=other:
+  -> BadInput: Invalid CIF data in "cscl.cif": no such data block: data_other (blocks with a crystal structure: data_test)
 cscl.cif;cif.remap=Cs is Rb@Cs is K:
   -> BadInput: Element or isotope remapped more than once: "Cs"
 cscl.cif;cif.remap=Q is Al:
@@ -123,4 +153,7 @@ Al_sg225.ncmat;cif.nomerge=1:
 nosuchfile.cif:
   -> FileNotFound: Could not find data: "nosuchfile.cif"
 Same Info object for the same cfg-string: yes
+Same Info object for cif.block=NaCl and cif.block=nacl: yes
+Normalised "cif_twophases.cif;cif.block=NaCl": "cif_twophases.cif;cif.block=nacl"
+Normalised "cif_twophases.cif;cif.block= nacl ": "cif_twophases.cif;cif.block=nacl"
 factoryNCMAT of NCMAT data -> BadInput: Not CIF data: "Al_sg225.ncmat" (data type "ncmat")

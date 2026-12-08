@@ -71,7 +71,7 @@ def read_cif( cifdata, *, name, permissive, warnfct,
         v = st[ ( '_cell_angle_' if isangle else '_cell_length_' ) + k ]
         cell[k] = None if v is None else v[0]
     r = evaluate_query( [ 'cif', 'load', '0', '', '1' if permissive else '0',
-                          '0', 'RAWMODE', '', '_' + sg if sg else '',
+                          '0', 'RAWMODE', '', '', '_' + sg if sg else '',
                           *( [ '' ] * 7 ), name or '', cifdata ] )
     with QueryHandle( r['handle'] ) as h:
         d = evaluate_query( [ 'cif', 'crystal', h.hid() ] )
