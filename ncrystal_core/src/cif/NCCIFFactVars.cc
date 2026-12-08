@@ -50,6 +50,17 @@ namespace NCRYSTAL_NAMESPACE {
         return sg.to_string() + " @ " + shift.to_string();
       }
 
+      std::string normBlock( const std::string& s )
+      {
+        const StrView t = StrView( s ).trimmed();
+        if ( t.empty() || t.contains( ' ' )
+             || !isSimpleASCII( t.data_begin(), t.size(), AllowTabs::No,
+                                AllowNewLine::No ) )
+          NCRYSTAL_THROW2( BadInput, "Invalid CIF data block name: \""
+                           << t << '"' );
+        return lowerCase( t.to_string() );//(compared case-insensitively)
+      }
+
       std::string normRefiner( const std::string& s )
       {
         const StrView t = StrView( s ).trimmed();
@@ -203,6 +214,9 @@ namespace NCRYSTAL_NAMESPACE {
 NCC::CIFFactVars::CIFFactVars()
   : permissive{ "cif", "permissive", "Permissive mode, in which some problems"
                 " with the CIF data give warnings instead of errors.", false },
+    block{ "cif", "block", "Name of the data block with the crystal structure"
+           " (without \"data_\"), needed if there are several.", NullOpt,
+           normBlock },
     spacegroup{ "cif", "spacegroup", "Space group setting to use instead of"
                 " the one of the CIF data, with the origin shift of a"
                 " tabulated Hall symbol after \"@\" (e.g. \"P 62 2 @ 0 0 4\""
@@ -235,7 +249,7 @@ NCC::CIFFactVars::CIFFactVars()
 
 NC::FactCfg::VarDefList NCC::CIFFactVars::defs() const
 {
-  return { permissive.def(), spacegroup.def(), refiner.def(),
+  return { permissive.def(), block.def(), spacegroup.def(), refiner.def(),
            tol_symprec.def(), tol_uij.def(), tol_occu.def(), nomerge.def(),
            remap.def(), uisotemp.def(), fallbackdt.def(), atomdata.def() };
 }
@@ -246,6 +260,9 @@ NCC::CIFLoadCfg NCC::CIFFactVars::loadCfg( const RawValues& r ) const
   CIFLoadCfg c;
   c.permissive = ( permissive.directParse( r.permissive ).value()
                    ? CIFPermissive::YES : CIFPermissive::NO );
+  auto bl = block.directParse( r.block );
+  if ( bl.has_value() )
+    c.block = bl.value();
   auto sg = spacegroup.directParse( r.spacegroup );
   if ( sg.has_value() )
     c.spacegroup = decodeSpacegroup( sg.value() );

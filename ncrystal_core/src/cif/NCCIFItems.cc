@@ -531,6 +531,25 @@ NCC::ProvenanceItems::otherBlock( const Document& doc ) const
   return blockFromID( doc, m_docID, m_otherBlock.value() );
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace CIF {
+    namespace {
+      bool hasStructure( BlockView b )
+      {
+        for ( auto i : ncrange( b.nTags() ) ) {
+          const auto t = b.tag( i );
+          if ( t.startswithUncased( "_atom_site_" )
+               || t.startswithUncased( "_atom_site." )
+               || t.startswithUncased( "_atom_sites_" )
+               || t.startswithUncased( "_atom_sites." ) )
+            return true;
+        }
+        return false;
+      }
+    }
+  }
+}
+
 NC::Optional<NCC::StructureItems>
 NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                         const CIFWarnFct& warnfct )
@@ -538,18 +557,7 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
 #ifndef NDEBUG
   nc_assert_always( bool(warnfct) );
 #endif
-  bool hasStructure = false;
-  for ( auto i : ncrange( b.nTags() ) ) {
-    const auto t = b.tag( i );
-    if ( t.startswithUncased( "_atom_site_" )
-         || t.startswithUncased( "_atom_site." )
-         || t.startswithUncased( "_atom_sites_" )
-         || t.startswithUncased( "_atom_sites." ) ) {
-      hasStructure = true;
-      break;
-    }
-  }
-  if ( !hasStructure )
+  if ( !hasStructure( b ) )
     return NullOpt;
   auto res = ItemsFactory::structure( b );
 
@@ -711,32 +719,66 @@ NCC::getProvenanceItems( BlockView b, const CIFWarnFct& warnfct )
 
 NCC::StructProvItems
 NCC::findUniqueStructProvItems( const Document& doc, CIFPermissive permissive,
-                                const CIFWarnFct& warnfct )
+                                const CIFWarnFct& warnfct, StrView block )
 {
 #ifndef NDEBUG
   nc_assert_always( bool(warnfct) );
 #endif
-  Optional<StructureItems> found;
-  std::string names;
-  std::size_t n = 0;
-  std::vector<std::uint32_t> others;//blocks without a structure
-  for ( auto i : ncrange( doc.nBlocks() ) ) {
-    const auto b = doc.block( i );
-    auto s = getStructureItems( b, permissive, warnfct );
-    if ( !s.has_value() ) {
-      others.push_back( static_cast<std::uint32_t>( i ) );
-      continue;
+  //Names of the blocks with a crystal structure, for messages:
+  auto structNames = [&doc]()
+  {
+    std::string res;
+    for ( auto i : ncrange( doc.nBlocks() ) ) {
+      const auto b = doc.block( i );
+      if ( hasStructure( b ) )
+        res += ( res.empty() ? "data_" : ", data_" ) + b.name().to_string();
     }
-    names += ( n++ ? ", data_" : "data_" ) + b.name().to_string();
-    if ( !found.has_value() )
-      found = std::move( s );
-  }
-  if ( n != 1 ) {
-    const std::string why
-      = ( n ? "several data blocks have a crystal structure (" + names + ")"
-          : "no data block has a crystal structure (tags _atom_site_...)" );
+    return res;
+  };
+  auto badInput = [&doc]( const std::string& why )
+  {
     NCRYSTAL_THROW2( BadInput, "Invalid CIF data in \""
                      << doc.dataSourceName() << "\": " << why );
+  };
+  Optional<StructureItems> found;
+  std::vector<std::uint32_t> others;//blocks without a structure
+  if ( !block.empty() ) {
+    auto ob = doc.findBlock( block );
+    if ( ob.has_value() )
+      found = getStructureItems( ob.value(), permissive, warnfct );
+    if ( !found.has_value() ) {
+      const auto sn = structNames();
+      badInput( ( ob.has_value() ? "data block has no crystal structure"
+                  : "no such data block" ) + std::string(": data_")
+                + block.to_string() + ( sn.empty() ? std::string()
+                                        : " (blocks with a crystal"
+                                        " structure: " + sn + ")" ) );
+    }
+    for ( auto i : ncrange( doc.nBlocks() ) )
+      if ( i != ob.value().index()
+           && !hasStructure( doc.block( i ) ) )
+        others.push_back( static_cast<std::uint32_t>( i ) );
+  } else {
+    std::string names;
+    std::size_t n = 0;
+    for ( auto i : ncrange( doc.nBlocks() ) ) {
+      const auto b = doc.block( i );
+      auto s = getStructureItems( b, permissive, warnfct );
+      if ( !s.has_value() ) {
+        others.push_back( static_cast<std::uint32_t>( i ) );
+        continue;
+      }
+      names += ( n++ ? ", data_" : "data_" ) + b.name().to_string();
+      if ( !found.has_value() )
+        found = std::move( s );
+    }
+    if ( n > 1 )
+      badInput( "several data blocks have a crystal structure (" + names
+                + "), please select one with the \"block\" option (e.g. \""
+                + found.value().block( doc ).name().to_string() + "\")" );
+    if ( !n )
+      badInput( "no data block has a crystal structure (tags"
+                " _atom_site_...)" );
   }
   const auto b = found.value().block( doc );
   auto prov = getProvenanceItems( b, warnfct );

@@ -159,6 +159,8 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
                                   ' the --output option is used to request pdf output (either as -opdf or '
                                   '-osomename.pdf, where the former will autogenerate a suitable name for the output PDF file'))
 
+    parser.add_argument("--block",default=None,type=str,metavar='NAME',
+                        help=wrap('Name of the data block with the crystal structure (without "data_", e.g. "si" for data_si), needed if the file has several.'))
     parser.add_argument("--spacegroup",default=None,type=str,
                         help=wrap('Override the space group (setting like "70:1", H-M symbol like "F d d d:1", or Hall symbol like "-F 2 2 2", optionally prefixed with "HM:" or "Hall:", and with the origin shift of a tabulated Hall symbol after "@", like "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)"), disregarding the symmetry information in the file.'))
     parser.add_argument('--via-ase',default=False,action='store_true',
@@ -268,6 +270,7 @@ def _main_impl( args, do_quiet ):
                                 tol_uij = args.tol_uij,
                                 tol_occu = args.tol_occu,
                                 spacegroup = args.spacegroup,
+                                block = args.block,
                                 remap = args.remap,
                                 uisotemp = args.uisotemp,
                                 fallbackdt = args.fallbackdt,

@@ -33,7 +33,7 @@ from . import _sgsymimpl as _nc_sgsymimpl
 
 #Values of the cfg variables cif.refiner etc. (absent for the defaults), in
 #the order of the ["cif","load",...] query (cf. NCCIFQuery.cc):
-_strvars = ( 'refiner', 'spacegroup', 'tol_symprec', 'tol_uij', 'tol_occu',
+_strvars = ( 'refiner', 'block', 'spacegroup', 'tol_symprec', 'tol_uij', 'tol_occu',
              'remap', 'uisotemp', 'atomdata', 'fallbackdt' )
 
 def load_crystal( cifsrc, cifdata, *, options, quiet ):
@@ -101,7 +101,7 @@ def _atomdata_arg( atomdata ):
 
 def load_options( *, permissive, refiner, nomerge, tol_symprec, tol_uij,
                   tol_occu, spacegroup, remap, uisotemp, fallbackdt,
-                  atomdata ):
+                  atomdata, block = None ):
     #The option values (dict) of load_crystal.
     o = { 'permissive': bool( permissive ), 'nomerge': bool( nomerge ) }
     for k, v in ( ( 'tol_symprec', tol_symprec ), ( 'tol_uij', tol_uij ),
@@ -109,6 +109,8 @@ def load_options( *, permissive, refiner, nomerge, tol_symprec, tol_uij,
                   ( 'fallbackdt', fallbackdt ) ):
         if v is not None:
             o[k] = _valarg( v )
+    if block:
+        o['block'] = str( block )
     if spacegroup:
         o['spacegroup'] = str( spacegroup )
     if remap:
