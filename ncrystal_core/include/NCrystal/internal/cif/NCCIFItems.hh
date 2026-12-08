@@ -125,8 +125,9 @@ namespace NCRYSTAL_NAMESPACE {
 
       Optional<Value> formulaSum;//_chemical_formula_sum
       ValueColumn atomTypeNumberInCell;//_atom_type_number_in_cell
-      Optional<Value> ambientTemperature;//_diffrn_ambient_temperature
-      Optional<Value> measurementTemperature;//_cell_measurement_temperature
+      //_diffrn_ambient_temperature and _cell_measurement_temperature:
+      Optional<TaggedValue> ambientTemperature;
+      Optional<TaggedValue> measurementTemperature;
 
       StructureItems( StructureItems&& ) = default;
       StructureItems& operator=( StructureItems&& ) = default;
