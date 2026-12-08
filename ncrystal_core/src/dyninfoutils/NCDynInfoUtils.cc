@@ -238,43 +238,17 @@ namespace NCRYSTAL_NAMESPACE {
 
       shared_obj<const SABData>
       extractFrom_DI_VDOS( const DI_VDOS& di_vdos, bool try_use_cache,
-                           VDOSLux vdoslux, uint32_t vdos2sabExcludeFlag )
+                           const NCDI::KernelOptions& opts )
       {
         VDOSExpandInput input;
         const auto& vd = di_vdos.vdosData();
         input.vdosdata = &vd;
-        input.requestedEMax = requestedEMaxFromEgrid( di_vdos.energyGrid() );
-        input.vdoslux = vdoslux;
+        input.requestedEMax = ( opts.emax.has_value()
+                                ? opts.emax
+                                : requestedEMaxFromEgrid( di_vdos.energyGrid() ) );
+        input.vdoslux = opts.vdoslux;
+        input.orderScaling = opts.orderScaling;
         input.shapes = shapesOfDynInfo( di_vdos );
-        if ( vdos2sabExcludeFlag%4 ) {
-          const auto& ad = di_vdos.atomData();
-          if ( ad.scatteringXS() != vd.boundXS() )
-            NCRYSTAL_THROW(LogicError,"VDOSData from DI_VDOS has boundXS which"
-                           " is not consistent with total scatteringXS of"
-                           " associated atom");
-          double scalefact = 0.0;
-          //vdos2sabExcludeFlag = MODE + 4*LOW + 40000*HIGH
-          const unsigned mode = vdos2sabExcludeFlag % 4;
-          const unsigned low = ( vdos2sabExcludeFlag / 4 ) % 10000;
-          const unsigned high = vdos2sabExcludeFlag / 40000;
-          if ( mode == 1 ) {
-            //exclude sigma_coh
-            scalefact = ad.incoherentXS().dbl() / ad.scatteringXS().dbl();
-          } else if ( mode == 2 ) {
-            //exclude sigma_incoh
-            scalefact = ad.coherentXS().dbl() / ad.scatteringXS().dbl();
-          } else {
-            nc_assert_always( mode == 3 );
-            scalefact = 0.0;//exclude both sigma_coh and sigma_incoh
-          }
-          nc_assert_always( scalefact>=0.0 && scalefact<=1.0 );
-          std::ostringstream ss;
-          ss << low << '-';
-          if ( high < 9999 )
-            ss << high;
-          ss << ':' << fmt( scalefact );
-          input.orderScaling = VDOS::PhononOrderScaling( ss.str() );
-        }
         const VDOS::DI_VDOSShPtr* di_vdosshptr
           = ( try_use_cache
               ? dynamic_cast<const VDOS::DI_VDOSShPtr*>(&di_vdos) : nullptr );
@@ -292,12 +266,16 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       //VDOSDebye cache key with the displacement shapes (only their unique ID
-      //is used for lookups):
+      //is used for lookups) and the remaining kernel options:
       struct VDOSDebyeKeyThick {
         VDOSDebyeKey base;
         Optional<VDOS::DisplacementShapesPtr> shapes;
+        VDOS::PhononOrderScaling orderScaling;
+        Optional<NeutronEnergy> emax;
       };
-      using VDOSDebyeKeyThin = std::pair<VDOSDebyeKey,std::uint64_t>;
+      using VDOSDebyeKeyThin = std::tuple<VDOSDebyeKey,std::uint64_t,
+                                          VDOS::PhononOrderScaling,
+                                          Optional<NeutronEnergy>>;
       struct VDOSDebyeKeyThinner {
         using key_type = VDOSDebyeKeyThick;
         using thinned_key_type = VDOSDebyeKeyThin;
@@ -310,7 +288,8 @@ namespace NCRYSTAL_NAMESPACE {
             tkey = VDOSDebyeKeyThin( key.base,
                                      ( key.shapes.has_value()
                                        ? key.shapes.value().getUniqueID().value
-                                       : 0 ) );
+                                       : 0 ),
+                                     key.orderScaling, key.emax );
           return map[tkey.value()];
         }
       };
@@ -339,8 +318,8 @@ namespace NCRYSTAL_NAMESPACE {
                                                    param.boundXS,
                                                    param.elementMass ) );
         SABData sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, param.vdoslux, NullOpt, {},
-                                    keythick.shapes ) );
+          ( createScatteringKernel( vdosdata, param.vdoslux, keythick.emax,
+                                    keythick.orderScaling, keythick.shapes ) );
         return std::make_shared<const SABData>(std::move(sabdata));
       }
 
@@ -360,6 +339,10 @@ namespace NCRYSTAL_NAMESPACE {
             <<";boundXS="<<p.boundXS;
           if ( keythick.shapes.has_value() )
             ss<<";shapes id="<<keythick.shapes.value().getUniqueID().value;
+          if ( !keythick.orderScaling.isTrivial() )
+            ss<<";orderScaling="<<keythick.orderScaling.toString();
+          if ( keythick.emax.has_value() )
+            ss<<";emax="<<keythick.emax.value();
           ss<<")";
           return ss.str();
         }
@@ -385,14 +368,15 @@ NCDI::extractSABDataFromVDOSDebyeModel( DebyeTemperature debT,
                                         Temperature temperature,
                                         SigmaBound boundXS,
                                         AtomMass elementMassAMU,
-                                        VDOS::VDOSLux vdoslux,
+                                        const KernelOptions& opts,
                                         bool useCache,
                                         Optional<VDOS::DisplacementShapesPtr> shapes )
 {
-  DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(vdoslux,temperature,
+  DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(opts.vdoslux,temperature,
                                                        debT,boundXS,
                                                        elementMassAMU),
-                                  std::move( shapes ) };
+                                  std::move( shapes ), opts.orderScaling,
+                                  opts.emax };
   if (!useCache)
     return DICache::extractFromDIVDOSDebyeNoCache(key);
   return DICache::extractFromDIVDOSDebye(key);
@@ -400,17 +384,18 @@ NCDI::extractSABDataFromVDOSDebyeModel( DebyeTemperature debT,
 
 NC::shared_obj<const NC::SABData>
 NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
-                                 VDOS::VDOSLux vdoslux,
-                                 bool useCache,
-                                 std::uint32_t vdos2sabExcludeFlag )
+                                 const KernelOptions& opts,
+                                 bool useCache )
 {
   nc_assert( di );
 
   //==> VDOSDebye
   auto di_vdosdebye = dynamic_cast<const DI_VDOSDebye*>(di);
   if (di_vdosdebye) {
-    DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(vdoslux,*di_vdosdebye),
-                                    DICache::shapesOfDynInfo( *di_vdosdebye ) };
+    DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(opts.vdoslux,
+                                                         *di_vdosdebye),
+                                    DICache::shapesOfDynInfo( *di_vdosdebye ),
+                                    opts.orderScaling, opts.emax };
     if (!useCache)
       return DICache::extractFromDIVDOSDebyeNoCache(key);
     return DICache::extractFromDIVDOSDebye(key);
@@ -418,14 +403,18 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
 
   //==> Directly specified kernels:
   auto di_direct = dynamic_cast<const DI_ScatKnlDirect*>(di);
-  if (di_direct)
+  if (di_direct) {
+    if ( !opts.orderScaling.isTrivial() || opts.emax.has_value() )
+      NCRYSTAL_THROW(BadInput,"Phonon order scale factors and a maximum"
+                     " energy can only be used for kernels expanded from a"
+                     " phonon spectrum.");
     return di_direct->ensureBuildThenReturnSAB();
+  }
 
   //==> VDOS:
   auto di_vdos = dynamic_cast<const DI_VDOS*>(di);
   if (di_vdos)
-    return DICache::extractFrom_DI_VDOS( *di_vdos, useCache,
-                                         vdoslux, vdos2sabExcludeFlag );
+    return DICache::extractFrom_DI_VDOS( *di_vdos, useCache, opts );
 
   //==> Unknown:
   NCRYSTAL_THROW(LogicError,"Unknown DI_ScatKnl sub class");

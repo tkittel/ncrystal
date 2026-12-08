@@ -48,17 +48,14 @@ namespace NCRYSTAL_NAMESPACE {
       //that multiple SABScatterLegacy instances based on the same input object
       //will avoid duplicated resource consumption.
       //
-      //The vdoslux parameter has no effect if input is not a VDOS. The same
-      //goes for the special vdos2sabExcludeFlag parameter (the meaning of which
-      //is documented in NCDynInfoUtils.hh).
+      //The vdoslux parameter has no effect if input is not a VDOS.
       //
       //Sparse beta grids of direct kernels are thickened (see
       //thickenSparseBetaGrid in NCSABLegacyUtils.hh), and so are those of
       //SABData given directly.
       SABScatterLegacy( const DI_ScatKnl&,
                         VDOS::VDOSLux vdoslux = {},
-                        bool useCache = true,
-                        uint32_t vdos2sabExcludeFlag = 0 );
+                        bool useCache = true );
       SABScatterLegacy( SABData &&,
                         const VectD& energyGrid = VectD() );
       SABScatterLegacy( shared_obj<const SABData>,
