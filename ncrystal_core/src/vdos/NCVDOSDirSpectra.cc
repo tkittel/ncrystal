@@ -66,6 +66,62 @@ namespace NCRYSTAL_NAMESPACE {
         }
         return res;
       }
+
+      //The softest spectrum which can be taken out of a density given by its
+      //values at the grid points: a constant share h of it at the points
+      //below point j, h*phi at point j, and none above. It has the given
+      //norm, and the given msd per unit norm if the density allows that
+      //(reached). Otherwise it is all of the density (h=1) up to where the
+      //norm is reached, with a lower msd. Also returned is its msd (as a sum
+      //with the nodal weights, like the norm).
+      struct SoftestShare {
+        std::size_t j;
+        double phi, h, msd;
+        bool reached;
+        double at( std::size_t i ) const
+        {
+          return i < j ? h : ( i == j ? h * phi : 0.0 );
+        }
+      };
+      SoftestShare findSoftestShare( const VectD& density,
+                                     const NodalWeights& w,
+                                     double norm, double msd_per_norm )
+      {
+        const auto n = density.size();
+        //The edge (j,phi) is where the modes below it have a given msd per
+        //unit norm (highest with only the lowest modes, falling as more are
+        //included), or a given norm:
+        struct Edge { std::size_t j; double phi, norm_below, msd_below; };
+        auto findEdge = [&]( bool by_norm, double target )
+        {
+          double a = 0.0, c = 0.0;
+          for ( auto i : ncrange( n ) ) {
+            const double b = vectAt( density, i ) * vectAt( w.msd, i );
+            const double d = vectAt( density, i ) * vectAt( w.norm, i );
+            if ( !( d > 0.0 ) )
+              continue;
+            if ( by_norm ? c + d > target : a + b < target * ( c + d ) ) {
+              const double phi = ncclamp( by_norm ? ( target - c ) / d
+                                          : ( target * c - a )
+                                          / ( b - target * d ),
+                                          0.0, 1.0 );
+              return Edge{ i, phi, c + phi * d, a + phi * b };
+            }
+            a += b;
+            c += d;
+          }
+          return Edge{ n, 0.0, c, a };
+        };
+        auto edge = findEdge( false, msd_per_norm );
+        if ( edge.norm_below >= norm ) {
+          const double h = norm / edge.norm_below;
+          return { edge.j, edge.phi, h, h * edge.msd_below, true };
+        }
+        //Not enough modes below the edge: all modes up to where the norm is
+        //reached.
+        edge = findEdge( true, norm );
+        return { edge.j, edge.phi, 1.0, edge.msd_below, false };
+      }
     }
   }
 }
@@ -116,41 +172,12 @@ NCV::createDirectionalSpectra( const VDOSData& vd,
   const double norm = sum_norm.sum();
   const double msd = sum_msd.sum();
 
-  //The softest direction gets the share s_i=h of the modes at points i<j,
-  //h*phi at point j, and 0 above. The edge (j,phi) is where the modes below
-  //it have a given msd per mode (highest with only the lowest modes, falling
-  //as more are included), or a given norm:
-  struct Edge { std::size_t j; double phi, norm_below, msd_below; };
-  auto findEdge = [&]( bool by_norm, double target )
-  {
-    double a = 0.0, c = 0.0;
-    for ( auto i : ncrange( n ) ) {
-      const double b = vectAt( rho, i ) * vectAt( w.msd, i );
-      const double d = vectAt( rho, i ) * vectAt( w.norm, i );
-      if ( !( d > 0.0 ) )
-        continue;
-      if ( by_norm ? c + d > target : a + b < target * ( c + d ) ) {
-        const double phi = ncclamp( by_norm ? ( target - c ) / d
-                                    : ( target * c - a ) / ( b - target * d ),
-                                    0.0, 1.0 );
-        return Edge{ i, phi, c + phi * d, a + phi * b };
-      }
-      a += b;
-      c += d;
-    }
-    return Edge{ n, 0.0, c, a };
-  };
-  const double norm_needed = frac * norm;
-  auto edge = findEdge( false, lam_hi * msd / norm );
-  double h = 1.0;
-  if ( edge.norm_below >= norm_needed ) {
-    h = norm_needed / edge.norm_below;
-  } else {
-    //Not enough modes below the edge: all modes up to where the softest
-    //direction is normalised.
+  //The softest direction gets a share of the modes below an edge:
+  const auto soft = findSoftestShare( rho, w, frac * norm,
+                                      lam_hi * msd / norm );
+  if ( !soft.reached ) {
     res.msdFactorsReached = false;
-    edge = findEdge( true, norm_needed );
-    const double lam_reached = edge.msd_below / ( frac * msd );
+    const double lam_reached = soft.msd / ( frac * msd );
     constexpr double kkk = 1.0 - 1e-15;//below 1
     res.msdFactorScale = ncclamp( ( lam_reached - 1.0 ) / ( lam_hi - 1.0 ),
                                   0.0, kkk );
@@ -158,11 +185,8 @@ NCV::createDirectionalSpectra( const VDOSData& vd,
 
   //t(E) at the grid points, and the spectra of the nodes:
   VectD t( n );
-  for ( auto i : ncrange( n ) ) {
-    const double share = ( i < edge.j ? h
-                           : ( i == edge.j ? h * edge.phi : 0.0 ) );
-    vectAt( t, i ) = ( share / frac - 1.0 ) / ( lam_hi - 1.0 );
-  }
+  for ( auto i : ncrange( n ) )
+    vectAt( t, i ) = ( soft.at( i ) / frac - 1.0 ) / ( lam_hi - 1.0 );
   res.entries.reserve( rule.size() );
   for ( auto& node : rule ) {
     VectD density( n );
