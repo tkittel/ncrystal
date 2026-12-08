@@ -199,3 +199,81 @@ NCV::createDirectionalSpectra( const VDOSData& vd,
   }
   return res;
 }
+
+NCV::AxisSpectra
+NCV::splitSpectrumAmongAxes( const VDOSData& vd,
+                             const UijShape& l )
+{
+#ifndef NDEBUG
+  nc_assert_always( vd.vdos_density().size() >= 2 );
+  nc_assert_always( vd.vdos_egrid().first > 0.0 );
+  nc_assert_always( vd.vdos_egrid().second > vd.vdos_egrid().first );
+  nc_assert_always( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] );
+  nc_assert_always( floateq( l[0] + l[1] + l[2], 3.0, 1e-12, 0.0 ) );
+#endif
+  const VectD& rho = vd.vdos_density();
+  AxisSpectra res;
+  res.relativeMsd = l.array();
+  if ( l[0] == l[2] ) {
+    res.density = { rho, rho, rho };
+    return res;
+  }
+  const auto n = rho.size();
+  const double kT = constant_boltzmann * vd.temperature().dbl();
+  const auto w = nodalWeights( vd.vdos_egrid(), n, kT );
+  StableSum sum_norm, sum_msd;
+  for ( auto i : ncrange( n ) ) {
+    sum_norm.add( vectAt( rho, i ) * vectAt( w.norm, i ) );
+    sum_msd.add( vectAt( rho, i ) * vectAt( w.msd, i ) );
+  }
+  const double norm = sum_norm.sum();
+  const double msd = sum_msd.sum();
+
+  //The axes from the softest to the stiffest:
+  constexpr std::size_t order[3] = { 2, 1, 0 };
+
+  //What is left of the given spectrum (as the sum over the axes not yet
+  //served of a third of their spectra), from which the softest axes not
+  //yet served (those with equal eigenvalues together, nequal of them) take
+  //their share. The stiffest ones get the rest:
+  VectD left( rho );
+  bool reached = true;
+  std::array<double,3> msd_factor_reached;
+  for ( std::size_t k = 0; k < 3; ) {
+    std::size_t nequal = 1;
+    while ( k + nequal < 3 && l[order[k+nequal]] == l[order[k]] )
+      ++nequal;
+    const double weight = static_cast<double>( nequal ) / 3.0;
+    const bool is_last = ( k + nequal == 3 );
+    VectD density( n );
+    double msd_taken;
+    if ( is_last ) {
+      StableSum s;
+      for ( auto i : ncrange( n ) ) {
+        vectAt( density, i ) = vectAt( left, i ) / weight;
+        s.add( vectAt( left, i ) * vectAt( w.msd, i ) );
+      }
+      msd_taken = s.sum();
+    } else {
+      const auto soft
+        = findSoftestShare( left, w, weight * norm,
+                            res.relativeMsd[order[k]] * msd / norm );
+      //(not reached either if even all that is left is too soft)
+      reached = reached && soft.reached && soft.j < n;
+      msd_taken = soft.msd;
+      for ( auto i : ncrange( n ) ) {
+        const double taken = vectAt( left, i ) * soft.at( i );
+        vectAt( density, i ) = taken / weight;
+        vectAt( left, i ) -= taken;
+      }
+    }
+    for ( std::size_t m = 0; m < nequal; ++m ) {
+      msd_factor_reached[order[k+m]] = msd_taken / ( weight * msd );
+      res.density[order[k+m]] = density;
+    }
+    k += nequal;
+  }
+  if ( !reached )
+    res.relativeMsd = msd_factor_reached;
+  return res;
+}

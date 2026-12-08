@@ -55,6 +55,40 @@ namespace NCRYSTAL_NAMESPACE {
     DirectionalSpectra createDirectionalSpectra( const VDOSData&,
                                                  const DisplacementShapes& );
 
+    //For an atom with an anisotropic displacement tensor, the vibrations
+    //along each principal axis of the tensor have their own phonon spectrum.
+    //When only a directionally averaged spectrum is available (the plain
+    //average of the three, (rho_1+rho_2+rho_3)/3), the following function
+    //splits it into the three, so that the mean squared displacement (msd)
+    //of axis i is that of the given spectrum times eigenvalues[i] divided by
+    //the mean of the eigenvalues.
+    //
+    //The model applied here is that softer axes (larger msd) hold more of the
+    //low-energy modes: the softest axis holds a constant share of the modes
+    //below some energy and none above, with the share and the energy fixed by
+    //its normalisation and its msd. For a triaxial tensor the middle axis
+    //then gets such a share of what is left. The stiffest axis gets the rest.
+    //Axes with equal eigenvalues get equal spectra. With this model, the
+    //averaged spectrum of a crystal with one Debye spectrum per axis is split
+    //into exactly those spectra.
+    //
+    //If the given spectrum has too few low-energy modes for the msd of an
+    //axis (strongly anisotropic tensors, low temperatures), that axis gets
+    //all remaining modes up to the energy where it is normalised, and so a
+    //smaller msd than asked for. No warning is emitted here: relativeMsd holds
+    //the values which were reached.
+    struct AxisSpectra {
+      //The spectrum of axis i, on the energy grid of the given spectrum:
+      std::array<VectD,3> density;
+      //The msd of axis i divided by that of the given spectrum (exactly
+      //eigenvalues[i] divided by the mean of the eigenvalues, unless some
+      //axis got a smaller msd than asked for):
+      std::array<double,3> relativeMsd;
+    };
+    AxisSpectra
+    splitSpectrumAmongAxes( const VDOSData&,
+                            const UijShape& shape_of_tensor );
+
   }
 }
 

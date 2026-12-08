@@ -262,6 +262,188 @@ namespace {
     checkGeneric( vd, shapes2, res2 );
     std::cout << "too anisotropic ok" << std::endl;
   }
+
+  using L3 = NC::UijShape;
+
+  //Integral of a density on the grid up to emax (trailing zeros dropped
+  //first):
+  double integralOf( NC::VectD density, double emax, NC::Temperature t )
+  {
+    while ( density[ density.size() - 2 ] == 0.0 )
+      density.pop_back();
+    const double h = emax / double( npts );
+    return NCV::VDOSEval
+      ( NC::VDOSData( NC::PairDD( h, h * double( density.size() ) ),
+                      std::move( density ), t, NC::SigmaBound{ 1.0 },
+                      mass ) ).originalIntegral();
+  }
+
+  //Properties of splitSpectrumAmongAxes holding for any input: the average
+  //of the axis spectra, their normalisation, and their msd. Returns whether
+  //the relative msd values are those asked for.
+  bool checkSplit( const NC::VDOSData& vd, const L3& l,
+                   const NCV::AxisSpectra& res )
+  {
+    const auto& rho = vd.vdos_density();
+    const double emax = vd.vdos_egrid().second;
+    const double msd = msdOf( vd );
+    const double norm = NCV::VDOSEval( vd ).originalIntegral();
+    bool asked = true;
+    double fsum = 0.0;
+    for ( std::size_t i = 0; i < 3; ++i ) {
+      const auto& d = res.density[i];
+      REQUIRE( d.size() == rho.size() );
+      for ( auto v : d )
+        REQUIRE( v >= 0.0 );
+      REQUIRE( NC::floateq( integralOf( d, emax, vd.temperature() ), norm,
+                            1e-12, 0.0 ) );
+      const double f = msdOf( d, emax, vd.temperature() ) / msd;
+      REQUIRE( NC::ncabs( f - res.relativeMsd[i] )
+               < 2e-3 * NC::ncabs( f - 1.0 ) + 1e-5 );
+      asked = asked && ( res.relativeMsd[i] == l[i] );
+      fsum += res.relativeMsd[i];
+      //Equal eigenvalues give equal spectra:
+      for ( std::size_t k = 0; k < i; ++k )
+        REQUIRE( l[k] != l[i] || res.density[k] == d );
+    }
+    REQUIRE( NC::floateq( fsum, 3.0, 1e-9, 0.0 ) );
+    for ( auto j : NC::ncrange( rho.size() ) )
+      REQUIRE( NC::floateq( ( res.density[0][j] + res.density[1][j]
+                              + res.density[2][j] ) / 3.0,
+                            rho[j], 1e-12, 1e-300 ) );
+    return asked;
+  }
+
+  void testSplitAmongAxes()
+  {
+    //A spectrum with two bumps:
+    const double emax = 0.1;
+    NC::VectD d( npts );
+    for ( auto i : NC::ncrange( npts ) ) {
+      const double x = double( i + 1 ) / double( npts );
+      d[i] = x * x * ( 1.0 - x ) * ( 1.0 + 6.0 * NC::ncsquare( x - 0.5 ) );
+    }
+    d.back() = 0.0;
+    const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ 300.0 } );
+    //Isotropic: three times the averaged spectrum.
+    {
+      const auto res = NCV::splitSpectrumAmongAxes( vd, { 1.0, 1.0, 1.0 } );
+      for ( std::size_t i = 0; i < 3; ++i )
+        REQUIRE( res.density[i] == d && res.relativeMsd[i] == 1.0 );
+    }
+    //Uniaxial and triaxial tensors within reach:
+    for ( auto& l : { L3{ 0.8, 0.8, 1.4 }, L3{ 0.4, 1.3, 1.3 },
+                      L3{ 0.6, 1.0, 1.4 }, L3{ 0.6, 1.1, 1.3 } } )
+      REQUIRE( checkSplit( vd, l, NCV::splitSpectrumAmongAxes( vd, l ) ) );
+    //Softer axes hold the lowest modes: the stiffest axis has none at the
+    //bottom of the spectrum, the softest none at the top.
+    {
+      const auto res = NCV::splitSpectrumAmongAxes( vd, { 0.6, 1.0, 1.4 } );
+      REQUIRE( res.density[2][10] > res.density[1][10] );
+      REQUIRE( res.density[1][10] > res.density[0][10] );
+      REQUIRE( res.density[2][npts-10] == 0.0 );
+      REQUIRE( res.density[1][npts-10] == 0.0 );
+      REQUIRE( res.density[0][npts-10] > 0.0 );
+    }
+    //For a uniaxial tensor the spectra at the powder average points are
+    //those of createDirectionalSpectra (also when the tensor is out of reach,
+    //cf. testTooAnisotropic):
+    NC::VectD narrow( npts, 0.0 );
+    for ( auto i : NC::ncrange( npts ) ) {
+      const double x = double( i + 1 ) / double( npts );
+      if ( x > 0.8 && x < 1.0 )
+        narrow[i] = ( x - 0.8 ) * ( 1.0 - x );
+    }
+    const auto vdnarrow = spectrum( NC::VectD( narrow ), 0.03,
+                                    NC::Temperature{ 300.0 } );
+    for ( bool isnarrow : { false, true } ) {
+      const auto& v = ( isnarrow ? vdnarrow : vd );
+      for ( auto& l : { L3{ 0.75, 0.75, 1.5 }, L3{ 0.5, 1.25, 1.25 },
+                        L3{ 0.4, 0.4, 2.2 } } ) {
+        const auto res = NCV::splitSpectrumAmongAxes( v, l );
+        const bool asked = checkSplit( v, l, res );
+        const auto dirs = NCV::createDirectionalSpectra
+          ( v, toShapes( Entries{ { 1.0, l } } ) );
+        REQUIRE( asked == dirs.msdFactorsReached );
+        const auto pts = NCV::createPowderAveragePoints( l, 3 );
+        REQUIRE( pts.size() == 3 && dirs.entries.size() == 3 );
+        const double dmax = *std::max_element( v.vdos_density().begin(),
+                                               v.vdos_density().end() );
+        for ( std::size_t k = 0; k < 3; ++k ) {
+          //(the points are ordered by the fraction of the unique axis, the
+          //entries by their relative msd)
+          const auto& e = dirs.entries[ l[0] == l[1] ? k : 2 - k ];
+          const auto& f = pts[k].q2fractions;
+          REQUIRE( NC::floateq( e.weight, pts[k].weight, 1e-12, 0.0 ) );
+          for ( auto j : NC::ncrange( npts ) ) {
+            const double mix = f[0] * res.density[0][j]
+              + f[1] * res.density[1][j] + f[2] * res.density[2][j];
+            REQUIRE( NC::ncabs( mix - e.vdos.vdos_density()[j] )
+                     < 1e-12 * dmax );
+          }
+        }
+      }
+    }
+    //Triaxial tensors out of reach of the narrow spectrum. The softest axis
+    //gets a smaller msd than asked for. The middle axis still gets its own
+    //if what is left allows that, with the stiffest axis making up the
+    //difference. Otherwise those two get equal spectra.
+    {
+      const L3 l = { 0.9, 0.98, 1.12 };
+      const auto res = NCV::splitSpectrumAmongAxes( vdnarrow, l );
+      REQUIRE( !checkSplit( vdnarrow, l, res ) );
+      REQUIRE( res.relativeMsd[2] > 1.05 && res.relativeMsd[2] < 1.115 );
+      REQUIRE( NC::floateq( res.relativeMsd[1], 0.98, 1e-12, 0.0 ) );
+      REQUIRE( res.relativeMsd[0] > 0.905 && res.relativeMsd[0] < 0.95 );
+      const L3 l2 = { 0.3, 0.9, 1.8 };
+      const auto res2 = NCV::splitSpectrumAmongAxes( vdnarrow, l2 );
+      REQUIRE( !checkSplit( vdnarrow, l2, res2 ) );
+      REQUIRE( NC::floateq( res2.relativeMsd[2], res.relativeMsd[2],
+                            1e-12, 0.0 ) );
+      REQUIRE( NC::floateq( res2.relativeMsd[0], res2.relativeMsd[1],
+                            1e-12, 0.0 ) );
+      REQUIRE( res2.relativeMsd[1] > 0.9 && res2.relativeMsd[1] < 1.0 );
+      //Just within reach:
+      const L3 l3 = { 0.93, 0.98, 1.09 };
+      REQUIRE( checkSplit( vdnarrow, l3,
+                           NCV::splitSpectrumAmongAxes( vdnarrow, l3 ) ) );
+    }
+    //A crystal with a Debye spectrum per axis (three different cutoffs):
+    //from only the averaged spectrum and the shape of the tensor, the split
+    //gives back the three Debye spectra.
+    for ( double t : { 20.0, 300.0, 1200.0 } ) {
+      const NC::Temperature temp{ t };
+      const std::array<double,3> ecut = { 0.03, 0.02, 0.012 };
+      const double em = 0.03 * ( 1.0 + 0.5 / npts );
+      std::array<NC::VectD,3> dd;
+      NC::VectD davg( npts, 0.0 );
+      for ( std::size_t i = 0; i < 3; ++i ) {
+        dd[i] = debyeDensity( ecut[i], em );
+        for ( auto j : NC::ncrange( npts ) )
+          davg[j] += dd[i][j] / 3.0;
+      }
+      const auto vdavg = spectrum( NC::VectD( davg ), em, temp );
+      const double m0 = msdOf( dd[0], em, temp ), m1 = msdOf( dd[1], em, temp );
+      const double m2 = msdOf( dd[2], em, temp );
+      const double mmean = ( m0 + m1 + m2 ) / 3.0;
+      const L3 l = { m0 / mmean, m1 / mmean, m2 / mmean };
+      const auto res = NCV::splitSpectrumAmongAxes( vdavg, l );
+      REQUIRE( checkSplit( vdavg, l, res ) );
+      const double dmax = *std::max_element( davg.begin(), davg.end() );
+      for ( std::size_t i = 0; i < 3; ++i ) {
+        for ( auto j : NC::ncrange( npts ) ) {
+          //(the grid points at the cutoffs may hold part of the steps)
+          bool at_cutoff = false;
+          for ( auto ec : ecut )
+            at_cutoff = at_cutoff || ( NC::ncabs( em * ( j + 1.0 ) / npts - ec )
+                                       < 1.5 * em / npts );
+          REQUIRE( NC::ncabs( res.density[i][j] - dd[i][j] )
+                   < ( at_cutoff ? 1.0 : 1e-3 ) * dmax );
+        }
+      }
+    }
+    std::cout << "splitSpectrumAmongAxes ok" << std::endl;
+  }
 }
 
 int main()
@@ -272,5 +454,6 @@ int main()
   testGeneral();
   testGrids();
   testTooAnisotropic();
+  testSplitAmongAxes();
   return 0;
 }
