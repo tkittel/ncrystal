@@ -338,3 +338,30 @@ cs0537.cif:
   permissive warning: The _space_group.IT_coordinate_system_code "2" in the CIF data does not fit the setting 221 given by the space group symbol "P m -3 m", so it is ignored (accepted due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-221 (221), 2 sites, 2 atoms, 0 with uij
+cs0539.cif:
+  default warning: The macromolecular CIF data in "cs0539.cif" (data_cs0539) does not include the disordered (bulk) solvent of the crystal, which is therefore missing from the material.
+  default warning: The structure has no symmetry beyond space group 1 (P1). This is rare for real crystals and might indicate a supercell or low-precision coordinates. Be wary!
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-1 (1), 11 sites, 9 atoms, 0 with uij
+cs0540.cif:
+  default error: NCBadInput: The macromolecular CIF data in "cs0540.cif" (data_cs0540) lacks atoms: 1 water molecule has fewer than two H or D atoms, 1 amino acid residue lacks H or D atoms, and 1 atom has occupancy 0 (its position was not determined). NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
+  permissive error: NCBadInput: The macromolecular CIF data in "cs0540.cif" (data_cs0540) lacks atoms: 1 water molecule has fewer than two H or D atoms, 1 amino acid residue lacks H or D atoms, and 1 atom has occupancy 0 (its position was not determined). NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
+cs0541.cif:
+  default error: NCBadInput: The macromolecular CIF data in "cs0541.cif" (data_cs0541) has several models (_atom_site.pdbx_PDB_model_num), which is not supported
+  permissive error: NCBadInput: The macromolecular CIF data in "cs0541.cif" (data_cs0541) has several models (_atom_site.pdbx_PDB_model_num), which is not supported
+cs0542.cif:
+  default error: NCBadInput: The fractionalisation matrix (_atom_sites.fract_transf_matrix) of the macromolecular CIF data in "cs0542.cif" (data_cs0542, line 9) does not fit its unit cell
+  permissive error: NCBadInput: The fractionalisation matrix (_atom_sites.fract_transf_matrix) of the macromolecular CIF data in "cs0542.cif" (data_cs0542, line 9) does not fit its unit cell
+cs0543.cif:
+  default error: NCBadInput: Invalid CIF data in "cs0543.cif" (data_cs0543): missing tag _atom_sites.fract_transf_matrix[1][1], which is required for sites given in Cartesian coordinates
+  permissive error: NCBadInput: Invalid CIF data in "cs0543.cif" (data_cs0543): missing tag _atom_sites.fract_transf_matrix[1][1], which is required for sites given in Cartesian coordinates
+cs0544.cif:
+  default warning: The macromolecular CIF data in "cs0544.cif" (data_cs0544) was not checked for missing H or D atoms in its residues of type SO4.
+  default warning: The macromolecular CIF data in "cs0544.cif" (data_cs0544) has anisotropic displacements (_atom_site_anisotrop), which are not supported and were ignored.
+  default warning: The macromolecular CIF data in "cs0544.cif" (data_cs0544) does not include the disordered (bulk) solvent of the crystal, which is therefore missing from the material.
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-146 (146:h), 8 sites, 3 atoms, 0 with uij
+  material: 2192 hkl families, dmax=11.339
+cs0546.cif:
+  default error: NCBadInput: The macromolecular CIF data in "cs0546.cif" (data_cs0546) lacks atoms: 1 amino acid residue lacks H or D atoms. NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
+  permissive error: NCBadInput: The macromolecular CIF data in "cs0546.cif" (data_cs0546) lacks atoms: 1 amino acid residue lacks H or D atoms. NCrystal can not yet create materials from such data (please share your file with NCrystal developers if you want this).
