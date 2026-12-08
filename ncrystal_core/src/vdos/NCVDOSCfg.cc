@@ -40,6 +40,13 @@ NC::VDOS::Cfg NC::VDOS::createConfig( VDOSLux vdoslux )
   cfg.grid_nalpha = nalpha[lvl];
   cfg.grid_nbeta = nbeta[lvl];
   cfg.grid_max_alpha_ratio = rmax[lvl];
+  //Anisotropic displacement tensors: all sites are treated together at
+  //levels 0 and 1 (at most 3 kernels per atom), and each site by itself
+  //from level 2, with 3 points for triaxial sites at level 2 and 6 above.
+  //FIXME: discuss more than 6 points at level 6 (within reason: each point
+  //of each site shape costs one expansion).
+  if ( lvl >= 2 )
+    cfg.aniso_npoints_triaxial = ( lvl == 2 ? 3 : 6 );
   const unsigned override_nbins = ncgetenv_int("HACK_NBINS");
   if ( override_nbins )
     cfg.grid_nalpha = cfg.grid_nbeta = override_nbins;
