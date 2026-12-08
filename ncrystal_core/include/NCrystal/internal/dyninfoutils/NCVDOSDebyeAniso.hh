@@ -69,10 +69,10 @@ namespace NCRYSTAL_NAMESPACE {
     //each direction, plus a fitted correction where usesShapeCorrection (see
     //VDOSDebyeXS, whose supported ranges apply to all axes). Where the cross
     //section is above 1e-3 of the bound one, the sum agrees with phonon
-    //expansions of the model within ~3e-3 for heavy atoms and ~1e-2 for
+    //expansions of the model within ~3e-3 for heavy atoms and ~4e-3 for
     //hydrogen at eigenvalue ratios up to 2. Stronger shapes are less
-    //accurate: hydrogen at a ratio of 4 within 3e-2 at room temperature and
-    //6e-2 when cold, carbon within 1.5e-2:
+    //accurate: hydrogen at a ratio of 4 within 2e-2 at room temperature and
+    //4e-2 when cold, carbon within 1.1e-2:
     std::vector<IsoXSTable>
     createVDOSDebyeAxesXSTables( DebyeTemperature, Temperature, AtomMass,
                                  const VDOS::DisplacementShapes& );
