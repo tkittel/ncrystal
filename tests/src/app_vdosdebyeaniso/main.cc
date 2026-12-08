@@ -23,6 +23,8 @@
 #include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/vdos/NCVDOSDebyeXS.hh"
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
+#include "NCrystal/internal/vdos/NCVDOSDirSpectra.hh"
+#include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCGaussLegendre.hh"
 #include "TestLibFpe/FPE.hh"
@@ -365,6 +367,72 @@ namespace {
   }
 }
 
+namespace {
+  //Kernels of the model are made from its averaged spectrum, which is split
+  //among the axes again (createDirectionalSpectra). For a triaxial shape,
+  //the spectra which are expanded must be the mixes of the three Debye
+  //spectra at the powder average points, up to the grid at the cliffs
+  //(compared as the sum of absolute deviations over the grid points,
+  //relative to the integral).
+  void testKernelSpectra()
+  {
+    const NC::DebyeTemperature tdh{ 1200.0 };
+    const NC::AtomMass am{ 1.008 };
+    for ( double t : { 20.0, 293.15 } ) {
+      const NC::Temperature temp{ t };
+      const NC::UijShape l{ 0.5, 0.9, 1.6 };
+      const Shapes shapes = toShapes( { { 1.0, l } } );
+      const auto axes = NCDI::createDebyeAxes( tdh, temp, am, shapes );
+      REQUIRE( axes.size() == 3 );
+      const auto vd = NCDI::createVDOSDebyeAxes( axes, temp,
+                                                 NC::SigmaBound{ 1.0 }, am );
+      const auto dirs = NC::VDOS::createDirectionalSpectra( vd, shapes, 6 );
+      REQUIRE( dirs.entries.size() == 6 );
+      REQUIRE( dirs.msdRatioUsed == dirs.msdRatioAsked );
+      const auto pts = NC::VDOS::createPowderAveragePoints( l, 6 );
+      const auto n = vd.vdos_density().size();
+      const double h = ( vd.vdos_egrid().second - vd.vdos_egrid().first )
+        / double( n - 1 );
+      const double emax = NC::constant_boltzmann
+        * axes.back().debyeTemperature.dbl();
+      double worst = 0.0;
+      for ( auto& e : dirs.entries ) {
+        //The point of the entry (the axes are sorted by Debye temperature,
+        //i.e. from the softest, the shape from the stiffest):
+        const NC::VDOS::PowderAveragePoint * pt = nullptr;
+        for ( auto& p : pts ) {
+          const double lam = p.q2fractions[0] * l[0] + p.q2fractions[1] * l[1]
+            + p.q2fractions[2] * l[2];
+          if ( NC::floateq( lam, e.relativeMsd, 1e-12, 0.0 )
+               && NC::floateq( p.weight, e.weight, 1e-12, 0.0 ) )
+            pt = &p;
+        }
+        REQUIRE( pt != nullptr );
+        NC::StableSum dev, sum;
+        for ( auto j : NC::ncrange( n ) ) {
+          const double en = vd.vdos_egrid().first + double( j ) * h;
+          double v = 0.0;
+          for ( std::size_t k = 0; k < 3; ++k ) {
+            const double ed = NC::constant_boltzmann
+              * axes[k].debyeTemperature.dbl();
+            if ( en < ed )
+              v += pt->q2fractions[2-k] * 3.0 * en * en / ( ed * ed * ed );
+          }
+          v *= emax;
+          dev.add( NC::ncabs( e.vdos.vdos_density()[j] - v ) );
+          sum.add( v );
+        }
+        worst = NC::ncmax( worst, dev.sum() / sum.sum() );
+      }
+      //(the sum of absolute deviations relative to the integral: 2.6e-3
+      //at 20K and 6.6e-4 at 293K, against 2.1e-2 and 1.0e-2 with the grid
+      //of createVDOSDebye)
+      REQUIRE( worst < 5e-3 );
+    }
+    std::cout << "kernel spectra ok" << std::endl;
+  }
+}
+
 int main()
 {
   NCTests::catch_fpe();
@@ -373,5 +441,6 @@ int main()
   testOnePhonon();
   testUsesShapeCorrection();
   testTables();
+  testKernelSpectra();
   return 0;
 }

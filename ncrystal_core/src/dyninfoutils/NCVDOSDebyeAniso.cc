@@ -73,21 +73,23 @@ NC::VDOSData NCDI::createVDOSDebyeAxes( Span<const DebyeAxis> axes,
   if ( axes.size() == 1 )
     return createVDOSDebye( axes.front().debyeTemperature, temperature,
                             boundXS, elementMassAMU );
-  //Grid points i*h with h=emax/1000.5 as in createVDOSDebye, starting 10
-  //points below the lowest Debye energy, so the parabola below the first
-  //point is exact. The cliff of each axis becomes a linear ramp over the
-  //bin it is in (centred on the cliff for the highest one):
+  //Grid points i*h with h=emax/4000.5, starting 10 points below the lowest
+  //Debye energy, so the parabola below the first point is exact. The cliff
+  //of each axis becomes a linear ramp over the bin it is in (centred on the
+  //cliff for the highest one, as in createVDOSDebye). The other cliffs fall
+  //anywhere in their bins, which is why the grid is 4 times finer than that
+  //of createVDOSDebye:
   double emin = kInfinity, emax = 0.0;
   for ( auto& a : axes ) {
     const double e = constant_boltzmann * a.debyeTemperature.get();
     emin = ncmin( emin, e );
     emax = ncmax( emax, e );
   }
-  const double h = emax / 1000.5;
+  const double h = emax / 4000.5;
   const int i0 = ncmax( 1, static_cast<int>( std::floor( emin / h ) ) - 10 );
   VectD vdos_density;
-  vdos_density.reserve( 1002 - i0 );
-  for ( int i = i0; i <= 1001; ++i ) {
+  vdos_density.reserve( 4002 - i0 );
+  for ( int i = i0; i <= 4001; ++i ) {
     const double e = i * h;
     double v = 0.0;
     for ( auto& a : axes ) {
@@ -98,7 +100,7 @@ NC::VDOSData NCDI::createVDOSDebyeAxes( Span<const DebyeAxis> axes,
     vdos_density.push_back( v * emax );
   }
   nc_assert_always( vdos_density.back() == 0.0 );
-  return VDOSData( PairDD( i0 * h, 1001.0 * h ),
+  return VDOSData( PairDD( i0 * h, 4001.0 * h ),
                    std::move( vdos_density ),
                    temperature, boundXS, elementMassAMU );
 }
