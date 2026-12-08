@@ -353,8 +353,9 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
       NCRYSTAL_THROW(BadInput,"Anisotropic displacements are not supported"
                      " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
-    dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes(),
-                                     NullOpt );
+    dirs = createDirectionalSpectra
+      ( vdosdata, shapes.value().shapes(),
+        createConfig( vdoslux ).aniso_npoints_triaxial );
     warnIfLessAnisotropic( vdosdata, dirs );
   }
   const bool summed = dirs.entries.size() > 1;
