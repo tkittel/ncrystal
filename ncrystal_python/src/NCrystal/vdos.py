@@ -145,9 +145,13 @@ def extractGn( vdos, n, mass_amu, temperature, scatxs = 1.0, expand_egrid = True
 
 def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
                 order_weights = None, target_emax = None,
-                displacement_shapes = None, plot = False, **plotkwargs ):
+                displacement_shapes = None, debye_temperature = None,
+                plot = False, **plotkwargs ):
     """Expand the VDOS to a scattering kernel, based on the provided
     parameters.
+
+    Instead of a VDOS (vdos=None), a debye_temperature can be provided, for
+    the Debye model of VDOSDebye entries.
 
     The order_weights parameter can be used to scale the contributions of
     phonon orders. It must be a list of (low, high, weight) entries, giving a
@@ -173,11 +177,25 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
 
     """
     from .misc import AnyVDOS, evaluate_query
-    v = AnyVDOS(vdos)
     def fmtlist( values ):
         return ','.join( repr(float(e)) for e in values )
     s_shapes = ';'.join( f'{float(w)!r}:{fmtlist(ll)}'
                          for w, ll in ( displacement_shapes or [] ) )
+    if ( vdos is None ) == ( debye_temperature is None ):
+        from .exceptions import NCBadInput
+        raise NCBadInput('extractKnl needs either vdos or debye_temperature')
+    if debye_temperature is not None:
+        res = evaluate_query( [ 'vdos', 'debyekernel',
+                                repr(float(debye_temperature)),
+                                repr(float(scatxs)), repr(float(mass_amu)),
+                                repr(float(temperature)), str(int(vdoslux)),
+                                _fmt_emax( target_emax ),
+                                _fmt_order_weights( order_weights ),
+                                s_shapes ],
+                              huge_arrays = True )
+        return _knl_result( res, mass_amu, temperature, scatxs,
+                            plot, plotkwargs )
+    v = AnyVDOS(vdos)
     #expand=False, norm=False in the next call is to not do normalisation both
     #here and in C++. Not only is that wasteful, it also introduces additional
     #rounding errors.

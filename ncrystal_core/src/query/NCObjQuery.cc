@@ -198,19 +198,9 @@ namespace NCRYSTAL_NAMESPACE {
       if ( emax != 0.0 )
         opts.emax = NeutronEnergy{ emax };
       opts.orderScaling = VDOS::PhononOrderScaling( query.at(4).to_string() );
-      auto sabdata = DynInfoUtils::extractSABDataFromDynInfo( di, opts );
-      os << "{\"alpha\":";
-      streamJSON( os, sabdata->alphaGrid() );
-      os << ",\"beta\":";
-      streamJSON( os, sabdata->betaGrid() );
-      os << ",\"sab\":";
-      streamJSON( os, sabdata->sab() );
-      os << ",\"suggested_emax\":";
-      if ( opts.orderScaling.isTrivial() )
-        streamJSON( os, sabdata->suggestedEmax() );
-      else
-        os << "null";
-      os << '}';
+      QueryImpl::streamKernelJSON
+        ( os, DynInfoUtils::extractSABDataFromDynInfo( di, opts ),
+          opts.orderScaling.isTrivial() );
     }
   }
 }

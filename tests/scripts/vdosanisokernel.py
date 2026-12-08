@@ -231,3 +231,22 @@ for lux, same in ( ( 1, True ), ( 101, False ), ( 2, False ) ):
                         zip( kernel_arrays( ka ), kernel_arrays( ki ) ) )
     print( f'vdosdebye vdoslux={lux}: kernel is',
            'isotropic' if same else 'anisotropic' )
+
+#The free-standing extractKnl with a Debye temperature gives the kernels of
+#VDOSDebye entries, with and without displacement tensors:
+for k in ( 'iso', 'ani' ):
+    info = NC.createInfo( f'{k}_vdosdebye.ncmat' )
+    di = info.dyninfos[0]
+    sites = info.atominfos[0].sites
+    shapes = ( [ ( s['multiplicity'], s['uij_eigenvalues'] ) for s in sites ]
+               if k == 'ani' else None )
+    for lux in ( 1, 3, 103 ):
+        k1 = di.extract_custom_knl( vdoslux = lux )
+        k2 = NC.vdos.extractKnl( None, di.atomData.averageMassAMU(),
+                                 di.temperature, vdoslux = lux,
+                                 scatxs = di.atomData.scatteringXS(),
+                                 debye_temperature = di.debyeTemperature(),
+                                 displacement_shapes = shapes )
+        assert all( np.array_equal( a, b ) for a, b in
+                    zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
+print( 'extractKnl with debye_temperature OK' )

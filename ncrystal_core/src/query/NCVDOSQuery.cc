@@ -30,6 +30,7 @@
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/sab/NCSABUtils.hh"
 #include "NCVDOSQuery.hh"
+#include "NCQueryImpl.hh"
 namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
@@ -254,22 +255,41 @@ namespace NCRYSTAL_NAMESPACE {
         const auto scaling = PhononOrderScaling( s_orders.to_string() );
         auto shapes = prepareInelasticShapes( parseShapes( s_shapes ), lux,
                                               vdosdata );
-        auto sabdata = SAB::transformKernelToStdFormat
-          ( createScatteringKernel( vdosdata, lux.expansionLux(), targetEmax,
-                                    scaling, std::move( shapes ) ) );
-        os << "{\"alpha\":";
-        streamJSON( os, sabdata.alphaGrid() );
-        os << ",\"beta\":";
-        streamJSON( os, sabdata.betaGrid() );
-        os << ",\"sab\":";
-        streamJSON( os, sabdata.sab() );
-        //Unknown how far the kernel can be used when orders are scaled:
-        os << ",\"suggested_emax\":";
-        if ( scaling.isTrivial() )
-          streamJSON( os, sabdata.suggestedEmax() );
-        else
-          os << "null";
-        os << '}';
+        QueryImpl::streamKernelJSON
+          ( os, SAB::transformKernelToStdFormat
+            ( createScatteringKernel( vdosdata, lux.expansionLux(), targetEmax,
+                                      scaling, std::move( shapes ) ) ),
+            scaling.isTrivial() );
+      }
+
+      void query_impl_debyekernel( std::ostream& os, StrView s_tdebye,
+                                   StrView s_xs, StrView s_mass,
+                                   StrView s_temp, StrView s_lux,
+                                   StrView s_emax, StrView s_orders,
+                                   StrView s_shapes )
+      {
+        const char * errmsg = "Invalid number in VDOS JSON query";
+        const DebyeTemperature tdebye{ str2dbl( s_tdebye, errmsg ) };
+        const Temperature temp{ str2dbl( s_temp, errmsg ) };
+        const AtomMass mass{ str2dbl( s_mass, errmsg ) };
+        tdebye.validate();
+        temp.validate();
+        mass.validate();
+        DynInfoUtils::KernelOptions opts( VDOSLux( str2int( s_lux, "Invalid"
+                                                            " vdoslux in VDOS"
+                                                            " JSON query" ) ) );
+        const double emax = str2dbl( s_emax, errmsg );
+        if ( emax != 0.0 )
+          opts.emax = NeutronEnergy{ emax };
+        opts.orderScaling = PhononOrderScaling( s_orders.to_string() );
+        auto shapes = prepareInelasticShapes( parseShapes( s_shapes ),
+                                              opts.vdoslux, tdebye, temp,
+                                              mass );
+        QueryImpl::streamKernelJSON
+          ( os, DynInfoUtils::extractSABDataFromVDOSDebyeModel
+            ( tdebye, temp, SigmaBound{ str2dbl( s_xs, errmsg ) }, mass, opts,
+              true, std::move( shapes ) ),
+            opts.orderScaling.isTrivial() );
       }
     }
   }
@@ -299,6 +319,7 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_list = StrView::make("list");
   constexpr auto sv_expand = StrView::make("expand");
   constexpr auto sv_kernel = StrView::make("kernel");
+  constexpr auto sv_debyekernel = StrView::make("debyekernel");
 
   constexpr auto sv_standardise = StrView::make("standardise");
   if ( key == sv_standardise ) {
@@ -343,11 +364,18 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
               " \"2:1,1,3;1:0.7,1,1.3\", both possibly empty)");
     query_impl_kernel( os, arg(0), arg(1), arg(2), arg(3), arg(4), arg(5),
                        arg(6), arg(7), arg(8) );
+  } else if ( key == sv_debyekernel ) {
+    //Scattering kernel of the Debye model (as for VDOSDebye entries):
+    if ( nargs != 8 )
+      invalid("correct usage: [\"vdos\",\"debyekernel\",TDEBYE,SCATXS,MASS,"
+              "TEMP,VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] (see \"kernel\")");
+    query_impl_debyekernel( os, arg(0), arg(1), arg(2), arg(3), arg(4),
+                            arg(5), arg(6), arg(7) );
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"vdos\",\"list\"]");
-    streamJSON( os, std::array<StrView,3>{ sv_expand, sv_kernel,
-                                           sv_standardise } );
+    streamJSON( os, std::array<StrView,4>{ sv_expand, sv_kernel,
+                                           sv_debyekernel, sv_standardise } );
   } else {
     invalid(nullptr);
   }

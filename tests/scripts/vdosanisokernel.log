@@ -18,3 +18,4 @@ extract_custom_knl with order weights OK
 vdosdebye vdoslux=1: kernel is isotropic
 vdosdebye vdoslux=101: kernel is anisotropic
 vdosdebye vdoslux=2: kernel is anisotropic
+extractKnl with debye_temperature OK
