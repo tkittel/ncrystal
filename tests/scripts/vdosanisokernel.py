@@ -231,3 +231,75 @@ for lux, same in ( ( 1, True ), ( 101, False ), ( 2, False ) ):
                         zip( kernel_arrays( ka ), kernel_arrays( ki ) ) )
     print( f'vdosdebye vdoslux={lux}: kernel is',
            'isotropic' if same else 'anisotropic' )
+
+#The free-standing extractKnl with a Debye temperature gives the kernels of
+#VDOSDebye entries, with and without displacement tensors:
+for k in ( 'iso', 'ani' ):
+    info = NC.createInfo( f'{k}_vdosdebye.ncmat' )
+    di = info.dyninfos[0]
+    sites = info.atominfos[0].sites
+    shapes = ( [ ( s['multiplicity'], s['uij_eigenvalues'] ) for s in sites ]
+               if k == 'ani' else None )
+    for lux in ( 1, 3, 103 ):
+        k1 = di.extract_custom_knl( vdoslux = lux )
+        k2 = NC.vdos.extractKnl( None, di.atomData.averageMassAMU(),
+                                 di.temperature, vdoslux = lux,
+                                 scatxs = di.atomData.scatteringXS(),
+                                 debye_temperature = di.debyeTemperature(),
+                                 displacement_shapes = shapes )
+        assert all( np.array_equal( a, b ) for a, b in
+                    zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
+print( 'extractKnl with debye_temperature OK' )
+
+#Malformed input to the kernel queries and to extractKnl gives BadInput:
+info = NC.createInfo( 'ani_vdos.ncmat' )
+bad = { 'kernel query, nan Emax': lambda : info._query( 'kernel', '0', '3',
+                                                         'nan', '' ),
+        'kernel query, negative Emax': lambda : info._query( 'kernel', '0',
+                                                             '3', '-1', '' ),
+        'kernel query, missing argument': lambda : info._query( 'kernel', '0',
+                                                                '3', '0' ),
+        'vdos kernel query, nan Emax':
+        lambda : NC.misc.evaluate_query( [ 'vdos', 'kernel', '0.01,0.05', '1,2,1', '1',
+                                   '24', '293', '3', 'nan', '', '' ] ),
+        'debyekernel query, mass 0':
+        lambda : NC.misc.evaluate_query( [ 'vdos', 'debyekernel', '300', '1', '0',
+                                   '293', '3', '0', '', '' ] ),
+        'debyekernel query, nan Emax':
+        lambda : NC.misc.evaluate_query( [ 'vdos', 'debyekernel', '300', '1', '24',
+                                   '293', '3', 'nan', '', '' ] ),
+        'extractKnl without vdos and debye_temperature':
+        lambda : NC.vdos.extractKnl( None, 24.0, 293.0 ),
+        'extractKnl with both vdos and debye_temperature':
+        lambda : NC.vdos.extractKnl( info.dyninfos[0], 24.0, 293.0,
+                                     debye_temperature = 300.0 ) }
+for descr, fct in bad.items():
+    try:
+        fct()
+    except NC.NCBadInput:
+        print( f'{descr}: BadInput' )
+    else:
+        raise SystemExit( f'{descr}: no error' )
+
+#VDOSDebye element with two different site shapes: grouped treatment and
+#per-entry kernels (which approximate the axis spectra in this case):
+NC.registerInMemoryFileData( 'two_vdosdebye.ncmat', """NCMAT v8
+@CELL
+  lengths 4 4 4
+  angles 90 90 90
+@SPACEGROUP
+  1
+@ATOMSITES
+  Mg 0 0 0 uij 0.0075 0.0075 0.015 0 0 0
+  Mg 0.5 0.5 0.5 uij 0.005 0.005 0.02 0 0 0
+@DYNINFO
+  element Mg
+  fraction 1
+  type vdosdebye
+  debye_temp 300
+""" )
+x3, x103 = ( NC.createScatter( f'two_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' )
+             .crossSectionIsotropic( energies ) for lux in ( 3, 103 ) )
+assert np.max( np.abs( x3 / x103 - 1 ) ) < 5e-3
+print( 'vdosdebye with two site shapes: grouped and separate cross sections'
+       ' agree within 0.5%' )

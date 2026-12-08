@@ -86,3 +86,20 @@ NC::VectD NC::QueryImpl::decodeHexDoubles( StrView s )
   }
   return res;
 }
+
+void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
+                                      bool withSuggestedEmax )
+{
+  os << "{\"alpha\":";
+  streamJSON( os, sab.alphaGrid() );
+  os << ",\"beta\":";
+  streamJSON( os, sab.betaGrid() );
+  os << ",\"sab\":";
+  streamJSON( os, sab.sab() );
+  os << ",\"suggested_emax\":";
+  if ( withSuggestedEmax )
+    streamJSON( os, sab.suggestedEmax() );
+  else
+    os << "null";
+  os << '}';
+}
