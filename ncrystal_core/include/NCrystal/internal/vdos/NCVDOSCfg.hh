@@ -59,6 +59,12 @@ namespace NCRYSTAL_NAMESPACE {
       //and 2, whose low-alpha tails dominate at the lowest energies):
       double fill_cut_factor = 1e-3;
       double fill_cut_factor_g12 = 1e-12;
+
+      //For atoms with anisotropic displacement tensors: the number of
+      //quadrature points (3 or 6) for the powder average of each triaxial
+      //site (model 2 of NCVDOSDirSpectra.hh). If not set, the cheaper model
+      //3 is used instead.
+      Optional<unsigned> aniso_npoints_triaxial;
     };
 
     Cfg createConfig( VDOSLux );

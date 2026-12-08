@@ -1161,7 +1161,12 @@ namespace {
                 << cfg.grid_nbeta << " rmax="
                 << NC::fmt( cfg.grid_max_alpha_ratio ) << " fill_cut_factor="
                 << NC::fmt( cfg.fill_cut_factor ) << "/"
-                << NC::fmt( cfg.fill_cut_factor_g12 ) << std::endl;
+                << NC::fmt( cfg.fill_cut_factor_g12 )
+                << " aniso_npoints_triaxial=";
+      if ( cfg.aniso_npoints_triaxial.has_value() )
+        std::cout << cfg.aniso_npoints_triaxial.value() << std::endl;
+      else
+        std::cout << "unset" << std::endl;
     }
   }
 }
