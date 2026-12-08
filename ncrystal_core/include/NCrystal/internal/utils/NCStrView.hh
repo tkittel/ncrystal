@@ -53,17 +53,10 @@ namespace NCRYSTAL_NAMESPACE {
     StrView( const std::string& ) noexcept;
     StrView( std::string&& ) = delete;//unsafe!
 
-    //Constructing from a char-array does not need a call to strlen:
-    template<size_type N>
-    constexpr StrView( const char (&cdata)[N] ) noexcept
-      : StrView( &cdata[0], ( cdata[N-1]=='\0' ? N-1 : N ) ) {}
-
-    //Construction from a null-terminated string of unknown size needs a strlen
-    //calculation. To avoid string literals selecting this constructor rather
-    //than the templated array one, we protect with enable_if
-    //(cf. https://stackoverflow.com/a/28243509).
-    template <typename T>
-    StrView(T cdata, typename std::enable_if<std::is_convertible<T, char const*>{}>::type* = nullptr) noexcept
+    //Construction from a null-terminated string. This also covers string
+    //literals and char buffers (optimising compilers do not actually call
+    //strlen for string literals):
+    StrView( const char * cdata ) noexcept
       : m_data(cdata), m_size(cdata?std::strlen(cdata):0) {}
 
     //If needed in a constexpr context, this needs a special implementation
@@ -73,14 +66,17 @@ namespace NCRYSTAL_NAMESPACE {
     struct constexpr_t {};
     constexpr StrView( constexpr_t, const char * cdata ) noexcept;
 
-    //The following can be used to create constexpr strviews from string
-    //literals (i.e. constexpr auto sv = StrView::make("foo")):
+    //Create constexpr StrViews from string literals (i.e. constexpr auto sv =
+    //StrView::make("foo")). Not for writable char buffers, whose contents
+    //might not fill the whole array:
     template<size_type N>
     static constexpr StrView make( const char (&cdata)[N] ) noexcept
     {
       //NB: Defining directly in-class due to apple clang 11.
       return StrView( &cdata[0], ( cdata[N-1]=='\0' ? N-1 : N ) );
     }
+    template<size_type N>
+    static StrView make( char (&)[N] ) = delete;
 
     //Default constructing, or construction from nullptr/NullOpt, leads to a
     //StrView without value (which is NOT the same as an empty string).
