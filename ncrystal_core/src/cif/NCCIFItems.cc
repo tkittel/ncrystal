@@ -47,7 +47,7 @@ namespace NCRYSTAL_NAMESPACE {
       //Other names (dictionary aliases) under which the items read here can
       //be given. Sorted by name (case-insensitive) for binary searches:
       struct Alias { StrView name, alias; };
-      constexpr std::array<Alias,54> s_aliases = { {
+      constexpr std::array<Alias,55> s_aliases = { {
         { StrView::make("_atom_site_aniso_B_11"),
           StrView::make("_atom_site_aniso.B_11") },
         { StrView::make("_atom_site_aniso_B_12"),
@@ -140,6 +140,8 @@ namespace NCRYSTAL_NAMESPACE {
           StrView::make("_publ_author.name") },
         { StrView::make("_publ_section_title"),
           StrView::make("_publ_section.title") },
+        { StrView::make("_space_group_IT_coordinate_system_code"),
+          StrView::make("_space_group.IT_coordinate_system_code") },
         { StrView::make("_space_group_IT_number"),
           StrView::make("_space_group.IT_number") },
         { StrView::make("_space_group_name_H-M_alt"),
@@ -616,6 +618,12 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                    "_symmetry_space_group_name_Hall", res.hallSymbol );
   addAlternatives( b, "_space_group_IT_number",
                    "_symmetry_Int_Tables_number", res.itNumber );
+  {
+    const auto tag = fileTag( b, "_space_group_IT_coordinate_system_code" );
+    auto v = single( b, tag );
+    if ( v.has_value() && !isNull( v.value() ) )
+      res.itCoordSystemCode = TaggedValue{ tag, v.value() };
+  }
 
   res.formulaSum = single( b, "_chemical_formula_sum" );
   res.atomTypeNumberInCell = values( b, "_atom_type_number_in_cell" );
