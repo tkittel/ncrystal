@@ -72,7 +72,13 @@ setting found (error, or warning in permissive mode), and decides (with a
 warning) only between settings of a Hermann-Mauguin symbol which fit the cell
 when there are no symmetry operations or Hall symbol. This follows other
 readers (Open Babel, Dissolve, atomes) rather than the CIF dictionary, which
-calls the code not computer-interpretable. 5.0.0 made the import robust across
+calls the code not computer-interpretable. Macromolecular (mmCIF) data, with
+sites in Cartesian coordinates, is converted with its fractionalisation matrix
+and labelled like `A:DOD57:D1` (chain, residue, atom, alternative location).
+It is rejected if atoms are missing: occupancy 0, waters with fewer than two H
+or D, or standard amino acids with too few H or D (other residue types are not
+checked, with a warning). The bulk solvent is always missing (a warning), and
+anisotropic displacements are ignored. 5.0.0 made the import robust across
 all 230 space groups and many CIF styles (tested with synthetic CIF data).
 
 CIF files also load directly in cfg-strings (e.g.
