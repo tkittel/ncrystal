@@ -50,8 +50,9 @@ namespace NCRYSTAL_NAMESPACE {
     createDebyeAxes( DebyeTemperature, Temperature, AtomMass,
                      const VDOS::DisplacementShapes& );
 
-    //The averaged spectrum of the model (on a regular grid with 1000.5 bins
-    //below the highest Debye energy, cf. createVDOSDebye):
+    //The averaged spectrum of the model (on a regular grid with 4000.5 bins
+    //below the highest Debye energy, 4 times finer than in createVDOSDebye
+    //since only the highest Debye energy can be centred in a bin):
     VDOSData createVDOSDebyeAxes( Span<const DebyeAxis>, Temperature,
                                   SigmaBound, AtomMass );
 
