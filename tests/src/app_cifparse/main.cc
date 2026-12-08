@@ -83,6 +83,8 @@ namespace {
     case NCC::ValueKind::TextField: return "T";
     case NCC::ValueKind::Unknown: return "?";
     case NCC::ValueKind::Inapplicable: return ".";
+    case NCC::ValueKind::List: return "L";
+    case NCC::ValueKind::Table: return "M";
     }
     return "!";
   }
@@ -221,7 +223,6 @@ namespace {
   void testErrors()
   {
     std::cout << "==== Errors ====\n";
-    ensureParseError( "cif2", "#\\#CIF_2.0\ndata_x _a 1\n" );
     ensureParseError( "save frame", "data_x\nsave_foo\n_a 1\nsave_\n" );
     ensureParseError( "save end", "data_x\n_a 1\nSAVE_\n" );
     ensureParseError( "global", "global_\n_a 1\ndata_x\n" );
