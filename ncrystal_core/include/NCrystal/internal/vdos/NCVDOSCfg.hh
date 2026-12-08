@@ -65,6 +65,11 @@ namespace NCRYSTAL_NAMESPACE {
       //site (model 2 of NCVDOSDirSpectra.hh). If not set, the cheaper model
       //3 is used instead.
       Optional<unsigned> aniso_npoints_triaxial;
+
+      //For atoms with anisotropic displacement tensors: the largest estimated
+      //change of the inelastic cross section (see calcIsotropyErrorFactor in
+      //NCVDOSAniso.hh) for which a tensor is taken as isotropic there.
+      double aniso_isotropy_threshold = 1e-3;
     };
 
     Cfg createConfig( VDOSLux );

@@ -119,15 +119,12 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Anisotropic displacement shapes of the atom of a dyninfo (NullOpt if
       //isotropic or unknown):
-      Optional<VDOS::DisplacementShapesPtr> shapesOfDynInfo( const DynamicInfo& di )
+      Optional<VDOS::DisplacementShapes> shapesOfDynInfo( const DynamicInfo& di )
       {
         const AtomInfo* ai = di.correspondingAtomInfo();
         if ( !ai )
           return NullOpt;
-        auto sh = VDOS::extractDisplacementShapes( *ai );
-        if ( !sh.has_value() )
-          return NullOpt;
-        return VDOS::getCachedDisplacementShapes( std::move( sh.value() ) );
+        return VDOS::extractDisplacementShapes( *ai );
       }
 
       struct VDOSExpandCacheKey {
@@ -246,9 +243,10 @@ namespace NCRYSTAL_NAMESPACE {
         input.requestedEMax = ( opts.emax.has_value()
                                 ? opts.emax
                                 : requestedEMaxFromEgrid( di_vdos.energyGrid() ) );
-        input.vdoslux = opts.vdoslux;
+        input.vdoslux = opts.vdoslux.expansionLux();
         input.orderScaling = opts.orderScaling;
-        input.shapes = shapesOfDynInfo( di_vdos );
+        input.shapes = VDOS::prepareInelasticShapes( shapesOfDynInfo( di_vdos ),
+                                                     opts.vdoslux, vd );
         const VDOS::DI_VDOSShPtr* di_vdosshptr
           = ( try_use_cache
               ? dynamic_cast<const VDOS::DI_VDOSShPtr*>(&di_vdos) : nullptr );
@@ -372,8 +370,8 @@ NCDI::extractSABDataFromVDOSDebyeModel( DebyeTemperature debT,
                                         bool useCache,
                                         Optional<VDOS::DisplacementShapesPtr> shapes )
 {
-  DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(opts.vdoslux,temperature,
-                                                       debT,boundXS,
+  DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(opts.vdoslux.expansionLux(),
+                                                       temperature,debT,boundXS,
                                                        elementMassAMU),
                                   std::move( shapes ), opts.orderScaling,
                                   opts.emax };
@@ -392,10 +390,15 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
   //==> VDOSDebye
   auto di_vdosdebye = dynamic_cast<const DI_VDOSDebye*>(di);
   if (di_vdosdebye) {
-    DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey(opts.vdoslux,
-                                                         *di_vdosdebye),
-                                    DICache::shapesOfDynInfo( *di_vdosdebye ),
-                                    opts.orderScaling, opts.emax };
+    auto shapes = VDOS::prepareInelasticShapes
+      ( DICache::shapesOfDynInfo( *di_vdosdebye ), opts.vdoslux,
+        di_vdosdebye->debyeTemperature(), di_vdosdebye->temperature(),
+        di_vdosdebye->atomData().averageMassAMU() );
+    DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey
+                                    ( opts.vdoslux.expansionLux(),
+                                      *di_vdosdebye ),
+                                    std::move( shapes ), opts.orderScaling,
+                                    opts.emax };
     if (!useCache)
       return DICache::extractFromDIVDOSDebyeNoCache(key);
     return DICache::extractFromDIVDOSDebye(key);
@@ -425,12 +428,13 @@ NC::Optional<NC::Temperature>
 NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di )
 {
   if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) ) {
+    //(with all shapes: nearly isotropic ones change it at second order only)
     const auto shapes = DICache::shapesOfDynInfo( *di_vdebye );
     if ( shapes.has_value() )
       return calcDebyeAxesEffectiveTemperature
         ( createDebyeAxes( di_vdebye->debyeTemperature(), di->temperature(),
                            di->atomData().averageMassAMU(),
-                           shapes.value().shapes() ), di->temperature() );
+                           shapes.value() ), di->temperature() );
     return debyeEffectiveTemperature( di_vdebye->debyeTemperature(),
                                       di->temperature() );
   }

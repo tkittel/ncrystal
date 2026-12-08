@@ -1088,10 +1088,84 @@ namespace {
     std::cout << "createRelativeMsdRule ok" << std::endl;
   }
 
+  void testIsotropyShortcut()
+  {
+    //calcRelativeMsdVariance against an average over directions (spiral
+    //points, uniform in the cosine):
+    for ( auto& l : { L3{ 0.5, 1.0, 1.5 }, L3{ 0.75, 0.75, 1.5 },
+                      L3{ 1.0, 1.0, 1.0 } } ) {
+      const unsigned n = 200000;
+      NC::StableSum s;
+      for ( unsigned i = 0; i < n; ++i ) {
+        const double z = 1.0 - ( 2.0 * i + 1.0 ) / n;
+        const double r2 = 1.0 - z * z;
+        const double phi = 2.39996322972865332 * i;
+        const double x2 = r2 * NC::ncsquare( std::cos( phi ) );
+        const double lam = l[0] * x2 + l[1] * ( r2 - x2 ) + l[2] * z * z;
+        s.add( NC::ncsquare( lam - 1.0 ) );
+      }
+      const double v = NCV::calcRelativeMsdVariance( l );
+      std::cout << "calcRelativeMsdVariance(" << l << ") = " << NC::fmtg( v )
+                << std::endl;
+      REQUIRE( NC::ncabs( v - s.sum() / n ) < 1e-6 );
+    }
+
+    //The tabulated factors: node values, clamping beyond the tables, Debye
+    //model independent of mass, more conservative (larger) for light atoms:
+    const NC::AtomMass mH{ 1.00794 }, mMg{ 24.305 }, mPb{ 207.2 };
+    auto K = []( NC::AtomMass m, double x, bool d )
+    {
+      return NCV::calcIsotropyErrorFactor( m, x, d );
+    };
+    for ( double x : { 0.001, 0.01, 0.05, 0.3, 1.0, 5.0 } )
+      std::cout << "K(T/TD=" << x << "): H " << NC::fmtg( K( mH, x, false ) )
+                << ", Mg " << NC::fmtg( K( mMg, x, false ) )
+                << ", Pb " << NC::fmtg( K( mPb, x, false ) )
+                << ", Debye " << NC::fmtg( K( mMg, x, true ) ) << std::endl;
+    REQUIRE( K( mH, 0.001, false ) == K( mH, 0.01, false ) );
+    REQUIRE( K( mPb, 5.0, false ) == K( mPb, 1.0, false ) );
+    REQUIRE( K( mH, 0.3, true ) == K( mPb, 0.3, true ) );
+    for ( double x : { 0.01, 0.05, 0.3, 1.0 } )
+      REQUIRE( K( mH, x, false ) >= K( mMg, x, false )
+               && K( mMg, x, false ) >= K( mPb, x, false ) );
+
+    //Snapping: only the sites below the threshold become isotropic:
+    auto two = mk( { { 1.0, { 0.95, 1.0, 1.05 } }, { 2.0, { 0.5, 1.0, 1.5 } } } );
+    auto sn = NCV::snapNearlyIsotropicShapes( two, 1.0, 1e-3 );
+    REQUIRE( sn.has_value() && sn.value().entries().size() == 2 );
+    unsigned niso = 0, nkept = 0;
+    for ( auto& e : sn.value().entries() ) {
+      niso += ( e.l == L3{ 1.0, 1.0, 1.0 } ) ? 1 : 0;
+      nkept += ( e.l == L3{ 0.5, 1.0, 1.5 } ) ? 1 : 0;
+    }
+    REQUIRE( niso == 1 && nkept == 1 );
+    REQUIRE( !NCV::snapNearlyIsotropicShapes( two, 1.0, 0.1 ).has_value() );
+
+    //vdoslux 100-106 allow no shortcuts:
+    for ( int lux : { 0, 3, 6 } ) {
+      REQUIRE( NCV::VDOSLux( lux ).allowIsotropicApproximation() );
+      REQUIRE( !NCV::VDOSLux( lux + 100 ).allowIsotropicApproximation() );
+    }
+    REQUIRE( !NCV::VDOSLux( 1003 ).allowIsotropicApproximation() );
+
+    //Debye model, Mg with uzz/uxx=2 at T=TDebye (estimated change 0.046):
+    auto prep = [&mMg]( int lux )
+    {
+      return NCV::prepareInelasticShapes( mk( { { 1.0, { 0.75, 0.75, 1.5 } } } ),
+                                          NCV::VDOSLux( lux ),
+                                          NC::DebyeTemperature{ 300.0 },
+                                          NC::Temperature{ 300.0 }, mMg );
+    };
+    REQUIRE( !prep( 0 ).has_value() && !prep( 1 ).has_value() );
+    REQUIRE( prep( 2 ).has_value() && prep( 101 ).has_value() );
+    std::cout << "isotropy shortcut ok" << std::endl;
+  }
+
 }
 
 int main()
 {
+  testIsotropyShortcut();
   testShapeFactorRule();
   testPowderAveragePoints();
   testShapes();
