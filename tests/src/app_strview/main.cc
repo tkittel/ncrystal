@@ -113,11 +113,18 @@ int main() {
   fctA( std::move(sv3) );
   {
     char test_arr[13] = {'t','e','s','t',' ','c','h','a','r','[','1','3',']'};
-    fctA( test_arr );
+    fctA( NC::StrView( test_arr, 13 ) );
   }
   {
     char test_arr[14] = {'t','e','s','t',' ','c','h','a','r','[','1','4',']','\0'};
     fctA( test_arr );
+  }
+  {
+    //Buffer only partly filled, view must stop at the first null:
+    char buf[64] = {'s','h','o','r','t',' ','b','u','f','\0','x'};
+    NC::StrView sv( buf );
+    nc_assert_always( sv.size() == 9 );
+    fctA( buf );
   }
   {
     char test_arr[14] = {'t','e','s','t',' ','c','h','a','r',' ','p','t','r','\0'};

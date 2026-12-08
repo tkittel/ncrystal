@@ -22,6 +22,7 @@ test strview2
 test strview3
 test char[13]
 test char[14]
+short buf
 test char ptr
 SV(" bla bla   	 
 
