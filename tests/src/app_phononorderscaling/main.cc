@@ -17,7 +17,6 @@
 //  limitations under the License.                                            //
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
-
 #include "NCrystal/internal/vdos/NCVDOSToScatKnl.hh"
 #include <iostream>
 
@@ -26,52 +25,76 @@ namespace NCV = NCrystal::VDOS;
 #define REQUIRE(x) nc_assert_always(x)
 
 namespace {
-  using R = NCV::PhononOrderScaling::Range;
-  bool isBadInput( std::vector<R> v )
+  using S = NCV::PhononOrderScaling;
+  bool isBadInput( const char * str )
   {
     bool bad = false;
     try {
-      NCV::PhononOrderScaling s( std::move( v ) );
+      S s( str );
     } catch ( NC::Error::BadInput& e ) {
       std::cout << "BadInput: " << e.what() << "\n";
       bad = true;
     }
     return bad;
   }
+  double factor( const S& s, unsigned n )
+  {
+    for ( auto& r : s.createRanges() )
+      if ( n >= r.low && ( !r.high.has_value() || n <= r.high.value() ) )
+        return r.factor;
+    return 1.0;
+  }
+  void show( const char * str )
+  {
+    std::cout << '"' << str << "\" -> \"" << S( str ).toString() << "\"\n";
+  }
 }
 
 int main()
 {
-  NCV::PhononOrderScaling triv;
-  REQUIRE( triv.isTrivial() && triv.factor( 1 ) == 1.0 );
-  REQUIRE( triv.toString().empty() );
+  S triv;
+  REQUIRE( triv.isTrivial() && triv.toString().empty() );
+  REQUIRE( triv.createRanges().empty() );
+  REQUIRE( S( "" ) == triv && S( " ; " ) == triv );
 
-  //Ranges with factor 1 are dropped, the rest sorted:
-  NCV::PhononOrderScaling s( { R{ 7, NC::NullOpt, 0.0 }, R{ 6, 6, 1.0 },
-                               R{ 2, 5, 0.5 } } );
-  REQUIRE( s.ranges().size() == 2 );
+  //Sorted, with ranges of factor 1 dropped:
+  S s( "7-:0;6-6:1;2-5:0.5" );
+  REQUIRE( s.createRanges().size() == 2 );
   std::cout << "scaling: " << s.toString() << "\n";
   for ( unsigned n = 1; n <= 9; ++n )
-    std::cout << "  factor(" << n << ") = " << NC::fmt( s.factor( n ) ) << "\n";
-  REQUIRE( s.factor( 1 ) == 1.0 && s.factor( 2 ) == 0.5 && s.factor( 5 ) == 0.5 );
-  REQUIRE( s.factor( 6 ) == 1.0 && s.factor( 7 ) == 0.0 );
-  REQUIRE( s.factor( 4000000000u ) == 0.0 );
+    std::cout << "  factor(" << n << ") = " << NC::fmt( factor( s, n ) ) << "\n";
+  REQUIRE( factor( s, 1 ) == 1.0 && factor( s, 2 ) == 0.5 );
+  REQUIRE( factor( s, 5 ) == 0.5 && factor( s, 6 ) == 1.0 );
+  REQUIRE( factor( s, 7 ) == 0.0 && factor( s, 4000000000u ) == 0.0 );
 
-  NCV::PhononOrderScaling s2( { R{ 2, 5, 0.5 }, R{ 7, NC::NullOpt, 0.0 } } );
-  REQUIRE( s == s2 && !( s < s2 ) && !( s2 < s ) );
-  NCV::PhononOrderScaling s3( { R{ 2, 5, 0.5 }, R{ 7, 9, 0.0 } } );
-  REQUIRE( s != s3 && ( s < s3 ) != ( s3 < s ) );
+  //Normalised, so equal scalings compare equal:
+  show( " 4-: 0 ; 2-3 :-0 " );
+  show( "2-3:0.25;4-6:0.25;8-9:0.25" );
+  show( "1-2:1" );
+  show( "3-3:0.1000000000000000055511151231257827" );
+  REQUIRE( S( "2-5:0.5;7-:0" ) == s && !( s < S( "2-5:0.5;7-:0" ) ) );
+  REQUIRE( S( "2-3:0;4-:0" ) == S( "2-:0" ) );
+  REQUIRE( S( "2-5:0.5;7-9:0" ) != s );
+  REQUIRE( ( s < S( "2-5:0.5;7-9:0" ) ) != ( S( "2-5:0.5;7-9:0" ) < s ) );
   REQUIRE( triv < s && !( s < triv ) );
-  REQUIRE( NCV::PhononOrderScaling( { R{ 1, 2, 1.0 } } ) == triv );
 
-  REQUIRE( isBadInput( { R{ 0, 2, 0.5 } } ) );
-  REQUIRE( isBadInput( { R{ 3, 2, 0.5 } } ) );
-  REQUIRE( isBadInput( { R{ 1, 2, -0.5 } } ) );
-  REQUIRE( isBadInput( { R{ 1, 2, NC::kInfinity } } ) );
-  REQUIRE( isBadInput( { R{ 1, 3, 0.5 }, R{ 3, NC::NullOpt, 0.0 } } ) );
-  REQUIRE( isBadInput( { R{ 5, NC::NullOpt, 0.5 }, R{ 7, 8, 0.0 } } ) );
-  REQUIRE( isBadInput( { R{ 2, 5, 0.5 }, R{ 3, 4, 1.0 } } ) );
-  REQUIRE( !isBadInput( { R{ 1, 3, 0.5 }, R{ 4, NC::NullOpt, 0.0 } } ) );
+  //The string round-trips:
+  S s4( "2-:0.1;1-1:0.30000000000000004" );
+  REQUIRE( S( s4.toString() ) == s4 );
+  REQUIRE( s4.createRanges().at(0).factor == 0.30000000000000004 );
+
+  REQUIRE( isBadInput( "0-2:0.5" ) );
+  REQUIRE( isBadInput( "3-2:0.5" ) );
+  REQUIRE( isBadInput( "1-2:-0.5" ) );
+  REQUIRE( isBadInput( "1-2:inf" ) );
+  REQUIRE( isBadInput( "1-3:0.5;3-:0" ) );
+  REQUIRE( isBadInput( "5-:0.5;7-8:0" ) );
+  REQUIRE( isBadInput( "2-5:0.5;3-4:1" ) );
+  REQUIRE( isBadInput( "2:0.5" ) );
+  REQUIRE( isBadInput( "2-5" ) );
+  REQUIRE( isBadInput( "a-5:1" ) );
+  REQUIRE( isBadInput( "2-5:x" ) );
+  REQUIRE( !isBadInput( "1-3:0.5;4-:0" ) );
   std::cout << "All OK\n";
   return 0;
 }

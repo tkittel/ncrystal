@@ -268,11 +268,12 @@ namespace NCRYSTAL_NAMESPACE {
             scalefact = 0.0;//exclude both sigma_coh and sigma_incoh
           }
           nc_assert_always( scalefact>=0.0 && scalefact<=1.0 );
-          Optional<unsigned> optHigh;
+          std::ostringstream ss;
+          ss << low << '-';
           if ( high < 9999 )
-            optHigh = high;
-          input.orderScaling = VDOS::PhononOrderScaling( { { low, optHigh,
-                                                             scalefact } } );
+            ss << high;
+          ss << ':' << fmt( scalefact );
+          input.orderScaling = VDOS::PhononOrderScaling( ss.str() );
         }
         const VDOS::DI_VDOSShPtr* di_vdosshptr
           = ( try_use_cache

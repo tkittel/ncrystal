@@ -43,7 +43,7 @@ namespace NCRYSTAL_NAMESPACE {
       static VectD fillSABFromVDOS( const VDOSGn&, const double, const VDOSLux&,
                                     const Cfg&, const DisplacementShapes*,
                                     const VectD&, const VectD&,
-                                    const PhononOrderScaling& );
+                                    const std::vector<PhononOrderScaling::Range>& );
 
       namespace {
         bool s_verbose()
@@ -56,6 +56,59 @@ namespace NCRYSTAL_NAMESPACE {
       static VectD setupLegacyAlphaGrid( double, double, unsigned );
       static VectD setupLegacyBetaGrid( const VDOSGn&, double,
                                         VDOSLux, unsigned );
+    }
+  }
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      std::vector<PhononOrderScaling::Range>
+      parsePhononOrderRanges( StrView sv )
+      {
+        std::vector<PhononOrderScaling::Range> v;
+        for ( auto& e : sv.trimmed().split<4>(';') ) {
+          if ( e.trimmed().empty() )
+            continue;
+          auto bad = [&sv]()
+          {
+            NCRYSTAL_THROW2( BadInput, "Invalid phonon order scaling: \""
+                             << sv << "\" (expected ranges LOW-HIGH:FACTOR"
+                             " or LOW-:FACTOR, separated by ';')" );
+          };
+          const auto parts = e.split<2>(':');
+          if ( parts.size() != 2 )
+            bad();
+          const auto bounds = parts.front().split<2>('-');
+          if ( bounds.size() != 2 )
+            bad();
+          auto parseOrder = [&bad]( StrView s )
+          {
+            std::uint64_t o = 0;
+            if ( !safe_str2uint( s.trimmed(), o )
+                 || o > std::numeric_limits<unsigned>::max() )
+              bad();
+            return static_cast<unsigned>( o );
+          };
+          PhononOrderScaling::Range r{ 0, NullOpt, 0.0 };
+          r.low = parseOrder( bounds.front() );
+          if ( !bounds.back().trimmed().empty() )
+            r.high = parseOrder( bounds.back() );
+          if ( !safe_str2dbl( parts.back().trimmed(), r.factor ) )
+            bad();
+          v.push_back( r );
+        }
+        return v;
+      }
+
+      double factorOfOrder( const std::vector<PhononOrderScaling::Range>& v,
+                            unsigned n )
+      {
+        for ( auto& r : v )
+          if ( n >= r.low && ( !r.high.has_value() || n <= r.high.value() ) )
+            return r.factor;
+        return 1.0;
+      }
     }
   }
 }
@@ -102,7 +155,7 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
                               const DisplacementShapes* shapes,
                               const VectD& alphaGrid,
                               const VectD& betaGrid,
-                              const PhononOrderScaling& orderScaling )
+                              const std::vector<PhononOrderScaling::Range>& orderRanges )
 {
   // Evaluate S(alpha,beta) from Sjolander's II.28, recast to alpha/beta
   // and excluding sigma*kT/4E from the definition of S.
@@ -198,7 +251,7 @@ NCV::detail::fillSABFromVDOS( const VDOSGn& Gn_asym,
     alphaWeights.emplace( *shapes, x_vals, maxOrder, cfg );
 
   for ( unsigned n = 1; n <= maxOrder; ++n) {
-    const double contribScaleFactor = orderScaling.factor( n );
+    const double contribScaleFactor = factorOfOrder( orderRanges, n );
     nc_assert(contribScaleFactor>=0.0);
 
     //Prepare for Gn(beta)-evaluations:
@@ -431,6 +484,7 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
   //grid and use Sjolander's II.28 equation to calculate S(alpha,beta) there as
   //the sum of individual phonon orders:
 
+  const auto orderRanges = orderScaling.createRanges();
   VectD sab;
   unsigned max_phonon_order = 0;
   bool last_order_removed = false;
@@ -438,10 +492,10 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
     auto& e = vectAt( expansions, i );
     const unsigned nmax = e.Gn.maxOrder().value();
     max_phonon_order = std::max<unsigned>( max_phonon_order, nmax );
-    if ( orderScaling.factor( nmax ) == 0.0 )
+    if ( factorOfOrder( orderRanges, nmax ) == 0.0 )
       last_order_removed = true;
     auto s = detail::fillSABFromVDOS( e.Gn, e.alpha2x, vdoslux, e.cfg, nullptr,
-                                      alphaGrid, betaGrid, orderScaling );
+                                      alphaGrid, betaGrid, orderRanges );
     if ( !summed ) {
       sab = std::move( s );
       break;
@@ -844,8 +898,9 @@ NC::VectD NCV::detail::setupLegacyBetaGrid( const VDOSGn& Gn,
   return grid;
 }
 
-NCV::PhononOrderScaling::PhononOrderScaling( std::vector<Range> v )
+NCV::PhononOrderScaling::PhononOrderScaling( const std::string& str )
 {
+  auto v = parsePhononOrderRanges( str );
   for ( auto& r : v ) {
     if ( !( r.low >= 1 ) || ( r.high.has_value() && r.high.value() < r.low ) )
       NCRYSTAL_THROW2( BadInput, "Invalid phonon order range: "
@@ -855,68 +910,40 @@ NCV::PhononOrderScaling::PhononOrderScaling( std::vector<Range> v )
     if ( !( r.factor >= 0.0 ) || !std::isfinite( r.factor ) )
       NCRYSTAL_THROW2( BadInput, "Invalid phonon order scale factor: "
                        << r.factor );
+    if ( r.factor == 0.0 )
+      r.factor = 0.0;//no -0
   }
   std::sort( v.begin(), v.end(), []( const Range& a, const Range& b )
                                  { return a.low < b.low; } );
-  for ( std::size_t i = 1; i < v.size(); ++i ) {
-    const auto& prev = v[i-1];
-    if ( !prev.high.has_value() || prev.high.value() >= v[i].low )
-      NCRYSTAL_THROW( BadInput, "Overlapping phonon order ranges" );
-  }
-  v.erase( std::remove_if( v.begin(), v.end(),
-                           []( const Range& r ) { return r.factor == 1.0; } ),
-           v.end() );
-  m_ranges = std::move( v );
-}
-
-double NCV::PhononOrderScaling::factor( unsigned n ) const
-{
-  for ( auto& r : m_ranges )
-    if ( n >= r.low && ( !r.high.has_value() || n <= r.high.value() ) )
-      return r.factor;
-  return 1.0;
-}
-
-namespace NCRYSTAL_NAMESPACE {
-  namespace VDOS {
-    namespace {
-      std::tuple<unsigned,bool,unsigned,double>
-      rangeTuple( const PhononOrderScaling::Range& r )
-      {
-        return std::make_tuple( r.low, r.high.has_value(),
-                                r.high.has_value() ? r.high.value() : 0u,
-                                r.factor );
+  std::vector<Range> res;
+  for ( auto& r : v ) {
+    if ( !res.empty() ) {
+      auto& prev = res.back();
+      if ( !prev.high.has_value() || prev.high.value() >= r.low )
+        NCRYSTAL_THROW( BadInput, "Overlapping phonon order ranges" );
+      if ( prev.factor == r.factor && prev.high.value() + 1 == r.low ) {
+        prev.high = r.high;//merge adjacent ranges with equal factors
+        continue;
       }
     }
+    res.push_back( r );
   }
-}
-
-bool NCV::PhononOrderScaling::operator<( const PhononOrderScaling& o ) const
-{
-  return std::lexicographical_compare( m_ranges.begin(), m_ranges.end(),
-                                       o.m_ranges.begin(), o.m_ranges.end(),
-                                       []( const Range& a, const Range& b )
-                                       { return rangeTuple(a) < rangeTuple(b); } );
-}
-
-bool NCV::PhononOrderScaling::operator==( const PhononOrderScaling& o ) const
-{
-  return std::equal( m_ranges.begin(), m_ranges.end(),
-                     o.m_ranges.begin(), o.m_ranges.end(),
-                     []( const Range& a, const Range& b )
-                     { return rangeTuple(a) == rangeTuple(b); } );
-}
-
-std::string NCV::PhononOrderScaling::toString() const
-{
   std::ostringstream ss;
-  for ( auto& r : m_ranges ) {
-    if ( &r != &m_ranges.front() )
+  for ( auto& r : res ) {
+    if ( r.factor == 1.0 )
+      continue;
+    if ( ss.tellp() > 0 )
       ss << ';';
     ss << r.low << '-';
     if ( r.high.has_value() )
       ss << r.high.value();
     ss << ':' << fmt( r.factor );
   }
-  return ss.str();
+  m_str = ss.str();
+}
+
+std::vector<NCV::PhononOrderScaling::Range>
+NCV::PhononOrderScaling::createRanges() const
+{
+  return parsePhononOrderRanges( m_str );
 }
