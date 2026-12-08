@@ -314,24 +314,14 @@ namespace NCRYSTAL_NAMESPACE {
   namespace VDOS {
     namespace {
       //Warns if the spectra are less anisotropic than the shapes: the ratio
-      //of the largest to the smallest msd of the principal axes more than
-      //1e-3 below that of the shapes.
+      //of the largest to the smallest msd of the principal axes of a site
+      //more than 1e-3 below that of its shape.
       void warnIfLessAnisotropic( const VDOSData& vd,
-                                  const DisplacementShapes& shapes,
                                   const DirectionalSpectra& dirs )
       {
-        if ( dirs.msdFactorsReached )
-          return;
-        double lo = kInfinity, hi = 0.0;
-        for ( auto& e : shapes.entries() ) {
-          lo = ncmin( lo, e.l[0] );
-          hi = ncmax( hi, e.l[2] );
-        }
-        const double s = dirs.msdFactorScale;
-        const double asked = hi / lo;
-        const double used = ( 1.0 + ( hi - 1.0 ) * s )
-          / ( 1.0 + ( lo - 1.0 ) * s );
         constexpr double kkk = 1e-3;
+        const double asked = dirs.msdRatioAsked;
+        const double used = dirs.msdRatioUsed;
         if ( used > ( 1.0 - kkk ) * asked )
           return;
         NCRYSTAL_WARN("Anisotropic displacements (uij) of the element with"
@@ -354,8 +344,8 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
                              Optional<DisplacementShapesPtr> shapes )
 {
   //With anisotropic displacements, S(alpha,beta) is the weighted sum of
-  //ordinary (isotropic) expansions of the spectra along a few directions (cf.
-  //createDirectionalSpectra), filled into one table. Shapes more anisotropic
+  //ordinary (isotropic) expansions of the spectra seen at a few orientations
+  //(see NCVDOSDirSpectra.hh), filled into one table. Shapes more anisotropic
   //than the spectrum allows give less anisotropy, and a warning:
   DirectionalSpectra dirs;
   if ( shapes.has_value() ) {
@@ -363,8 +353,9 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
       NCRYSTAL_THROW(BadInput,"Anisotropic displacements are not supported"
                      " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
-    dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes() );
-    warnIfLessAnisotropic( vdosdata, shapes.value().shapes(), dirs );
+    dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes(),
+                                     NullOpt );
+    warnIfLessAnisotropic( vdosdata, dirs );
   }
   const bool summed = dirs.entries.size() > 1;
 
@@ -379,12 +370,13 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
     expansions.push_back( expandVDOSToGnFcts( vdosdata, vdoslux,
                                               targetEmax_requested ) );
   }
-  //The grids are those of the middle direction, with the alpha range and the
-  //kinematic beta range of all (far tails of the others beyond its beta grid
-  //are dropped). Grid errors are then as for isotropic kernels, except for
-  //the far tails of the energy change at 0.5-2 eV (about 2 times larger, up
-  //to 5). Merging the grids of all directions was tried: it halves the cross
-  //section errors, does not cure those tails, and costs 10-30% creation time:
+  //The grids are those of the middle spectrum (by relative msd), with the
+  //alpha range and the kinematic beta range of all (far tails of the others
+  //beyond its beta grid are dropped). Grid errors are then as for isotropic
+  //kernels, except for the far tails of the energy change at 0.5-2 eV (about
+  //2 times larger, up to 5). Merging the grids of all spectra was tried: it
+  //halves the cross section errors, does not cure those tails, and costs
+  //10-30% creation time:
   auto& gnexpn = vectAt( expansions, expansions.size() / 2 );
   for ( auto& e : expansions ) {
     gnexpn.sabRange = gnexpn.sabRange.getUnion( e.sabRange );

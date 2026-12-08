@@ -126,80 +126,6 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-NCV::DirectionalSpectra
-NCV::createDirectionalSpectra( const VDOSData& vd,
-                               const DisplacementShapes& shapes )
-{
-#ifndef NDEBUG
-  nc_assert_always( vd.vdos_density().size() >= 2 );
-  nc_assert_always( vd.vdos_egrid().first > 0.0 );
-  nc_assert_always( vd.vdos_egrid().second > vd.vdos_egrid().first );
-#endif
-  //Three directions: within 0.2% of many for two equal axes (2% with two):
-  constexpr unsigned kNodes = 3;
-  const auto rule = createRelativeMsdRule( shapes, kNodes );
-  const VectD& rho = vd.vdos_density();
-  auto spectrum = [&vd]( VectD density )
-  {
-    return VDOSData( vd.vdos_egrid(), std::move( density ), vd.temperature(),
-                     vd.boundXS(), vd.elementMassAMU() );
-  };
-  DirectionalSpectra res;
-  if ( rule.size() == 1 ) {
-    res.entries.push_back( { 1.0, 1.0, spectrum( VectD( rho ) ) } );
-    return res;
-  }
-  double lam_lo = kInfinity, lam_hi = 0.0;
-  for ( auto& e : shapes.entries() ) {
-    for ( auto l : e.l ) {
-      lam_lo = ncmin( lam_lo, l );
-      lam_hi = ncmax( lam_hi, l );
-    }
-  }
-  nc_assert( lam_lo < 1.0 && lam_hi > 1.0 );
-  //Fraction of all modes in the softest direction's spectrum, when the
-  //spectra of all directions are written as a mix of it and the stiffest:
-  const double frac = ( 1.0 - lam_lo ) / ( lam_hi - lam_lo );
-
-  const auto n = rho.size();
-  const double kT = constant_boltzmann * vd.temperature().dbl();
-  const auto w = nodalWeights( vd.vdos_egrid(), n, kT );
-  StableSum sum_norm, sum_msd;
-  for ( auto i : ncrange( n ) ) {
-    sum_norm.add( vectAt( rho, i ) * vectAt( w.norm, i ) );
-    sum_msd.add( vectAt( rho, i ) * vectAt( w.msd, i ) );
-  }
-  const double norm = sum_norm.sum();
-  const double msd = sum_msd.sum();
-
-  //The softest direction gets a share of the modes below an edge:
-  const auto soft = findSoftestShare( rho, w, frac * norm,
-                                      lam_hi * msd / norm );
-  if ( !soft.reached ) {
-    res.msdFactorsReached = false;
-    const double lam_reached = soft.msd / ( frac * msd );
-    constexpr double kkk = 1.0 - 1e-15;//below 1
-    res.msdFactorScale = ncclamp( ( lam_reached - 1.0 ) / ( lam_hi - 1.0 ),
-                                  0.0, kkk );
-  }
-
-  //t(E) at the grid points, and the spectra of the nodes:
-  VectD t( n );
-  for ( auto i : ncrange( n ) )
-    vectAt( t, i ) = ( soft.at( i ) / frac - 1.0 ) / ( lam_hi - 1.0 );
-  res.entries.reserve( rule.size() );
-  for ( auto& node : rule ) {
-    VectD density( n );
-    for ( auto i : ncrange( n ) )
-      vectAt( density, i ) = ncmax( 0.0, vectAt( rho, i )
-                                    * ( 1.0 + ( node.first - 1.0 )
-                                        * vectAt( t, i ) ) );
-    res.entries.push_back( { node.second, node.first,
-                             spectrum( std::move( density ) ) } );
-  }
-  return res;
-}
-
 NCV::AxisSpectra
 NCV::splitSpectrumAmongAxes( const VDOSData& vd,
                              const UijShape& l )
@@ -276,4 +202,157 @@ NCV::splitSpectrumAmongAxes( const VDOSData& vd,
   if ( !reached )
     res.relativeMsd = msd_factor_reached;
   return res;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+
+      //Model 3 of NCVDOSDirSpectra.hh (all sites treated together):
+      DirectionalSpectra
+      createSpectraOfSitesTogether( const VDOSData& vd,
+                                    const DisplacementShapes& shapes )
+      {
+      //Three directions: within 0.2% of many for two equal axes (2% with two):
+      constexpr unsigned kNodes = 3;
+      const auto rule = createRelativeMsdRule( shapes, kNodes );
+      const VectD& rho = vd.vdos_density();
+      auto spectrum = [&vd]( VectD density )
+      {
+        return VDOSData( vd.vdos_egrid(), std::move( density ),
+                         vd.temperature(), vd.boundXS(),
+                         vd.elementMassAMU() );
+      };
+      DirectionalSpectra res;
+      if ( rule.size() == 1 ) {
+        res.entries.emplace_back( 1.0, 1.0, spectrum( VectD( rho ) ) );
+        return res;
+      }
+      double lam_lo = kInfinity, lam_hi = 0.0;
+      for ( auto& e : shapes.entries() ) {
+        for ( auto l : e.l ) {
+          lam_lo = ncmin( lam_lo, l );
+          lam_hi = ncmax( lam_hi, l );
+        }
+      }
+      nc_assert( lam_lo < 1.0 && lam_hi > 1.0 );
+      //Fraction of all modes in the softest direction's spectrum, when the
+      //spectra of all directions are written as a mix of it and the stiffest:
+      const double frac = ( 1.0 - lam_lo ) / ( lam_hi - lam_lo );
+
+      const auto n = rho.size();
+      const double kT = constant_boltzmann * vd.temperature().dbl();
+      const auto w = nodalWeights( vd.vdos_egrid(), n, kT );
+      StableSum sum_norm, sum_msd;
+      for ( auto i : ncrange( n ) ) {
+        sum_norm.add( vectAt( rho, i ) * vectAt( w.norm, i ) );
+        sum_msd.add( vectAt( rho, i ) * vectAt( w.msd, i ) );
+      }
+      const double norm = sum_norm.sum();
+      const double msd = sum_msd.sum();
+
+      //The softest direction gets a share of the modes below an edge:
+      const auto soft = findSoftestShare( rho, w, frac * norm,
+                                          lam_hi * msd / norm );
+      //If out of reach, the relative msd of any orientation is
+      //1+(lambda-1)*scale with scale below 1:
+      double scale = 1.0;
+      if ( !soft.reached ) {
+        const double lam_reached = soft.msd / ( frac * msd );
+        scale = ncclamp( ( lam_reached - 1.0 ) / ( lam_hi - 1.0 ), 0.0, 1.0 );
+      }
+      for ( auto& e : shapes.entries() )
+        res.updateMsdRatios( e.l[2] / e.l[0],
+                             ( 1.0 + ( e.l[2] - 1.0 ) * scale )
+                             / ( 1.0 + ( e.l[0] - 1.0 ) * scale ) );
+
+      //t(E) at the grid points, and the spectra of the nodes:
+      VectD t( n );
+      for ( auto i : ncrange( n ) )
+        vectAt( t, i ) = ( soft.at( i ) / frac - 1.0 ) / ( lam_hi - 1.0 );
+      res.entries.reserve( rule.size() );
+      for ( auto& node : rule ) {
+        VectD density( n );
+        for ( auto i : ncrange( n ) )
+          vectAt( density, i ) = ncmax( 0.0, vectAt( rho, i )
+                                        * ( 1.0 + ( node.first - 1.0 )
+                                            * vectAt( t, i ) ) );
+        res.entries.emplace_back( node.second, node.first,
+                                  spectrum( std::move( density ) ) );
+      }
+      return res;
+      }
+
+      //Model 2 of NCVDOSDirSpectra.hh (each site treated by itself):
+      DirectionalSpectra
+      createSpectraPerSite( const VDOSData& vd,
+                            const DisplacementShapes& shapes,
+                            unsigned npoints_triaxial )
+      {
+        const VectD& rho = vd.vdos_density();
+        const auto n = rho.size();
+        auto spectrum = [&vd]( VectD density )
+        {
+          return VDOSData( vd.vdos_egrid(), std::move( density ),
+                           vd.temperature(), vd.boundXS(),
+                           vd.elementMassAMU() );
+        };
+        double wtot = 0.0;
+        for ( auto& e : shapes.entries() )
+          wtot += e.weight;
+        DirectionalSpectra res;
+        for ( auto& e : shapes.entries() ) {
+          const double wsite = e.weight / wtot;
+          if ( e.l[0] == e.l[2] ) {
+            res.entries.emplace_back( wsite, 1.0, spectrum( VectD( rho ) ) );
+            continue;
+          }
+          const auto axes = splitSpectrumAmongAxes( vd, e.l );
+          //(the relative msd values are exactly those of the shape if it
+          //is within reach, and need not be ascending otherwise)
+          const auto& r = axes.relativeMsd;
+          res.updateMsdRatios( e.l[2] / e.l[0],
+                               ncmax( r[0], ncmax( r[1], r[2] ) )
+                               / ncmin( r[0], ncmin( r[1], r[2] ) ) );
+          for ( auto& pt : createPowderAveragePoints( e.l,
+                                                      npoints_triaxial ) ) {
+            const auto& f = pt.q2fractions;
+            VectD density( n );
+            for ( auto i : ncrange( n ) )
+              vectAt( density, i ) = ( f[0] * vectAt( axes.density[0], i )
+                                       + f[1] * vectAt( axes.density[1], i )
+                                       + f[2] * vectAt( axes.density[2], i ) );
+            //(the eigenvalues of a shape have mean 1)
+            res.entries.emplace_back( wsite * pt.weight,
+                                      f[0] * e.l[0] + f[1] * e.l[1]
+                                      + f[2] * e.l[2],
+                                      spectrum( std::move( density ) ) );
+          }
+        }
+        std::stable_sort( res.entries.begin(), res.entries.end(),
+                          []( const DirectionalSpectra::Entry& a,
+                              const DirectionalSpectra::Entry& b )
+                          { return a.relativeMsd < b.relativeMsd; } );
+        return res;
+      }
+    }
+  }
+}
+
+NCV::DirectionalSpectra
+NCV::createDirectionalSpectra( const VDOSData& vd,
+                               const DisplacementShapes& shapes,
+                               Optional<unsigned> npoints_triaxial )
+{
+#ifndef NDEBUG
+  nc_assert_always( vd.vdos_density().size() >= 2 );
+  nc_assert_always( vd.vdos_egrid().first > 0.0 );
+  nc_assert_always( vd.vdos_egrid().second > vd.vdos_egrid().first );
+  nc_assert_always( !npoints_triaxial.has_value()
+                    || npoints_triaxial.value() == 3
+                    || npoints_triaxial.value() == 6 );
+#endif
+  return ( npoints_triaxial.has_value()
+           ? createSpectraPerSite( vd, shapes, npoints_triaxial.value() )
+           : createSpectraOfSitesTogether( vd, shapes ) );
 }
