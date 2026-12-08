@@ -69,16 +69,16 @@ def _createVDOSDebyeAxes( axes ):
         return createVDOSDebye( axes[0][1] )
     eds = [ _constant_boltzmann * td for w, td in axes ]
     emin, emax = min(eds), max(eds)
-    h = emax / 1000.5
+    h = emax / 4000.5
     i0 = max( 1, int( emin // h ) - 10 )
     if i0 * h < 1.001e-5:
         from .exceptions import NCBadInput
         raise NCBadInput('Too low Debye temperature')
-    e = _np.arange( i0, 1002, dtype=float ) * h
+    e = _np.arange( i0, 4002, dtype=float ) * h
     d = _np.zeros( len(e) )
     for ( w, td ), ed in zip( axes, eds ):
         d += _np.where( e < ed, w * 3.0 * e * e / ( ed * ed * ed ), 0.0 )
-    return ( _np.asarray( [ i0 * h, 1001.0 * h ] ), d * emax )
+    return ( _np.asarray( [ i0 * h, 4001.0 * h ] ), d * emax )
 
 def debyeIsotropicMSD( *, debye_temperature, temperature, mass ):
     """Estimate (isotropic, harmonic) atomic mean-squared-displacement (a.k.a. "U_iso") using the
