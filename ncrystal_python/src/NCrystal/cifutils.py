@@ -262,7 +262,8 @@ class CIFLoader:
                   spacegroup = None, refiner = 'spglib', tol_symprec = None,
                   tol_uij = None, tol_occu = None, nomerge = False,
                   remap = None, uisotemp = None, fallbackdt = None,
-                  atomdata = None, via_ase = False, **kwargs ):
+                  atomdata = None, via_ase = False, block = None,
+                  **kwargs ):
         """Load the crystal from cifsrc, which can either be a CIFSource
         object, or any sort of data which can be used to initialise a
         CIFSource object (cf. the CIFSource class documentation). If
@@ -270,6 +271,11 @@ class CIFLoader:
         module (this can be useful to support non-CIF input).
 
         If quiet=True, no informative messages will be emitted.
+
+        CIF data with several crystal structures (each in its own data block,
+        e.g. the phases of a powder diffraction report) needs the block
+        parameter: the name of the data block to use (without "data_", e.g.
+        "si" for data_si, case-insensitive).
 
         The structure is verified and refined with the structure refiner
         given by refiner: "spglib" (the default, using the third-party spglib
@@ -369,7 +375,7 @@ class CIFLoader:
             'refiner': refiner, 'tol_symprec': tol_symprec,
             'tol_uij': tol_uij, 'tol_occu': tol_occu, 'nomerge': nomerge,
             'remap': remap, 'uisotemp': uisotemp, 'fallbackdt': fallbackdt,
-            'atomdata': atomdata } )
+            'atomdata': atomdata, 'block': block } )
         from ._spglibrefine import _import_for_refiner
         _import_for_refiner( o['refiner'] )
         warnings, warnfct = _nc_common._recording_warnfct( quiet )

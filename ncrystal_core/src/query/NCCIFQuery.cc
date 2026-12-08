@@ -482,7 +482,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     os << '}';
   } else if ( key == sv_load ) {
     //["cif","load",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,"RAWMODE",REFINER,
-    //SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,
+    //BLOCK,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,
     //FALLBACKDT,NAME,TEXT]: loads the crystal of CIF data TEXT (cf.
     //loadCrystal), kept as a query handle for the "crystal", "composerstate"
     //and "ncmatfile" keys. QUIET, PERMISSIVE and NOMERGE are "0" or "1",
@@ -492,30 +492,31 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     //Result: {"handle":ID,"warnings":[..]} (warnings not emitted).
     const char * usagestr
       = ( "correct usage: [\"cif\",\"load\",QUIET,DATABASE_ID,PERMISSIVE,"
-          "NOMERGE,\"RAWMODE\",REFINER,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,"
+          "NOMERGE,\"RAWMODE\",REFINER,BLOCK,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,"
           "TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,FALLBACKDT,NAME,TEXT], with QUIET,"
           " PERMISSIVE and NOMERGE \"0\" or \"1\" and the options"
           " \"_\"+VALUE, or empty for the default" );
     auto is01 = [&arg]( std::size_t i ) { return arg(i)=="0" || arg(i)=="1"; };
-    if ( nargs != 16 || !is01( 0 ) || !is01( 2 ) || !is01( 3 )
+    if ( nargs != 17 || !is01( 0 ) || !is01( 2 ) || !is01( 3 )
          || arg(4) != sv_rawmode )
       invalid( usagestr );
     CIF::CIFFactVars::RawValues rv;
     rv.permissive = arg( 2 );
     rv.nomerge = arg( 3 );
     rv.refiner = optArg( 5 );
-    rv.spacegroup = optArg( 6 );
-    rv.tol_symprec = optArg( 7 );
-    rv.tol_uij = optArg( 8 );
-    rv.tol_occu = optArg( 9 );
-    rv.remap = optArg( 10 );
-    rv.uisotemp = optArg( 11 );
-    rv.atomdata = optArg( 12 );
-    rv.fallbackdt = optArg( 13 );
+    rv.block = optArg( 6 );
+    rv.spacegroup = optArg( 7 );
+    rv.tol_symprec = optArg( 8 );
+    rv.tol_uij = optArg( 9 );
+    rv.tol_occu = optArg( 10 );
+    rv.remap = optArg( 11 );
+    rv.uisotemp = optArg( 12 );
+    rv.atomdata = optArg( 13 );
+    rv.fallbackdt = optArg( 14 );
     auto cfg = vars.loadCfg( rv );
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
-    const auto id = loadCIF( arg( 14 ), arg( 15 ), std::move( cfg ) );
+    const auto id = loadCIF( arg( 15 ), arg( 16 ), std::move( cfg ) );
     const auto& loaded = *QueryImpl::getHandle<LoadedCIF>( id );
     os << "{\"handle\":";
     streamJSON( os, id );
