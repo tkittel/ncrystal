@@ -180,19 +180,22 @@ namespace NCRYSTAL_NAMESPACE {
     Optional<ProvenanceItems> getProvenanceItems( BlockView,
                                                   const CIFWarnFct& );
 
-    //The structure items of the only block of the document with a crystal
-    //structure (all blocks with one are validated), and its provenance items.
-    //Items absent there are taken from the only block without a structure
-    //which has provenance items, if there is exactly one such block (e.g. a
-    //data_global block with the publication). Throws BadInput if there is
-    //not exactly one block with a crystal structure:
+    //The structure items of the block named "block" (case-insensitively,
+    //without "data_"), or if empty of the only block of the document with a
+    //crystal structure (all blocks with one are then validated), and its
+    //provenance items. Items absent there are taken from the only block
+    //without a structure which has provenance items, if there is exactly one
+    //such block (e.g. a data_global block with the publication). Throws
+    //BadInput if the named block is absent or has no crystal structure, or
+    //(without a name) if there is not exactly one block with one:
     struct StructProvItems {
       StructureItems structureItems;
       Optional<ProvenanceItems> provenanceItems;
     };
     StructProvItems findUniqueStructProvItems( const Document&,
                                                CIFPermissive,
-                                               const CIFWarnFct& );
+                                               const CIFWarnFct&,
+                                               StrView block = StrView() );
   }
 }
 

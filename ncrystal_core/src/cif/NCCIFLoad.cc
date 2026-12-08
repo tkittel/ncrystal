@@ -630,7 +630,8 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
              " which are not accepted as UTF-8 text (first in line "
              + std::to_string( doc.firstReplacedLine() ) + "), and which"
              " were replaced by \"?\"" );
-  const auto items = findUniqueStructProvItems( doc, cfg.permissive, warnfct );
+  const auto items = findUniqueStructProvItems( doc, cfg.permissive, warnfct,
+                                                 cfg.block );
   const auto& st = items.structureItems;
   const StrView overrideSG = ( cfg.spacegroup.empty()
                                ? StrView( NullOpt )

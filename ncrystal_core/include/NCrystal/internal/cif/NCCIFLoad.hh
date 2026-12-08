@@ -80,6 +80,9 @@ namespace NCRYSTAL_NAMESPACE {
     //CIFFactVars, which normalises and checks the values):
     struct CIFLoadCfg final : private MoveOnly {
       CIFPermissive permissive = CIFPermissive::NO;
+      //Name of the data block with the crystal structure (without "data_"),
+      //unless empty (cf. findUniqueStructProvItems):
+      std::string block;
       //Use this space group setting instead of the one of the CIF data
       //(unless empty):
       std::string spacegroup;
