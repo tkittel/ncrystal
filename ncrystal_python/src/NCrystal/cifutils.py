@@ -277,6 +277,15 @@ class CIFLoader:
         parameter: the name of the data block to use (without "data_", e.g.
         "si" for data_si, case-insensitive).
 
+        Macromolecular (mmCIF) data, with sites given in Cartesian
+        coordinates, is supported if no atoms are missing: no atoms with
+        occupancy 0, all waters with two H or D, and the standard amino acids
+        with at least their H or D bound to carbon and one on the backbone
+        nitrogen (other residue types are not checked, with a warning). Sites are labelled like
+        "A:DOD57:D1" (chain, residue, atom and any alternative location). The
+        disordered (bulk) solvent of the crystal is always missing, and
+        anisotropic displacements are ignored (both with a warning).
+
         The structure is verified and refined with the structure refiner
         given by refiner: "spglib" (the default, using the third-party spglib
         module), or "none" (also "0") for no refinement. It is strongly
