@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/cif/NCCIFSites.hh"
 #include "NCrystal/internal/cif/NCCIFLoad.hh"
+#include "NCrystal/internal/cif/NCCIFMacromol.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/sgsym/NCSGPeriodicGrid.hh"
@@ -144,9 +145,10 @@ namespace NCRYSTAL_NAMESPACE {
 
       //The six texts of the anisotropic displacements of each site (rows
       //matched to sites by label, in order, as some files reuse labels):
-      std::vector<std::array<StrView,6>> anisoTexts( const StructureItems& s )
+      std::vector<std::array<StrView,6>> anisoTexts( const StructureItems& s,
+                                                     std::size_t n )
       {
-        std::vector<std::array<StrView,6>> res( s.sites.label.size() );
+        std::vector<std::array<StrView,6>> res( n );
         if ( !s.aniso.has_value() )
           return res;
         const auto& a = s.aniso.value();
@@ -749,7 +751,13 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
   const bool permissive = ( perm == CIFPermissive::YES );
   const auto b = s.block( doc );
   const auto& cols = s.sites;
-  const auto aniso = anisoTexts( s );
+  //(macromolecular data has its own labels and Cartesian coordinates):
+  Optional<MacromolecularSites> mm;
+  if ( s.macromolecular.has_value() )
+    mm.emplace( getMacromolecularSites( doc, s, warnfct ) );
+  const std::size_t nrows = ( mm.has_value() ? mm.value().labels.size()
+                              : cols.label.size() );
+  const auto aniso = anisoTexts( s, nrows );
   //(tensors given as B are converted to U, with their rounding errors):
   const double anisoFactor = ( s.aniso.has_value()
                                && s.aniso.value().form
@@ -758,10 +766,16 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
   //The sites with positive occupancy:
   std::vector<Site> sites;
   std::vector<StrView> typeSymbols;
-  for ( auto i : ncrange( cols.label.size() ) ) {
+  std::set<std::string> qlabels;
+  for ( auto i : ncrange( nrows ) ) {
     Site site;
-    site.label = cols.label[i].text.to_string();
-    site.line = cols.label[i].line;
+    if ( mm.has_value() ) {
+      site.label = mm.value().labels[i];
+      site.line = s.macromolecular.value().cartX[i].line;
+    } else {
+      site.label = cols.label[i].text.to_string();
+      site.line = cols.label[i].line;
+    }
     const auto occtext = colValue( cols.occupancy, i );
     PairDD occ{ 1.0, 0.0 };
     double occsu = 0.0;
@@ -788,11 +802,17 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     const ValueColumn* xyzcols[3] = { &cols.fractX, &cols.fractY,
                                       &cols.fractZ };
     for ( auto j : ncrange( 3 ) ) {
-      const auto x = number( colValue( *xyzcols[j], i ) );
-      if ( !x.has_value() || !std::isfinite( x.value().value ) )
-        NCRYSTAL_THROW2( BadInput, siteRef( b, site ) << " has missing or"
-                         " invalid fractional coordinates" );
-      const double r = x.value().value - std::floor( x.value().value );
+      double f;
+      if ( mm.has_value() ) {
+        f = mm.value().positions[i][j];
+      } else {
+        const auto x = number( colValue( *xyzcols[j], i ) );
+        if ( !x.has_value() || !std::isfinite( x.value().value ) )
+          NCRYSTAL_THROW2( BadInput, siteRef( b, site ) << " has missing or"
+                           " invalid fractional coordinates" );
+        f = x.value().value;
+      }
+      const double r = f - std::floor( f );
       xyz[j] = ( r >= 1.0 || r == 0.0 ) ? 0.0 : r;
     }
     site.pos = Vector( xyz[0], xyz[1], xyz[2] );
@@ -834,13 +854,8 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     //(unique labels without commas, for messages):
     std::string q = site.label.empty() ? std::string("?") : site.label;
     std::replace( q.begin(), q.end(), ',', ';' );
-    for ( bool clash = true; clash; ) {
-      clash = false;
-      for ( auto& e : sites )
-        clash = clash || ( e.qlabel == q );
-      if ( clash )
-        q += '\'';
-    }
+    while ( !qlabels.insert( q ).second )
+      q += '\'';
     site.qlabel = std::move( q );
     typeSymbols.push_back( colValue( cols.typeSymbol, i ) );
     sites.push_back( std::move( site ) );
