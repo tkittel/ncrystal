@@ -1,0 +1,24 @@
+data_cs0533
+_chemical_name_systematic 'Synthetic framework'
+_cell_length_a       9.312
+_cell_length_b       9.312
+_cell_length_c       9.312
+_cell_angle_alpha    93.41
+_cell_angle_beta     93.41
+_cell_angle_gamma    93.41
+_cell_formula_units_Z   1
+_space_group.name_H-M_ref   'R -3 m'
+_symmetry_space_group_name_H-M   'R -3 m'
+_symmetry_space_group_name_Hall  '-P 3* 2'
+_space_group.IT_number  166
+_space_group.IT_coordinate_system_code  'R'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_B_iso_or_equiv
+_atom_site_occupancy
+  K1  K  0.2150  0.2150  0.2150  1.850  0.90
+  SI1  Si  0.1120  0.3270  0.8810  0.95  1
