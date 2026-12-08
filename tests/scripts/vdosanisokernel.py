@@ -177,12 +177,11 @@ try:
 except NC.NCBadInput as e:
     print( 'Legacy vdoslux:', e )
 
-#DynamicInfo.extract_custom_knl uses the site shapes like the library, and
-#for VDOSDebye also the averaged spectrum of the principal axes:
+#DynamicInfo.extract_custom_knl gives the kernels of the library:
 def kernel_arrays( k ):
     return [ np.asarray( k[e] ) for e in ( 'alpha', 'beta', 'sab' ) ]
 for dname in dyns:
-    lux = 1 if dname == 'vdosdebye' else 3
+    lux = 3
     info_ani = NC.createInfo( f'ani_{dname}.ncmat' )
     info_iso = NC.createInfo( f'iso_{dname}.ncmat' )
     di_ani, di_iso = info_ani.dyninfos[0], info_iso.dyninfos[0]
@@ -192,9 +191,7 @@ for dname in dyns:
     k_ani = di_ani.extract_custom_knl( vdoslux = lux )
     for a, b in zip( kernel_arrays( k_ani ),
                      kernel_arrays( di_ani.loadKernel( vdoslux = lux ) ) ):
-        #(the VDOSDebye spectrum is set up separately in Python)
-        assert np.allclose( a, b, rtol = ( 1e-6 if dname == 'vdosdebye' else 0.0 ),
-                            atol = 0.0 )
+        assert np.array_equal( a, b )
     k_iso = di_iso.extract_custom_knl( vdoslux = lux )
     assert not all( np.array_equal( a, b ) for a, b in
                     zip( kernel_arrays( k_ani ), kernel_arrays( k_iso ) ) )
@@ -206,3 +203,17 @@ for dname in dyns:
         assert len( info_iso._query( 'debyeaxes' ) ) == 0
         assert len( di_ani.vdosData()[1] ) > len( di_iso.vdosData()[1] )
 print( 'extract_custom_knl with site shapes OK' )
+
+#Phonon order scale factors and a maximum energy give the same kernel as the
+#free-standing extractKnl for an entry without displacement tensors:
+info = NC.createInfo( 'iso_vdos.ncmat' )
+di = info.dyninfos[0]
+w = [ ( 2, 4, 0.5 ) ]
+k1 = di.extract_custom_knl( order_weights = w, target_emax = 2.0 )
+k2 = NC.vdos.extractKnl( di, di.atomData.averageMassAMU(), di.temperature,
+                         scatxs = di.atomData.scatteringXS(),
+                         order_weights = w, target_emax = 2.0 )
+assert all( np.array_equal( a, b ) for a, b in
+            zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
+assert k1['suggested_emax'] is None and k2['suggested_emax'] is None
+print( 'extract_custom_knl with order weights OK' )

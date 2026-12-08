@@ -14,3 +14,4 @@ vdos at 20K, uzz/uxx=10: Anisotropic displacements (uij) of the element with mas
 vdos, uzz/uxx=4: no warning at room temperature
 Legacy vdoslux: Anisotropic displacements are not supported with legacy vdoslux values.
 extract_custom_knl with site shapes OK
+extract_custom_knl with order weights OK

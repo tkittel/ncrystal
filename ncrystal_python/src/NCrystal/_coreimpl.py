@@ -84,26 +84,22 @@ class divdos_methods:
                                 vdoslux = 3,
                                 order_weights = None,
                                 without_xsect = False,
+                                target_emax = None,
                                 plot = False,
                                 **plotkwargs ):
-            """Extract (and optionally plot) a scattering kernel based on the
-            VDOS curve. See the NCrystal.vdos.extractKnl function for a
-            description of the arguments, the only difference being that the
-            mass_amu, temperature, scatxs, and displacement_shapes parameters
-            do not need to be provided here, and the without_xsects parameter
-            can be used to avoid having the kernel include a factor of the
-            bound scattering cross section.
+            """Extract (and optionally plot) the scattering kernel used for
+            this entry, optionally with the contributions of phonon orders
+            scaled. See the NCrystal.vdos.extractKnl function for a
+            description of the arguments and the result. The mass_amu,
+            temperature, scatxs, and displacement_shapes parameters are those
+            of the entry here, and the without_xsect parameter can be used to
+            avoid having the kernel include a factor of the bound scattering
+            cross section.
             """
-            from .vdos import _displacement_shapes_of_dyninfo, extractKnl
-            return extractKnl( _self,
-                               vdoslux = vdoslux,
-                               mass_amu = _self.atomData.averageMassAMU(),
-                               temperature = _self.temperature,
-                               scatxs = 1.0 if without_xsect else _self.atomData.scatteringXS(),
-                               order_weights = order_weights,
-                               displacement_shapes
-                               = _displacement_shapes_of_dyninfo( _self ),
-                               plot = plot, **plotkwargs )
+            from .vdos import _extract_knl_of_dyninfo
+            return _extract_knl_of_dyninfo( _self, vdoslux, order_weights,
+                                            target_emax, without_xsect,
+                                            plot, plotkwargs )
 
         return extract_custom_knl
 

@@ -176,9 +176,6 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
     v = AnyVDOS(vdos)
     def fmtlist( values ):
         return ','.join( repr(float(e)) for e in values )
-    s_orders = ';'.join( f'{int(lo)}-{"" if hi is None else int(hi)}'
-                         f':{float(w)!r}'
-                         for lo, hi, w in ( order_weights or [] ) )
     s_shapes = ';'.join( f'{float(w)!r}:{fmtlist(ll)}'
                          for w, ll in ( displacement_shapes or [] ) )
     #expand=False, norm=False in the next call is to not do normalisation both
@@ -189,36 +186,53 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
                             fmtlist( v.dos(norm=False) ),
                             repr(float(scatxs)), repr(float(mass_amu)),
                             repr(float(temperature)), str(int(vdoslux)),
-                            repr(float(max(0.0,target_emax or 0.0))),
-                            s_orders, s_shapes ],
+                            _fmt_emax( target_emax ),
+                            _fmt_order_weights( order_weights ), s_shapes ],
                           huge_arrays = True )
+    return _knl_result( res, mass_amu, temperature, scatxs, plot, plotkwargs )
+
+def _fmt_order_weights( order_weights ):
+    #Format of PhononOrderScaling in C++, e.g. "2-5:0.5;7-:0":
+    return ';'.join( f'{int(lo)}-{"" if hi is None else int(hi)}:{float(w)!r}'
+                     for lo, hi, w in ( order_weights or [] ) )
+
+def _fmt_emax( target_emax ):
+    return repr( float( max( 0.0, target_emax or 0.0 ) ) )
+
+def _knl_result( res, mass_amu, temperature, scatxs, plot, plotkwargs ):
+    #Kernel dict from the result of a kernel query:
     from ._numpy import _ensure_numpy, _np
     _ensure_numpy()
     #(small arrays are not passed via the huge_arrays mechanism):
     a, b, sab = ( _np.asarray( res[e], dtype = float )
                   for e in ( 'alpha', 'beta', 'sab' ) )
-    suggested_emax = res['suggested_emax'] or None
     k = { 'alpha': a,
           'beta': b,
           'sab': sab,
           'mass_amu': mass_amu,
           'temperature': temperature,
           'scatxs': scatxs,
-          'suggested_emax': suggested_emax }
+          'suggested_emax': res['suggested_emax'] or None }
     if plot:
         from .plot import plot_knl
         plot_knl( k, **plotkwargs )
     return k
 
+def _extract_knl_of_dyninfo( di, vdoslux, order_weights, target_emax,
+                             without_xsect, plot, plotkwargs ):
+    #The kernel of a dynamic info entry as used in the library (see
+    #DI_VDOS.extract_custom_knl):
+    from ._miscimpl import eval_info_query_huge_arrays
+    _keepalive, ( rawinfo, idx ) = di._key
+    res = eval_info_query_huge_arrays( rawinfo,
+                                       [ 'kernel', str(int(idx)),
+                                         str(int(vdoslux)),
+                                         _fmt_emax( target_emax ),
+                                         _fmt_order_weights( order_weights ) ] )
+    scatxs = 1.0 if without_xsect else di.atomData.scatteringXS()
+    return _knl_result( res, di.atomData.averageMassAMU(), di.temperature,
+                        scatxs, plot, plotkwargs )
 
-def _displacement_shapes_of_dyninfo( di ):
-    #Site shapes of the atom of di, in the displacement_shapes format of
-    #extractKnl (None if not available for all sites):
-    ai = di.atominfo
-    sites = ai.sites if ai else None
-    if not sites or any( s['uij_eigenvalues'] is None for s in sites ):
-        return None
-    return [ ( s['multiplicity'], s['uij_eigenvalues'] ) for s in sites ]
 
 class PhononDOSAnalyser:
 
