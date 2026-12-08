@@ -320,3 +320,21 @@ cs0526.cif:
 cs0527.cif:
   default error: NCBadInput: The uij values of the site "O2" at (0.2817, 0.0362, 0.7193) do not form a positive definite matrix
   permissive error: NCBadInput: The uij values of the site "O2" at (0.2817, 0.0362, 0.7193) do not form a positive definite matrix
+cs0529.cif:
+  default error: NCBadInput: The _space_group.IT_coordinate_system_code "2" in the CIF data does not fit the setting 141:1 given by the symmetry operations listed. Please correct the CIF data, or select the setting explicitly with the "spacegroup" option. Alternatively, try permissive mode (at your own risk).
+  permissive warning: The _space_group.IT_coordinate_system_code "2" in the CIF data does not fit the setting 141:1 given by the symmetry operations listed, so it is ignored (accepted due to permissive mode)
+  permissive: SG-141 (141:1), 2 sites, 2 atoms, 0 with uij
+cs0531.cif:
+  default: SG-59 (59:1), 2 sites, 2 atoms, 0 with uij
+cs0533.cif:
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-166 (166:h), 2 sites, 2 atoms, 0 with uij
+cs0535.cif:
+  default warning: The space group symbol "F d -3 m" fits both 227:1 and 227:2, and the CIF data has no symmetry operations or Hall symbol to decide between them. Setting 227:2 is used, based only on _space_group.IT_coordinate_system_code. Please verify this, or select the setting explicitly with the "spacegroup" option.
+  default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  default: SG-227 (227:1), 1 sites, 1 atoms, 0 with uij
+cs0537.cif:
+  default error: NCBadInput: The _space_group.IT_coordinate_system_code "2" in the CIF data does not fit the setting 221 given by the space group symbol "P m -3 m". Please correct the CIF data, or select the setting explicitly with the "spacegroup" option. Alternatively, try permissive mode (at your own risk).
+  permissive warning: The _space_group.IT_coordinate_system_code "2" in the CIF data does not fit the setting 221 given by the space group symbol "P m -3 m", so it is ignored (accepted due to permissive mode)
+  permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+  permissive: SG-221 (221), 2 sites, 2 atoms, 0 with uij
