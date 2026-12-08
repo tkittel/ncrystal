@@ -37,6 +37,7 @@ namespace NCRYSTAL_NAMESPACE {
     struct CIFFactVars final : private NoCopyMove {
       CIFFactVars();
       FactCfg::VarBool permissive;
+      FactCfg::VarCustom block;//data block name (without "data_")
       FactCfg::VarCustom spacegroup;//e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)"
       FactCfg::VarCustom refiner;//"none" (also for "0") or a refiner name
       FactCfg::VarLength tol_symprec;
@@ -54,7 +55,7 @@ namespace NCRYSTAL_NAMESPACE {
       //Raw string values (as in cfg-strings), without value for the
       //defaults:
       struct RawValues {
-        StrView permissive, spacegroup, refiner, tol_symprec, tol_uij,
+        StrView permissive, block, spacegroup, refiner, tol_symprec, tol_uij,
           tol_occu, nomerge, remap, uisotemp, fallbackdt, atomdata;
       };
 
@@ -80,7 +81,7 @@ namespace NCRYSTAL_NAMESPACE {
     inline CIFLoadCfg CIFFactVars::loadCfgOfRequest( const TRequest& req ) const
     {
       std::vector<Optional<std::string>> strs;
-      strs.reserve( 11 );//(no reallocations, the raw values refer to these)
+      strs.reserve( 12 );//(no reallocations, the raw values refer to these)
       auto get = [&strs,&req]( const auto& var )
       {
         nc_assert_always( strs.size() < strs.capacity() );
@@ -90,6 +91,7 @@ namespace NCRYSTAL_NAMESPACE {
       };
       RawValues rv;
       rv.permissive = get( permissive );
+      rv.block = get( block );
       rv.spacegroup = get( spacegroup );
       rv.refiner = get( refiner );
       rv.tol_symprec = get( tol_symprec );
