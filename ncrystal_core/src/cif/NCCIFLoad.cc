@@ -719,15 +719,14 @@ NCC::CrystalSpec NCC::loadCrystal( const Document& doc,
   for ( auto& r : res.roles )
     anyUiso = anyUiso || r.displacement.has_value();
   if ( anyUiso ) {
-    auto tv = []( const Optional<TaggedValue>& v, StrView name )
-    {
-      return ( v.has_value()
-               ? CIFTemperatureField{ v.value().tag, v.value().value.text }
-               : CIFTemperatureField{ name, StrView( NullOpt ) } );
-    };
+    std::vector<CIFTemperatureField> fields;
+    for ( auto& c : st.temperatures ) {
+      fields.push_back( CIFTemperatureField{ c.tag, {} } );
+      for ( auto i : ncrange( c.values.size() ) )
+        fields.back().values.push_back( c.values[i].text );
+    }
     const auto t = resolveUisoTemperature(
-      tv( st.ambientTemperature, "_diffrn_ambient_temperature" ),
-      tv( st.measurementTemperature, "_cell_measurement_temperature" ),
+      fields,
       ( cfg.uisotemp.has_value()
         ? Optional<double>( cfg.uisotemp.value().dbl() )
         : Optional<double>() ),
