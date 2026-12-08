@@ -1,0 +1,19 @@
+data_cs0538
+_space_group.name_H-M_alt 'P -1'
+_space_group.IT_coordinate_system_code ?
+_cell.length_a       5.1
+_cell.length_b       6.2
+_cell.length_c       7.3
+_cell.angle_alpha    91.5
+_cell.angle_beta     102.3
+_cell.angle_gamma    89.2
+loop_
+_atom_site.label
+_atom_site.type_symbol
+_atom_site.fract_x
+_atom_site.fract_y
+_atom_site.fract_z
+_atom_site.occupancy
+_atom_site.U_iso_or_equiv
+  Al1  Al  0.11  0.22  0.33  1  0.01
+  O1  O  0.31  0.12  0.43  1  0.012
