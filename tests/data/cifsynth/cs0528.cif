@@ -1,0 +1,59 @@
+data_cs0528
+#**************************************************************************
+#
+# Synthetic test data for NCrystal, laid out like the CIF files of a
+# database of framework structures (made-up numbers, invented text).
+#
+#**************************************************************************
+_cell_length_a       13.5100(0)
+_cell_length_b       13.5100(0)
+_cell_length_c       6.6100(0)
+_cell_angle_alpha    90.0000(0)
+_cell_angle_beta     90.0000(0)
+_cell_angle_gamma    90.0000(0)
+_symmetry_space_group_name_H-M     'I 41/a m d'
+_symmetry_Int_Tables_number         141
+_space_group.IT_coordinate_system_code  '2'
+_symmetry_cell_setting             tetragonal
+loop_
+_symmetry_equiv_pos_as_xyz
+'+x,+y,+z'
+'-x,-y,-z'
+'1/4-y,3/4+x,1/4+z'
+'1/4+y,3/4-x,1/4-z'
+'1/2-x,-y,1/2+z'
+'1/2+x,+y,1/2-z'
+'1/4+y,1/4-x,3/4+z'
+'1/4-y,1/4+x,3/4-z'
+'+x,-y,-z'
+'-x,+y,+z'
+'1/4-y,1/4-x,3/4-z'
+'1/4+y,1/4+x,3/4+z'
+'1/2-x,+y,1/2-z'
+'1/2+x,-y,1/2+z'
+'1/4+y,3/4+x,1/4-z'
+'1/4-y,3/4-x,1/4+z'
+'1/2+x,1/2+y,1/2+z'
+'1/2-x,1/2-y,1/2-z'
+'3/4-y,1/4+x,3/4+z'
+'3/4+y,1/4-x,3/4-z'
+'-x,1/2-y,+z'
+'+x,1/2+y,-z'
+'3/4+y,3/4-x,1/4+z'
+'3/4-y,3/4+x,1/4-z'
+'1/2+x,1/2-y,1/2-z'
+'1/2-x,1/2+y,1/2+z'
+'3/4-y,3/4-x,1/4-z'
+'3/4+y,3/4+x,1/4+z'
+'-x,1/2+y,-z'
+'+x,1/2-y,+z'
+'3/4+y,1/4+x,3/4-z'
+'3/4-y,1/4-x,3/4+z'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+  O1  O  0.1187  0.0000  0.2315
+  T1  Si  0.2861  0.0000  0.1932
