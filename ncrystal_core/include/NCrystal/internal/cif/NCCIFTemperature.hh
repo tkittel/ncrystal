@@ -28,21 +28,24 @@ namespace NCRYSTAL_NAMESPACE {
   namespace CIF {
 
     //A temperature item: its tag (as written in the data, for messages) and
-    //printed value (without value if absent):
+    //printed values (one per row, e.g. per experiment of mmCIF data):
     struct CIFTemperatureField {
       StrView tag;
-      StrView value;
+      std::vector<StrView> values;
     };
 
     //The temperature (K) with which the Uiso values of CIF data are
-    //associated, from _diffrn_ambient_temperature and
-    //_cell_measurement_temperature (in that order of preference), or the
-    //chosen temperature (if has_value), with the
-    //comment for the NCMAT data and whether it is a warning:
+    //associated, from the fields (in order of preference), or the chosen
+    //temperature (if has_value), with the comment for the NCMAT data and
+    //whether it is a warning:
     //  * A chosen temperature must be in [0.1,3000] (else BadInput), and is
     //    used regardless of the fields (which the comment mentions).
-    //  * Otherwise fields which are not a number in [0.1,3000] are BadInput,
-    //    unless permissive (ignored with a warning), the preferred valid one
+    //  * Otherwise rows "?" or "." are ignored (with a warning if a field
+    //    also has other rows), and fields with values which are not a number
+    //    in [0.1,3000] are BadInput, unless permissive (ignored with a
+    //    warning). The values of a field are averaged: silently if they are
+    //    within 5% (of the largest), with a warning within 30%, and else
+    //    BadInput (with a warning if permissive). The preferred valid field
     //    is used, and another one must agree within 5% (BadInput, unless
     //    permissive, with a warning). Without valid fields, 293 K is used
     //    (with a warning):
@@ -52,8 +55,7 @@ namespace NCRYSTAL_NAMESPACE {
       bool isWarning;
     };
     CIFUisoTemperature
-    resolveUisoTemperature( const CIFTemperatureField& ambientTemperature,
-                            const CIFTemperatureField& measurementTemperature,
+    resolveUisoTemperature( const std::vector<CIFTemperatureField>&,
                             Optional<double> chosen, CIFPermissive,
                             const CIFWarnFct& );
   }

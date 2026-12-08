@@ -99,7 +99,8 @@ namespace {
         + str( e.value );
     return res.empty() ? "-" : res;
   }
-  std::string strOps( const NC::SmallVector<NCC::TaggedColumn,2>& v )
+  template<std::size_t N>
+  std::string strOps( const NC::SmallVector<NCC::TaggedColumn,N>& v )
   {
     std::string res;
     for ( auto& e : v )
@@ -139,8 +140,7 @@ namespace {
               << "\n  number: " << strAlt( s.itNumber )
               << "\n  formula: " << str( s.formulaSum )
               << "\n  atom type numbers: " << str( s.atomTypeNumberInCell )
-              << "\n  temperatures: " << str( s.ambientTemperature ) << " "
-              << str( s.measurementTemperature ) << "\n";
+              << "\n  temperatures: " << strOps( s.temperatures ) << "\n";
   }
 
   void dump( const NCC::ProvenanceItems& p, const NCC::Document& doc )

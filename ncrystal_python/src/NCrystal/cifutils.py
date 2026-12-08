@@ -247,8 +247,11 @@ class CIFLoader:
     model of dynamics and atomic displacement. However, such "Uiso" information
     is only useful if one knows at which temperature it was obtained. By default
     this is taken from the _diffrn_ambient_temperature (or else
-    _cell_measurement_temperature) field of the CIF data, and is otherwise
-    assumed to be 293K (with a warning). The uisotemp parameter of the
+    _cell_measurement_temperature) field of the CIF data, or their mmCIF names
+    _diffrn.ambient_temp and _cell_measurement.temp, whose values for several
+    experiments are averaged (with a warning if they differ by more than 5%,
+    and an error beyond 30% unless permissive=True). It is otherwise assumed to
+    be 293K (with a warning). The uisotemp parameter of the
     CIFLoader can be used to specify the temperature explicitly instead.
 
     A CIFLoader can be used in a with-block, at the end of which it releases

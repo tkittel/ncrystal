@@ -56,8 +56,8 @@ information about atomic dynamics (i.e. atomic displacements, Uiso, Biso, mean
 squared displacements, Debye temperature, phonon DOS, ...). Uiso (or Biso)
 values in the CIF data are used, with the temperature at which they are valid
 taken from the _diffrn_ambient_temperature (or else
-_cell_measurement_temperature) field, or otherwise assumed to be 293K (likely
-wrong). The --uisotemp parameter can be used to specify this temperature
+_cell_measurement_temperature) field or their mmCIF names (averaging the values
+of several experiments), or otherwise assumed to be 293K (likely wrong). The --uisotemp parameter can be used to specify this temperature
 explicitly (it might of course require the user to perform a bit of detective
 work to figure out the correct value). Atoms without Uiso (or Biso) values are
 assigned a Debye temperature of 300K (the --fallbackdt flag can be used to
@@ -106,7 +106,8 @@ options and flexibility than the present script.  """,descrw)+f"""\n\nExample in
     parser.add_argument("--uisotemp",default=None, type=str,metavar='VALUE',
                         help=wrap( 'Temperature (kelvin, or with a unit like "20C") associated with any atomic displacement (Uiso/Biso) values'
                                    ' in the input. Without this parameter, it is taken from the _diffrn_ambient_temperature'
-                                   ' (or else _cell_measurement_temperature) CIF field, or otherwise assumed to be 293K.' ))
+                                   ' (or else _cell_measurement_temperature) CIF field or their mmCIF names, or otherwise'
+                                   ' assumed to be 293K.' ))
     parser.add_argument('--quiet','-q',default=False,action='store_true',
                         help=wrap('Silence non-error output (automatic if --output=stdout).'))
     parser.add_argument('--noval',default=False,action='store_true',
