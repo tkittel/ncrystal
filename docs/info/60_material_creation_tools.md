@@ -66,7 +66,13 @@ temperature `fallbackdt` (default 300 K), and hands the result to the
 composer. `ncrystal_cif2ncmat` has the same options, and adds validation
 plots of the generated cross sections. CIF data with several structures (one
 data block each, e.g. the phases of a powder diffraction report) needs the
-`block` option (`--block`, `cif.block`) naming the block. 5.0.0 made the import robust across
+`block` option (`--block`, `cif.block`) naming the block. The setting code
+`_space_group.IT_coordinate_system_code` (e.g. `2`, `h`, `b1`) must fit the
+setting found (error, or warning in permissive mode), and decides (with a
+warning) only between settings of a Hermann-Mauguin symbol which fit the cell
+when there are no symmetry operations or Hall symbol. This follows other
+readers (Open Babel, Dissolve, atomes) rather than the CIF dictionary, which
+calls the code not computer-interpretable. 5.0.0 made the import robust across
 all 230 space groups and many CIF styles (tested with synthetic CIF data).
 
 CIF files also load directly in cfg-strings (e.g.
