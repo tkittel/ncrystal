@@ -1,0 +1,19 @@
+data_cs0536
+_space_group.name_H-M_alt 'P m -3 m'
+_space_group.IT_coordinate_system_code 1
+_cell.length_a       4
+_cell.length_b       4
+_cell.length_c       4
+_cell.angle_alpha    90
+_cell.angle_beta     90
+_cell.angle_gamma    90
+loop_
+_atom_site.label
+_atom_site.type_symbol
+_atom_site.fract_x
+_atom_site.fract_y
+_atom_site.fract_z
+_atom_site.occupancy
+_atom_site.U_iso_or_equiv
+  Cs1  Cs  0  0  0  1  0.02
+  Cl1  Cl  0.5  0.5  0.5  1  0.01
