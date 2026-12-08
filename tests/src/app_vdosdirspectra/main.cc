@@ -85,13 +85,34 @@ namespace {
                                 NC::SigmaBound{ 1.0 }, mass ) );
   }
 
-  //Properties holding for any input: weights, average spectrum, relative msd
-  //values.
+  bool reached( const NCV::DirectionalSpectra& res )
+  {
+    return res.msdRatioUsed == res.msdRatioAsked;
+  }
+
+  //Properties of model 3 holding for any input: weights, average spectrum,
+  //relative msd values.
   void checkGeneric( const NC::VDOSData& vd, const Shapes& shapes,
                      const NCV::DirectionalSpectra& res )
   {
     const auto rule = NCV::createRelativeMsdRule( shapes, 3 );
     REQUIRE( res.entries.size() == rule.size() );
+    //The ratios are those of the site where they differ most, with the
+    //relative msd of all orientations 1+(lambda-1)*scale:
+    double scale = 1.0;
+    for ( auto& s : shapes.entries() ) {
+      if ( reached( res ) || s.l[2] / s.l[0] != res.msdRatioAsked )
+        continue;
+      const double u = res.msdRatioUsed;
+      scale = ( u - 1.0 ) / ( ( s.l[2] - 1.0 ) - u * ( s.l[0] - 1.0 ) );
+    }
+    REQUIRE( res.msdRatioUsed <= res.msdRatioAsked );
+    for ( auto& s : shapes.entries() ) {
+      const double used = ( 1.0 + ( s.l[2] - 1.0 ) * scale )
+        / ( 1.0 + ( s.l[0] - 1.0 ) * scale );
+      REQUIRE( used * res.msdRatioAsked
+               >= res.msdRatioUsed * ( s.l[2] / s.l[0] ) * ( 1.0 - 1e-12 ) );
+    }
     const auto& rho = vd.vdos_density();
     NC::VectD avg( rho.size(), 0.0 );
     double wsum = 0.0;
@@ -116,13 +137,11 @@ namespace {
       REQUIRE( factor > last );//softer directions have larger displacements
       last = factor;
       //(closer to 1 than the node if the shapes are out of reach)
-      const double expected
-        = 1.0 + ( e.relativeMsd - 1.0 ) * res.msdFactorScale;
+      const double expected = 1.0 + ( e.relativeMsd - 1.0 ) * scale;
       REQUIRE( NC::ncabs( factor - expected )
                < 2e-3 * NC::ncabs( expected - 1.0 ) + 1e-5 );
     }
-    REQUIRE( res.msdFactorsReached ? res.msdFactorScale == 1.0
-             : ( res.msdFactorScale >= 0.0 && res.msdFactorScale < 1.0 ) );
+    REQUIRE( reached( res ) ? scale == 1.0 : ( scale >= 0.0 && scale < 1.0 ) );
     REQUIRE( NC::floateq( wsum, 1.0, 1e-13, 0.0 ) );
     for ( auto j : NC::ncrange( rho.size() ) )
       REQUIRE( NC::floateq( avg[j], rho[j], 1e-12, 1e-300 ) );
@@ -134,8 +153,8 @@ namespace {
     const auto vd = spectrum( debyeDensity( 0.02, emax ), emax,
                               NC::Temperature{ 300.0 } );
     const Shapes shapes = toShapes( Entries{ { 1.0, { 1.0, 1.0, 1.0 } } } );
-    const auto res = NCV::createDirectionalSpectra( vd, shapes );
-    REQUIRE( res.entries.size() == 1 && res.msdFactorsReached );
+    const auto res = NCV::createDirectionalSpectra( vd, shapes, NC::NullOpt );
+    REQUIRE( res.entries.size() == 1 && reached( res ) );
     REQUIRE( res.entries[0].weight == 1.0 );
     REQUIRE( res.entries[0].relativeMsd == 1.0 );
     REQUIRE( res.entries[0].vdos.vdos_density() == vd.vdos_density() );
@@ -166,8 +185,8 @@ namespace {
         const double la = 3.0 * la_raw / ( 2.0 * la_raw + lc_raw );
         const double lc = 3.0 - 2.0 * la;
         const Shapes shapes = toShapes( Entries{ { 1.0, { la, la, lc } } } );
-        const auto res = NCV::createDirectionalSpectra( vd, shapes );
-        REQUIRE( res.msdFactorsReached );
+        const auto res = NCV::createDirectionalSpectra( vd, shapes, NC::NullOpt );
+        REQUIRE( reached( res ) );
         checkGeneric( vd, shapes, res );
         const double dmax = *std::max_element( davg.begin(), davg.end() );
         for ( auto& e : res.entries ) {
@@ -202,10 +221,10 @@ namespace {
                                   { 3.0, { 1.0, 1.0, 1.0 } } } );
     for ( double t : { 5.0, 300.0 } ) {
       const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ t } );
-      const auto res = NCV::createDirectionalSpectra( vd, shapes );
+      const auto res = NCV::createDirectionalSpectra( vd, shapes, NC::NullOpt );
       //(at low temperatures less anisotropy is possible)
       REQUIRE( res.entries.size() == 3 );
-      REQUIRE( res.msdFactorsReached == ( t > 100.0 ) );
+      REQUIRE( reached( res ) == ( t > 100.0 ) );
       checkGeneric( vd, shapes, res );
     }
     std::cout << "general ok" << std::endl;
@@ -219,8 +238,8 @@ namespace {
     {
       const NC::VDOSData vd( egrid, std::move( d ), temp,
                              NC::SigmaBound{ 1.0 }, mass );
-      const auto res = NCV::createDirectionalSpectra( vd, sh );
-      REQUIRE( res.msdFactorsReached );
+      const auto res = NCV::createDirectionalSpectra( vd, sh, NC::NullOpt );
+      REQUIRE( reached( res ) );
       checkGeneric( vd, sh, res );
     };
     //(the first point must be a multiple of the spacing)
@@ -251,14 +270,15 @@ namespace {
     }
     const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ 300.0 } );
     const Shapes shapes = toShapes( Entries{ { 1.0, { 0.4, 0.4, 2.2 } } } );
-    const auto res = NCV::createDirectionalSpectra( vd, shapes );
-    REQUIRE( !res.msdFactorsReached );
-    REQUIRE( res.msdFactorScale > 0.01 && res.msdFactorScale < 0.2 );
+    const auto res = NCV::createDirectionalSpectra( vd, shapes, NC::NullOpt );
+    REQUIRE( !reached( res ) );
+    REQUIRE( res.msdRatioAsked == 2.2 / 0.4 );
+    REQUIRE( res.msdRatioUsed > 1.01 && res.msdRatioUsed < 1.4 );
     checkGeneric( vd, shapes, res );
     //Mildly anisotropic shapes are fine with the same spectrum:
     const Shapes shapes2 = toShapes( Entries{ { 1.0, { 0.98, 0.98, 1.04 } } } );
-    const auto res2 = NCV::createDirectionalSpectra( vd, shapes2 );
-    REQUIRE( res2.msdFactorsReached );
+    const auto res2 = NCV::createDirectionalSpectra( vd, shapes2, NC::NullOpt );
+    REQUIRE( reached( res2 ) );
     checkGeneric( vd, shapes2, res2 );
     std::cout << "too anisotropic ok" << std::endl;
   }
@@ -362,9 +382,22 @@ namespace {
                         L3{ 0.4, 0.4, 2.2 } } ) {
         const auto res = NCV::splitSpectrumAmongAxes( v, l );
         const bool asked = checkSplit( v, l, res );
-        const auto dirs = NCV::createDirectionalSpectra
-          ( v, toShapes( Entries{ { 1.0, l } } ) );
-        REQUIRE( asked == dirs.msdFactorsReached );
+        const Shapes sh = toShapes( Entries{ { 1.0, l } } );
+        const auto dirs = NCV::createDirectionalSpectra( v, sh, NC::NullOpt );
+        REQUIRE( asked == reached( dirs ) );
+        //(the same from model 2, apart from rounding)
+        const auto dirs2 = NCV::createDirectionalSpectra( v, sh, 6 );
+        REQUIRE( dirs2.entries.size() == 3 );
+        REQUIRE( NC::floateq( dirs2.msdRatioAsked, dirs.msdRatioAsked,
+                              1e-12, 0.0 ) );
+        REQUIRE( NC::floateq( dirs2.msdRatioUsed, dirs.msdRatioUsed,
+                              2e-3, 0.0 ) );
+        for ( std::size_t k = 0; k < 3; ++k ) {
+          const auto& e1 = dirs.entries[k];
+          const auto& e2 = dirs2.entries[k];
+          REQUIRE( NC::floateq( e1.weight, e2.weight, 1e-12, 0.0 ) );
+          REQUIRE( NC::floateq( e1.relativeMsd, e2.relativeMsd, 1e-12, 0.0 ) );
+        }
         const auto pts = NCV::createPowderAveragePoints( l, 3 );
         REQUIRE( pts.size() == 3 && dirs.entries.size() == 3 );
         const double dmax = *std::max_element( v.vdos_density().begin(),
@@ -444,6 +477,83 @@ namespace {
     }
     std::cout << "splitSpectrumAmongAxes ok" << std::endl;
   }
+
+  //Model 2 (each site treated by itself): entries per site, weights, average
+  //spectrum, and the msd of the spectra.
+  void testPerSite()
+  {
+    const double emax = 0.1;
+    NC::VectD d( npts );
+    for ( auto i : NC::ncrange( npts ) ) {
+      const double x = double( i + 1 ) / double( npts );
+      d[i] = x * x * ( 1.0 - x ) * ( 1.0 + 6.0 * NC::ncsquare( x - 0.5 ) );
+    }
+    d.back() = 0.0;
+    //Uniaxial, triaxial and isotropic sites:
+    const Shapes shapes = toShapes( Entries{ { 2.0, { 0.8, 0.8, 1.4 } },
+                                  { 1.0, { 0.6, 1.0, 1.4 } },
+                                  { 3.0, { 1.0, 1.0, 1.0 } } } );
+    for ( double t : { 5.0, 300.0 } ) {
+      const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ t } );
+      const double msd = msdOf( vd );
+      const double norm = NCV::VDOSEval( vd ).originalIntegral();
+      for ( unsigned ntri : { 3u, 6u } ) {
+        const auto res = NCV::createDirectionalSpectra( vd, shapes, ntri );
+        REQUIRE( res.entries.size() == 1 + 3 + ntri );
+        //(within reach also at 5 K, unlike with model 3, cf. testGeneral;
+        //the triaxial site asks for the largest ratio)
+        REQUIRE( reached( res ) );
+        REQUIRE( res.msdRatioAsked == 1.4 / 0.6 );
+        NC::VectD avg( npts, 0.0 );
+        double wsum = 0.0, lsum = 0.0, last = 0.0;
+        for ( auto& e : res.entries ) {
+          REQUIRE( e.weight > 0.0 && e.relativeMsd >= last );
+          last = e.relativeMsd;
+          wsum += e.weight;
+          lsum += e.weight * e.relativeMsd;
+          REQUIRE( e.vdos.vdos_egrid() == vd.vdos_egrid() );
+          REQUIRE( NC::floateq( NCV::VDOSEval( e.vdos ).originalIntegral(),
+                                norm, 1e-12, 0.0 ) );
+          for ( auto j : NC::ncrange( npts ) ) {
+            REQUIRE( e.vdos.vdos_density()[j] >= 0.0 );
+            avg[j] += e.weight * e.vdos.vdos_density()[j];
+          }
+          const double f = msdOf( e.vdos ) / msd;
+          REQUIRE( NC::ncabs( f - e.relativeMsd )
+                   < 2e-3 * NC::ncabs( f - 1.0 ) + 1e-5 );
+        }
+        REQUIRE( NC::floateq( wsum, 1.0, 1e-13, 0.0 ) );
+        REQUIRE( NC::floateq( lsum, 1.0, 1e-13, 0.0 ) );
+        for ( auto j : NC::ncrange( npts ) )
+          REQUIRE( NC::floateq( avg[j], d[j], 1e-12, 1e-300 ) );
+      }
+    }
+    //One site out of reach at 5 K, next to a milder one: the ratios are
+    //those of the site out of reach, whose spectra have msd values closer
+    //to each other than asked for.
+    {
+      const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ 5.0 } );
+      const double msd = msdOf( vd );
+      const Shapes sh = toShapes( Entries{ { 1.0, { 0.9, 0.9, 1.2 } },
+                                { 1.0, { 0.4, 0.4, 2.2 } } } );
+      const auto res = NCV::createDirectionalSpectra( vd, sh, 6 );
+      REQUIRE( res.entries.size() == 6 && !reached( res ) );
+      REQUIRE( res.msdRatioAsked == 2.2 / 0.4 );
+      REQUIRE( res.msdRatioUsed > 1.5 && res.msdRatioUsed < 5.0 );
+      const double fmax = msdOf( res.entries.back().vdos ) / msd;
+      REQUIRE( fmax > 1.2 && fmax < 0.99 * res.entries.back().relativeMsd );
+    }
+    //Only isotropic sites: the spectrum itself.
+    {
+      const auto vd = spectrum( NC::VectD( d ), emax, NC::Temperature{ 300.0 } );
+      const auto res = NCV::createDirectionalSpectra
+        ( vd, toShapes( Entries{ { 1.0, { 1.0, 1.0, 1.0 } } } ), 6 );
+      REQUIRE( res.entries.size() == 1 && reached( res ) );
+      REQUIRE( res.entries[0].weight == 1.0 );
+      REQUIRE( res.entries[0].vdos.vdos_density() == d );
+    }
+    std::cout << "per site ok" << std::endl;
+  }
 }
 
 int main()
@@ -455,5 +565,6 @@ int main()
   testGrids();
   testTooAnisotropic();
   testSplitAmongAxes();
+  testPerSite();
   return 0;
 }
