@@ -133,7 +133,6 @@ blocks (both modes):
   data_4 @3
     _b: U[x]@3
 ==== Errors ====
-cif2: Caught expected BadInput(Invalid CIF data in "test" (line 1): CIF 2.0 data is not supported)
 save frame: Caught expected BadInput(Invalid CIF data in "test" (line 2): save frames are not supported)
 save end: Caught expected BadInput(Invalid CIF data in "test" (line 3): save frames are not supported)
 global: Caught expected BadInput(Invalid CIF data in "test" (line 1): global_ is not supported (CIF 1.1 syntax, paragraph 33))
@@ -286,7 +285,7 @@ no BOM (both modes):
     _a: U[1]@2
 VT in value (lenient):
   data_x @1
-    _a: U[a\x0Bb]@2
+    _a: U[a?b]@2
   strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0x0B is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
 FF in comment (lenient):
   data_x @1
@@ -294,8 +293,216 @@ FF in comment (lenient):
   strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0x0C is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
 DEL in value (lenient):
   data_x @1
-    _a: S[\x7F]@2
+    _a: S[?]@2
   strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0x7F is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
+==== CIF 2.0 ====
+items and loop (both modes):
+  data_a @2
+    _x: U[1]@3
+    _cell.length_a: U[2.5(3)]@4
+    _l1 (loop col 0/2): U[a]@7 U[c]@8
+    _l2 (loop col 1/2): U[b]@7 U[d]@8
+heading only (both modes):
+  data_a @2
+BOM (both modes):
+  data_a @2
+    _x: U[1]@2
+heading with CRLF (both modes):
+  data_a @2
+    _x: U[1]@2
+long heading (both modes):
+  data_a @2
+    _x: U[1]@2
+too long heading (lenient):
+  data_a @2
+    _x: U[1]@2
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 1): line longer than 2048 characters)
+text after heading (lenient):
+  data_a @2
+    _x: U[1]@2
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 1): text after the CIF 2.0 version comment)
+other version comment (both modes):
+  data_a @2
+    _x: S[a'b]@2
+UTF-8 (both modes):
+  data_\xC3\xA9 @2
+    _t\xC3\xA9: U[caf\xC3\xA9]@3
+    _q: S[\xF0\x9F\x98\x80]@4
+    _f: T[\xC3\xA9]@6
+    _m: D[\xC3\xA9]@8
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xC0 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xC0 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xED is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xED is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xC2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xC2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xEF is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xEF is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xEF is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xEF is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xF0 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xF0 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xF4 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xF4 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0x0B is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0x0B is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+not simple UTF-8: Caught expected BadInput(Invalid CIF data in "test" (line 3): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 3): byte 0xE2 is not part of an accepted character (UTF-8 without control or direction changing characters))
+invalid UTF-8 in tag: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+invalid UTF-8 in block name: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not part of an accepted character (UTF-8 without control or direction changing characters))
+quoted (both modes):
+  data_q @2
+    _s1: S[a "dog"]@3
+    _s2: D[it's]@4
+    _s3: S[]@5
+    _s4: D[]@6
+    _s5: S[x]@7
+    _s6: S[ ]@8
+quote in quoted value: Caught expected BadInput(Invalid CIF data in "test" (line 2): closing quote not followed by white space (CIF 2.0 values can not contain their quote delimiter))
+quote after quoted value: Caught expected BadInput(Invalid CIF data in "test" (line 2): closing quote not followed by white space (CIF 2.0 values can not contain their quote delimiter))
+unterminated quote: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated single-quoted value)
+comment after quote: Caught expected BadInput(Invalid CIF data in "test" (line 2): closing quote not followed by white space (CIF 2.0 values can not contain their quote delimiter))
+comment before text field (both modes):
+  data_q @2
+    _s (loop col 0/1): S[a]@2 T[t]@3 T[u]@5 L[[1]]@7 T[v]@8 L[['a'#c\n;w\n;]]@10
+final comment after quote (both modes):
+  data_q @2
+    _s: S[a]@2
+final comment after list (both modes):
+  data_q @2
+    _s: L[[]]@2
+final comment after text field (both modes):
+  data_q @2
+    _s: T[t]@3
+triple-quoted (both modes):
+  data_q @2
+    _s1: S[a]@3
+    _s2: D[a 'b' "c" ""d]@4
+    _s3: S[two\nlines\nand\nmore]@5
+    _s4: S[]@9
+    _s5: D[\n;\n#\n]@10
+    _l (loop col 0/1): S[x]@14 D[y]@14
+unterminated triple quote: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated triple-single-quoted value)
+quote after triple-quoted value: Caught expected BadInput(Invalid CIF data in "test" (line 2): closing quote not followed by white space (CIF 2.0 values can not contain their quote delimiter))
+unquoted (both modes):
+  data_u @2
+    _u1: U[a;b]@3
+    _u2: U[a'b"c]@4
+    _u3: U[a#b]@5
+    _u4: ?[?]@6
+    _u5: .[.]@7
+    _u6: U[;a]@8
+    _u7: U[a$b]@9
+    _u8: U[a_b]@10
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value containing reserved character "[")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value containing reserved character "]")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value containing reserved character "{")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value containing reserved character "}")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value starting with reserved character "]")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value starting with reserved character "}")
+unquoted: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value starting with reserved character "$")
+names (both modes):
+  data_a[b]{c}'"#$ @2
+    _t[1][2]{x}'"#$: U[1]@3
+long names (both modes):
+  data_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa @2
+    _bbbbbbbbb...(81 chars): U[1]@3
+lists (both modes):
+  data_l @2
+    _l1: L[[]]@3
+    _l2: L[[ ]]@4
+    _l3: L[[1 2 3]]@5
+    _l4: L[[ a 'b c' "d" '''e\nf''' ]]@6
+    _l5: L[[[1 2] [3 [4]] []]]@8
+    _l6: L[[#c\n 1 #c\n 2\n]]@9
+    _l7: L[[\n;text ] }\n;\n]]@13
+    _l8: L[[\n;a\n;]]@17
+    _l9: L[['a']]@20
+    _c1 (loop col 0/2): L[[1]]@21
+    _c2 (loop col 1/2): M[{'a':2}]@21
+tables (both modes):
+  data_t @2
+    _t1: M[{}]@3
+    _t2: M[{ }]@4
+    _t3: M[{'a':1 "b":x}]@5
+    _t4: M[{'a': 1 'b':\n 2}]@6
+    _t5: M[{'a':[1 {'b':{}}] '''c''':'d'}]@8
+    _t6: M[{'a':\n;text\n;\n}]@9
+    _t7: L[[{'a':1} {'b':2}]]@13
+    _t8: M[{'a':1'b':2}]@14
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated list)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated list)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated list)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unterminated table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unexpected "}" in list)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unexpected "]" in table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): list not followed by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): list not followed by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): list not followed by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): list not followed by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): elements of lists and tables must be separated by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): elements of lists and tables must be separated by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): elements of lists and tables must be separated by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): unquoted value containing reserved character "[")
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): elements of lists and tables must be separated by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): tag _a] inside a list or table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): loop_ inside a list or table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): data_x] inside a list or table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 3): unquoted value starting with reserved character "$")
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): table key is not a quoted value)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): table key not followed by ":")
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): table key not followed by ":")
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): table key without a value)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): table key is not a quoted value)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 3): table key is not a quoted value)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): comment not preceded by white space)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 2): tag _b} inside a list or table)
+list or table: Caught expected BadInput(Invalid CIF data in "test" (line 4): elements of lists and tables must be separated by white space)
+list as tag: Caught expected BadInput(Invalid CIF data in "test" (line 2): value "[1]" where a tag is expected)
+save frame: Caught expected BadInput(Invalid CIF data in "test" (line 3): save frames are not supported)
+duplicate tag: Caught expected BadInput(Invalid CIF data in "test" (line 2): duplicate tag _A in block (first in line 2))
+empty: Caught expected BadInput(Invalid CIF data in "test" (line 2): no data block found)
+long line (both modes):
+  data_x @2
+    _a: S[\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9...(2040 chars)]@3
+too long line (lenient):
+  data_x @2
+    _a: S[\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9\xC3\xA9...(2040 chars)]@3
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 3): line longer than 2048 characters)
+==== Replaced bytes ====
+simple UTF-8 (0 replaced, first in line 0):
+  data_x @1
+    _a: S[M\xC3\xBCller]@2
+    _b: U[\xE2\x82\xAC]@3
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xC3 is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
+Latin-1 (2 replaced, first in line 3):
+  data_x @1
+    _a: U[1]@2
+    _b: S[M?ller]@3
+    _c: U[G?del]@4
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 3): byte 0xFC is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
+text field (2 replaced, first in line 3):
+  data_x @1
+    _a: T[?\n?]@3
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 3): byte 0xFC is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
+direction change (3 replaced, first in line 2):
+  data_x @1
+    _a: U[a???b]@2
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xE2 is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
+loop (2 replaced, first in line 2):
+  data_x @1
+    _a (loop col 0/2): U[1]@2 U[2]@2 U[3]@2
+    _b (loop col 1/2): U[?]@2 S[?]@2 U[ok]@2
+  strict: Caught expected BadInput(Invalid CIF data in "test" (line 2): byte 0xFF is not in the CIF 1.1 character set (printable ASCII, tab and line endings))
 ==== Lookup ====
 block names: One two
 data_One _cell_a: U[1.0]@2
