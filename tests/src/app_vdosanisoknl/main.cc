@@ -69,15 +69,16 @@ namespace {
                          NC::SigmaBound{ 1.0 }, NC::AtomMass{ amu } );
   }
 
-  //Kernel at the default vdoslux, with the shapes of the entries (if any):
-  NC::SABData kernel( const NC::VDOSData& vd, const Entries& entries = {} )
+  //Kernel at the default vdoslux (or the one passed in), with the shapes of
+  //the entries (if any):
+  NC::SABData kernel( const NC::VDOSData& vd, const Entries& entries = {},
+                      NCV::VDOSLux vdoslux = NCV::VDOSLux() )
   {
     NC::Optional<NCV::DisplacementShapesPtr> sh;
     if ( !entries.empty() )
       sh = NCV::getCachedDisplacementShapes( toShapes( entries ) );
     return NC::SAB::transformKernelToStdFormat
-      ( NCV::createScatteringKernel( vd, NCV::VDOSLux(), NC::NullOpt, {},
-                                     sh ) );
+      ( NCV::createScatteringKernel( vd, vdoslux, NC::NullOpt, {}, sh ) );
   }
 
   //Moments over beta of S at the alpha grid point ia (S is linear between
@@ -231,6 +232,44 @@ namespace {
     }
   }
 
+  //The warning for shapes out of reach ends with a hint at vdoslux 0 and 1,
+  //where all sites are treated together, unless a higher vdoslux would give
+  //the same (a single uniaxial shape).
+  void testWarningHint()
+  {
+    constexpr std::size_t npts = 60;
+    NC::VectD density( npts );
+    for ( auto i : NC::ncrange( npts ) ) {
+      const double x = double( i + 1 ) / double( npts );
+      density[i] = x * x * ( 1.0 - x );
+    }
+    density.back() = 0.0;
+    const auto vd = spectrum( NC::VectD( density ), 0.06, 20.0, 24.305 );
+    const Entries uniaxial = { { 1.0, { 0.4, 0.4, 2.2 } } };
+    const Entries triaxial = { { 1.0, { 0.3, 0.5, 2.2 } } };
+    const Entries twoshapes = { { 1.0, { 0.4, 0.4, 2.2 } },
+                                { 1.0, { 1.0, 1.0, 1.0 } } };
+    const std::string hint = "A higher vdoslux value might help.";
+    auto hasHint = [&]( const Entries& e, int vdoslux )
+    {
+      s_warnings.clear();
+      kernel( vd, e, NCV::VDOSLux( vdoslux ) );
+      REQUIRE( s_warnings.size() == 1 );
+      const auto& w = s_warnings.front();
+      return w.size() > hint.size()
+        && w.compare( w.size() - hint.size(), hint.size(), hint ) == 0;
+    };
+    for ( int lux : { 0, 1 } ) {
+      REQUIRE( !hasHint( uniaxial, lux ) );
+      REQUIRE( hasHint( triaxial, lux ) );
+      REQUIRE( hasHint( twoshapes, lux ) );
+    }
+    REQUIRE( !hasHint( uniaxial, 2 ) );
+    REQUIRE( !hasHint( triaxial, 2 ) );
+    REQUIRE( !hasHint( twoshapes, 2 ) );
+    std::cout << "warning hint ok" << std::endl;
+  }
+
   //Integral over [b0,b1] of the function linear between the (bg_j,s_j):
   double integrate( const NC::VectD& bg, const NC::VectD& s,
                     double b0, double b1 )
@@ -345,6 +384,7 @@ int main()
       s_warnings.emplace_back( msg );
   } );
   testSumRules();
+  testWarningHint();
   testDebyeCrystal( 300.0, 1.008, 0.12, 0.2 );//one stiff axis
   testDebyeCrystal( 30.0, 12.011, 0.08, 0.05 );//one soft axis, cold
   NC::setMessageHandler();
