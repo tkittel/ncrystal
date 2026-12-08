@@ -119,6 +119,9 @@ namespace NCRYSTAL_NAMESPACE {
       //(whether the two are consistent is not checked here):
       SmallVector<TaggedColumn,2> operations;
       SmallVector<TaggedValue,2> hmSymbol, hallSymbol, itNumber;
+      //The setting code (_space_group_IT_coordinate_system_code, e.g. "2",
+      //"h" or "b1"), unless absent, "?" or ".":
+      Optional<TaggedValue> itCoordSystemCode;
 
       Optional<Value> formulaSum;//_chemical_formula_sum
       ValueColumn atomTypeNumberInCell;//_atom_type_number_in_cell
