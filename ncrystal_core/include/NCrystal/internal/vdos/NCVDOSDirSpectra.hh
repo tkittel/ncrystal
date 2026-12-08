@@ -29,65 +29,126 @@ namespace NCRYSTAL_NAMESPACE {
 
     class DisplacementShapes;
 
-    //Spectra along directions with different mean-squared displacements (msd),
-    //for an atom with the spectrum rho(E) and the displacement shapes passed
-    //in: one per node of a 3-point createRelativeMsdRule (just rho(E) for
-    //isotropic shapes). A direction with relative msd lambda has the spectrum
-    //rho(E)*(1+(lambda-1)*t(E)), so the weighted average is rho(E). t(E)
-    //follows from the softest direction (largest lambda): it holds a constant
-    //fraction of the modes below some energy and none above (as in a crystal
-    //with one Debye spectrum per axis), both fixed by its normalisation and
-    //msd. If that needs a fraction above 1, the shapes are more anisotropic
-    //than the spectrum allows: it then holds all modes below the energy, and
-    //the spectra have relative msd values closer to 1 than the nodes
-    //(msdFactorsReached is false): 1+(lambda-1)*msdFactorScale, which also
-    //holds for any other direction.
-    struct DirectionalSpectra final {
-      struct Entry final {
-        double weight;//of the node (the weights sum to 1)
-        double relativeMsd;//lambda of the node
-        VDOSData vdos;
-      };
-      std::vector<Entry> entries;
-      bool msdFactorsReached = true;
-      double msdFactorScale = 1.0;//in [0,1), unless msdFactorsReached
-    };
-    DirectionalSpectra createDirectionalSpectra( const VDOSData&,
-                                                 const DisplacementShapes& );
+    ////////////////////////////////////////////////////////////////////////////
+    // Phonon spectra of atoms with anisotropic displacement tensors.         //
+    //                                                                        //
+    // A kernel S(alpha,beta) is made from one phonon spectrum. If the sites  //
+    // of an atom have anisotropic displacement tensors, the vibrations seen  //
+    // by a momentum transfer Q depend on the orientation of Q relative to    //
+    // the principal axes of the tensor of the site. The kernel of the atom   //
+    // in a powder is then a powder average: for each site, a weighted sum of //
+    // the kernels of the spectra seen at a few orientations (the quadrature  //
+    // points of createPowderAveragePoints in NCVDOSAniso.hh).                //
+    //                                                                        //
+    // Each principal axis i of a tensor has a spectrum of its own, rho_i.    //
+    // The spectrum seen at an orientation is the sum of (Q_i/|Q|)^2*rho_i    //
+    // over the axes, and the plain average (rho_1+rho_2+rho_3)/3 is the      //
+    // directionally averaged spectrum. NCMAT data hold only that average for //
+    // an atom, plus the tensors of its sites. The eigenvalues of a tensor    //
+    // tell how the mean squared displacement (msd) differs between its axes: //
+    // the relative msd of axis i, i.e. its msd divided by that of the        //
+    // averaged spectrum, is eigenvalue i divided by the mean of the three. A //
+    // tensor is isotropic, uniaxial or triaxial if three, two or none of its //
+    // eigenvalues are equal.                                                 //
+    //                                                                        //
+    // The axis spectra can not be uniquely derived from the averaged         //
+    // spectrum and the tensors, so the functions in this file rely on the    //
+    // following models.                                                      //
+    //                                                                        //
+    // Model 1, axes of one site (splitSpectrumAmongAxes): softer axes        //
+    // (larger msd) hold more of the low-energy modes. The softest axis holds //
+    // a constant share of the modes below some energy and none above, with   //
+    // the share and the energy fixed by its normalisation and its msd. For a //
+    // triaxial tensor the middle axis then gets such a share of what is      //
+    // left. The stiffest axis gets the rest. Axes with equal eigenvalues get //
+    // equal spectra. For a site with two equal eigenvalues, the averaged     //
+    // spectrum of one Debye spectrum per axis is split into exactly those    //
+    // spectra.                                                               //
+    //                                                                        //
+    // Model 2, powder average of an atom with each site treated by itself    //
+    // (createDirectionalSpectra with npoints_triaxial set): the axis spectra //
+    // of each site are those of model 1, and the powder average is evaluated //
+    // with separate points for each site. The cost thus grows with the       //
+    // number of sites with different tensors.                                //
+    //                                                                        //
+    // Model 3, powder average of an atom with all sites treated together     //
+    // (createDirectionalSpectra with npoints_triaxial not set): the spectrum //
+    // seen at an orientation depends only on the relative msd lambda there,  //
+    // as rho(E)*(1+(lambda-1)*t(E)) with rho(E) the averaged spectrum, and   //
+    // the powder average is a sum over at most three values of lambda (the   //
+    // nodes of createRelativeMsdRule in NCVDOSAniso.hh). t(E) follows from   //
+    // the softest axis of any site, which holds a constant share of the      //
+    // modes below some energy and none above. Model 3 is cheaper than model  //
+    // 2, but less accurate for triaxial tensors and for sites with different //
+    // tensors. The two are the same if all sites have the same uniaxial      //
+    // tensor.                                                                //
+    //                                                                        //
+    // Tensors out of reach, in all three models: a tensor can be more        //
+    // anisotropic than the averaged spectrum allows, with too few low-energy //
+    // modes for the msd of an axis. It happens for strongly anisotropic      //
+    // tensors at low temperatures, and the tensor is then said to be "out of //
+    // reach". The axis gets all modes still available to it, up to the       //
+    // energy where it is normalised, and the msd values of the axes end up   //
+    // closer to each other than the tensor asks for.                         //
+    ////////////////////////////////////////////////////////////////////////////
 
-    //For an atom with an anisotropic displacement tensor, the vibrations
-    //along each principal axis of the tensor have their own phonon spectrum.
-    //When only a directionally averaged spectrum is available (the plain
-    //average of the three, (rho_1+rho_2+rho_3)/3), the following function
-    //splits it into the three, so that the mean squared displacement (msd)
-    //of axis i is that of the given spectrum times eigenvalues[i] divided by
-    //the mean of the eigenvalues.
-    //
-    //The model applied here is that softer axes (larger msd) hold more of the
-    //low-energy modes: the softest axis holds a constant share of the modes
-    //below some energy and none above, with the share and the energy fixed by
-    //its normalisation and its msd. For a triaxial tensor the middle axis
-    //then gets such a share of what is left. The stiffest axis gets the rest.
-    //Axes with equal eigenvalues get equal spectra. With this model, the
-    //averaged spectrum of a crystal with one Debye spectrum per axis is split
-    //into exactly those spectra.
-    //
-    //If the given spectrum has too few low-energy modes for the msd of an
-    //axis (strongly anisotropic tensors, low temperatures), that axis gets
-    //all remaining modes up to the energy where it is normalised, and so a
-    //smaller msd than asked for. No warning is emitted here: relativeMsd holds
-    //the values which were reached.
+    //The spectra of the three axes of a site:
     struct AxisSpectra {
-      //The spectrum of axis i, on the energy grid of the given spectrum:
+      //The spectrum of axis i, on the energy grid of the averaged spectrum:
       std::array<VectD,3> density;
-      //The msd of axis i divided by that of the given spectrum (exactly
-      //eigenvalues[i] divided by the mean of the eigenvalues, unless some
-      //axis got a smaller msd than asked for):
+      //The relative msd which the spectrum of axis i has (the one the tensor
+      //asks for, unless the tensor is out of reach):
       std::array<double,3> relativeMsd;
     };
+
+    //Splits the averaged spectrum of a site into the spectra of the three
+    //axes of its tensor, with model 1 (see the top of this file). No warning
+    //is emitted if the tensor is out of reach: relativeMsd of the result
+    //then holds the values which were reached.
     AxisSpectra
-    splitSpectrumAmongAxes( const VDOSData&,
+    splitSpectrumAmongAxes( const VDOSData& averaged_spectrum,
                             const UijShape& shape_of_tensor );
+
+    //The spectra and weights of the powder average of an atom: one kernel is
+    //to be made per entry, and the kernels summed with the weights.
+    struct DirectionalSpectra final {
+      struct Entry final : private MoveOnly {
+        double weight;//the weights of all entries sum to 1
+        //The relative msd at the orientation of the entry, as the tensors
+        //ask for it (the spectrum has another if a tensor is out of reach):
+        double relativeMsd;
+        VDOSData vdos;
+        Entry( double w, double r, VDOSData&& v )
+          : weight( w ), relativeMsd( r ), vdos( std::move( v ) ) {}
+      };
+      std::vector<Entry> entries;//sorted by relativeMsd
+      //The ratio of the largest to the smallest msd of the axes of a site,
+      //as its tensor asks for it and as the spectra have it. The two differ
+      //if a tensor is out of reach, and then hold the values of the site
+      //where they differ most (else those of the most anisotropic site):
+      double msdRatioAsked = 1.0, msdRatioUsed = 1.0;
+      //Takes over the ratios of a site if they differ more than the present
+      //ones (or as much, with a larger ratio asked for):
+      void updateMsdRatios( double asked, double used )
+      {
+        const double a = used * msdRatioAsked, b = msdRatioUsed * asked;
+        if ( a < b || ( a == b && asked > msdRatioAsked ) ) {
+          msdRatioAsked = asked;
+          msdRatioUsed = used;
+        }
+      }
+    };
+
+    //Creates the spectra and weights of the powder average of an atom. If
+    //npoints_triaxial is set (3 or 6), model 2 is applied: each site is
+    //treated by itself and gives 1 entry if its tensor is isotropic, 3 if it
+    //is uniaxial and npoints_triaxial if it is triaxial. If it is not set,
+    //model 3 is applied: all sites are treated together, giving at most 3
+    //entries.
+    DirectionalSpectra
+    createDirectionalSpectra( const VDOSData& averaged_spectrum,
+                              const DisplacementShapes& tensors_of_sites,
+                              Optional<unsigned> npoints_triaxial );
 
   }
 }
