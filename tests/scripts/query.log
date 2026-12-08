@@ -524,7 +524,7 @@ cifstructure query with {'sg': ''}: Caught expected NCBadInput('Empty space grou
 cifstructure query with {'tol_uij': ''}: Caught expected NCBadInput('Invalid value "" provided for parameter "tol_uij"')
 cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden character "<" in spacegroup parameter value!')
 
->>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', 'none', 'none']
+>>> Sending query: ['cif', 'uisotemperature', 'strict', 'none']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
             'data were assumed to be associated with a fallback temperature of '
             '293K, since the CIF data specified no temperature. This is likely '
@@ -536,7 +536,7 @@ cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden
               '293K. Specify the temperature explicitly, as this is likely '
               'wrong.']}
 
->>> Sending query: ['cif', 'uisotemperature', 'strict', '100', 'RAWDATA', '120(2)', 'none']
+>>> Sending query: ['cif', 'uisotemperature', 'strict', '100', '_diffrn_ambient_temperature', 'RAWDATA', '120(2)']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
             'data were explicitly chosen to be associated with a temperature '
             'of 100K, overriding the _diffrn_ambient_temperature CIF field '
@@ -545,7 +545,7 @@ cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden
  'temperature': 100.0,
  'warnings': []}
 
->>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', 'RAWDATA', '120(2)', 'RAWDATA', '121']
+>>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', '_diffrn_ambient_temperature', 'RAWDATA', '120(2)', '_cell_measurement_temperature', 'RAWDATA', '121']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
             'data were assumed to be associated with a temperature of 120K, '
             'based on the _diffrn_ambient_temperature CIF field ("120(2)"). '
@@ -555,7 +555,7 @@ cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden
  'temperature': 120.0,
  'warnings': []}
 
->>> Sending query: ['cif', 'uisotemperature', 'permissive', 'none', 'RAWDATA', '120', 'RAWDATA', '300']
+>>> Sending query: ['cif', 'uisotemperature', 'permissive', 'none', '_diffrn_ambient_temperature', 'RAWDATA', '120', '_cell_measurement_temperature', 'RAWDATA', '300']
 {'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
             'data were assumed to be associated with a temperature of 120K, '
             'based on the _diffrn_ambient_temperature CIF field ("120"). The '
@@ -569,11 +569,38 @@ cifstructure query with {'sg': '<unset>'}: Caught expected NCBadInput('Forbidden
               'inconsistent, so the Uiso (msd) values are assumed to be '
               'associated with a temperature of 120K, based on the former '
               '(accepted due to permissive mode).']}
+
+>>> Sending query: ['cif', 'uisotemperature', 'strict', 'none', '_diffrn.ambient_temp', 'RAWDATA', '100\\n?\\n103']
+{'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
+            'data were assumed to be associated with a temperature of 101.5K, '
+            'based on the average of the _diffrn.ambient_temp CIF field '
+            '("100", "?", "103"). Some values of the _diffrn.ambient_temp CIF '
+            'field ("100", "?", "103") were unknown, so the other values were '
+            'used.',
+ 'is_warning': True,
+ 'temperature': 101.5,
+ 'warnings': ['Some values of the _diffrn.ambient_temp CIF field ("100", "?", '
+              '"103") are unknown, so the other values are used.']}
+
+>>> Sending query: ['cif', 'uisotemperature', 'permissive', 'none', '_diffrn.ambient_temp', 'RAWDATA', '100\\n298']
+{'comment': 'When converting CIF to NCMAT, the Uiso (msd) values in the CIF '
+            'data were assumed to be associated with a temperature of 199K, '
+            'based on the average of the _diffrn.ambient_temp CIF field '
+            '("100", "298"). The values of the _diffrn.ambient_temp CIF field '
+            '("100", "298") differed by more than 30%, which was only accepted '
+            'because the conversion was done in permissive mode.',
+ 'is_warning': True,
+ 'temperature': 199.0,
+ 'warnings': ['The values of the _diffrn.ambient_temp CIF field ("100", "298") '
+              'differ by more than 30%, so their average (199K) is used '
+              '(accepted due to permissive mode).']}
 Caught expected NCBadInput('The _diffrn_ambient_temperature ("120") and _cell_measurement_temperature ("300") CIF fields are inconsistent, so it is unclear with which temperature the Uiso (msd) values are associated. Specify the temperature explicitly, or try permissive mode to use the _diffrn_ambient_temperature value.')
-rejected: ['strict', 'none', 'none'] Invalid cif query: ["cif","uisotemperature","strict","none","none"]
-rejected: ['x', 'none', 'none', 'none'] Invalid cif query: ["cif","uisotemperature","x","none","none","none"]
-rejected: ['strict', 'abc', 'none', 'none'] Invalid cif query: ["cif","uisotemperature","strict","abc","none","none"]
-rejected: ['strict', 'none', 'RAWDATA', '1', 'none', 'none'] Invalid cif query: ["cif","uisotemperature","strict","none","RAWDATA","1","none","none"]
+rejected: ['strict'] Invalid cif query: ["cif","uisotemperature","strict"]
+rejected: ['x', 'none'] Invalid cif query: ["cif","uisotemperature","x","none"]
+rejected: ['strict', 'abc'] Invalid cif query: ["cif","uisotemperature","strict","abc"]
+rejected: ['strict', 'none', '_diffrn_ambient_temperature'] Invalid cif query: ["cif","uisotemperature","strict","none","_diffrn_ambient_temperature"]
+rejected: ['strict', 'none', '_diffrn_ambient_temperature', '1', '2'] Invalid cif query: ["cif","uisotemperature","strict","none","_diffrn_ambient_temperature","1","2"]
+rejected: ['strict', 'none', '_diffrn_ambient_temperature', 'RAWDATA', ''] Invalid cif query: ["cif","uisotemperature","strict","none","_diffrn_ambient_temperature","RAWDATA",""]
 ============= CLI >>test wl2ekin 1.8<< ====================
 0.025248213035
 ===========================================

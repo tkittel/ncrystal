@@ -77,3 +77,71 @@
    # WARNING: Fallback (dummy) Debye temperature values were used for 2 atoms!
    debye_temp 300
    debye_temp 300
+==> mmCIF (fields: {'_diffrn.ambient_temp': '100'}, chosen: None, permissive: False)
+   # NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
+   #         were assumed to be associated with a temperature of 100K, based on the
+   #         _diffrn.ambient_temp CIF field ("100").
+   msd 0.0105 at_temperature 100
+   msd 0.0123 at_temperature 100
+==> mmCIF, cell field (fields: {'_cell_measurement.temp': '120'}, chosen: None, permissive: False)
+   # NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
+   #         were assumed to be associated with a temperature of 120K, based on the
+   #         _cell_measurement.temp CIF field ("120").
+   msd 0.0105 at_temperature 120
+   msd 0.0123 at_temperature 120
+==> mmCIF rows (fields: {'_diffrn.ambient_temp': ['100', '103']}, chosen: None, permissive: False)
+   # NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
+   #         were assumed to be associated with a temperature of 101.5K, based on
+   #         the average of the _diffrn.ambient_temp CIF field ("100", "103").
+   msd 0.0105 at_temperature 101.5
+   msd 0.0123 at_temperature 101.5
+==> mmCIF rows within 30% (fields: {'_diffrn.ambient_temp': ['90', '120']}, chosen: None, permissive: False)
+   warning: The values of the _diffrn.ambient_temp CIF field ("90", "120") differ by more than 5%, so their average (105K) is used.
+   (no comment about the Uiso temperature)
+   msd 0.0105 at_temperature 105
+   msd 0.0123 at_temperature 105
+==> mmCIF rows beyond 30% (fields: {'_diffrn.ambient_temp': ['100', '298']}, chosen: None, permissive: False)
+   ERROR: The values of the _diffrn.ambient_temp CIF field ("100", "298") differ by more than 30%, so it is unclear with which temperature the Uiso (msd) values are associated. Specify the temperature of the Uiso (msd) values explicitly, or try permissive mode to use their average (199K).
+==> mmCIF rows beyond 30% (fields: {'_diffrn.ambient_temp': ['100', '298']}, chosen: None, permissive: True)
+   warning: The values of the _diffrn.ambient_temp CIF field ("100", "298") differ by more than 30%, so their average (199K) is used (accepted due to permissive mode).
+   (no comment about the Uiso temperature)
+   msd 0.0105 at_temperature 199
+   msd 0.0123 at_temperature 199
+==> mmCIF rows, one unknown (fields: {'_diffrn.ambient_temp': ['298', '?']}, chosen: None, permissive: False)
+   warning: Some values of the _diffrn.ambient_temp CIF field ("298", "?") are unknown, so the other values are used.
+   (no comment about the Uiso temperature)
+   msd 0.0105 at_temperature 298
+   msd 0.0123 at_temperature 298
+==> mmCIF rows, all unknown (fields: {'_diffrn.ambient_temp': ['?', '.']}, chosen: None, permissive: False)
+   warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+   #   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (msd)
+   #                     values are assumed to be associated with a fallback
+   #                     temperature of 293K. Specify the temperature explicitly,
+   #                     as this is likely wrong.
+   msd 0.0105 at_temperature 293
+   msd 0.0123 at_temperature 293
+==> mmCIF rows, one invalid (fields: {'_diffrn.ambient_temp': ['100', 'cold']}, chosen: None, permissive: False)
+   ERROR: The _diffrn.ambient_temp CIF field ("100", "cold") has values which are not valid temperatures. Specify the temperature of the Uiso (msd) values explicitly, or try permissive mode to ignore it.
+==> mmCIF rows, one invalid (fields: {'_diffrn.ambient_temp': ['100', 'cold']}, chosen: None, permissive: True)
+   warning: The _diffrn.ambient_temp CIF field ("100", "cold") has values which are not valid temperatures and is ignored (accepted due to permissive mode).
+   warning: The CIF data specifies no valid temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+   (no comment about the Uiso temperature)
+   msd 0.0105 at_temperature 293
+   msd 0.0123 at_temperature 293
+==> mmCIF and core fields (fields: {'_diffrn_ambient_temperature': '100', '_diffrn.ambient_temp': ['102', '104']}, chosen: None, permissive: False)
+   # NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
+   #         were assumed to be associated with a temperature of 100K, based on the
+   #         _diffrn_ambient_temperature CIF field ("100"). The
+   #         _diffrn.ambient_temp CIF field ("102", "104") was consistent with this
+   #         (less than 5% different).
+   msd 0.0105 at_temperature 100
+   msd 0.0123 at_temperature 100
+==> mmCIF and core fields (fields: {'_diffrn_ambient_temperature': '200', '_diffrn.ambient_temp': ['102', '104']}, chosen: None, permissive: False)
+   ERROR: The _diffrn_ambient_temperature ("200") and _diffrn.ambient_temp ("102", "104") CIF fields are inconsistent, so it is unclear with which temperature the Uiso (msd) values are associated. Specify the temperature explicitly, or try permissive mode to use the _diffrn_ambient_temperature value.
+==> mmCIF rows, chosen (fields: {'_diffrn.ambient_temp': ['100', '298']}, chosen: 150, permissive: False)
+   # NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
+   #         were explicitly chosen to be associated with a temperature of 150K,
+   #         overriding the inconsistent _diffrn.ambient_temp ("100", "298") CIF
+   #         field.
+   msd 0.0105 at_temperature 150
+   msd 0.0123 at_temperature 150
