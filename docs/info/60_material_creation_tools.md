@@ -56,7 +56,7 @@ in `ncrystal_core/src/cif/` and `ncrystal_core/src/cif_fact/`.
 ## CIF import (`cif2ncmat`, `cifutils`)
 
 `CIFLoader` reads CIF text, files or online entries with NCrystal's own C++
-CIF 1.1 parser (the `["cif","load",...]` JSON query), by default uses spglib
+CIF 1.1 and 2.0 parser (the `["cif","load",...]` JSON query), by default uses spglib
 (`refiner`) to standardise and verify the structure, merges
 symmetry-equivalent atoms into sites (with a common label for equivalent
 sites unless `nomerge`), handles isotropic displacement
