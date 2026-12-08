@@ -682,7 +682,7 @@ _atom_site_fract_z 0
     def cr( name, text, *, dbid = '' ):
         from NCrystalDev._queryhandle import QueryHandle
         r = ncquery( [ 'cif', 'load', '0', dbid, '1', '0', 'RAWMODE',
-                       *( [ '' ] * 9 ), name, text ] )
+                       *( [ '' ] * 10 ), name, text ] )
         with QueryHandle( r['handle'] ) as h:
             return ncquery( [ 'cif', 'crystal', h.hid() ] )
     for dbid in ( '', 'codid::1234567', 'codid::7654321', 'mpid::55' ):
