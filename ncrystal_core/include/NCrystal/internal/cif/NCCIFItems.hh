@@ -83,12 +83,30 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Sites, the _atom_site_ columns (all of the same size, in one loop
       //unless there is a single site). Label and fractional coordinates are
-      //required and may not be "?" or ".". Absent optional columns are empty:
+      //required and may not be "?" or ".", except for macromolecular data
+      //(below), where they are empty. Absent optional columns are empty:
       struct Sites {
         ValueColumn label, fractX, fractY, fractZ;
         ValueColumn typeSymbol, uIsoOrEquiv, bIsoOrEquiv, occupancy;
       };
       Sites sites;
+
+      //Macromolecular (mmCIF) data, with sites given only in Cartesian
+      //coordinates (Aa): the _atom_site. columns Cartn_x/y/z and type_symbol
+      //(required, not "?" or "."), label_atom_id and label_comp_id
+      //(required), auth_asym_id (else label_asym_id) and auth_seq_id (else
+      //label_seq_id), and the optional pdbx_PDB_ins_code, label_alt_id and
+      //pdbx_PDB_model_num (empty if absent). fractTransf holds the
+      //_atom_sites.fract_transf_matrix[i][j] (row-major, required) and then
+      //the fract_transf_vector[i] (absent ones as "0"). anisoGiven is true if
+      //there are _atom_site_anisotrop. items:
+      struct Macromolecular {
+        ValueColumn cartX, cartY, cartZ;
+        ValueColumn atom, comp, asym, seq, insCode, altId, model;
+        std::array<Value,12> fractTransf;
+        bool anisoGiven = false;
+      };
+      Optional<Macromolecular> macromolecular;
 
       //Anisotropic displacements, the _atom_site_aniso_ columns as U or B
       //(B = 8 pi^2 U) tensor components 11, 22, 33, 12, 13 and 23, with the
