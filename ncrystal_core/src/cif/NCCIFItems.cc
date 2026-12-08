@@ -618,17 +618,22 @@ NCC::getStructureItems( BlockView b, CIFPermissive permissive,
                    "_symmetry_space_group_name_Hall", res.hallSymbol );
   addAlternatives( b, "_space_group_IT_number",
                    "_symmetry_Int_Tables_number", res.itNumber );
+  auto tagged = [&b]( StrView name )
   {
-    const auto tag = fileTag( b, "_space_group_IT_coordinate_system_code" );
+    const auto tag = fileTag( b, name );
     auto v = single( b, tag );
-    if ( v.has_value() && !isNull( v.value() ) )
-      res.itCoordSystemCode = TaggedValue{ tag, v.value() };
-  }
-
+    return ( v.has_value() ? Optional<TaggedValue>( TaggedValue{ tag,
+                                                                 v.value() } )
+             : Optional<TaggedValue>() );
+  };
+  res.itCoordSystemCode = tagged( "_space_group_IT_coordinate_system_code" );
+  if ( res.itCoordSystemCode.has_value()
+       && isNull( res.itCoordSystemCode.value().value ) )
+    res.itCoordSystemCode = NullOpt;
   res.formulaSum = single( b, "_chemical_formula_sum" );
   res.atomTypeNumberInCell = values( b, "_atom_type_number_in_cell" );
-  res.ambientTemperature = single( b, "_diffrn_ambient_temperature" );
-  res.measurementTemperature = single( b, "_cell_measurement_temperature" );
+  res.ambientTemperature = tagged( "_diffrn_ambient_temperature" );
+  res.measurementTemperature = tagged( "_cell_measurement_temperature" );
   return Optional<StructureItems>( std::move( res ) );
 }
 

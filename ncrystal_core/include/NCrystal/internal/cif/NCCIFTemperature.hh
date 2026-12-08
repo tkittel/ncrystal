@@ -27,10 +27,17 @@ namespace NCRYSTAL_NAMESPACE {
 
   namespace CIF {
 
+    //A temperature item: its tag (as written in the data, for messages) and
+    //printed value (without value if absent):
+    struct CIFTemperatureField {
+      StrView tag;
+      StrView value;
+    };
+
     //The temperature (K) with which the Uiso values of CIF data are
-    //associated, from the printed values of _diffrn_ambient_temperature and
-    //_cell_measurement_temperature (in that order of preference; without
-    //value if absent), or the chosen temperature (if has_value), with the
+    //associated, from _diffrn_ambient_temperature and
+    //_cell_measurement_temperature (in that order of preference), or the
+    //chosen temperature (if has_value), with the
     //comment for the NCMAT data and whether it is a warning:
     //  * A chosen temperature must be in [0.1,3000] (else BadInput), and is
     //    used regardless of the fields (which the comment mentions).
@@ -45,8 +52,8 @@ namespace NCRYSTAL_NAMESPACE {
       bool isWarning;
     };
     CIFUisoTemperature
-    resolveUisoTemperature( StrView ambientTemperature,
-                            StrView measurementTemperature,
+    resolveUisoTemperature( const CIFTemperatureField& ambientTemperature,
+                            const CIFTemperatureField& measurementTemperature,
                             Optional<double> chosen, CIFPermissive,
                             const CIFWarnFct& );
   }
