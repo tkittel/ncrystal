@@ -16,15 +16,16 @@ crystal structure information, most of them lack appropriate information about
 atomic dynamics (i.e. atomic displacements, Uiso, Biso, mean squared
 displacements, Debye temperature, phonon DOS, ...). Uiso (or Biso) values in the
 CIF data are used, with the temperature at which they are valid taken from the
-_diffrn_ambient_temperature (or else _cell_measurement_temperature) field, or
-otherwise assumed to be 293K (likely wrong). The --uisotemp parameter can be used
-to specify this temperature explicitly (it might of course require the user to
-perform a bit of detective work to figure out the correct value). Atoms without
-Uiso (or Biso) values are assigned a Debye temperature of 300K (the --fallbackdt
-flag can be used to modify this value if desired). For more detailed options, one
-can either manually edit the generated NCMAT data, or use the Python API
-(specifically the CIFLoader class from the NCrystal.cifutils module) which offers
-more options and flexibility than the present script.
+_diffrn_ambient_temperature (or else _cell_measurement_temperature) field or their
+mmCIF names (averaging the values of several experiments), or otherwise assumed to
+be 293K (likely wrong). The --uisotemp parameter can be used to specify this
+temperature explicitly (it might of course require the user to perform a bit of
+detective work to figure out the correct value). Atoms without Uiso (or Biso)
+values are assigned a Debye temperature of 300K (the --fallbackdt flag can be used
+to modify this value if desired). For more detailed options, one can either
+manually edit the generated NCMAT data, or use the Python API (specifically the
+CIFLoader class from the NCrystal.cifutils module) which offers more options and
+flexibility than the present script.
 
 Example invocations:
 
@@ -54,8 +55,8 @@ options:
                         with any atomic displacement (Uiso/Biso) values in the
                         input. Without this parameter, it is taken from the
                         _diffrn_ambient_temperature (or else
-                        _cell_measurement_temperature) CIF field, or otherwise
-                        assumed to be 293K.
+                        _cell_measurement_temperature) CIF field or their mmCIF
+                        names, or otherwise assumed to be 293K.
   --quiet, -q           Silence non-error output (automatic if --output=stdout).
   --noval               Do not validate generated NCMAT data by trying to load it.
   --remap COMP          Redefine the composition of elements in the input CIF data,
