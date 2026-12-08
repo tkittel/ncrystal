@@ -557,8 +557,12 @@ int main()
     {
       const auto c1 = load( dotted, defaultCfg() );
       const auto c2 = load( plain, defaultCfg() );
-      REQUIRE( NCC::writeNCMAT( c1, defaultCfg() )
-               == NCC::writeNCMAT( c2, defaultCfg() ) );
+      //(except for the temperature tag named as written in the comments):
+      auto t2 = NCC::writeNCMAT( c2, defaultCfg() );
+      const std::string ta = "_diffrn_ambient_temperature";
+      REQUIRE( t2.find( ta ) != std::string::npos );
+      t2.replace( t2.find( ta ), ta.size(), "_diffrn.ambient_temperature" );
+      REQUIRE( NCC::writeNCMAT( c1, defaultCfg() ) == t2 );
       for ( std::string alias : { "_symmetry.space_group_name_H-M",
                                   "_symmetry_space_group_name_H-M" } ) {
         std::string other = dotted;
