@@ -223,7 +223,6 @@ namespace {
   void testErrors()
   {
     std::cout << "==== Errors ====\n";
-    ensureParseError( "cif2", "#\\#CIF_2.0\ndata_x _a 1\n" );
     ensureParseError( "save frame", "data_x\nsave_foo\n_a 1\nsave_\n" );
     ensureParseError( "save end", "data_x\n_a 1\nSAVE_\n" );
     ensureParseError( "global", "global_\n_a 1\ndata_x\n" );
@@ -347,6 +346,129 @@ namespace {
     showLenientOnly( "VT in value", "data_x\n_a a\x0b" "b\n" );
     showLenientOnly( "FF in comment", "data_x\n_a 1 #\x0c\n" );
     showLenientOnly( "DEL in value", "data_x\n_a '\x7f'\n" );
+  }
+
+  void testCIF2()
+  {
+    //CIF 2.0 grammar (Bernstein et al., J. Appl. Cryst. 49 (2016) 277):
+    std::cout << "==== CIF 2.0 ====\n";
+    const std::string h = "#\\#CIF_2.0\n";
+    showStrict( "items and loop", h + "data_a\n_x 1\n_cell.length_a 2.5(3)\n"
+                "loop_\n_l1 _l2\na b\nc d\n" );
+    showStrict( "heading only", h + "data_a" );
+    showStrict( "BOM", "\xef\xbb\xbf" + h + "data_a _x 1" );
+    showStrict( "heading with CRLF", "#\\#CIF_2.0 \t\r\ndata_a _x 1" );
+    //The byte-order mark counts in the 2048 characters of the first line:
+    showStrict( "long heading", "\xef\xbb\xbf#\\#CIF_2.0"
+                + std::string( 2037, ' ' ) + "\ndata_a _x 1" );
+    showLenientOnly( "too long heading", "\xef\xbb\xbf#\\#CIF_2.0"
+                     + std::string( 2038, ' ' ) + "\ndata_a _x 1" );
+    showLenientOnly( "text after heading",
+                     "#\\#CIF_2.0 abc\ndata_a _x 1" );
+    //Not the version comment, so CIF 1.1 (where 'a'b' is valid):
+    showStrict( "other version comment", "#\\#CIF_2.0x\ndata_a _x 'a'b'" );
+    //UTF-8 in names, values and comments:
+    showStrict( "UTF-8", h + "data_\xc3\xa9 # \xe2\x82\xac\n"
+                "_t\xc3\xa9 caf\xc3\xa9\n_q '\xf0\x9f\x98\x80'\n"
+                "_f\n;\xc3\xa9\n;\n_m \"\"\"\xc3\xa9\"\"\"\n" );
+    //Anything but simple UTF-8 is an error in both modes:
+    for ( const char* v : { "'a\xff'", "'\xc0\xaf'", "'\xed\xa0\x80'",
+                            "a\xe2\x82", "'\xc2\x85'", "'\xef\xbf\xbe'",
+                            "'\xef\xb7\x90'", "'\xf0\x9f\xbf\xbf'",
+                            "'\xf4\x90\x80\x80'", "a\x0b" "b",
+                            "'\xe2\x80\xae'", "1 #\xff",
+                            "\n;\xe2\x80\xa8\n;" } ) {
+      ensureParseError( "not simple UTF-8", h + "data_a _x " + v );
+      ensureParseError( "  strict", h + "data_a _x " + v, Lenient::NO );
+    }
+    ensureParseError( "invalid UTF-8 in tag", h + "data_a _x\xff 1" );
+    ensureParseError( "invalid UTF-8 in block name", h + "data_a\xff _x 1" );
+    //Quoted values end at the first delimiter:
+    showStrict( "quoted", h + "data_q\n_s1 'a \"dog\"'\n_s2 \"it's\"\n"
+                "_s3 ''\n_s4 \"\"\n_s5 'x'\t\n_s6 ' '" );
+    ensureParseError( "quote in quoted value", h + "data_q _s 'a'b'" );
+    ensureParseError( "quote after quoted value", h + "data_q _s 'a''" );
+    ensureParseError( "unterminated quote", h + "data_q _s 'a\n'" );
+    ensureParseError( "comment after quote", h + "data_q _s 'a'#c\n" );
+    //Comments directly after a value, if before a text field or the end:
+    showStrict( "comment before text field", h + "data_q loop_ _s 'a'#c\n"
+                ";t\n;#c\r\n;u\n;\n[1]#c\n;v\n;\n['a'#c\n;w\n;]" );
+    showStrict( "final comment after quote", h + "data_q _s 'a'#c" );
+    showStrict( "final comment after list", h + "data_q _s []#c" );
+    showStrict( "final comment after text field", h + "data_q _s\n;t\n;#c" );
+    showStrict( "triple-quoted", h + "data_q\n_s1 '''a'''\n"
+                "_s2 \"\"\"a 'b' \"c\" \"\"d\"\"\"\n"
+                "_s3 '''two\nlines\r\nand\rmore'''\n_s4 ''''''\n"
+                "_s5 \"\"\"\n;\n#\n\"\"\"\nloop_ _l '''x''' \"\"\"y\"\"\"" );
+    ensureParseError( "unterminated triple quote",
+                      h + "data_q _s '''a\n''\n_b 1" );
+    ensureParseError( "quote after triple-quoted value",
+                      h + "data_q _s '''a''''" );
+    //Unquoted values can not contain brackets:
+    showStrict( "unquoted", h + "data_u\n_u1 a;b\n_u2 a'b\"c\n_u3 a#b\n"
+                "_u4 ?\n_u5 .\n_u6 ;a\n_u7 a$b\n_u8 a_b" );
+    for ( const char* v : { "a[b", "a]", "a{b", "a}", "]", "}", "$a" } )
+      ensureParseError( "unquoted", h + "data_u _u " + v );
+    //Tags and block names of any non-blank characters:
+    showStrict( "names", h + "data_a[b]{c}'\"#$\n_t[1][2]{x}'\"#$ 1" );
+    showStrict( "long names", h + "data_" + std::string( 80, 'a' ) + "\n_"
+                + std::string( 80, 'b' ) + " 1" );
+    //Lists and tables (only checked for syntax):
+    showStrict( "lists", h + "data_l\n_l1 []\n_l2 [ ]\n_l3 [1 2 3]\n"
+                "_l4 [ a 'b c' \"d\" '''e\nf''' ]\n_l5 [[1 2] [3 [4]] []]\n"
+                "_l6 [#c\n 1 #c\n 2\n]\n_l7 [\n;text ] }\n;\n]\n"
+                "_l8 [\n;a\n;]\n_l9 ['a']\nloop_ _c1 _c2 [1] {'a':2}" );
+    showStrict( "tables", h + "data_t\n_t1 {}\n_t2 { }\n_t3 {'a':1 \"b\":x}\n"
+                "_t4 {'a': 1 'b':\n 2}\n_t5 {'a':[1 {'b':{}}] '''c''':'d'}\n"
+                "_t6 {'a':\n;text\n;\n}\n_t7 [{'a':1} {'b':2}]\n"
+                "_t8 {'a':1'b':2}" );
+    for ( const char* v : { "[", "[1", "[1 2", "{", "{'a':1", "[1}", "{]",
+                            "[1]]", "[1]x", "[1]'a'", "[1][2]",
+                            "[{'a':1}{'b':2}]", "['a''b']",
+                            "['a'b]", "[1[2]]", "[[1]2]", "[_a]", "[loop_]",
+                            "[data_x]", "[a$]\n[$a]", "{a:1}", "{'a'}",
+                            "{'a' :1}", "{'a':}", "{'a':1 2}",
+                            "{\n;a\n;:1}", "['a'#c\n]", "{'a':_b}",
+                            "[\n;a\n;5]" } )
+      ensureParseError( "list or table", h + "data_l _l " + v + "\n" );
+    ensureParseError( "list as tag", h + "data_l [1] 2" );
+    ensureParseError( "save frame", h + "data_x\nsave_foo\n_a 1\nsave_\n" );
+    ensureParseError( "duplicate tag", h + "data_x _a 1 _A 2" );
+    ensureParseError( "empty", h );
+    //Lines of up to 2048 characters (not bytes):
+    {
+      std::string e;
+      for ( int i = 0; i < 1020; ++i )
+        e += "\xc3\xa9";
+      const std::string l = "'" + e + "' #" + e;//2044 characters
+      showStrict( "long line", h + "data_x _a\n" + l + "abcd\n" );
+      showLenientOnly( "too long line", h + "data_x _a\n" + l + "abcde\n" );
+    }
+  }
+
+  void testReplaced()
+  {
+    //Lenient mode: bytes in values of CIF 1.1 data which are not part of
+    //simple UTF-8 text are replaced by "?":
+    std::cout << "==== Replaced bytes ====\n";
+    auto show = []( const char* title, const std::string& s )
+    {
+      const auto doc = parse( s );
+      std::cout << title << " (" << doc.nReplacedBytes() << " replaced, first"
+                " in line " << doc.firstReplacedLine() << "):\n"
+                << dumpStr( doc );
+      ensureParseError( "  strict", s, Lenient::NO );
+    };
+    show( "simple UTF-8", "data_x\n_a 'M\xc3\xbcller' # \xff\n"
+          "_b \xe2\x82\xac" );
+    show( "Latin-1", "data_x\n_a 1\n_b 'M\xfcller'\n_c G\xf6" "del\n" );
+    show( "text field", "data_x\n_a\n;\xfc\r\n\x01\n;\n" );
+    show( "direction change", "data_x\n_a a\xe2\x80\xae" "b\n" );
+    show( "loop", "data_x\nloop_ _a _b 1 \xff 2 '\x7f' 3 ok" );
+    {
+      const auto doc = parse( "data_x\n_a 1\n" );
+      REQUIRE( doc.nReplacedBytes() == 0 && doc.firstReplacedLine() == 0 );
+    }
   }
 
   void testLookup()
@@ -586,6 +708,8 @@ int main()
   testSyntax();
   testErrors();
   testLenient();
+  testCIF2();
+  testReplaced();
   testLookup();
   testFilter();
   testMoves();

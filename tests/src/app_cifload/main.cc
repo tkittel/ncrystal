@@ -568,6 +568,26 @@ int main()
                  == NCC::writeNCMAT( c1, defaultCfg() ) );
       }
     }
+    {
+      //The same as CIF 2.0 data, with its forms of quoted values:
+      std::string v2 = "\xef\xbb\xbf#\\#CIF_2.0\n# \xc3\x85\n" + dotted;
+      const std::string hm = "'F m -3 m'";
+      v2.replace( v2.find( hm ), hm.size(), "\"\"\"F m -3 m\"\"\"" );
+      v2.replace( v2.find( "Al Al 0" ), 7, "'''Al''' \"Al\" 0" );
+      v2 += "_cell.vector_a [4.05 0 0]\n_x.y {'a':1}\n";
+      REQUIRE( NCC::writeNCMAT( load( v2, defaultCfg() ), defaultCfg() )
+               == NCC::writeNCMAT( load( dotted, defaultCfg() ),
+                                   defaultCfg() ) );
+      //Lists and tables are not supported as values of items which are used:
+      std::string lst = "#\\#CIF_2.0\n" + dotted;
+      lst.replace( lst.find( " 4.05" ), 5, " [4.05]" );
+      test( "list value", lst, defaultCfg() );
+    }
+    {
+      //Bytes which are not UTF-8 text in CIF 1.1 data:
+      std::string latin1 = plain + "_publ_author_name 'M\xfcller, A.'\n";
+      test( "replaced bytes", latin1, defaultCfg() );
+    }
     //An item under both names:
     test( "both names", dotted + "\n_cell_length_a 4.05\n", defaultCfg() );
     //Sites of macromolecular mmCIF data have no fractional coordinates:
