@@ -46,6 +46,12 @@ into the real CHANGELOG at release time, after which this file is dropped).
        data with several (e.g. the phases of a powder diffraction report):
        CIFLoader(block=...), cif2ncmat --block and the cfg variable cif.block
        (e.g. "x.cif;cif.block=si").
+     * The setting code _space_group.IT_coordinate_system_code of CIF data
+       (e.g. "2", "h" or "b1") is checked against the space group setting
+       found, with an error (a warning in permissive mode) if it does not fit.
+       When the space group symbol fits several settings and there are no
+       symmetry operations or Hall symbol, the code selects the setting, with
+       a warning.
      * CIFLoader.raw_cif_dict is removed (incompatible change for code using
        it).
      * Fixed author names in the comments of NCMAT data created from CIF data
