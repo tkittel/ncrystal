@@ -1,0 +1,48 @@
+data_cs0540
+_cell.length_a 10.1
+_cell.length_b 11.2
+_cell.length_c 12.3
+_cell.angle_alpha 90
+_cell.angle_beta 90
+_cell.angle_gamma 90
+_symmetry.space_group_name_H-M 'P 1'
+_atom_sites.fract_transf_matrix[1][1] 0.099010
+_atom_sites.fract_transf_matrix[1][2] -0.000000
+_atom_sites.fract_transf_matrix[1][3] 0.000000
+_atom_sites.fract_transf_matrix[2][1] 0.000000
+_atom_sites.fract_transf_matrix[2][2] 0.089286
+_atom_sites.fract_transf_matrix[2][3] 0.000000
+_atom_sites.fract_transf_matrix[3][1] 0.000000
+_atom_sites.fract_transf_matrix[3][2] 0.000000
+_atom_sites.fract_transf_matrix[3][3] 0.081301
+_atom_sites.fract_transf_vector[1] 0.00000
+_atom_sites.fract_transf_vector[2] 0.00000
+_atom_sites.fract_transf_vector[3] 0.00000
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.B_iso_or_equiv
+_atom_site.auth_seq_id
+_atom_site.auth_asym_id
+_atom_site.pdbx_PDB_model_num
+ATOM   1   N  N    . GLY A 1 ?   2.100   3.200   4.100 1.00 10.50 1 A 1
+ATOM   2   C  CA   . GLY A 1 ?   3.300   3.900   4.500 1.00 11.00 1 A 1
+ATOM   3   C  C    . GLY A 1 ?   4.500   3.100   4.000 1.00 11.20 1 A 1
+ATOM   4   O  O    . GLY A 1 ?   4.400   2.000   3.500 0.00 12.10 1 A 1
+ATOM   5   H  H    A GLY A 1 ?   2.000   2.300   4.600 0.60 14.00 1 A 1
+ATOM   6   D  D    B GLY A 1 ?   2.000   2.300   4.600 0.40 14.00 1 A 1
+ATOM   7   H  HA2  . GLY A 1 ?   3.300   4.900   4.100 1.00 13.00 1 A 1
+HETATM 8   O  O    . DOD B . ?   7.000   7.500   8.000 1.00 20.00 101 B 1
+HETATM 9   D  D1   . DOD B . ?   7.900   7.700   8.200 1.00 24.00 101 B 1
+HETATM 10  NA NA   . NA C . ?   8.500   2.500   9.000 1.00 15.00 201 C 1
