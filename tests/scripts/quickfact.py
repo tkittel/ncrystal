@@ -86,6 +86,8 @@ testbad('solid::Al2O3/2.0kgm3/TDebyeinfK')
 testbad('solid::Al2O3/2.0kgm3/TDebyenanK')
 testbad('solid::Al2O3/2.0kgm3/TDebye1e-500K')
 test('solid::Al2O3/2.0kgm3/TDebye1e-300K')
+test('solid::Al2O3/2.0kgm3/TDebye9.99e5K')
+testbad('solid::Al2O3/2.0kgm3/TDebye1e6K')
 testbad('solid::Al2O3/2.0kgm3/TDebye300K/TDebye300K')
 
 testbad('solid::Al2O3/2.0kgm3/TDebye200K_AL')
@@ -105,6 +107,37 @@ test('solid::Al2O3/2.0kgm3/TDebye200K_Al')
 test('solid::Al2O3/2.0kgm3/TDebye200K_Al/TDebye1000K_O')
 testbad('solid::Al2O3/2.0kgm3/TDebye200K_Al/TDebye1000K_B')
 testbad('solid::Al2O3/2.0kgm3/TDebye200K_Al/TDebye1000K')
+
+test('solid::SiO2/2.2gcm3/msd0.015at300K')
+test('solid::Al2O3/2.0kgm3/msd0.004at20K_Al/TDebye1000K_O')
+test('solid::B4C/2.383gcm3/B_is_0.95_B10_0.05_B11/msd1e-2at1.5e2K_B/msd0.009at150K_C')
+testbad('freegas::Ar/0.06perAa3/msd0.01at300K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01')
+testbad('solid::Al2O3/2.0kgm3/msd0.01K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300')
+testbad('solid::Al2O3/2.0kgm3/msd0.01atK')
+testbad('solid::Al2O3/2.0kgm3/msdat300K')
+testbad('solid::Al2O3/2.0kgm3/MSD0.01at300K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01Aa2at300K')
+testbad('solid::Al2O3/2.0kgm3/msd0at300K')
+testbad('solid::Al2O3/2.0kgm3/msd-0.01at300K')
+testbad('solid::Al2O3/2.0kgm3/msd100at300K')
+testbad('solid::Al2O3/2.0kgm3/msdnanat300K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at0K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at1e6K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300K/TDebye400K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300K/msd0.02at300K')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300K_Al/TDebye400K_Al')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300K/TDebye400K_O')
+testbad('solid::Al2O3/2.0kgm3/msd0.01at300K_B')
+
+#msd values give per-element Debye temperatures via the NCMAT parser:
+for cfg in ('solid::SiO2/2.2gcm3/msd0.015at300K',
+            'solid::Al2O3/4gcm3/msd0.004at20K_Al/TDebye1000K_O'):
+    print(f'\nLoading Info for "{cfg}":')
+    info = NC.createInfo(cfg)
+    for di in info.dyninfos:
+        print(f'  {di.atomData.displayLabel()}: TDebye={di.debyeTemperature():.6g}K')
 
 for fn in ('solid','freegas','gasmix'):
     for f in NC.browseFiles(factory=fn):

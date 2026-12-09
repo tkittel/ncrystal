@@ -29,7 +29,8 @@
 // simple chemical formulas for material composition. Two instances of the
 // factory exist, "freegas" and "solid". The former will model materials with the
 // free gas model, and the latter as amorphous solids assuming a Debye model
-// phonon DOS and a Debye temperature (defaults to 300K).
+// phonon DOS and a Debye temperature (defaults to 300K), which can also be
+// given indirectly through a mean-squared displacement (msd) value.
 
 namespace NC = NCrystal;
 
@@ -41,7 +42,7 @@ namespace NCRYSTAL_NAMESPACE {
                                     QuickType qtype,
                                     const std::string& request )
     {
-      constexpr static int ncmat_version = 7;//deliberately v7 (not latest_version): sufficient for the emitted data
+      constexpr static int ncmat_version = 8;
 
       //accepted units and their NCMAT version (NB: Put kgcm3 before gcm3 since kgcm3 ends with gcm3):
       std::array<PairSS,3> density_units
@@ -59,8 +60,9 @@ namespace NCRYSTAL_NAMESPACE {
 
       Optional<std::pair<std::string,std::string>> density_line;
       Optional<std::pair<std::string,DecodedChemForm>> chemform;
-      std::map<AtomSymbol,std::string> debyeTemps;
-      Optional<std::string> globalDebyeTemp;
+      //@DYNINFO lines with debye_temp or msd, per element or global:
+      std::map<AtomSymbol,std::string> dynLines;
+      Optional<std::string> globalDynLine;
       SmallVector<VectS,5> atomdb_lines;
 
       std::string request_normalised;
@@ -71,16 +73,23 @@ namespace NCRYSTAL_NAMESPACE {
         if ( !request_normalised.empty() )
           request_normalised += "/";
         request_normalised += e;
-        //Debye temperatures (solids only):
-        if ( startswith(e,"TDebye") ) {
+        //Debye temperatures or msd values (solids only):
+        const bool is_tdebye = startswith(e,"TDebye");
+        if ( is_tdebye || startswith(e,"msd") ) {
+          const char * what = is_tdebye ? "Debye temperature" : "msd";
           if ( qtype == QuickType::FreeGas ) {
-            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Debye temperature entries like \""
+            NCRYSTAL_THROW2(BadInput,errmsgprefix<<what<<" entries like \""
                             <<e<<"\" are only allowed for a solid.");
           }
-          //Allow per-element or global debye temperatures like:
+          //Allow per-element or global entries like:
           //   "solid:Al2O3/3gcm/TDebye200K_Al"
           //   "solid:Al2O3/3gcm/TDebye200K"
-          auto parts = trimEntries(split2(e.substr(6),0,'_'));
+          //   "solid:Al2O3/3gcm/msd0.01at300K_Al" (msd in Aa^2)
+          //   "solid:Al2O3/3gcm/msd0.01at300K"
+          if ( !is_tdebye && !contains(e,"at") )
+            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid msd syntax (temperature"
+                            " must be given, like \"msd0.01at300K\"): \""<<e<<"\".");
+          auto parts = trimEntries(split2(e.substr(is_tdebye?6:3),0,'_'));
           if ( parts.empty() || parts.size() > 2 || !(endswith(parts.front(),'K'))
                || [&parts]()
                {
@@ -89,24 +98,44 @@ namespace NCRYSTAL_NAMESPACE {
                      return true;
                  return false;
                }() ) {
-            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid Debye temperature syntax: \""<<e<<"\".");
+            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid "<<what<<" syntax: \""<<e<<"\".");
           }
           auto tmp_valstr = parts.front().substr(0,parts.front().size()-1);
-          double tmp_val;
-          if ( !safe_str2dbl( tmp_valstr, tmp_val ) || std::isinf(tmp_val) || std::isnan(tmp_val) || !(tmp_val>0.0) || !(tmp_val<1e9) )
-            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid value in Debye temperature specification: \""<<tmp_valstr<<"\".");
+          auto checkval = [&errmsgprefix,&what]( const std::string& vs, double hi,
+                                                 const char * vname )
+          {
+            double v;
+            if ( !safe_str2dbl( vs, v ) || std::isinf(v) || std::isnan(v) || !(v>0.0) || !(v<hi) )
+              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid "<<vname<<" in "<<what
+                              <<" specification: \""<<vs<<"\".");
+          };
+          //Value limits as for the NCMAT keywords:
+          std::string dynline;
+          if ( is_tdebye ) {
+            checkval( tmp_valstr, 1e6, "value" );
+            dynline = "debye_temp "+tmp_valstr;
+          } else {
+            auto i = tmp_valstr.find("at");
+            if ( i == std::string::npos )
+              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid msd syntax: \""<<e<<"\".");
+            auto msdstr = tmp_valstr.substr(0,i);
+            auto tstr = tmp_valstr.substr(i+2);
+            checkval( msdstr, 100.0, "value" );
+            checkval( tstr, 1e6, "temperature" );
+            dynline = "msd "+msdstr+" at_temperature "+tstr;
+          }
           if ( parts.size() == 1 ) {
-            if ( globalDebyeTemp.has_value() )
-              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"More than one global Debye temperature specified.");
-            globalDebyeTemp = tmp_valstr;
+            if ( globalDynLine.has_value() )
+              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"More than one global Debye temperature or msd specified.");
+            globalDynLine = std::move(dynline);
           } else {
             nc_assert_always(parts.size()==2);
             AtomSymbol as(parts.back());
             if (!as.isElement())
               NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Not a valid natural element \""<<parts.back()<<"\"");
-            auto test = debyeTemps.insert( decltype(debyeTemps)::value_type{ as, tmp_valstr } );
+            auto test = dynLines.insert( decltype(dynLines)::value_type{ as, std::move(dynline) } );
             if ( !test.second )
-              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"More than one Debye temperature for"
+              NCRYSTAL_THROW2(BadInput,errmsgprefix<<"More than one Debye temperature or msd for"
                               " element \""<<parts.back()<<"\" specified.");
           }
           continue;
@@ -179,7 +208,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       if ( qtype == QuickType::Solid ) {
         //using DecodedChemForm = SmallVector<std::pair<std::uint_least32_t,AtomSymbol>,4>;
-        for ( const auto& e : debyeTemps ) {
+        for ( const auto& e : dynLines ) {
           bool found = false;
           for ( auto ec : chemform.value().second ) {
             if ( ec.second == e.first ) {
@@ -188,14 +217,14 @@ namespace NCRYSTAL_NAMESPACE {
             }
           }
           if (!found)
-            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Debye temperature specified for invalid (or unused) atom.");
+            NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Debye temperature or msd specified for invalid (or unused) atom.");
         }
-        //User should not specify both global and per-element Debye temperatures:
-        if ( !debyeTemps.empty() && globalDebyeTemp.has_value() )
-          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Do not specify both per-element and global Debye temperatures.");
-        //Nonetheless, we (ab)use the globalDebyeTemp variable to hold the fall-back choice:
-        if ( !globalDebyeTemp.has_value() )
-          globalDebyeTemp = "300";
+        //User should not specify both global and per-element entries:
+        if ( !dynLines.empty() && globalDynLine.has_value() )
+          NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Do not specify both per-element and global Debye temperatures or msd values.");
+        //Nonetheless, we (ab)use the globalDynLine variable to hold the fall-back choice:
+        if ( !globalDynLine.has_value() )
+          globalDynLine = std::string("debye_temp 300");
       }
 
       auto atomsymb2name = [](const AtomSymbol& as) { nc_assert(as.isElement()); return elementZToName(as.Z()); };
@@ -231,10 +260,10 @@ namespace NCRYSTAL_NAMESPACE {
         if ( qtype == QuickType::FreeGas ) {
           os <<"\n  type     freegas\n";
         } else {
-          auto it = debyeTemps.find(e.second);
-          nc_assert(globalDebyeTemp.has_value());
-          std::string dt_str = ( it == debyeTemps.end() ) ? globalDebyeTemp.value() : it->second;
-          os <<"\n  type     vdosdebye\n  debye_temp "<<dt_str<<"\n";
+          auto it = dynLines.find(e.second);
+          nc_assert(globalDynLine.has_value());
+          const std::string& dl = ( it == dynLines.end() ) ? globalDynLine.value() : it->second;
+          os <<"\n  type     vdosdebye\n  "<<dl<<"\n";
         }
       }
       return request_normalised;
@@ -276,13 +305,14 @@ namespace NCRYSTAL_NAMESPACE {
           b.push_back( {"He/0.17kgm3/He_is_He3", descr,p} );
           b.push_back( {"Ar/2.5e-5perAa3", descr,p} );
         } else {
-          b.reserve(6);
+          b.reserve(7);
           b.push_back( {"CH2/1gcm3", descr,p} );
           b.push_back( {"Gd2O3/7.07gcm3", descr,p} );
           b.push_back( {"B4C/2.52gcm3/B_is_0.95_B10_0.05_B11", descr,p} );
           b.push_back( {"Al2O3/4gcm3", descr,p} );
           b.push_back( {"Al2O3/4gcm3/TDebye900K", descr,p} );
           b.push_back( {"Al2O3/4gcm3/TDebye750K_Al/TDebye1000K_O", descr,p} );
+          b.push_back( {"SiO2/2.2gcm3/msd0.013at300K_Si/msd0.023at300K_O", descr,p} );
         }
         return b;
       }

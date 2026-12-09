@@ -284,7 +284,7 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
   };
   auto handleAtomDB = [&errmsgprefix,&atomdb_lines]( StrView e ) -> bool
   {
-    constexpr static int ncmat_version = 7;//deliberately v7 (not latest_version): sufficient for the emitted data
+    constexpr static int ncmat_version = 8;
     //NB: Code duplicated between here and NCQuickFact.cc!!
     std::string tmp = e.to_string();
     //spaces, semicolons, or double underscores are disallowed as

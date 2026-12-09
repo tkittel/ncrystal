@@ -425,7 +425,7 @@ virtual::mycrystal.ncmat
 ============= CLI >>browse B10<< =============
   -> 2 lines of output
 ============= CLI >>browse D<< =============
-  -> 64 lines of output
+  -> 65 lines of output
 ============= CLI >>browse 'absxs>100'<< =============
   -> 7 lines of output
 ============= CLI >>browse sg==225 'density<3'<< =============
@@ -451,7 +451,7 @@ virtual::mycrystal.ncmat
 ============= CLI >>browse 'state!=solid'<< =============
   -> 21 lines of output
 ============= CLI >>browse crystal=no<< =============
-  -> 46 lines of output
+  -> 47 lines of output
 ============= CLI >>browse -x mytestmat.ncmat<< =============
 NCMAT v7
 #
