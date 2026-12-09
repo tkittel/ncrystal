@@ -554,12 +554,8 @@ class NuclearData:
                           self._elems[sym].beta_total*T0/T,
                           alpha, beta, sab.transpose()).transpose()
                 self._elems[sym].sab_total.append(sab_int)
-                emin = di.vdosData()[0][0]
-                emax = di.vdosData()[0][1]
-                rho = di.vdosData()[1]
-                res = nc_vdos.analyseVDOS(emin, emax, rho, di.temperature,
-                                          di.atomData.averageMassAMU())
-                self._elems[sym].teff.append( _tidy_teffwp( res['teff'] ) )
+                #The effective temperature used with the kernel:
+                self._elems[sym].teff.append( _tidy_teffwp( sctknl['teff'] ) )
 
     def _extract_ncrystal_comments( self ):
         # TODO: handle multi phase materials
