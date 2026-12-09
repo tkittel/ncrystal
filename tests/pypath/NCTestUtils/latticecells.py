@@ -78,17 +78,17 @@ def lattice_from_cellpars( a, b, c, alpha, beta, gamma ):
                        [ c*cb, c*cy, c*math.sqrt(1.0-cb*cb-cy*cy) ] ] )
 
 def compose( cellpars, atoms, spacegroup = None ):
-    #Atoms are (element,x,y,z). NCMAT data is only verified by the
-    #NCMATComposer when a spacegroup is provided.
+    #Atoms are (element,x,y,z).
     a, b, c, alpha, beta, gamma = cellpars
     comp = NC.NCMATComposer()
     comp.set_cellsg( a=a, b=b, c=c, alpha=alpha, beta=beta, gamma=gamma,
-                     spacegroup = spacegroup )
+                     spacegroup = spacegroup or 1 )
     comp.set_atompos( atoms )
+    if spacegroup is None:
+        comp.allow_lower_symmetry()
     for e in sorted({ e for e,*_ in atoms }):
         comp.set_dyninfo_msd( e, _msd[e], temperature = 293.15 )
-    return comp.create_ncmat(
-        verify_crystal_structure = spacegroup is not None )
+    return comp.create_ncmat()
 
 def load_info( ncmat, dcut ):
     return NC.directLoad( ncmat, f'dcutoff={dcut}',
@@ -406,13 +406,8 @@ def test_spacegroups( spacegroups, seed = 99 ):
             s = cifgen.random_structure( rng, sg, max_atoms = 100 )
         except RuntimeError:
             s = cifgen.random_structure( rng, sg, max_atoms = 200 )
-        ncmat = compose( s.cellpars, [ (e,*p) for e,p in s.atoms ] )
-        #(NCMAT v8: the default setting is spelled out for numbers with
-        #several settings, e.g. "3:b"):
-        from NCrystalDev.misc import evaluate_query
-        sgspec = evaluate_query( [ 'sgsym', 'info','relaxed',str(sg)] )['spacegroup']
-        ncmat = ncmat.replace( '@ATOMPOSITIONS',
-                               f'@SPACEGROUP\n  {sgspec}\n@ATOMPOSITIONS' )
+        ncmat = compose( s.cellpars, [ (e,*p) for e,p in s.atoms ],
+                         spacegroup = sg )
         dcut = safe_dcutoff( s.cellpars, 120 )
         info = load_info( ncmat, dcut )
         ntot += check_cell( f'SG-{sg}', info, dcut )
