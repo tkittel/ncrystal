@@ -3426,10 +3426,8 @@ DUMPING endf dict begin
               36 -> 'Al (cubic, SG-225)                                                '
               37 -> '                                                                  '
               38 -> 'Atoms per unit cell: 4xAl                                         '
-              39 -> '                                                                  '
-              40 -> 'NOTICE: crystal structure was verified to be self-consistent.     '
-              41 -> '******************************************************************'
-          'NWD' -> 46
+              39 -> '******************************************************************'
+          'NWD' -> 44
           'MFx' -> {1: 1}
           'MTx' -> {1: 451}
           'NCx' -> {1: 5}

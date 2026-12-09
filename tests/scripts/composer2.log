@@ -14,8 +14,6 @@ NCMAT v8
 #
 # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 #
-# NOTICE: crystal structure was verified to be self-consistent.
-#
 @CELL
   cubic 4.05
 @SPACEGROUP
@@ -113,8 +111,6 @@ NCMAT v8
 #
 # WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 #
-# NOTICE: crystal structure was verified to be self-consistent.
-#
 @CELL
   cubic 4.05
 @SPACEGROUP
@@ -142,8 +138,6 @@ NCMAT v8
 # Al (cubic, SG-221)
 #
 # Atoms per unit cell: 4xAl
-#
-# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   cubic 4.05
@@ -177,8 +171,6 @@ NCMAT v8
 # Al (cubic, SG-225)
 #
 # Atoms per unit cell: 4xAl
-#
-# NOTICE: crystal structure was verified to be self-consistent.
 #
 @CELL
   cubic 4.04958
@@ -277,11 +269,12 @@ AbsOOV(sigma_2200=0.231barn)
 
 
 Caught expected NCBadInput('Atom positions are not consistent with space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
-Origin-shifted fcc verified by spglib but rejected at creation
+Caught expected NCBadInput('Atom positions are not consistent with space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
+Origin-shifted fcc rejected by verification and at creation
 Permuted SG-19 written as: 19 2
 Valid structures verified OK
-Caught expected NCBadInput('Failed to verify crystal structure with spglib. Expected SG-2, got SG-1 (P1).')
-Caught expected NCBadInput('Failed to verify crystal structure with spglib. Expected SG-229, got SG-225 (Fm-3m).')
+Caught expected NCBadInput('Atom positions are not consistent with space group 2 (largest deviation of a symmetry image from an atom of the same type: 0.42 in fractional coordinates)')
+Caught expected NCBadInput('Atom positions are not consistent with space group 229 (largest deviation of a symmetry image from an atom of the same type: 0.5 in fractional coordinates)')
 Monoclinic with a non-b unique axis written as @SPACEGROUP 4:a, 3 sites
 Tetragonal with the 4-fold axis along a rejected
 
@@ -345,7 +338,7 @@ P1 primitive cell: 6 sites
 Bragg reflections identical to direct C2/c: 1857 families
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
-NCrystal WARNING: Anisotropic displacements (uij) dropped for Si, since tensors of equivalent sites are not symmetry images of each other
+NCrystal WARNING: The anisotropic displacements of the sites "Si" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed
 @CELL
   lengths 9.7 8.9 5.3
   angles 90 105.6 90
@@ -354,9 +347,9 @@ NCrystal WARNING: Anisotropic displacements (uij) dropped for Si, since tensors 
 @ATOMSITES
   O 1/2 .91 1/4 uij 0.02 0.014 0.017 0 0.004 0
   Si .61 .73 .37
-CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure and .verify_crystal_structure is obsolete. Please use tol_symprec instead.
-CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure and .verify_crystal_structure is obsolete. Please use tol_symprec instead.
-CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure and .verify_crystal_structure is obsolete. Please use tol_symprec instead.
+CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure is obsolete. Please use tol_symprec instead.
+CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The symprec parameter of NCMATComposer.refine_crystal_structure is obsolete. Please use tol_symprec instead.
 Caught expected NCBadInput('Do not specify both symprec and tol_symprec')
+CAUGHT ESCAPED WARNING (NCrystalFutureWarning): The quiet, tol_symprec and symprec parameters of NCMATComposer.verify_crystal_structure are obsolete and ignored.
 Caught expected NCBadInput('Invalid tol_symprec value: 0.6 (must not exceed 0.5Aa)')
 symprec alias OK
