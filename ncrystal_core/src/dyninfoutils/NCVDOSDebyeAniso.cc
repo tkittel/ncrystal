@@ -150,17 +150,19 @@ NCDI::createVDOSDebyeAxesXS( DebyeTemperature td, Temperature temp,
   //Multi-phonon part:
   IsoXSTable& multi = res.multiPhonon;
   {
-    std::vector<IsoXSTable> tables;
-    tables.reserve( rule.size() );
+    auto& models = res.multiPhononModels;
+    models.reserve( rule.size() );
     Parts parts;
     for ( auto& r : rule ) {
       const auto tdk = ( r.first == 1.0 ? td
                          : debyeTempFromIsotropicMSD( r.first * msd, temp,
                                                       mass ) );
-      tables.push_back( XS( XS::MultiPhononOnly_t{}, tdk, temp, mass )
-                        .createXSTabulation() );
-      parts.emplace_back( r.second, &tables.back() );
+      models.push_back( { tdk, r.second,
+                          XS( XS::MultiPhononOnly_t{}, tdk, temp, mass )
+                          .createXSTabulation() } );
     }
+    for ( auto& m : models )
+      parts.emplace_back( m.weight, &m.xs );
     //(a direction has a mix of the axis spectra, not one Debye spectrum:)
     IsoXSTable corr;
     if ( usesShapeCorrection( td, temp, mass, shapes ) ) {

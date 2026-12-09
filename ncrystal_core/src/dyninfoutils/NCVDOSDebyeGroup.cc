@@ -28,6 +28,7 @@
 #include "NCrystal/internal/fact_utils/NCFactoryJobs.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCString.hh"
+#include "NCrystal/internal/utils/NCFastSearch.hh"
 
 namespace NC = NCrystal;
 namespace NCDI = NCrystal::DynInfoUtils;
@@ -130,6 +131,252 @@ namespace NCRYSTAL_NAMESPACE {
       using VDGKey = std::tuple<int,int,double,double,
                                 std::vector<VDGKeyEntry>>;
 
+      //Grid of PartsSampling: kPartsPerDecade energies per decade in
+      //[1e-6,100] eV:
+      constexpr double kPartsLogE0 = -13.815510557964274;//log(1e-6)
+      constexpr std::size_t kPartsNE
+        = 8 * VDOSDebyeGroupData::PartsSampling::kPartsPerDecade + 1;
+      double partsDLogE()
+      {
+        return std::log( 10.0 )
+          / VDOSDebyeGroupData::PartsSampling::kPartsPerDecade;
+      }
+
+      //Debye temperatures of clusters of entries, from their mean msd
+      //(weighted by scale), or their own for single entries, and their
+      //summed scales:
+      std::pair<std::vector<DebyeTemperature>,VectD>
+      clusterModels( const std::vector<DebyeTempAndScale>& entries,
+                     const std::vector<std::vector<std::size_t>>& clusters,
+                     Temperature temp, AtomMass mass )
+      {
+        std::pair<std::vector<DebyeTemperature>,VectD> res;
+        for ( auto& c : clusters ) {
+          StableSum w, wmsd;
+          for ( auto i : c ) {
+            w.add( entries[i].scale );
+            wmsd.add( entries[i].scale
+                      * debyeIsotropicMSD( entries[i].debyeTemperature,
+                                           temp, mass ) );
+          }
+          res.second.push_back( w.sum() );
+          res.first.push_back( c.size() == 1
+                               ? entries[c.front()].debyeTemperature
+                               : debyeTempFromIsotropicMSD( wmsd.sum() / w.sum(),
+                                                            temp, mass ) );
+        }
+        return res;
+      }
+
+      //Groups with entries with shapes, sampled by parts (see
+      //VDOSDebyeGroupData::PartsSampling):
+      shared_obj<const VDOSDebyeGroupData>
+      createByParts( VDOS::VDOSLux vdoslux, int knllux, Temperature temp,
+                     AtomMass mass,
+                     const std::vector<DebyeTempAndScale>& orig_entries,
+                     const std::vector<DebyeTempAndScale>& split_entries )
+      {
+        using GD = VDOSDebyeGroupData;
+        const double thin_reltol = 2.5e-5;
+        //Levels of all kernels (see lowersLevels):
+        const bool lw
+          = GD::lowersLevels( GD::effectiveNumberOfEntries( split_entries ) );
+        auto lower = []( int l ) { return l > 1 ? ncmax( 1, l - 2 ) : l; };
+        const int lv = static_cast<int>( vdoslux.lvl() );
+        const VDOS::VDOSLux vdoslux_c
+          = lw ? vdoslux.reduceLvl( static_cast<unsigned>( lv - lower( lv ) ) )
+               : vdoslux;
+        const int knllux_c = lw ? lower( knllux ) : knllux;
+
+        //Cross sections of the entries without shapes, and the parts of
+        //those with:
+        std::vector<DebyeTempAndScale> iso_entries, shape_entries;
+        for ( auto& e : orig_entries )
+          ( e.shapes.has_value() ? shape_entries : iso_entries ).push_back( e );
+        std::vector<IsoXSTable> iso_tables( iso_entries.size() );
+        std::vector<VDOSDebyeAxesXS> shape_xs( shape_entries.size() );
+        {
+          FactoryJobs jobs;
+          for ( auto i : ncrange( iso_entries.size() ) ) {
+            const auto tdi = iso_entries[i].debyeTemperature;
+            IsoXSTable * out = &iso_tables[i];
+            jobs.queue( [out,tdi,temp,mass,thin_reltol]()
+            {
+              *out = thinIsoXSTable( VDOS::VDOSDebyeXS( tdi, temp, mass )
+                                     .createXSTabulation(), thin_reltol );
+            } );
+          }
+          for ( auto i : ncrange( shape_entries.size() ) ) {
+            const auto tdi = shape_entries[i].debyeTemperature;
+            const auto shapes = shape_entries[i].shapes.value();
+            VDOSDebyeAxesXS * out = &shape_xs[i];
+            jobs.queue( [out,tdi,temp,mass,thin_reltol,shapes]()
+            {
+              *out = createVDOSDebyeAxesXS( tdi, temp, mass, shapes.shapes() );
+              for ( auto& t : out->onePhonon )
+                t = thinIsoXSTable( t, thin_reltol );
+              out->multiPhonon = thinIsoXSTable( out->multiPhonon,
+                                                 thin_reltol );
+              for ( auto& m : out->multiPhononModels )
+                m.xs = thinIsoXSTable( m.xs, thin_reltol );
+            } );
+          }
+          jobs.waitAll();
+        }
+
+        //Clusters of the entries without shapes, and of the multi-phonon
+        //models of those with:
+        std::vector<DebyeTempAndScale> mp_entries;
+        std::vector<const IsoXSTable*> mp_tables;
+        for ( auto i : ncrange( shape_entries.size() ) ) {
+          for ( auto& m : shape_xs[i].multiPhononModels ) {
+            mp_entries.push_back( { shape_entries[i].scale * m.weight,
+                                    m.debyeTemperature } );
+            mp_tables.push_back( &m.xs );
+          }
+        }
+        std::vector<std::vector<std::size_t>> iso_clusters;
+        if ( !iso_entries.empty() )
+          iso_clusters = GD::clusterEntries
+            ( iso_entries, temp, mass,
+              GD::tolerance( vdoslux, GD::effectiveNumberOfEntries( iso_entries ) ) );
+        const auto mp_clusters = GD::clusterEntries
+          ( mp_entries, temp, mass,
+            GD::tolerance( vdoslux, GD::effectiveNumberOfEntries( mp_entries ) ) );
+        const auto iso_models = clusterModels( iso_entries, iso_clusters,
+                                               temp, mass );
+        const auto mp_models = clusterModels( mp_entries, mp_clusters,
+                                              temp, mass );
+
+        //Sampling models of the clusters as jobs (without the one-phonon
+        //order for the multi-phonon ones):
+        const std::size_t nci = iso_clusters.size(), ncm = mp_clusters.size();
+        std::vector<std::shared_ptr<const SAB::SABExtended>> sabexts( nci + ncm );
+        {
+          FactoryJobs jobs;
+          for ( auto ic : ncrange( nci + ncm ) ) {
+            const bool multi = ( ic >= nci );
+            const auto tdc = ( multi ? mp_models.first[ic - nci]
+                               : iso_models.first[ic] );
+            std::shared_ptr<const SAB::SABExtended> * out = &sabexts[ic];
+            jobs.queue( [out,tdc,temp,mass,vdoslux_c,knllux_c,multi]()
+            {
+              KernelOptions opts( vdoslux_c.expansionLux() );
+              if ( multi )
+                opts.orderScaling = VDOS::PhononOrderScaling( "1-1:0" );
+              auto sabdata
+                = extractSABDataFromVDOSDebyeModel( tdc, temp, SigmaBound{ 1.0 },
+                                                    mass, opts );
+              *out = SAB::createSABExtendedWithCache
+                ( knllux_c, std::move( sabdata ),
+                  debyeEffectiveTemperature( tdc, temp ), nullptr,
+                  SAB::SABExtended::SupportXS::NO );
+            } );
+          }
+          jobs.waitAll();
+        }
+        using Parts = std::vector<std::pair<double,const IsoXSTable*>>;
+        //Cross sections of the clusters:
+        std::vector<IsoXSTable> cl_tables;
+        for ( auto& c : iso_clusters ) {
+          Parts pp;
+          for ( auto i : c )
+            pp.emplace_back( iso_entries[i].scale, &iso_tables[i] );
+          cl_tables.push_back( thinIsoXSTable( mergeIsoXSTables( pp ),
+                                               thin_reltol ) );
+        }
+        for ( auto& c : mp_clusters ) {
+          Parts pp;
+          for ( auto i : c )
+            pp.emplace_back( mp_entries[i].scale, mp_tables[i] );
+          cl_tables.push_back( thinIsoXSTable( mergeIsoXSTables( pp ),
+                                               thin_reltol ) );
+        }
+        auto makeClusters = [&sabexts,&cl_tables]
+          ( const std::vector<std::vector<std::size_t>>& cl,
+            const std::pair<std::vector<DebyeTemperature>,VectD>& models,
+            std::size_t offset )
+        {
+          std::vector<GD::Cluster> res;
+          for ( auto ic : ncrange( cl.size() ) )
+            res.push_back( { cl[ic].size(), models.second[ic], models.first[ic],
+                             IsoXSEvaluator( std::move( cl_tables[offset + ic] ) ),
+                             std::move( sabexts[offset + ic] ) } );
+          return res;
+        };
+        auto iso_cls = makeClusters( iso_clusters, iso_models, 0 );
+        auto parts = std::make_unique<GD::PartsSampling>();
+        parts->multiPhononClusters = makeClusters( mp_clusters, mp_models, nci );
+
+        //The one-phonon samplers and their cross sections:
+        Parts one_parts;
+        for ( auto i : ncrange( shape_entries.size() ) ) {
+          const auto& sx = shape_xs[i];
+          for ( auto a : ncrange( sx.axes.size() ) ) {
+            parts->onePhonon.emplace_back( sx.axes[a].debyeTemperature, temp,
+                                           mass,
+                                           shape_entries[i].debyeTemperature,
+                                           sx.dwTerms[a] );
+            one_parts.emplace_back( shape_entries[i].scale * sx.axes[a].weight,
+                                    &sx.onePhonon[a] );
+          }
+        }
+        for ( auto& p : one_parts )
+          parts->onePhononXS.emplace_back( scaleIsoXSTable( *p.second, 1.0,
+                                                            p.first ) );
+        //All multi-phonon parts, and the total cross section:
+        IsoXSTable total;
+        {
+          Parts pp, ppm;
+          for ( auto i : ncrange( shape_entries.size() ) )
+            ppm.emplace_back( shape_entries[i].scale, &shape_xs[i].multiPhonon );
+          parts->multiPhononXS.emplace( thinIsoXSTable( mergeIsoXSTables( ppm ),
+                                                        thin_reltol ) );
+          for ( auto i : ncrange( iso_entries.size() ) )
+            pp.emplace_back( iso_entries[i].scale, &iso_tables[i] );
+          for ( auto& p : ppm )
+            pp.push_back( p );
+          for ( auto& p : one_parts )
+            pp.push_back( p );
+          total = thinIsoXSTable( mergeIsoXSTables( pp ), thin_reltol );
+        }
+        //Cumulative upper bounds of the cross sections of the parts per grid
+        //cell: the maximum over 17 points of the cell, plus 2%:
+        const std::size_t np = nci + 1 + one_parts.size();
+        parts->nParts = np;
+        parts->cumulBound.reserve( ( kPartsNE - 1 ) * np );
+        const double dl = partsDLogE();
+        VectD vmax( np );
+        auto partXS = [&]( std::size_t ip, double e )
+        {
+          if ( ip < nci )
+            return iso_cls[ip].xs.value().eval( e );
+          if ( ip == nci )
+            return parts->multiPhononXS.value().eval( e );
+          return parts->onePhononXS[ip - nci - 1].eval( e );
+        };
+        for ( auto ic : ncrange( kPartsNE - 1 ) ) {
+          std::fill( vmax.begin(), vmax.end(), 0.0 );
+          for ( unsigned k = 0; k <= 16; ++k ) {
+            const double e = std::exp( kPartsLogE0 + ( ic + k / 16.0 ) * dl );
+            for ( auto ip : ncrange( np ) )
+              vmax[ip] = ncmax( vmax[ip], partXS( ip, e ) );
+          }
+          double c = 0.0;
+          for ( auto v : vmax )
+            parts->cumulBound.push_back( c += 1.02 * v );
+        }
+        PairDD tdrange{ kInfinity, -kInfinity };
+        for ( auto& e : split_entries ) {
+          tdrange.first = ncmin( tdrange.first, e.debyeTemperature.dbl() );
+          tdrange.second = ncmax( tdrange.second, e.debyeTemperature.dbl() );
+        }
+        return makeSO<VDOSDebyeGroupData>( temp, mass, orig_entries.size(),
+                                           tdrange, std::move( total ),
+                                           std::move( iso_cls ),
+                                           std::move( parts ) );
+      }
+
       shared_obj<const VDOSDebyeGroupData> createNoCache( const VDGKey& key )
       {
         const VDOS::VDOSLux vdoslux( std::get<0>( key ) );
@@ -149,6 +396,10 @@ namespace NCRYSTAL_NAMESPACE {
                                              mass ) )
             entries.push_back( se );
         }
+        for ( auto& e : orig_entries )
+          if ( e.shapes.has_value() )
+            return createByParts( vdoslux, knllux, temp, mass, orig_entries,
+                                  entries );
         const double tol
           = GD::tolerance( vdoslux, GD::effectiveNumberOfEntries( entries ) );
         const auto clusters = GD::clusterEntries( entries, temp, mass, tol );
@@ -416,14 +667,28 @@ NCDI::VDOSDebyeGroupData::clusterEntries( const VecEntries& entries,
 NCDI::VDOSDebyeGroupData::VDOSDebyeGroupData( Temperature temp, AtomMass mass,
                                               std::size_t nentries,
                                               PairDD tdrange, IsoXSTable xs,
-                                              std::vector<Cluster> clusters )
+                                              std::vector<Cluster> clusters,
+                                              std::unique_ptr<const PartsSampling> parts )
   : m_temp( temp ), m_mass( mass ), m_n( nentries ), m_tdrange( tdrange ),
-    m_xs( std::move( xs ) ), m_clusters( std::move( clusters ) )
+    m_xs( std::move( xs ) ), m_clusters( std::move( clusters ) ),
+    m_parts( std::move( parts ) )
 {
-  nc_assert_always( !m_clusters.empty() );
 #ifndef NDEBUG
-  for ( auto& c : m_clusters )
-    nc_assert_always( c.xs.has_value() == ( m_clusters.size() > 1 ) );
+  if ( m_parts ) {
+    nc_assert_always( m_parts->nParts == m_clusters.size() + 1
+                      + m_parts->onePhonon.size() );
+    nc_assert_always( m_parts->onePhononXS.size() == m_parts->onePhonon.size() );
+    nc_assert_always( m_parts->cumulBound.size()
+                      == ( kPartsNE - 1 ) * m_parts->nParts );
+    for ( auto& c : m_clusters )
+      nc_assert_always( c.xs.has_value() );
+    for ( auto& c : m_parts->multiPhononClusters )
+      nc_assert_always( c.xs.has_value() );
+  } else {
+    nc_assert_always( !m_clusters.empty() );
+    for ( auto& c : m_clusters )
+      nc_assert_always( c.xs.has_value() == ( m_clusters.size() > 1 ) );
+  }
 #endif
 }
 
@@ -448,6 +713,54 @@ NCDI::VDOSDebyeGroupData::splitEntries( const VecEntries& entries,
 NC::ScatterOutcomeIsotropic
 NCDI::VDOSDebyeGroupData::sampleScatter( RNG& rng, NeutronEnergy ekin ) const
 {
+  if ( m_parts ) {
+    const auto& ps = *m_parts;
+    const double e = ekin.dbl();
+    const std::size_t nci = m_clusters.size();
+    auto partXS = [&ps,nci,e,this]( std::size_t ip )
+    {
+      if ( ip < nci )
+        return m_clusters[ip].xs.value().eval( e );
+      if ( ip == nci )
+        return ps.multiPhononXS.value().eval( e );
+      return ps.onePhononXS[ip - nci - 1].eval( e );
+    };
+    std::size_t ip;
+    const double u = ( std::log( e ) - kPartsLogE0 ) / partsDLogE();
+    if ( u >= 0.0 && u < static_cast<double>( kPartsNE - 1 ) ) {
+      //By rejection from the bounds of the cell:
+      const double * row = ps.cumulBound.data()
+        + static_cast<std::size_t>( u ) * ps.nParts;
+      while ( true ) {
+        const double r = rng.generate() * row[ps.nParts - 1];
+        ip = ncmin( fastUpperBoundIdx( row, ps.nParts, r ), ps.nParts - 1 );
+        const double bound = row[ip] - ( ip ? row[ip - 1] : 0.0 );
+        nc_assert( partXS( ip ) <= bound );
+        if ( rng.generate() * bound < partXS( ip ) )
+          break;
+      }
+    } else {
+      //Outside the grid, from all cross sections:
+      double r = rng.generate() * m_xs.eval( e );
+      for ( ip = 0; ip + 1 < ps.nParts; ++ip )
+        if ( ( r -= ncmax( 0.0, partXS( ip ) ) ) < 0.0 )
+          break;
+    }
+    if ( ip < nci )
+      return m_clusters[ip].sabext->sampleScatter( rng, ekin );
+    if ( ip > nci )
+      return ps.onePhonon[ip - nci - 1].sampleScatter( rng, ekin );
+    //Multi-phonon block: a cluster by its cross section:
+    const auto& mc = ps.multiPhononClusters;
+    StableSum s;
+    for ( auto& c : mc )
+      s.add( c.xs.value().eval( e ) );
+    double r = rng.generate() * s.sum();
+    for ( std::size_t ic = 0; ic + 1 < mc.size(); ++ic )
+      if ( ( r -= mc[ic].xs.value().eval( e ) ) < 0.0 )
+        return mc[ic].sabext->sampleScatter( rng, ekin );
+    return mc.back().sabext->sampleScatter( rng, ekin );
+  }
   if ( m_clusters.size() == 1 )
     return m_clusters.front().sabext->sampleScatter( rng, ekin );
   //Walk through the clusters (largest first), subtracting their cross
