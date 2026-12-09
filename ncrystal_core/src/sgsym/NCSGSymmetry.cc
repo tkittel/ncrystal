@@ -24,6 +24,7 @@
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCSGExactOrbit.hh"
+#include "NCrystal/internal/sgsym/NCSGPeriodicGrid.hh"
 #include "NCrystal/internal/utils/NCNumFmt.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include <cstdio>
@@ -666,20 +667,6 @@ NC::SGSymmetry::SGSymmetry( internal_t, SpaceGroup sg )
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    double wrapCoord( double x )
-    {
-      double r = x - std::floor( x );
-      if ( !( r < 1.0 ) )
-        r = 0.0;//x-floor(x) can round to exactly 1.0
-      return r == 0.0 ? 0.0 : r;//also maps -0 to 0
-    }
-
-    Vector wrapPos( const Vector& v )
-    {
-      return Vector( wrapCoord( v.x() ), wrapCoord( v.y() ),
-                     wrapCoord( v.z() ) );
-    }
-
     //Periodic difference of each coordinate, in [-0.5,0.5] (for distances
     //well below the cell lengths, as needed here, this gives the nearest
     //periodic copy):
@@ -790,7 +777,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
   //correctly rounded. Each coordinate is tracked as C.s/n+K/(24n), with s the
   //(wrapped) input site, n the order of its stabiliser and integers C and K,
   //so these are the coordinates with C=0:
-  const Vector site = wrapPos( input_site );
+  const Vector site = wrapFractPos( input_site );
   const auto& ops = sym.operations();
   using IRow = std::array<std::int64_t,3>;
   auto coord = []( Vector& v, unsigned i ) -> double&
@@ -838,7 +825,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
     k %= den;
     x = static_cast<double>( k < 0 ? k + den : k ) / static_cast<double>( den );
   };
-  Vector symsite = wrapPos( sum * ( 1.0 / nstab ) );
+  Vector symsite = wrapFractPos( sum * ( 1.0 / nstab ) );
   for ( auto i : ncrange( 3u ) )
     exactCoord( SymOp(), i, coord( symsite, i ) );
 
@@ -846,7 +833,7 @@ NC::SGSiteOrbit NC::expandSiteToOrbit( const SGSymmetry& sym,
   //distinct position:
   SGSiteOrbit res;
   for ( auto& op : ops ) {
-    Vector img = wrapPos( op.apply( symsite ) );
+    Vector img = wrapFractPos( op.apply( symsite ) );
     for ( auto i : ncrange( 3u ) )
       exactCoord( op, i, coord( img, i ) );
     bool found = false;
@@ -898,7 +885,7 @@ namespace NCRYSTAL_NAMESPACE {
           if ( !std::isfinite( p.x() ) || !std::isfinite( p.y() )
                || !std::isfinite( p.z() ) )
             NCRYSTAL_THROW(BadInput,"Invalid (non-finite) atom position");
-          wrapped.back().push_back( wrapPos( p ) );
+          wrapped.back().push_back( wrapFractPos( p ) );
         }
       }
       for ( auto& plist : wrapped )
@@ -956,7 +943,7 @@ namespace NCRYSTAL_NAMESPACE {
       for ( auto& plist : wrapped ) {
         for ( auto& op : gens ) {
           for ( auto& p : plist ) {
-            const Vector img = wrapPos( op.apply( p ) );
+            const Vector img = wrapFractPos( op.apply( p ) );
             dev = ncmax( dev, nearestDist( plist, img, window ) );
             if ( dev >= bound )
               return dev;
@@ -995,7 +982,7 @@ NC::groupPositionsIntoOrbits( const SGSymmetry& sym,
         if ( assigned[j] )
           continue;
         const double dist
-          = metric.dist( periodicDiff( wrapPos( vectAt( positions, j ) ), img ) );
+          = metric.dist( periodicDiff( wrapFractPos( vectAt( positions, j ) ), img ) );
         if ( dist < bestdist ) {
           bestdist = dist;
           best = j;
