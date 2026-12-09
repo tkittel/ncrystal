@@ -107,7 +107,7 @@ NC::CU::FullBreakdown NC::CU::createFullBreakdown( const Info::Composition& comp
   auto getA = [&zafrac] ( unsigned i ) { nc_assert(i<zafrac.size()); return std::get<1>(zafrac[i]); };
   auto getFrac = [&zafrac] ( unsigned i ) ->double& { nc_assert(i<zafrac.size()); return std::get<2>(zafrac[i]); };
 
-  if ( forceiso != ForceIsotopes ) {
+  if ( forceiso == PreferNaturalElements ) {
     //Bla loop via unsigned idx  and append any expanded isotopes at the end (while setting frac=0 for the A=0 entries that were expanded).
     nc_assert_always(  (uint64_t)zafrac.size() < (uint64_t)(std::numeric_limits<unsigned>::max()) );
     const unsigned nnzafrac = zafrac.size();
@@ -146,7 +146,8 @@ NC::CU::FullBreakdown NC::CU::createFullBreakdown( const Info::Composition& comp
   //Now, loop through zafrac, combining adjacant isotopes with same Z,A values,
   //and filling FullBreakdown result.. Remember to ignore entries with
   //fraction=0. At this point, all Z entries must be either expanded in
-  //isotopes, or consist of just natural elements.
+  //isotopes, or consist of just natural elements (except with
+  //KeepNaturalElements).
 
   FullBreakdown result;
 
@@ -284,6 +285,9 @@ NC::CU::LWBreakdown NC::CU::createLWBreakdown( const Info::Composition& a,
                                                const NaturalAbundanceProvider& b,
                                                ForceIsotopesChoice c )
 {
+  if ( c == KeepNaturalElements )
+    NCRYSTAL_THROW(BadInput,"createLWBreakdown does not support"
+                   " KeepNaturalElements");
   //NB: Consider if we (for caching-reasons) want to rounding all final
   //fractions (esp in ElementBreakdownLW constructor)? That could reduce chances
   //that tiny numerical issues in fraction calculations could spoil caching. It

@@ -61,6 +61,25 @@ _gas = """NCMAT v7
   type freegas
 """
 
+#Natural H next to D (natural abundances are unknown to the query, so H can
+#not be split into isotopes):
+_hd = """NCMAT v7
+#
+#
+@STATEOFMATTER
+  gas
+@DENSITY
+  0.5 kg_per_m3
+@DYNINFO
+  element H
+  fraction 1/4
+  type freegas
+@DYNINFO
+  element D
+  fraction 3/4
+  type freegas
+"""
+
 _broken = """NCMAT v7
 # Broken file
 @DENSITY
@@ -129,6 +148,7 @@ def main():
     NC.registerInMemoryFileData('crystal.ncmat',_crystal)
     NC.registerInMemoryFileData('gas.ncmat',_gas)
     NC.registerInMemoryFileData('broken.ncmat',_broken)
+    NC.registerInMemoryFileData('hd.ncmat',_hd)
     NC.registerInMemoryFileData('notncmat.laz','whatever')
     #Hides stdlib::Al_sg225.ncmat:
     NC.registerInMemoryFileData('Al_sg225.ncmat',_gas)
@@ -137,7 +157,7 @@ def main():
 
     #Overviews (contents otherwise depend on build and environment):
     counts = q('browsedb')
-    assert counts['virtual'] == 5 and counts['stdlib'] > 100
+    assert counts['virtual'] == 6 and counts['stdlib'] > 100
     facts = qtest('browsefactories')
     assert set(facts) == {'textdata','info','scatter','absorption'}
     assert 'virtual' in facts['textdata'] and 'stdlib' in facts['textdata']
@@ -170,7 +190,7 @@ def main():
                        for i in range(n) ]
             assert [ e for c in chunks for e in c ] == ref
             assert max(len(c) for c in chunks) - min(len(c) for c in chunks) <= 1
-    assert q('browsedb','virtual','1','2') == full[2:]
+    assert q('browsedb','virtual','1','2') == full[3:]
     print('Chunked queries OK')
 
     #Loading with factory threads gives identical results:
