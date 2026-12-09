@@ -260,8 +260,11 @@ bad = { 'kernel query, nan Emax': lambda : info._query( 'kernel', '0', '3',
         'kernel query, missing argument': lambda : info._query( 'kernel', '0',
                                                                 '3', '0' ),
         'vdos kernel query, nan Emax':
-        lambda : NC.misc.evaluate_query( [ 'vdos', 'kernel', '0.01,0.05', '1,2,1', '1',
-                                   '24', '293', '3', 'nan', '', '' ] ),
+        lambda : NC.misc.evaluate_query( [ 'vdos', 'kernel',
+                                           np.asarray( [ 0.01, 0.05 ] ),
+                                           np.asarray( [ 1.0, 2.0, 1.0 ] ),
+                                           '1', '24', '293', '3', 'nan', '',
+                                           '' ] ),
         'debyekernel query, mass 0':
         lambda : NC.misc.evaluate_query( [ 'vdos', 'debyekernel', '300', '1', '0',
                                    '293', '3', '0', '', '' ] ),
