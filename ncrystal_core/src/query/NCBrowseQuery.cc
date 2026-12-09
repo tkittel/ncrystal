@@ -206,9 +206,10 @@ namespace NCRYSTAL_NAMESPACE {
           incohxs.add( c.fraction * ad.incoherentXS().dbl() );
           mass.add( c.fraction * ad.averageMassAMU().dbl() );
         }
+        //(natural elements kept whole, as natural abundances are unknown here)
         auto bd = CompositionUtils::createFullBreakdown(
           info.getComposition(), nullptr,
-          CompositionUtils::PreferNaturalElements );
+          CompositionUtils::KeepNaturalElements );
         std::ostringstream os;
         os << "{\"composition\":"
            << CompositionUtils::fullBreakdownToJSON( bd );
@@ -274,7 +275,10 @@ namespace NCRYSTAL_NAMESPACE {
             streamJSON( os, json_null_t{} );
           if ( !cheap ) {
             auto info = FactImpl::createInfo( MatCfg( key ) );
-            os << ",\"info\":" << infoPropsJSON( *info );
+            //(not streamed directly, which would leave invalid JSON if it
+            //throws)
+            auto props = infoPropsJSON( *info );
+            os << ",\"info\":" << props;
           }
         } catch ( std::exception& ex ) {
           error = errMsg( ex );
