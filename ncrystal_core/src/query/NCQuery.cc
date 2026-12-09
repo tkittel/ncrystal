@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/query/NCQuery.hh"
+#include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/minimc/NCMMC_Query.hh"
 #include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
 #include "NCSABQuery.hh"
@@ -35,6 +36,13 @@ namespace NC = NCrystal;
 
 void NC::JSONQuery( std::ostream& os, const Query& query )
 {
+  //Input arrays referenced by the query are always discarded afterwards, even
+  //if not used or in case of errors:
+  struct InputArrayGuard {
+    const Query& q;
+    ~InputArrayGuard() { for ( auto& e : q ) discardJSONInputDblVect(e); }
+  } input_array_guard{query};
+
   QueryImpl::validateQuery( query );
   const auto& key = query.front();
   constexpr auto sv_version = StrView::make("version");
