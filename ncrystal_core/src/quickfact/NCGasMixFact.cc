@@ -42,7 +42,7 @@ namespace NCRYSTAL_NAMESPACE {
     std::string generateGasMixNCMAT( std::ostream& os,
                                      const std::string& str_request )
     {
-      constexpr static int ncmat_version = 7;//deliberately v7 (not latest_version): sufficient for the emitted data
+      constexpr static int ncmat_version = 8;
       auto req = GasMix::requestFromString( str_request );
       auto str_request_normalised = requestToString(req);
       auto gm = GasMix::analyseGasMixRequest(req);
