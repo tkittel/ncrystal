@@ -2,5 +2,5 @@ createDebyeAxes ok
 createVDOSDebyeAxes ok
 one-phonon part ok
 usesShapeCorrection ok
-createVDOSDebyeAxesXSTables ok
+createVDOSDebyeAxesXS ok
 kernel spectra ok
