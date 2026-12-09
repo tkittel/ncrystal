@@ -150,6 +150,12 @@ namespace NCRYSTAL_NAMESPACE {
                                  const Vector& site, double occupancy,
                                  const SGSiteTolerances& );
 
+  //Multiplicity of the site (as in expandSiteToOrbit), from the order of its
+  //stabiliser (the operations mapping it within averageBelow of itself),
+  //without expanding the orbit:
+  unsigned siteMultiplicity( const SGSymmetry&, const CellParameters&,
+                             const Vector& site, const SGSiteTolerances& );
+
   //The inverse grouping of positions into orbits (each matched to the nearest
   //symmetry image within separateFrom/2). Returns the indices of the
   //positions of each orbit, in increasing order, the orbits ordered by their

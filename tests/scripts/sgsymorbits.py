@@ -31,7 +31,7 @@ import NCTestUtils.enable_fpe # noqa F401
 import numpy as np
 import spglib
 import NCrystalDev._sgsymimpl as sgs
-import NCrystalDev._spglibrefine as spglibrefine
+import NCrystalDev._spglibrefine as spr
 from NCTestUtils.cifgen import spacegroup_type
 
 def sg_ops( sgno ):
@@ -63,7 +63,7 @@ def expand( sgno, cellsg, asym ):
 def show( name, cellsg, sites, **tolkw ):
     symsites = [ sgs.SymSite( **{ ( 'ustd' if k == 'aniso' else k ): v
                                   for k, v in s.items() } ) for s in sites ]
-    r = spglibrefine._find_site_orbits( cellsg, symsites,
+    r = spr._find_site_orbits( cellsg, symsites,
                                sgs._resolve_tolerances( **tolkw ) )
     def fmt( e ):
         bad = ' BAD-ANISO' if e['aniso_ok'] is False else ''
