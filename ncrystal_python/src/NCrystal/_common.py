@@ -361,7 +361,7 @@ def _calc_md5hexdigest( str_or_bytes, / ):
         data = str_or_bytes.encode('utf8',errors='backslashreplace')
     else:
         data = str_or_bytes
-    return hashlib.md5( data ).hexdigest()
+    return hashlib.md5( data, usedforsecurity = False ).hexdigest()
 
 def write_text( path, content ):
     """Like path.write_text(content) but forcing some global settings
