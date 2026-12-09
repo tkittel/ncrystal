@@ -197,10 +197,14 @@ namespace NCRYSTAL_NAMESPACE {
             const auto shapes = orig_entries[i].shapes.value();
             jobs.queue( [out,tdi,temp,mass,thin_reltol,shapes]()
             {
-              auto axtables = createVDOSDebyeAxesXSTables( tdi, temp, mass,
-                                                          shapes.shapes() );
-              for ( auto j : ncrange( axtables.size() ) )
-                out[j] = thinIsoXSTable( axtables[j], thin_reltol );
+              const auto ax = createVDOSDebyeAxesXS( tdi, temp, mass,
+                                                     shapes.shapes() );
+              for ( auto j : ncrange( ax.onePhonon.size() ) ) {
+                const std::pair<double,const IsoXSTable*> parts[2]
+                  = { { 1.0, &ax.onePhonon[j] }, { 1.0, &ax.multiPhonon } };
+                out[j] = thinIsoXSTable( mergeIsoXSTables( parts ),
+                                         thin_reltol );
+              }
             } );
           }
           //Levels used for all clusters (see lowersLevels):

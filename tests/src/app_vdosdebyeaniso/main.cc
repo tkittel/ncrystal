@@ -57,13 +57,14 @@ namespace {
   const NC::AtomMass mass{ 24.305 };
 
   //Cross section of the entry from the tables of its axes:
-  double tableXS( const std::vector<NCDI::DebyeAxis>& axes,
-                  const std::vector<NC::IsoXSTable>& tables, double ekin )
+  double tableXS( const NCDI::VDOSDebyeAxesXS& ax, double ekin )
   {
-    REQUIRE( axes.size() == tables.size() );
-    double s = 0.0;
-    for ( auto i : NC::ncrange( axes.size() ) )
-      s += axes[i].weight * NC::IsoXSEvaluator::oneShotEval( tables[i], ekin );
+    REQUIRE( ax.axes.size() == ax.onePhonon.size() );
+    REQUIRE( ax.axes.size() == ax.dwTerms.size() );
+    double s = NC::IsoXSEvaluator::oneShotEval( ax.multiPhonon, ekin );
+    for ( auto i : NC::ncrange( ax.axes.size() ) )
+      s += ax.axes[i].weight
+        * NC::IsoXSEvaluator::oneShotEval( ax.onePhonon[i], ekin );
     return s;
   }
 
@@ -310,11 +311,11 @@ namespace {
       //Isotropic: the VDOSDebyeXS table.
       {
         const Shapes iso = toShapes( { { 1.0, { 1.0, 1.0, 1.0 } } } );
-        const auto tables = NCDI::createVDOSDebyeAxesXSTables( td, temp, mass, iso );
-        REQUIRE( tables.size() == 1 );
+        const auto ax = NCDI::createVDOSDebyeAxesXS( td, temp, mass, iso );
+        REQUIRE( ax.onePhonon.size() == 1 );
         const auto ref = XS( td, temp, mass ).createXSTabulation();
         for ( auto e : NC::geomspace( 1e-7, 100.0, 200 ) )
-          REQUIRE( NC::floateq( NC::IsoXSEvaluator::oneShotEval( tables[0], e ),
+          REQUIRE( NC::floateq( tableXS( ax, e ),
                                 NC::IsoXSEvaluator::oneShotEval( ref, e ),
                                 1e-11, 0.0 ) );
       }
@@ -329,7 +330,7 @@ namespace {
         const double lp = lpz.first, lz = lpz.second;
         const Shapes sh = toShapes( { { 1.0, { lp, lp, lz } } } );
         const auto axes = NCDI::createDebyeAxes( td, temp, mass, sh );
-        const auto tables = NCDI::createVDOSDebyeAxesXSTables( td, temp, mass, sh );
+        const auto ax = NCDI::createVDOSDebyeAxesXS( td, temp, mass, sh );
         const double msd = NC::debyeIsotropicMSD( td, temp, mass );
         const NC::VectD energies = { 1e-5, 1e-3, 0.01, 0.03, 0.1, 1.0, 20.0 };
         NC::VectD ref( energies.size(), 0.0 );
@@ -359,11 +360,11 @@ namespace {
         //(the tables use few directions: less accurate for extreme shapes)
         const double tol = ( lz > 2.0 ? 3e-2 : 2e-3 );
         for ( auto ie : NC::ncrange( energies.size() ) )
-          REQUIRE( NC::floateq( tableXS( axes, tables, energies[ie] ),
+          REQUIRE( NC::floateq( tableXS( ax, energies[ie] ),
                                 ref[ie], tol, 0.0 ) );
       }
     }
-    std::cout << "createVDOSDebyeAxesXSTables ok" << std::endl;
+    std::cout << "createVDOSDebyeAxesXS ok" << std::endl;
   }
 }
 

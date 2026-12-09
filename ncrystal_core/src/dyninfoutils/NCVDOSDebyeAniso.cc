@@ -127,10 +127,10 @@ bool NCDI::usesShapeCorrection( DebyeTemperature td, Temperature temp,
     ( td, temp, mass, XS::calcShapeCorrectionWeights( shapes ) ) > kkk;
 }
 
-std::vector<NC::IsoXSTable>
-NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
-                                   AtomMass mass,
-                                   const VDOS::DisplacementShapes& shapes )
+NCDI::VDOSDebyeAxesXS
+NCDI::createVDOSDebyeAxesXS( DebyeTemperature td, Temperature temp,
+                             AtomMass mass,
+                             const VDOS::DisplacementShapes& shapes )
 {
   //Directions enter via Gauss rules over the relative msd lambda. The
   //multi-phonon part uses two nodes. The one-phonon part uses three: against
@@ -140,13 +140,15 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
   //time in these tables (a fourth node gains nothing):
   constexpr unsigned kNodesMulti = 2;
   constexpr unsigned kNodesOne = 3;
-  const auto axes = createDebyeAxes( td, temp, mass, shapes );
+  VDOSDebyeAxesXS res;
+  res.axes = createDebyeAxes( td, temp, mass, shapes );
+  const auto& axes = res.axes;
   const auto rule = VDOS::createRelativeMsdRule( shapes, kNodesMulti );
   const double msd = debyeIsotropicMSD( td, temp, mass );
   using XS = VDOS::VDOSDebyeXS;
   using Parts = std::vector<std::pair<double,const IsoXSTable*>>;
   //Multi-phonon part:
-  IsoXSTable multi;
+  IsoXSTable& multi = res.multiPhonon;
   {
     std::vector<IsoXSTable> tables;
     tables.reserve( rule.size() );
@@ -172,17 +174,17 @@ NCDI::createVDOSDebyeAxesXSTables( DebyeTemperature td, Temperature temp,
   //One-phonon part of each axis: its Debye-Waller factor is that of the
   //directions, exp(-lambda*W*alpha) (W being the Debye-Waller rate of the
   //isotropic msd), averaged with their squared component along the axis:
-  std::vector<IsoXSTable> res;
-  res.reserve( axes.size() );
+  res.dwTerms.reserve( axes.size() );
+  res.onePhonon.reserve( axes.size() );
   for ( auto& a : axes ) {
     std::vector<PairDD> dwterms;
     for ( auto& r : VDOS::createRelativeMsdRule( shapes, kNodesOne,
                                                  a.relativeMsd ) )
       dwterms.emplace_back( r.second, r.first );
-    const auto one = XS( XS::OnePhononOnly_t{}, a.debyeTemperature, temp,
-                         mass, td, dwterms ).createXSTabulation();
-    const Parts parts = { { 1.0, &one }, { 1.0, &multi } };
-    res.push_back( mergeIsoXSTables( parts ) );
+    res.onePhonon.push_back( XS( XS::OnePhononOnly_t{}, a.debyeTemperature,
+                                 temp, mass, td, dwterms )
+                             .createXSTabulation() );
+    res.dwTerms.push_back( std::move( dwterms ) );
   }
   return res;
 }
