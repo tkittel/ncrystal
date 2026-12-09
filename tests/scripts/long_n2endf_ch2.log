@@ -94,9 +94,9 @@ endf>+LINECONT+rs_of_material_science,_hoping_to_one_day_grow_up_and_wo  38 1451
 endf>+LINECONT+rk_on_Monte_Carlo_code_evolving_around_such_marvelous_ma  38 1451   63
 endf>+LINECONT+terials._Also_discussed_is_why_underscores_are_superior_  38 1451   64
 endf>+LINECONT+to_spaces.                                                38 1451   65
-endf>calculation used an orthorombic unit cell with space group Pnma     38 1451   66
+endf>calculation used an orthorhombic unit cell with space group Pnma    38 1451   66
 endf>(62) (specific PE structure taken from [4]). and the calculation    38 1451   67
-endf>was done on 3x5x9 k-point                                           38 1451   68
+endf>was done on                                                         38 1451   68
 endf>                                                                    38 1451   69
 endf>some hdr                                                            38 1451   70
 endf>                                                                    38 1451   71
@@ -128,7 +128,7 @@ endf>****************************************************************    38 1451
 endf>                                                                    38 1451   97
 endf>a lot of lines of text here                                         38 1451   98
 endf>                                                                    38 1451   99
-endf>grid.                                                               38 1451  100
+endf>3x5x9 k-point grid.                                                 38 1451  100
 endf>                                                                    38 1451  101
 endf>The performance was validated against measurements (Granada-1987    38 1451  102
 endf>and Lee-2020), and as an added sanity check it was verified that    38 1451  103
@@ -306,9 +306,9 @@ endf>+LINECONT+rs_of_material_science,_hoping_to_one_day_grow_up_and_wo  37 1451
 endf>+LINECONT+rk_on_Monte_Carlo_code_evolving_around_such_marvelous_ma  37 1451   63
 endf>+LINECONT+terials._Also_discussed_is_why_underscores_are_superior_  37 1451   64
 endf>+LINECONT+to_spaces.                                                37 1451   65
-endf>calculation used an orthorombic unit cell with space group Pnma     37 1451   66
+endf>calculation used an orthorhombic unit cell with space group Pnma    37 1451   66
 endf>(62) (specific PE structure taken from [4]). and the calculation    37 1451   67
-endf>was done on 3x5x9 k-point                                           37 1451   68
+endf>was done on                                                         37 1451   68
 endf>                                                                    37 1451   69
 endf>some hdr                                                            37 1451   70
 endf>                                                                    37 1451   71
@@ -340,7 +340,7 @@ endf>****************************************************************    37 1451
 endf>                                                                    37 1451   97
 endf>a lot of lines of text here                                         37 1451   98
 endf>                                                                    37 1451   99
-endf>grid.                                                               37 1451  100
+endf>3x5x9 k-point grid.                                                 37 1451  100
 endf>                                                                    37 1451  101
 endf>The performance was validated against measurements (Granada-1987    37 1451  102
 endf>and Lee-2020), and as an added sanity check it was verified that    37 1451  103
