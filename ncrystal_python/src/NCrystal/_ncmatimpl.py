@@ -2036,11 +2036,11 @@ def determine_labels_and_atomdb( _self_params, *, fractions ):
         if len(compos) == 1 and sum(1 for lbl,e in compositions.items() if (len(e)==1 and e[0][1]==compos[0][1]) ) == 1:
             lblmap[ lbl ] = compos[0][1]
             continue
-        #must use special label X1..X99/X:
-        if Xidx_next>100:
-            raise _nc_core.NCBadInput('Material requires more than 100 special labels which is'
-                             +' not supported by NCMAT (allowed are only X1,X2,...,X99 and X')
-        speciallbl = 'X' if Xidx_next==100 else f'X{Xidx_next}'
+        #must use special label X1..X9999/X:
+        if Xidx_next>10000:
+            raise _nc_core.NCBadInput('Material requires more than 10000 special labels which is'
+                             +' not supported by NCMAT (allowed are only X1,X2,...,X9999 and X)')
+        speciallbl = 'X' if Xidx_next==10000 else f'X{Xidx_next}'
         Xidx_next += 1
         lblmap[lbl] = speciallbl
         if len(compos)==1:
