@@ -118,17 +118,21 @@ def test_verification():
                        ' equal for this space group (got a=4 and'
                        ' b=4.000000000004)' ):
         c.create_ncmat()
+    #(a higher symmetry in the same coordinates gives a warning, unless
+    #allowed, and the declared space group is kept):
     c.set_cellsg_cubic( 4.0, spacegroup = 221 )
-    with ensure_error( NC.NCBadInput, 'The crystal structure has the higher'
-                       ' symmetry of space group setting 225 (in the same'
-                       ' coordinates) than the given 221. Use'
-                       ' refine_crystal_structure() to change to it, or'
-                       ' verify_crystal_structure=False to keep the given'
-                       ' one.' ):
-        c.create_ncmat()
-    t = c.create_ncmat( verify_crystal_structure = False )
-    print( 'with verify_crystal_structure=False:',
+    t = c.create_ncmat()
+    print( 'declared 221 kept:',
            [ ll.strip() for ll in t.splitlines() if ll.strip() == '221' ] )
+    c.allow_lower_symmetry()
+    c.create_ncmat()
+    print( 'no warning after allow_lower_symmetry()' )
+    #(the verify_crystal_structure parameter is obsolete and ignored):
+    import warnings
+    with warnings.catch_warnings( record = True ) as wl:
+        warnings.simplefilter( 'always' )
+        c.create_ncmat( verify_crystal_structure = False )
+    print( 'warnings:', [ str( w.message ) for w in wl ] )
 
 test_special_positions()
 test_idempotent()

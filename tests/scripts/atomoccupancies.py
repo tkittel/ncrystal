@@ -163,9 +163,7 @@ c.set_cellsg_cubic( 4.0, spacegroup = 221 )
 c.set_atompos( [ ('C',0,0,0,0.88), ('Al',0.5,0.5,0.5) ] )
 c.set_dyninfo_vdosdebye( 'C', 300 )
 c.set_dyninfo_vdosdebye( 'Al', 300 )
-#FIXME: verify_crystal_structure=False is only a workaround for spglib not
-#being available in wasm (Pyodide). Revisit.
-ncmat_data = c.create_ncmat( verify_crystal_structure = False )
+ncmat_data = c.create_ncmat()
 for line in ncmat_data.splitlines():
     if line.strip().startswith(('C ','fraction')) or 'OCCUPANCIES' in line:
         print( f'  composer: {line.strip()}' )
