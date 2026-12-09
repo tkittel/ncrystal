@@ -59,6 +59,11 @@ namespace NCRYSTAL_NAMESPACE {
   ncforceinline bool ncisinf(double);
   ncforceinline bool ncisnanorinf(double);
 
+  //Exactly x-std::round(x) for finite x (the signed distance to the nearest
+  //integer, ties as std::round, +0 for integers), without the slow library
+  //call:
+  ncforceinline double ncminusround(double);
+
   //Versions with multiple parameters:
   ncforceinline double ncmin(double, double, double);
   ncforceinline double ncmax(double, double, double);
@@ -476,6 +481,17 @@ ncforceinline bool NCrystal::ncisinf(double a)
 #endif
 }
 ncforceinline bool NCrystal::ncisnanorinf(double a) { return ncisnan(a) || ncisinf(a); }
+
+ncforceinline double NCrystal::ncminusround(double x)
+{
+  nc_assert( std::isfinite( x ) );
+  if ( !( ncabs( x ) < 4503599627370496.0 ) )
+    return 0.0;//doubles of magnitude 2^52 or more are all integers
+  //Exact remainder of truncation (as x and the integer part are close):
+  const double f = x - static_cast<double>( static_cast<std::int64_t>( x ) );
+  //(+0.0, since x-std::round(x) is never -0):
+  return ( f >= 0.5 ? f - 1.0 : ( f <= -0.5 ? f + 1.0 : f ) ) + 0.0;
+}
 
 ncforceinline double NCrystal::ncclamp(double val, double low, double up)
 {
