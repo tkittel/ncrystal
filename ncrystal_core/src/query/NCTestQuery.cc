@@ -117,11 +117,29 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_wl2ekin = StrView::make("wl2ekin");
   constexpr auto sv_ekin2wl = StrView::make("ekin2wl");
   constexpr auto sv_tryparse = StrView::make("tryparse");
+  constexpr auto sv_inputarray = StrView::make("inputarray");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
-      " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\"]";
+      " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
+      " \"inputarray\"]";
+  } else if ( key == sv_inputarray ) {
+    //["test","inputarray",ARR1,ARR2,...]: size and sum of each input array
+    //(placeholders from registerJSONInputDblVect), as [[n1,sum1],...]:
+    if ( nargs == 0 )
+      invalid( "correct usage: [\"test\",\"inputarray\",ARR1,ARR2,...]" );
+    os << '[';
+    for ( auto i : ncrange( nargs ) ) {
+      const VectD v = takeJSONInputDblVect( arg(i) );
+      StableSum sum;
+      for ( auto x : v )
+        sum.add( x );
+      os << ( i ? ",[" : "[" ) << v.size() << ',';
+      streamJSON( os, sum.sum() );
+      os << ']';
+    }
+    os << ']';
   } else if ( key == sv_tryparse ) {
     //["test","tryparse","setting"|"symop","RAWDATA",STR]: the outcome of
     //SpaceGroup::tryParse (in strict mode) or SymOp::tryParse for STR, as

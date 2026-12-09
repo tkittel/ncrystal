@@ -117,7 +117,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'jsontest',
  'wl2ekin',
  'ekin2wl',
- 'tryparse']
+ 'tryparse',
+ 'inputarray']
 ===========================================
 ============= CLI >>sab list<< ====================
 ['analyse',
