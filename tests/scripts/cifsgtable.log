@@ -13,7 +13,7 @@
 68:1bca Hall "B 2 2 -1ab": rejected: The value "B 2 2 -1ab" of the "spacegroup" option is ambiguous (both "68:1bca" and "68:1a-cb" fit). Please select one of these explicitly with the "spacegroup" option.
 68:1a-cb Hall "B 2 2 -1ab": rejected: The value "B 2 2 -1ab" of the "spacegroup" option is ambiguous (both "68:1bca" and "68:1a-cb" fit). Please select one of these explicitly with the "spacegroup" option.
 89 Hall "P 4 2": rejected: Space group "P 4 2" is ambiguous: as Hermann-Mauguin symbol it is "P 42" (setting 77), as Hall symbol "P 4 2 2" (setting 89). Please give the setting instead (e.g. "77" or "89"), or prefix the symbol with "HM:" or "Hall:"
-146:h Hall "R 3": rejected: Space group "R 3" is ambiguous: as Hermann-Mauguin symbol it is one of "R 3:h" (setting 146:h), "R 3:r" (setting 146:r), as Hall symbol "R 3:h" (setting 146:h). Please give the setting instead (e.g. "146:h" or "146:h"), or prefix the symbol with "HM:" or "Hall:"
+146:h Hall "R 3": rejected: Space group "R 3" is ambiguous: as Hermann-Mauguin symbol it is one of "R 3:h" (setting 146:h), "R 3:r" (setting 146:r), as Hall symbol "R 3:h" (setting 146:h). Please give the setting instead (e.g. "146:h" or "146:r"), or prefix the symbol with "HM:" or "Hall:"
 146:r Hall "P 3*": rejected: Space group "P 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
 148:r Hall "-P 3*": rejected: Space group "-P 3*" contains characters not allowed in cfg values. Please give the setting "148:r" instead
 149 Hall "P 3 2": rejected: Space group "P 3 2" is ambiguous: as Hermann-Mauguin symbol it is "P 32" (setting 145), as Hall symbol "P 3 1 2" (setting 149). Please give the setting instead (e.g. "145" or "149"), or prefix the symbol with "HM:" or "Hall:"
