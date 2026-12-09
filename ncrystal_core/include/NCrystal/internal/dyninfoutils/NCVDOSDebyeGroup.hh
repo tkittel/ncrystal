@@ -24,6 +24,7 @@
 #include "NCrystal/internal/sab/NCSABExtended.hh"
 #include "NCrystal/internal/vdos/NCVDOSLux.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
+#include "NCrystal/internal/vdos/NCVDOSDebyeSglPhSampler.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -85,14 +86,9 @@ namespace NCRYSTAL_NAMESPACE {
       static double effectiveNumberOfEntries( const VecEntries& );
 
       //Entries with shapes are split into one entry per axis of their model
-      //(createDebyeAxes, the scale split by the axis weights), each with the
-      //cross section of the vibrations along that axis
-      //(createVDOSDebyeAxesXS)
-      //and sampled like an isotropic entry with the Debye temperature of the
-      //axis. So their outgoing energies follow the spectra of their axes, but
-      //the scattering angles those of isotropic displacements. This function
-      //returns the split entries (others are kept), which is what the
-      //functions above and below must be given:
+      //(createDebyeAxes, the scale split by the axis weights). This function
+      //returns the split entries (others are kept), whose effective number
+      //decides lowersLevels:
       static VecEntries splitEntries( const VecEntries&, Temperature,
                                       AtomMass );
 
@@ -119,9 +115,37 @@ namespace NCRYSTAL_NAMESPACE {
         shared_obj<const SAB::SABExtended> sabext;//(SupportXS::NO)
       };
 
+      //Groups with entries with shapes are sampled by parts, from their
+      //cross sections (createVDOSDebyeAxesXS): the one-phonon part of each
+      //axis of each such entry (VDOSDebyeSglPhSampler, with the Debye-Waller
+      //terms of the cross sections), the multi-phonon parts of their
+      //directions as clusters of isotropic Debye models (kernels without the
+      //one-phonon order, the fitted multi-phonon correction going into
+      //their weights), and the entries without shapes as the clusters above.
+      //A part is picked in proportion to its cross section: for energies in
+      //[1e-6,100] eV by rejection, from upper bounds of the cross sections
+      //of the parts over the cells of a grid with kPartsPerDecade energies
+      //per decade (the maximum over 17 points in the cell plus 2%), else by
+      //evaluating all of them. The parts are the clusters above, the
+      //multi-phonon block (within which a cluster is picked by its cross
+      //section) and the one-phonon parts:
+      struct PartsSampling {
+        static constexpr unsigned kPartsPerDecade = 20;
+        std::vector<Cluster> multiPhononClusters;
+        //All multi-phonon parts (with the fitted correction):
+        Optional<IsoXSEvaluator> multiPhononXS;
+        std::vector<VDOS::VDOSDebyeSglPhSampler> onePhonon;
+        std::vector<IsoXSEvaluator> onePhononXS;
+        //Cumulative upper bounds of the cross sections of the parts
+        //(clusters(), the multi-phonon block, onePhonon), per grid cell:
+        VectD cumulBound;
+        std::size_t nParts;
+      };
+
       VDOSDebyeGroupData( Temperature, AtomMass, std::size_t nentries,
                           PairDD debyeTempRange, IsoXSTable,
-                          std::vector<Cluster> );
+                          std::vector<Cluster>,
+                          std::unique_ptr<const PartsSampling> = nullptr );
 
       Temperature temperature() const noexcept { return m_temp; }
       AtomMass mass() const noexcept { return m_mass; }
@@ -133,11 +157,16 @@ namespace NCRYSTAL_NAMESPACE {
       //Cross sections of all entries (the sum of those of the clusters):
       const IsoXSEvaluator& xs() const noexcept { return m_xs; }
 
-      //Sorted by decreasing scale:
+      //Sorted by decreasing scale (for groups sampled by parts: those of the
+      //entries without shapes, possibly none, always with xs):
       const std::vector<Cluster>& clusters() const noexcept { return m_clusters; }
 
+      //For groups sampled by parts, else nullptr:
+      const PartsSampling* partsSampling() const noexcept { return m_parts.get(); }
+
       //Sample with a cluster picked in proportion to its cross section (no
-      //random number is used for the picking with a single cluster):
+      //random number is used for the picking with a single cluster), or a
+      //part for groups sampled by parts:
       ScatterOutcomeIsotropic sampleScatter( RNG&, NeutronEnergy ) const;
 
     private:
@@ -147,6 +176,7 @@ namespace NCRYSTAL_NAMESPACE {
       PairDD m_tdrange;
       IsoXSEvaluator m_xs;
       std::vector<Cluster> m_clusters;
+      std::unique_ptr<const PartsSampling> m_parts;
     };
 
     //Creates (or fetches from a cache, cleared by clearCaches) the data for

@@ -60,8 +60,12 @@ NC::VDOSDebyeGroupScatter::specificJSONDescription() const
   std::ostringstream ss;
   {
     std::ostringstream tmp;
-    tmp << "n=" << d.nEntries() << ";nclusters=" << d.clusters().size()
-        << ";TDebye=" << DebyeTemperature{ d.debyeTempRange().first };
+    tmp << "n=" << d.nEntries() << ";nclusters=" << d.clusters().size();
+    if ( d.partsSampling() )
+      tmp << ";nmultiphononclusters="
+          << d.partsSampling()->multiPhononClusters.size()
+          << ";nonephononparts=" << d.partsSampling()->onePhonon.size();
+    tmp << ";TDebye=" << DebyeTemperature{ d.debyeTempRange().first };
     if ( d.debyeTempRange().second != d.debyeTempRange().first )
       tmp << ".." << DebyeTemperature{ d.debyeTempRange().second };
     tmp << ";T=" << d.temperature() << ";M=" << d.mass()
@@ -76,18 +80,32 @@ NC::VDOSDebyeGroupScatter::specificJSONDescription() const
   streamJSONDictEntry( ss, "M", d.mass().dbl() );
   streamJSONDictEntry( ss, "sigma_bound", m_sb.dbl() );
   streamJSONDictEntry( ss, "sigma_free", sigfree.dbl() );
-  std::vector<std::string> clusters;
-  for ( auto& s : d.clusters() ) {
-    const auto& p = s.sabext->processor();
-    const auto& sab = *p.sabDataPtr();
-    std::ostringstream tmp;
-    tmp << "n=" << s.n << ";scale=" << fmt( s.scale )
-        << ";TDebye=" << s.debyeTemperature
-        << ";nalpha=" << sab.alphaGrid().size()
-        << ";nbeta=" << sab.betaGrid().size()
-        << ";Emax=" << p.getEMaxInfo().ekin;
-    clusters.push_back( tmp.str() );
+  auto describe = []( const std::vector<DynInfoUtils::VDOSDebyeGroupData::Cluster>& cl )
+  {
+    std::vector<std::string> res;
+    for ( auto& s : cl ) {
+      const auto& p = s.sabext->processor();
+      const auto& sab = *p.sabDataPtr();
+      std::ostringstream tmp;
+      tmp << "n=" << s.n << ";scale=" << fmt( s.scale )
+          << ";TDebye=" << s.debyeTemperature
+          << ";nalpha=" << sab.alphaGrid().size()
+          << ";nbeta=" << sab.betaGrid().size()
+          << ";Emax=" << p.getEMaxInfo().ekin;
+      res.push_back( tmp.str() );
+    }
+    return res;
+  };
+  if ( d.partsSampling() ) {
+    streamJSONDictEntry( ss, "clusters", describe( d.clusters() ) );
+    streamJSONDictEntry( ss, "nonephononparts",
+                         d.partsSampling()->onePhonon.size() );
+    streamJSONDictEntry( ss, "multiphononclusters",
+                         describe( d.partsSampling()->multiPhononClusters ),
+                         JSONDictPos::LAST );
+  } else {
+    streamJSONDictEntry( ss, "clusters", describe( d.clusters() ),
+                         JSONDictPos::LAST );
   }
-  streamJSONDictEntry( ss, "clusters", clusters, JSONDictPos::LAST );
   return ss.str();
 }
