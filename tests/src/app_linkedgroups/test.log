@@ -1,0 +1,5 @@
+chain 0,0.1,0.2 (tol 0.1): 0 1 1
+two clusters: 0 1 0 1
+classes differ: 0 1 0
+single item: 0
+Random cases: linked groups, independent of order, in 200 cases
