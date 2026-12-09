@@ -215,8 +215,8 @@ NCC::resolveUisoTemperature( const std::vector<CIFTemperatureField>& fields,
                           " temperature of " + Ts + "K, based on the "
                           + ( f0.multi() ? "average of the " : "" )
                           + f0.name + " CIF field (" + f0.value + ")." );
-  for ( auto i : ncrange( std::size_t(1), valid.size() ) ) {
-    const Field& f = *valid[i];
+  for ( auto it = std::next( valid.begin() ); it != valid.end(); ++it ) {
+    const Field& f = **it;
     if ( consistent( T, f.mean ) ) {
       notes.insert( notes.begin(), "The " + f.name
                     + " CIF field (" + f.value + ") was consistent with"
