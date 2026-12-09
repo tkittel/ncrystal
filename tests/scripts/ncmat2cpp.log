@@ -726,7 +726,7 @@ CPP>{
 CPP>  {
 CPP>    // File Ar/20K/1gcm3
 CPP>    const char * textdata =
-CPP>      "NCMAT v7\n"
+CPP>      "NCMAT v8\n"
 CPP>      "#\n"
 CPP>      "# Automatically generated NCMAT data for gas mixture\n"
 CPP>      "#\n"
@@ -766,7 +766,7 @@ CPP>{
 CPP>  {
 CPP>    // File Ar/20K/1gcm3 (compact form without comments)
 CPP>    const char * textdata =
-CPP>      "NCMAT v7\n@STATEOFMATTER\ngas\n@TEMPERATURE\n20\n@DENSITY\n1000 kg_per_m3\n"
+CPP>      "NCMAT v8\n@STATEOFMATTER\ngas\n@TEMPERATURE\n20\n@DENSITY\n1000 kg_per_m3\n"
 CPP>      "@DYNINFO\nelement Ar\nfraction 1\ntype freegas\n";
 CPP>    ::NCRYSTAL_NAMESPACE::registerInMemoryStaticFileData("Ar/20K/1gcm3",textdata);
 CPP>  }
