@@ -36,7 +36,9 @@ namespace NCRYSTAL_NAMESPACE {
   //value), and might be further customised for other interfaces if needed at
   //some point. Note however, that it is allowed to not provide a
   //NaturalAbundanceProvider (i.e. set it to nullptr), which will then only give
-  //an exception if it is actually needed.
+  //an exception if it is actually needed. Finally, the KeepNaturalElements
+  //flag (only for createFullBreakdown) never splits natural elements, so an
+  //element can then have both a natural (A=0) entry and isotope entries.
   //
   //Both full and light-weight breakdowns are available. The former rely solely
   //on standard containers, while the latter use custom classes with a lower
@@ -47,7 +49,8 @@ namespace NCRYSTAL_NAMESPACE {
     typedef std::pair<unsigned,std::vector<std::pair<unsigned,double>>> FullElementBreakdown;//( Z, [(A,fraction),...] )
     typedef std::function< std::vector<std::pair<unsigned,double>> ( unsigned ) > NaturalAbundanceProvider;//Z -> [(A,fraction),...]
     typedef std::vector<FullElementBreakdown> FullBreakdown;
-    enum ForceIsotopesChoice { ForceIsotopes, PreferNaturalElements };
+    enum ForceIsotopesChoice { ForceIsotopes, PreferNaturalElements,
+                               KeepNaturalElements };
     NCRYSTAL_API FullBreakdown createFullBreakdown( const Info::Composition&,
                                                     const NaturalAbundanceProvider&,
                                                     ForceIsotopesChoice = PreferNaturalElements );

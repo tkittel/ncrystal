@@ -80,6 +80,22 @@ void test(const std::vector<std::string>& atomdb_lines) {
   }
 
   std::cout<<"LWBreakdown as str: "<<NCCU::breakdownToStr(NCCU::createLWBreakdown(compos,abp))<<std::endl;
+
+  //With KeepNaturalElements, natural elements are never split (so no natural
+  //abundances are needed):
+  std::cout<<"Full breakdown keeping natural elements:"<<std::endl;
+  for (const auto& e : NCCU::createFullBreakdown(compos,nullptr,NCCU::KeepNaturalElements) ) {
+    std::cout<<"    --->Z="<<e.first<<" "<<NC::elementZToName(e.first)<<std::endl;
+    for ( const auto& A_frac : e.second )
+      std::cout<<"        A="<<A_frac.first<<" "<<A_frac.second<<std::endl;
+  }
+  bool threw = false;
+  try {
+    NCCU::createLWBreakdown(compos,abp,NCCU::KeepNaturalElements);
+  } catch ( NC::Error::BadInput& ) {
+    threw = true;
+  }
+  nc_assert_always(threw);
 }
 
 void testcfg(const std::string& cfgstr)
@@ -101,6 +117,7 @@ int main() {
   test({"X2 is 0.5 B 0.5 Xe","X is 0.5 X2 0.5 B"});
   test({"X is B10"});
   test({"X is D"});
+  test({"X is 0.25 H 0.75 D"});
   testcfg("C_sg227_Diamond.ncmat");
   testcfg("phases<0.7*C_sg227_Diamond.ncmat&0.28*solid::V/6.12gcm3&0.02*Polyethylene_CH2.ncmat;comp=inelas>;temp=380K");
   testcfg("phases<1.0*C_sg227_Diamond.ncmat>;temp=380K");

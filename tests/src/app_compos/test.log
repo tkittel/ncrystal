@@ -14,6 +14,13 @@ Full breakdown:
         A=26 0.135
         A=27 0.635
 LWBreakdown as str: Mix{0.23*B{0.934783*B10+0.0652174*B11}+0.77*Al{0.175325*Al26+0.824675*Al27}}
+Full breakdown keeping natural elements:
+    --->Z=5 B
+        A=10 0.215
+        A=11 0.015
+    --->Z=13 Al
+        A=0 0.27
+        A=27 0.5
 
 ====================================================================
 ATOMDB line: X is Al
@@ -23,6 +30,9 @@ Full breakdown:
     --->Z=13 Al
         A=0 1
 LWBreakdown as str: Al
+Full breakdown keeping natural elements:
+    --->Z=13 Al
+        A=0 1
 
 ====================================================================
 ATOMDB line: X is 0.9 Al 0.1 Al
@@ -32,6 +42,9 @@ Full breakdown:
     --->Z=13 Al
         A=0 1
 LWBreakdown as str: Al
+Full breakdown keeping natural elements:
+    --->Z=13 Al
+        A=0 1
 
 ====================================================================
 ATOMDB line: Al50 50u 1fm 1b 1b
@@ -44,6 +57,10 @@ Full breakdown:
         A=27 0.25
         A=50 0.5
 LWBreakdown as str: Al{0.25*Al26+0.25*Al27+0.5*Al50}
+Full breakdown keeping natural elements:
+    --->Z=13 Al
+        A=0 0.5
+        A=50 0.5
 
 ====================================================================
 ATOMDB line: X2 is 0.5 B10 0.5 Xe
@@ -57,6 +74,12 @@ Full breakdown:
     --->Z=54 Xe
         A=0 0.25
 LWBreakdown as str: Mix{0.75*B{0.666667*B10+0.333333*B11}+0.25*Xe}
+Full breakdown keeping natural elements:
+    --->Z=5 B
+        A=0 0.5
+        A=10 0.25
+    --->Z=54 Xe
+        A=0 0.25
 
 ====================================================================
 ATOMDB line: X2 is 0.5 B 0.5 Xe
@@ -69,6 +92,11 @@ Full breakdown:
     --->Z=54 Xe
         A=0 0.25
 LWBreakdown as str: Mix{0.75*B+0.25*Xe}
+Full breakdown keeping natural elements:
+    --->Z=5 B
+        A=0 0.75
+    --->Z=54 Xe
+        A=0 0.25
 
 ====================================================================
 ATOMDB line: X is B10
@@ -78,6 +106,9 @@ Full breakdown:
     --->Z=5 B
         A=10 1
 LWBreakdown as str: B10
+Full breakdown keeping natural elements:
+    --->Z=5 B
+        A=10 1
 
 ====================================================================
 ATOMDB line: X is D
@@ -87,6 +118,23 @@ Full breakdown:
     --->Z=1 H
         A=2 1
 LWBreakdown as str: H2
+Full breakdown keeping natural elements:
+    --->Z=1 H
+        A=2 1
+
+====================================================================
+ATOMDB line: X is 0.25 H 0.75 D
+--------------------------------
+AtomData description: H{75%H2+25%H}
+Full breakdown:
+    --->Z=1 H
+        A=2 0.875
+        A=3 0.125
+LWBreakdown as str: H{0.875*H2+0.125*H3}
+Full breakdown keeping natural elements:
+    --->Z=1 H
+        A=0 0.25
+        A=2 0.75
 Loading cfgstr: "C_sg227_Diamond.ncmat"
   -> ncomponents: 1
   -> 1 * C(cohSL=6.646fm cohXS=5.55048barn incXS=0.001barn absXS=0.0035barn mass=12.011u Z=6)
