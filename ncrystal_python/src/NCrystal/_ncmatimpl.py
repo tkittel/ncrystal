@@ -197,13 +197,16 @@ class NCMATComposerImpl:
             raise _nc_core.NCBadInput('Unknown data type (specify with the fmt keyword if this is just an auto-detection issue))')
 
     @staticmethod
-    def from_cif( cifsrc, quiet, mp_apikey = None, uiso_temperature = None, override_spacegroup = None, **kwargs ):
+    def from_cif( cifsrc, quiet, **kwargs ):
         from . import cifutils as nc_cifutils
-        lc = nc_cifutils.CIFLoader( cifsrc, quiet = quiet, mp_apikey = mp_apikey,
-                                    override_spacegroup = override_spacegroup )
-        return lc.create_ncmat_composer( quiet = quiet,
-                                         uiso_temperature = uiso_temperature,
-                                         **kwargs )._get_impl_obj()
+        #Unsupported parameters of create_ncmat_composer (errors before
+        #loading):
+        ck = { k: kwargs.pop( k ) for k in ( 'skip_dyninfo', 'top_comments',
+                                             'no_formula_check' )
+               if k in kwargs }
+        nc_cifutils._check_composer_kwargs( ck, 'NCMATComposer.from_cif' )
+        lc = nc_cifutils.CIFLoader( cifsrc, quiet = quiet, **kwargs )
+        return lc.create_ncmat_composer()._get_impl_obj()
 
     @staticmethod
     def from_cfgstr( cfgstr ):
@@ -249,9 +252,6 @@ class NCMATComposerImpl:
         #
         # Note3: D is detected as H (cf. https://matsci.org/t/how-to-load-structures-including-deuterium-with-ase/41950/2).
         cifdata = _cifdata_via_ase( ase_obj, ase_format = 'ase', quiet = quiet )
-        if 'no_formula_check' not in kwargs:
-            #ASE cif writer puts formula which does not take site occupancies into account:
-            kwargs['no_formula_check'] = True
         o = NCMATComposerImpl.from_cif( cifsrc = cifdata, quiet=quiet, **kwargs )
         o.add_comments('NOTICE: Data here is based on an ASE (Atoms)'
                        ' structure through a conversion to CIF format.',
@@ -729,10 +729,9 @@ class NCMATComposerImpl:
             atomic_types.append( lbl2atomidx[lbl] )
         return ( lattice, atomic_points, atomic_types ), { v: k for k,v in lbl2atomidx.items() }
 
-    def refine_crystal_structure( self, quiet, tol = None, tol_symprec = None,
+    def refine_crystal_structure( self, quiet, tol_symprec = None,
                                   tol_uij = None ):
-        tols = _nc_sgsymimpl._resolve_tolerances( tol,
-                                                  tol_symprec = tol_symprec,
+        tols = _nc_sgsymimpl._resolve_tolerances( tol_symprec = tol_symprec,
                                                   tol_uij = tol_uij )
         atompos = self.__params.get('atompos')
         if atompos and atompos.get('uij') and self.__params.get('cellsg'):

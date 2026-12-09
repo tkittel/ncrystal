@@ -60,14 +60,14 @@ namespace NCRYSTAL_NAMESPACE {
     //Equivalent isotropic displacement, trace(Ucart)/3:
     double calcUeqFromUstar( const Uij&, const CellMetric& );
 
-    //Ueq of a Ustd tensor in a cell, and an estimate of the largest error in
-    //it caused by the rounding errors of the tensor components and the cell
-    //parameters (exact for the components, as Ueq is linear in them, and to
-    //first order for the cell, by moving each parameter by its rounding
-    //error):
-    PairDD calcUeqWithRoundingError( const Uij& ustd, const CellParameters&,
-                                     const Uij& ustdRoundingErrors,
-                                     const CellParameters& cellRoundingErrors );
+    //Ueq of a Ustd tensor in a cell, and its standard uncertainty from those
+    //of the (independent) tensor components and cell parameters, propagated
+    //in quadrature (exact for the components, as Ueq is linear in them, and
+    //to first order for the cell, by moving each parameter by its
+    //uncertainty):
+    PairDD calcUeqWithUncertainty( const Uij& ustd, const CellParameters&,
+                                   const Uij& ustdSigmas,
+                                   const CellParameters& cellSigmas );
     //Whether the matrix is positive definite, with leading principal minors
     //above 1e-12 times the products of their diagonal elements, so singular
     //matrices are not despite rounding errors (forms related by congruence,
@@ -90,10 +90,9 @@ namespace NCRYSTAL_NAMESPACE {
     //Ustd of a site snapped to its site symmetry, i.e. averaged over the
     //operations of the setting leaving the position invariant. Throws BadInput
     //if the input clearly breaks the site symmetry (a component changing by
-    //more than relTol times the largest component, plus twice the largest
-    //rounding error of the input components, if given), or if the result is
-    //not positive definite. The site description (e.g. "Al (0, 0, 0)") is used
-    //in error messages:
+    //more than relTol times the largest component, plus twice its error in
+    //err, if given), or if the result is not positive definite. The site
+    //description (e.g. "Al at (0, 0, 0)") is used in error messages:
     Uij snapUstdToSiteSymmetry( const SGSymmetry&, const CellMetric&,
                                 const Vector& site, const Uij&,
                                 const std::string& siteDescr,

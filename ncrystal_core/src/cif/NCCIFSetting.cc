@@ -54,10 +54,12 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       //The one of the candidate settings which the cell fits (what describes
-      //their source, empty if none):
+      //their source, empty if none, and override is the value of the
+      //spacegroup option if they are from it):
       SpaceGroup resolve( const std::vector<SpaceGroup>& settings,
                           const Document& doc, const StructureItems& s,
-                          const std::string& what )
+                          const std::string& what,
+                          const std::string& override = {} )
       {
         if ( settings.empty() )
           NCRYSTAL_THROW2( BadInput, "Could not determine space group from CIF"
@@ -75,12 +77,24 @@ namespace NCRYSTAL_NAMESPACE {
           NCRYSTAL_THROW2( BadInput, "The unit cell does not fit any of the"
                            " settings of the " << what << " ("
                            << listSettings( settings ) << ")" );
-        const auto f0 = fit.front().toString();
-        NCRYSTAL_THROW2( BadInput, "The " << what << " has several settings"
-                         " fitting the unit cell (" << listSettings( fit )
-                         << "). Please specify which one to use (e.g."
-                         " override_spacegroup=\"" << f0 << "\", or"
-                         " --spacegroup=" << f0 << " for ncrystal_cif2ncmat)" );
+        //E.g. "both "146:h" and "146:r" fit", or ""A", "B", and "C" all fit":
+        std::string fits = ( fit.size() == 2 ? "both " : "" );
+        for ( auto i : ncrange( fit.size() ) ) {
+          if ( i )
+            fits += ( fit.size() == 2 ? " and "
+                      : ( i + 1 == fit.size() ? ", and " : ", " ) );
+          fits += "\"" + fit[i].toString() + "\"";
+        }
+        fits += ( fit.size() == 2 ? " fit" : " all fit" );
+        if ( !override.empty() )
+          NCRYSTAL_THROW2( BadInput, "The value \"" << override << "\" of the"
+                           " \"spacegroup\" option is ambiguous (" << fits
+                           << "). Please select one of these explicitly with"
+                           " the \"spacegroup\" option." );
+        NCRYSTAL_THROW2( BadInput, "The CIF data is ambiguous about the space"
+                         " group setting (" << fits << "). Please select one"
+                         " of these explicitly with the \"spacegroup\""
+                         " option." );
       }
 
       //Settings from the space group symbol (Hall, else Hermann-Mauguin, else
@@ -166,6 +180,14 @@ namespace NCRYSTAL_NAMESPACE {
         auto p = SpaceGroup::tryParse( t, SpaceGroupParseMode::Strict );
         if ( p.setting.has_value() )
           return { p.setting.value() };
+        const auto ishift = t.find( " (" );
+        if ( ishift != t.npos && t.endswith( ')' ) )
+          NCRYSTAL_THROW2( BadInput, "Unknown spacegroup \""
+                           << t.substr( 0, ishift ) << " @ "
+                           << t.substr( ishift + 2, t.size() - ishift - 3 )
+                           << "\": only the origin shifts of the tabulated"
+                           " Hall symbols are supported (cf."
+                           " ncrystal_cif2ncmat --list-spacegroups)" );
         std::string why = p.errorMsg;
         if ( !why.empty() && why.front() >= 'A' && why.front() <= 'Z' )
           why.front() = static_cast<char>( why.front() - 'A' + 'a' );
@@ -181,6 +203,22 @@ namespace NCRYSTAL_NAMESPACE {
           if ( hay.substr( i ).startswithUncased( needle ) )
             return true;
         return false;
+      }
+
+      //Whether the operations (translations modulo 1) form a group, i.e.
+      //contain the identity and are closed under products:
+      bool formsGroup( std::vector<SymOp> ops )
+      {
+        std::sort( ops.begin(), ops.end() );
+        ops.erase( std::unique( ops.begin(), ops.end() ), ops.end() );
+        if ( !std::any_of( ops.begin(), ops.end(),
+                           []( const SymOp& o ) { return o.isIdentity(); } ) )
+          return false;
+        for ( auto& a : ops )
+          for ( auto& b : ops )
+            if ( !std::binary_search( ops.begin(), ops.end(), a * b ) )
+              return false;
+        return true;
       }
 
       [[noreturn]] void throwSymopError( const std::string& why,
@@ -209,7 +247,7 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-NC::SpaceGroup NCC::chooseSetting( const Document& doc,
+NCC::CIFSetting NCC::chooseSetting( const Document& doc,
                                    const StructureItems& s,
                                    CIFPermissive permissive,
                                    StrView overrideSpacegroup,
@@ -225,7 +263,7 @@ NC::SpaceGroup NCC::chooseSetting( const Document& doc,
     const auto settings = overrideSettings( overrideSpacegroup );
     if ( settings.empty() )
       NCRYSTAL_THROW2( BadInput, "Unknown spacegroup: \"" << o << "\"" );
-    return resolve( settings, doc, s, "space group \"" + o + "\"" );
+    return { resolve( settings, doc, s, "space group \"" + o + "\"", o ), {} };
   }
 
   //The listed operations (the first tag with values):
@@ -239,7 +277,7 @@ NC::SpaceGroup NCC::chooseSetting( const Document& doc,
   }
   const auto sym = symbolSettings( s );
   if ( ops.empty() )
-    return resolve( sym.settings, doc, s, sym.descr );
+    return { resolve( sym.settings, doc, s, sym.descr ), {} };
 
   std::vector<SpaceGroup> fromOps;
   std::string why;
@@ -253,10 +291,15 @@ NC::SpaceGroup NCC::chooseSetting( const Document& doc,
     }
     symops.push_back( p.op.value() );
   }
+  bool isGroup = false;
   if ( why.empty() ) {
     fromOps = settingsFromOperations( symops );
-    if ( fromOps.empty() )
-      why = "are not those of a tabulated space group setting";
+    if ( fromOps.empty() ) {
+      isGroup = formsGroup( symops );
+      why = ( isGroup ? "form a group which is not that of a tabulated space"
+              " group setting" : "are not those of a tabulated space group"
+              " setting (and do not form a group)" );
+    }
   }
   const bool isPermissive = ( permissive == CIFPermissive::YES );
   if ( !fromOps.empty() ) {
@@ -278,14 +321,21 @@ NC::SpaceGroup NCC::chooseSetting( const Document& doc,
                  " permissive mode)" );
       }
     }
-    return setting;
+    return { setting, {} };
   }
   if ( !isPermissive )
-    throwSymopError( why, doc, !sym.settings.empty() );
+    throwSymopError( why, doc, isGroup || !sym.settings.empty() );
+  if ( isGroup ) {
+    warnfct( "The symmetry operations listed in the CIF data " + why
+             + ", so the sites are expanded with them into space group P 1"
+             " (accepted due to permissive mode)" );
+    return { SpaceGroup( "1", SpaceGroupParseMode::Strict ),
+             std::move( symops ) };
+  }
   auto setting = resolve( sym.settings, doc, s, sym.descr );
   warnfct( "The symmetry operations listed in the CIF data " + why + ", so the "
            + sym.descr + " is used (accepted due to permissive mode)" );
-  return setting;
+  return { setting, {} };
 }
 
 NC::SGCellConstraints::SnapResult

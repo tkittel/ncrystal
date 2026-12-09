@@ -74,7 +74,7 @@ def expand( setting, cell, asym ):
     return res
 
 def load( txt, **kw ):
-    return CIFLoader( txt, quiet = True, **kw )
+    return CIFLoader( txt, quiet = True, uisotemp = 300, **kw )
 
 def expect_error( descr, txt, **kw ):
     try:
@@ -85,8 +85,7 @@ def expect_error( descr, txt, **kw ):
         raise SystemExit( f'{descr}: not rejected' )
 
 def bragg( lc ):
-    info = lc.create_ncmat_composer( uiso_temperature = 300,
-                                     quiet = True ).load( 'dcutoff=0.5' ).info
+    info = lc.create_ncmat_composer().load( 'dcutoff=0.5' ).info
     return sorted( ( round( h.d, 9 ), round( h.f2 * h.mult, 6 ) )
                    for h in info.hklObjects() )
 
@@ -98,17 +97,17 @@ def same_bragg( b1, b2 ):
 
 def show( name, lc ):
     print( f'== {name}: sg={lc.cellsg["spacegroup"]["number"]}'
-           f' natoms={len(lc.atoms)}' )
+           f' nsites={len(lc.sites)}' )
     for s in lc.sites:
         u = s['aniso']
         us = ( ' aniso=' + ' '.join( f'{u[k]:.6g}' for k in keys )
                if u else '' )
         print( f'   {",".join(s["cif_labels"]):24} mult={s["multiplicity"]}'
                f' occu={s["occupancy"]:g} uiso={s["uiso"]:.6g}{us}' )
-    for a in lc.atoms:
-        assert set( a.keys() ) == { 'cif_labels', 'composition',
-                                    'equivalent_positions', 'occupancy',
-                                    'uiso' }
+    for s in lc.sites:
+        assert set( s.keys() ) == { 'cif_labels', 'composition', 'occupancy',
+                                    'position', 'multiplicity', 'uiso',
+                                    'aniso' }
 
 rutile = { 'a': 4.594, 'b': 4.594, 'c': 2.959,
            'alpha': 90.0, 'beta': 90.0, 'gamma': 90.0 }
@@ -153,8 +152,8 @@ def test_rutile():
     p1d = [ ( lbl, el, p, ( 0.9997 if lbl == 'Ti1_1' else occ ), uiso, u )
             for lbl, el, p, occ, uiso, u in p1 ]
     for tol in ( None, 1e-4 ):
-        lc = load( cif_text( rutile, 'P 1', p1d ), tol = tol )
-        show( f'rutile, P1, Ti occupancies 1/0.9997, tol={tol}', lc )
+        lc = load( cif_text( rutile, 'P 1', p1d ), tol_occu = tol )
+        show( f'rutile, P1, Ti occupancies 1/0.9997, tol_occu={tol}', lc )
 
 def test_symmetry_information():
     #Listed operations and multiplicities, consistent or not:
@@ -269,11 +268,18 @@ def test_primitive():
         asym_p.append( ( lbl, el, x, occ, uiso, sgs._ustar_to_ustd( uf, prim ) ) )
     txt = cif_text( prim, 'C 1 2/c 1', asym_p, ops = ops, mults = [ 4, 2 ],
                     header = '# generated using pymatgen' )
-    #(listed operations which are not those of a tabulated setting are
-    #rejected, also with the symbol in permissive mode, since the cell does
-    #not fit the space group of the symbol):
-    for bad, descr in ( ( txt, 'primitive cell with listed operations' ),
-                        ( txt.replace( f"'{ops[1]}'\n", '' ),
+    #(listed operations forming a group which is not that of a tabulated
+    #setting are rejected, but in permissive mode the sites are expanded with
+    #them into P1, giving the C2/c structure. Other unusable operations are
+    #rejected also in permissive mode, as the cell does not fit the space
+    #group of the symbol):
+    expect_error( 'primitive cell with listed operations', txt )
+    lc = load( txt, permissive = True )
+    show( 'primitive cell with listed operations, permissive', lc )
+    assert lc.cellsg['spacegroup']['number'] == 15
+    assert same_bragg( bref, bragg( lc ) )
+    print( '   Bragg reflections identical to C2/c' )
+    for bad, descr in ( ( txt.replace( f"'{ops[1]}'\n", '' ),
                           'missing operation' ),
                         ( txt.replace( f"'{ops[1]}'\n",
                                        "'x+500/999,y,z'\n" ),
@@ -294,8 +300,8 @@ def test_p1():
               ( 'O1', 'O', ( 0.52, 0.71, 0.86 ), 1.0, 0.015, None ) ]
     for refine in ( True, False ):
         lc = load( cif_text( cell, 'P 1', sites ),
-                   refine_with_spglib = refine )
-        show( f'triclinic, P1, refine_with_spglib={refine}', lc )
+                   refiner = 'spglib' if refine else 'none' )
+        show( f'triclinic, P1, refine={refine}', lc )
         for w, _ in lc.warnings:
             print( '   warning:', w )
         assert lc.cellsg['spacegroup']['number'] == 1

@@ -125,9 +125,9 @@ def _load( f, permissive ):
 
 def _header_warnings( txt ):
     #Distinct warning texts listed in the NCMAT comments (unwrapped, with a
-    #truncation note removed):
+    #truncation note removed), and the number of hidden ones:
     import re
-    res, cur, inblock = [], None, False
+    res, cur, inblock, nhidden = [], None, False, 0
     for line in txt.splitlines():
         if line.startswith( '# Notice: The following WARNINGS were emitted' ):
             inblock = True
@@ -140,13 +140,16 @@ def _header_warnings( txt ):
             res.append( cur )
         elif cur is not None and line.startswith( '#     ' ):
             cur.append( line[1:].strip() )
+        elif re.match( r'^#   <[0-9]+ more warnings? hidden>$', line ):
+            nhidden = int( line.split( '<' )[1].split()[0] )
+            break
         elif line.strip() != '#' or cur is not None:
             break
     out = set()
     for parts in res:
         s = ' '.join( parts )
         out.add( re.sub( r' ?<[0-9]+ more characters hidden>$', '', s ) )
-    return out
+    return out, nhidden
 
 def _check_header_warnings( f, permissive ):
     #The NCrystal warnings shown when converting (not quiet) must be those in
@@ -156,7 +159,7 @@ def _check_header_warnings( f, permissive ):
     with MsgCtrl( spy = ['warning'], block = ['info','warning','raw'] ) as mc:
         lc = nc_cifutils.CIFLoader( f, permissive = permissive )
         try:
-            composer = lc.create_ncmat_composer( no_formula_check = True )
+            composer = lc.create_ncmat_composer()
         except NC.NCException:
             return#(errors are reported elsewhere)
     shown = [ m for m, c in mc.warnings if c == 'NCrystalWarning' ]
@@ -167,27 +170,33 @@ def _check_header_warnings( f, permissive ):
             return#(errors are reported elsewhere)
         lc_quiet = nc_cifutils.CIFLoader( f, permissive = permissive,
                                           quiet = True )
-        txt_quiet = lc_quiet.create_ncmat_composer(
-            no_formula_check = True, quiet = True ).create_ncmat()
-    inheader = _header_warnings( txt )
+        txt_quiet = lc_quiet.create_ncmat_composer().create_ncmat()
+    inheader, nhidden = _header_warnings( txt )
     def matches( m ):
         m = ' '.join( m.split() )
         return any( m == h or ( h and m.startswith( h ) ) for h in inheader )
-    if ( len( set( shown ) ) != len( shown ) or len( inheader ) != len( shown )
-         or not all( matches( m ) for m in shown ) or txt != txt_quiet ):
+    #(the last ones can be hidden due to the size limit, nhidden counting
+    #repeats):
+    nlisted = len( inheader )
+    if ( len( set( shown ) ) != len( shown )
+         or not ( nlisted + min( nhidden, 1 ) <= len( shown )
+                  <= nlisted + nhidden )
+         or not all( matches( m ) for m in shown[:nlisted] )
+         or txt != txt_quiet ):
         raise SystemExit( f'NCMAT header warnings of {f.name} do not match'
                           ' those shown, or depend on quiet' )
 
 def _summary( lc ):
     sg = lc.cellsg.get( 'spacegroup', {} )
     naniso = sum( 1 for s in lc.sites if s.get( 'aniso' ) )
-    return ( f'SG-{sg.get("number")} ({lc._sgsetting}),'
-             f' {len(lc.sites)} sites, {len(lc.atoms)} atoms,'
+    q = lc._crystal()
+    return ( f'SG-{sg.get("number")} ({q["setting"]}),'
+             f' {len(lc.sites)} sites, {len(q["roles"])} atoms,'
              f' {naniso} with uij' )
 
 def _material( lc ):
     try:
-        txt = lc.create_ncmat( quiet = True, no_formula_check = True )
+        txt = lc.create_ncmat()
         NC.registerInMemoryFileData( 'cifsynth.ncmat', txt )
         cfg = 'cifsynth.ncmat;dcutoff=0.5'
         info = NC.createInfo( cfg )

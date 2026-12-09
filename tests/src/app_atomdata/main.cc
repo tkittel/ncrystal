@@ -120,22 +120,35 @@ int main()
   testChemForm("D2O");
   testChemForm("C60.5 H57");
 
-  //General formulas (fractional counts, isotope aliases D and T):
+  //General formulas (fractional counts, isotope aliases D and T), with the
+  //rounding errors of the counts (shown if nonzero):
   for ( const char * s : { "Al2O3", "C60.5 H57 Cl Ir4", "Cu0.92 Zn.08",
                            "D2O", "T", "H2 O", " Fe ", "Al1.0", "Al2.", "Al0",
                            "Al0.0", "Al1..2", "Al.", "X2", "Xx", "al2", "",
-                           "Al2 (O3)", "H1e2", "Fe1000000001" } ) {
+                           "Al2 (O3)", "H1e2", "Fe1000000001",
+                           "Al2.000 O3.05 Cr0.0005" } ) {
     std::cout << "General chem form \"" << s << "\":";
-    auto t = NC::tryDecodeChemicalFormula( s );
-    if ( !t.has_value() )
+    NC::VectD rounding{ 99.0 };
+    auto t = NC::tryDecodeChemicalFormula( s, rounding );
+    const auto t2 = NC::tryDecodeChemicalFormula( s );
+    nc_assert_always( t.has_value() == t2.has_value() );
+    if ( !t.has_value() ) {
       std::cout << " invalid";
-    else
-      for ( auto& e : t.value() )
-        std::cout << " " << NC::fmt( e.first ) << "*"
+    } else {
+      nc_assert_always( t.value() == t2.value() );
+      nc_assert_always( rounding.size() == t.value().size() );
+      for ( auto i : NC::ncrange( t.value().size() ) ) {
+        auto& e = t.value()[i];
+        std::cout << " " << NC::fmt( e.first );
+        if ( rounding[i] )
+          std::cout << "+-" << NC::fmt( rounding[i] );
+        std::cout << "*"
                   << ( e.second.isElement()
                        ? NC::elementZToName( e.second.Z() )
                        : "Z" + std::to_string( e.second.Z() ) + "A"
                        + std::to_string( e.second.A() ) );
+      }
+    }
     std::cout << std::endl;
   }
 

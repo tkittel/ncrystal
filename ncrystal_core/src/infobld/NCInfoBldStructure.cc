@@ -285,7 +285,7 @@ namespace NCRYSTAL_NAMESPACE {
         std::string posDescr( const AtomInfo& ai, const AtomInfo::Pos& p )
         {
           std::ostringstream ss;
-          ss << ai.atomData().description(false) << " (" << fmt(p[0]) << ", "
+          ss << ai.atomData().description(false) << " at (" << fmt(p[0]) << ", "
              << fmt(p[1]) << ", " << fmt(p[2]) << ")";
           return ss.str();
         }

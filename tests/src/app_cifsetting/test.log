@@ -3,17 +3,28 @@ listed operations, reversed with duplicates: 227:2
 listed operations and matching symbol: 227:2
 listed operations and unrecognised symbol (ignored): 227:2
 shared operations of number 68: 68:1
-missing operation, permissive=no: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
+missing operation, permissive=no: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
 missing operation, permissive=yes: 227:2
-   warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting, so the space group symbol "F d -3 m:2" is used (accepted due to permissive mode)
+   warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group), so the space group symbol "F d -3 m:2" is used (accepted due to permissive mode)
 unparsable operation, permissive=no: rejected: The symmetry operations listed in the CIF data could not be parsed (Invalid symmetry operation "x+y+z": expected three comma-separated components). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
 unparsable operation, permissive=yes: 227:2
    warning: The symmetry operations listed in the CIF data could not be parsed (Invalid symmetry operation "x+y+z": expected three comma-separated components), so the space group symbol "F d -3 m:2" is used (accepted due to permissive mode)
-origin shift, permissive=no: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
-origin shift, permissive=yes: 227:2
-   warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting, so the space group symbol "F d -3 m:2" is used (accepted due to permissive mode)
+origin shift, permissive=no: rejected: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
+origin shift, permissive=yes: 1, expanded with x,y,z -x+1/2,-y+1/2,-z+1/2
+   warning: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting, so the sites are expanded with them into space group P 1 (accepted due to permissive mode)
+non-tabulated group (C -1): rejected: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
+non-tabulated group, without symbol: rejected: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
+not a group, without symbol: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol.
+not a group, with symbol: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
+non-tabulated group (C -1), permissive: 1, expanded with x,y,z x+1/2,y+1/2,z -x,-y,-z -x+1/2,-y+1/2,-z
+   warning: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting, so the sites are expanded with them into space group P 1 (accepted due to permissive mode)
+non-tabulated group, without symbol, permissive: 1, expanded with x,y,z x+1/2,y+1/2,z -x,-y,-z -x+1/2,-y+1/2,-z
+   warning: The symmetry operations listed in the CIF data form a group which is not that of a tabulated space group setting, so the sites are expanded with them into space group P 1 (accepted due to permissive mode)
+not a group, without symbol, permissive: rejected: Could not determine space group from CIF data
+not a group, with symbol, permissive: 1
+   warning: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group), so the space group symbol "P 1" is used (accepted due to permissive mode)
 missing operation, without symbol, permissive: rejected: Could not determine space group from CIF data
-missing operation, pymatgen file: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. This file was written by pymatgen, as are Materials Project downloads. For Materials Project entries, the "Conventional Standard" CIF download from the website works, or pass the ID as "mpid::<number>" instead of a file name to have NCrystal download that itself.
+missing operation, pymatgen file: rejected: The symmetry operations listed in the CIF data are not those of a tabulated space group setting (and do not form a group). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. This file was written by pymatgen, as are Materials Project downloads. For Materials Project entries, the "Conventional Standard" CIF download from the website works, or pass the ID as "mpid::<number>" instead of a file name to have NCrystal download that itself.
 symbol mismatch, permissive=no: rejected: The symmetry operations listed in the CIF data are those of space group 227, but the space group symbol "F m -3 m" is that of space group 225. Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
 symbol mismatch, permissive=yes: 227:2
    warning: The symmetry operations listed in the CIF data are those of space group 227, but the space group symbol "F m -3 m" is that of space group 225. The listed operations are used (accepted due to permissive mode)
@@ -28,8 +39,8 @@ IT number, out of range: rejected: Could not determine space group from CIF data
 R -3 m, hexagonal axes: 166:h
 R -3 m, rhombohedral axes: 166:r
 R -3 m, unfitting cell: rejected: The unit cell does not fit any of the settings of the space group symbol "R -3 m" (166:h, 166:r)
-ambiguous origin choice: rejected: The space group symbol "F d -3 m" has several settings fitting the unit cell (227:1, 227:2). Please specify which one to use (e.g. override_spacegroup="227:1", or --spacegroup=227:1 for ncrystal_cif2ncmat)
-ambiguous IT number: rejected: The space group number 227 has several settings fitting the unit cell (227:1, 227:2). Please specify which one to use (e.g. override_spacegroup="227:1", or --spacegroup=227:1 for ncrystal_cif2ncmat)
+ambiguous origin choice: rejected: The CIF data is ambiguous about the space group setting (both "227:1" and "227:2" fit). Please select one of these explicitly with the "spacegroup" option.
+ambiguous IT number: rejected: The CIF data is ambiguous about the space group setting (both "227:1" and "227:2" fit). Please select one of these explicitly with the "spacegroup" option.
 no symmetry information: rejected: Could not determine space group from CIF data
 unrecognised symbol: rejected: Could not determine space group from CIF data (space group symbol "bla" not recognised)
 null symbols skipped: 225
@@ -37,7 +48,7 @@ override, H-M symbol: 227:1
    warning: Overriding spacegroup to "F d -3 m:1" due to explicit request
 override, setting: 227:1
    warning: Overriding spacegroup to "227:1" due to explicit request
-override, ambiguous: rejected: The space group "F d -3 m" has several settings fitting the unit cell (227:1, 227:2). Please specify which one to use (e.g. override_spacegroup="227:1", or --spacegroup=227:1 for ncrystal_cif2ncmat)
+override, ambiguous: rejected: The value "F d -3 m" of the "spacegroup" option is ambiguous (both "227:1" and "227:2" fit). Please select one of these explicitly with the "spacegroup" option.
    warning: Overriding spacegroup to "F d -3 m" due to explicit request
 override, unknown: rejected: Unknown spacegroup "bla": not a known Hermann-Mauguin or Hall symbol, and invalid space group specification: "bla" (expected "<number>" or "<number>:<choice>" with a number in 1..230)
    warning: Overriding spacegroup to "bla" due to explicit request

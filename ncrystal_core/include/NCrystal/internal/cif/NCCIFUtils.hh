@@ -27,15 +27,18 @@ namespace NCRYSTAL_NAMESPACE {
 
   //Helpers for data in the CIF format.
 
-  //Value and rounding error of a number in CIF data, like "0.0283" or
-  //"1.234e-2(6)" (uncertainties in parentheses are ignored). The rounding
-  //error bounds the difference to the value meant: half the step of the last
-  //printed digit (5e-5 for "0.0283"), at least 1e-15 times the value, and 0
-  //for zeros ("0.000" etc.). Returns NullOpt if the string is not such a
-  //number (e.g. "?", "inf", "1.2(3)e-4") or its last digit step exceeds 1e40:
+  //Value, rounding error and uncertainty of a number in CIF data, like
+  //"0.0283" or "1.234e-2(6)". The rounding error bounds the difference to the
+  //value meant: half the step of the last printed digit (5e-5 for "0.0283"),
+  //at least 1e-15 times the value, and 0 for zeros ("0.000" etc.). The
+  //uncertainty is the one in parentheses in units of the last printed digit
+  //(6e-5 for "1.234e-2(6)"), or 0 if absent. Returns NullOpt if the string is
+  //not such a number (e.g. "?", "inf", "1.2(3)e-4") or its last digit step
+  //exceeds 1e40:
   struct CIFNumber {
     double value;
     double roundingError;
+    double uncertainty = 0.0;
   };
   Optional<CIFNumber> parseCIFNumber( StrView );
 

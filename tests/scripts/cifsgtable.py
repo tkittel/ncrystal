@@ -21,7 +21,7 @@
 ################################################################################
 
 # Tests of cifutils.spacegroup_settings: each listed setting name,
-# Hermann-Mauguin and Hall symbol selects its setting as override_spacegroup,
+# Hermann-Mauguin and Hall symbol selects its setting as spacegroup,
 # except Hall symbols which also read as Hermann-Mauguin symbols of other
 # settings (rejected as ambiguous unless prefixed) and those shared by two
 # settings (resolved by the cell, which here fits both).
@@ -38,12 +38,18 @@ cif = ( "data_x\n_cell_length_a 10\n_cell_length_b 10\n_cell_length_c 10\n"
         "_atom_site_fract_y 0.2345\n_atom_site_fract_z 0.3456\n"
         "_atom_site_occupancy 0.01\n" )
 
+def at_form( sym ):
+    #Origin shifts given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)":
+    i = sym.find( '(' )
+    if i < 0:
+        return sym
+    return sym[:i].rstrip() + ' @ ' + sym[i+1:].rstrip().rstrip( ')' ).strip()
+
 def setting_of( override ):
     try:
-        return evaluate_query( [ 'cif', 'structure', 'permissive', 'RAWDATA',
-                                 f'override_spacegroup={override}',
-                                 'allow_cell_misfit=1', 'RAWDATA', 'x.cif',
-                                 'RAWDATA', cif ] )['spacegroup_setting']
+        q = [ 'test', 'cifstructure', '1', '1', 'RAWMODE',
+              '_' + at_form( override ), '', '', 'x.cif', cif ]
+        return evaluate_query( q )['spacegroup_setting']
     except NC.NCBadInput as e:
         return f'rejected: {e}'
 
@@ -59,11 +65,21 @@ def main():
             if r != s:
                 nexc += 1
                 print( f'{s} {kind} "{o}": {r}' )
-                #(the prefixed symbol is always accepted, with the cell
-                #resolving the shared Hall symbols of number 68):
+                assert kind == 'Hall'
                 rp = setting_of( f'{kind}:{o}' )
-                assert kind == 'Hall' and ( rp == s or '68:' in rp ), rp
+                if any( c in o for c in '*"' ):
+                    #(characters not allowed in cfg values, rejected with the
+                    #setting as hint):
+                    hint = f'Please give the setting "{s}" instead'
+                    assert r.endswith( hint ) and rp.endswith( hint ), rp
+                else:
+                    #(the prefixed symbol is accepted, with the cell resolving
+                    #the shared Hall symbols of number 68):
+                    assert rp == s or '68:' in rp, rp
     print( f'{len( rows )} settings, {nexc} exceptions' )
+    shifted = [ r[2] for r in rows if '(' in r[2] ]
+    print( f'{len( shifted )} Hall symbols with origin shifts, e.g.'
+           f' "{shifted[0]}" given as "{at_form( shifted[0] )}"' )
     #The same table from the command line tool:
     import contextlib
     import io
@@ -73,9 +89,9 @@ def main():
     with contextlib.redirect_stdout( buf ):
         nc_cli.run( 'cif2ncmat', '--list-spacegroups' )
     lines = buf.getvalue().splitlines()
-    assert len( lines ) == 531
+    assert len( lines ) == 533
     print( 'ncrystal_cif2ncmat --list-spacegroups:' )
-    print( '\n'.join( lines[:4] + [ '...' ] + lines[-2:] ) )
+    print( '\n'.join( lines[:4] + [ '...' ] + lines[-4:] ) )
 
 if __name__ == '__main__':
     main()

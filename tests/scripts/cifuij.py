@@ -24,10 +24,10 @@
 # NEEDS: spglib
 
 # Anisotropic displacements from CIF data (cifutils): the CIF sites and their
-# uij values are kept. Uiso versus Ueq is resolved when the data is read: a
-# Uiso differing from the Ueq by more than tol_uij is rejected (or used, in
-# permissive mode), and the tensor is always rescaled to the Uiso, so each
-# site carries a single magnitude.
+# uij values are kept. Sites with a tensor use its Ueq, and a Uiso given as
+# well is checked when the data is read: it may differ from the Ueq by at most
+# 5% (silently) or 15% (30% in permissive mode, with a warning), each plus 4
+# sigma, and is otherwise rejected.
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
@@ -86,15 +86,16 @@ _atom_site_aniso_U_23
 """
 
 def main():
-    #Si1 has Uiso=1.2*Ueq: rejected, unless permissive (using the Uiso):
+    #Si1 has Uiso=1.2*Ueq (17% off): rejected, unless permissive (using the
+    #Uiso):
     try:
         CIFLoader( cif )
     except NC.NCBadInput as e:
         print( 'Rejected:', e )
     else:
         raise SystemExit('Uiso/Ueq mismatch not rejected')
-    loader = CIFLoader( cif, permissive = True )
-    composer = loader.create_ncmat_composer( uiso_temperature = 300 )
+    loader = CIFLoader( cif, permissive = True, uisotemp = 300 )
+    composer = loader.create_ncmat_composer()
     txt = composer.create_ncmat()
     i = txt.index('@ATOMSITES')
     print( txt[i:txt.index('@',i+1)], end = '' )
@@ -157,9 +158,9 @@ _atom_site_aniso_U_23
 def scenario( cellname, descr, uiso, expect_ok, **kw ):
     c = cells[cellname]
     if uiso is not None:
-        #(the printed values of p1bar_cif with their rounding errors, cf. the
-        #cif numbers and sgsym positions queries):
-        ( ui, ui_err ), = evaluate_query( [ 'cif', 'numbers', 'RAWDATA',
+        #(the printed values of p1bar_cif with their rounding errors, and the
+        #Ueq with its sigma, cf. the cif numbers and sgsym positions queries):
+        ( ui, ui_err, _ ), = evaluate_query( [ 'cif', 'numbers', 'RAWDATA',
                                             repr( uiso ) ] )
         q, = evaluate_query( [ 'sgsym', 'positions', 'strict', '2', 'lenient',
                                'RAWDATA',
@@ -172,7 +173,7 @@ def scenario( cellname, descr, uiso, expect_ok, **kw ):
                                          .split()[1:] ) ] )['sites']
         ue, ue_err = q['ueq']
         print( f'  {descr}: printed Uiso {ui:.6g} (rounding error {ui_err:.3g}),'
-               f' Ueq {ue:.6g} (rounding error {ue_err:.3g})' )
+               f' Ueq {ue:.6g} (sigma {ue_err:.3g})' )
     try:
         lc = CIFLoader( p1bar_cif( c, uiso ), quiet = True, **kw )
     except NC.NCBadInput as e:
@@ -180,13 +181,16 @@ def scenario( cellname, descr, uiso, expect_ok, **kw ):
         assert not expect_ok
         return
     assert expect_ok
+    for w in lc.warnings:
+        if 'Ueq' in w[0]:
+            print( f'  {descr}: warning: {w[0]}' )
     s, = lc.sites
     u = s['aniso']
-    #A single magnitude: the Ueq of the (rescaled) tensor, in the final cell,
-    #is the uiso:
+    #A single magnitude: the Ueq of the tensor, in the final cell, is the uiso
+    #(any Uiso given is only checked):
     assert _relclose( _ueq_from_ustd( u, lc.cellsg ), s['uiso'], 1e-9 )
     if uiso is not None:
-        assert s['uiso'] == uiso
+        assert _relclose( s['uiso'], ue, 1e-9 )
     print( f'  {descr}: uiso={s["uiso"]:.10g} uij:',
            ' '.join( f'{u[k]:.10g}' for k in ukeys ) )
 
@@ -202,18 +206,18 @@ def test_uiso_vs_ueq():
                   float( f'{ueq:.4f}' ), True )
         scenario( cellname, 'Uiso rounded to 3 decimals',
                   float( f'{ueq:.3f}' ), True )
-        scenario( cellname, 'Uiso 0.05% off', off( 5e-4 ), True )
-        #(the tensor components are printed with 4 decimals, so rounding
-        #explains differences of a few permille):
-        scenario( cellname, 'Uiso 0.5% off', off( 5e-3 ), True )
-        scenario( cellname, 'Uiso 2% off', off( 0.02 ), False )
-        scenario( cellname, 'Uiso 2% off, permissive', off( 0.02 ), True,
-                  permissive = True )
-        scenario( cellname, 'Uiso 2% off, tol_uij=0.03', off( 0.02 ), True,
-                  tol_uij = 0.03 )
+        scenario( cellname, 'Uiso 4% off', off( 0.04 ), True )
+        #(with a warning):
+        scenario( cellname, 'Uiso 8% off', off( 0.08 ), True )
         scenario( cellname, 'Uiso 20% off', off( 0.2 ), False )
-        scenario( cellname, 'Uiso 20% off, tol_uij=0.03', off( 0.2 ), False,
-                  tol_uij = 0.03 )
+        scenario( cellname, 'Uiso 20% off, permissive', off( 0.2 ), True,
+                  permissive = True )
+        #(tol_uij plays no role here):
+        scenario( cellname, 'Uiso 20% off, tol_uij=0.05', off( 0.2 ), False,
+                  tol_uij = 0.05 )
+        scenario( cellname, 'Uiso 50% off', off( 0.5 ), False )
+        scenario( cellname, 'Uiso 50% off, permissive', off( 0.5 ), False,
+                  permissive = True )
 
 if __name__ == '__main__':
     main()

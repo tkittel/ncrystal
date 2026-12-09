@@ -22,109 +22,156 @@
 """
 
 Internal implementation details for loading CIF data with the CIFLoader class
-in cifutils.py.
+in cifutils.py and the ncrystal_cif2ncmat command, via the ["cif","load",...]
+query and the query handle it returns.
 
 """
 
 __all__ = []
 
-from . import core as _nc_core
-from ._cifreadimpl import read_cif
-from ._cifsitesimpl import _impl_find_sites, _impl_group_sites
+from . import _sgsymimpl as _nc_sgsymimpl
 
+#Values of the cfg variables cif.refiner etc. (absent for the defaults), in
+#the order of the ["cif","load",...] query (cf. NCCIFQuery.cc):
+_strvars = ( 'refiner', 'spacegroup', 'tol_symprec', 'tol_uij', 'tol_occu',
+             'remap', 'uisotemp', 'atomdata', 'fallbackdt' )
 
-def load_cif_data( cifsrc, cifdata, *, quiet, refine_with_spglib,
-                   merge_equiv, tols, permissive, warnfct,
-                   override_spacegroup = None ):
-    #Returns the CIFLoader fields (a dict) for the CIF text cifdata, from the
-    #CIFSource cifsrc: read with its space group setting and atoms (from C++,
-    #cf. read_cif), and the final sites (refined with spglib if requested).
-    #Warnings are passed to warnfct.
+def load_crystal( cifsrc, cifdata, *, options, quiet ):
+    #Loads the crystal of the CIF text cifdata from cifsrc (cf.
+    #load_crystal_raw).
+    dbid = ( f'codid::{int(cifsrc.codid)}' if cifsrc.codid
+             else ( f'mpid::{int(cifsrc.mpid)}' if cifsrc.mpid else '' ) )
+    return load_crystal_raw( cifsrc.name, dbid, cifdata, options = options,
+                             quiet = quiet )
+
+def load_crystal_raw( name, dbid, cifdata, *, options, quiet ):
+    #Loads the crystal of the CIF text cifdata, named name (or None) and with
+    #the database ID dbid (e.g. "codid::9008460", or empty) with the
+    #["cif","load",...] query, with the values of the options dict (cf.
+    #load_options, absent for the defaults). Returns (QueryHandle,warnings).
+    from ._queryhandle import QueryHandle
+    from .misc import evaluate_query
+    o = options
+    assert not ( set( o ) - set( _strvars ) - { 'permissive', 'nomerge' } )
+    def b( k ):
+        v = o.get( k, False )
+        assert isinstance( v, bool )
+        return '1' if v else '0'
+    def a( k ):
+        if k not in o:
+            return ''
+        assert isinstance( o[k], str )
+        return '_' + o[k]
+    if not quiet:
+        from ._common import infomsg
+        infomsg("Parsing CIF data")
+    r = evaluate_query( [ 'cif', 'load', '1' if quiet else '0', dbid,
+                          b( 'permissive' ), b( 'nomerge' ), 'RAWMODE',
+                          *( a( k ) for k in _strvars ), name or '',
+                          cifdata ] )
+    return QueryHandle( r['handle'] ), r['warnings']
+
+def _valarg( v ):
+    #Query argument of a number (or of a string like "20C", unchanged).
+    return v if isinstance( v, str ) else repr( float( v ) )
+
+def _remap_arg( remap ):
+    #The cif.remap value ("X is ..." items separated by '@') of remap: such a
+    #string, or a dict or sequence of items, each a string "X is ..." or a
+    #pair (element, composition), with compositions as for
+    #NCMATComposer.set_composition (a string, or a list of (fraction,name)).
+    items = remap.items() if hasattr( remap, 'items' ) else remap
+    if isinstance( items, str ):
+        return items
+    def fmt_item( e ):
+        if isinstance( e, str ):
+            return e
+        elem, compos = e
+        if not isinstance( compos, str ):
+            compos = ' '.join( f'{float(fr)!r} {n}' for fr, n in compos )
+        return f'{elem} is {compos}'
+    return '@'.join( fmt_item( e ) for e in items )
+
+def _atomdata_arg( atomdata ):
+    #The cif.atomdata value (lines separated by '@') of atomdata: such a
+    #string, or a sequence of lines like "Si 28.09u 4.1491fm 0.004b 0.171b".
+    if isinstance( atomdata, str ):
+        return atomdata
+    return '@'.join( str( e ) for e in atomdata )
+
+def load_options( *, permissive, refiner, nomerge, tol_symprec, tol_uij,
+                  tol_occu, spacegroup, remap, uisotemp, fallbackdt,
+                  atomdata ):
+    #The option values (dict) of load_crystal.
+    o = { 'permissive': bool( permissive ), 'nomerge': bool( nomerge ) }
+    for k, v in ( ( 'tol_symprec', tol_symprec ), ( 'tol_uij', tol_uij ),
+                  ( 'tol_occu', tol_occu ), ( 'uisotemp', uisotemp ),
+                  ( 'fallbackdt', fallbackdt ) ):
+        if v is not None:
+            o[k] = _valarg( v )
+    if spacegroup:
+        o['spacegroup'] = str( spacegroup )
+    if remap:
+        o['remap'] = _remap_arg( remap )
+    if atomdata:
+        o['atomdata'] = _atomdata_arg( atomdata )
+    if refiner is not None:
+        o['refiner'] = str( refiner )
+    return o
+
+def cifsrc_via_ase( cifsrc, *, quiet ):
+    #CIFSource with the CIF data written by ASE of the data of cifsrc (in any
+    #format ASE supports).
+    from ._ncmatimpl import _cifdata_via_ase
+    from .cifutils import CIFSource
+    data = cifsrc.filepath or cifsrc.load_data( quiet = quiet )
+    cifdata = _cifdata_via_ase( data,
+                                ase_format = 'cif' if cifsrc.is_remote else None,
+                                quiet = quiet )
+    return CIFSource( cifdata )
+
+def loader_fields( q ):
+    #The CIFLoader fields (a dict) from the result q of the ["cif","crystal",
+    #ID] query.
     from types import MappingProxyType
 
     from .misc import evaluate_query
-    dict_ro, list_ro = MappingProxyType, tuple
-
-    result = {}
-    result['cifsrc'] = cifsrc
-    result['cifdata'] = cifdata
-
-    cif_content = read_cif( cifdata, name = cifsrc.name,
-                            permissive = permissive, quiet = quiet,
-                            warnfct = warnfct,
-                            override_spacegroup = override_spacegroup,
-                            tol_uij = tols['uij'],
-                            #(spglib finds any higher symmetry itself):
-                            tol_symprec = ( 0.0 if refine_with_spglib
-                                            else tols['symprec'] ),
-                            allow_cell_misfit = refine_with_spglib,
-                            requested_codid = cifsrc.codid,
-                            requested_mpid = cifsrc.mpid )
-    result['cif_temperatures'] = cif_content.temperatures
-
-    setting = cif_content.setting
-    cell = cif_content.cell
-    expect_sgno = None
-    if cif_content.snapped_cell:
-        cellsg = dict( cif_content.snapped_cell )
-    else:
-        #The cell does not quite have the symmetry of the space group. This is
-        #only accepted if refining the structure finds the same space group:
-        expect_sgno = int( setting.split(':')[0] )
-        keys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
-        txt = '@'.join( str( cell[k] ) for k in keys )
-        if txt.count( '@' ) != len( keys ) - 1:
-            raise _nc_core.NCBadInput( 'Invalid character "@" in the cell'
-                                       ' parameters of the CIF data' )
-        vals = evaluate_query( [ 'cif', 'numbers', 'RAWDATA', txt ] )
-        cellsg = { k: v[0] for k, v in zip( keys, vals ) }
+    dict_ro = MappingProxyType
+    sgs = _nc_sgsymimpl
+    setting = q['setting']
     info = evaluate_query( [ 'sgsym', 'info', 'strict', setting ] )
+    cellsg = dict( q['cell'] )
     cellsg['spacegroup'] = dict_ro( { 'number': int( setting.split(':')[0] ),
                                       'hm': info['hm'] } )
+    sites = []
+    for r in q['roles']:
+        compos = tuple( ( fr, n ) for fr, n in r['composition'] )
+        for s in r['sites']:
+            sites.append( dict_ro( {
+                'cif_labels': tuple( s['source_labels'] ),
+                'composition': compos, 'occupancy': r['occupancy'],
+                'position': tuple( s['position'] ),
+                'multiplicity': s['multiplicity'], 'uiso': r['uiso'],
+                'aniso': ( dict( zip( sgs._uij_keys, s['uij'] ) )
+                           if s['uij'] else None ) } ) )
+    md = dict( q['metadata'] )
+    return { 'cellsg': dict_ro( cellsg ), 'sites': tuple( sites ),
+             'cifdescr': q['description'],
+             'actual_codid': int( md['cod_id'] ) if 'cod_id' in md else None,
+             'actual_mpid': int( md['mp_id'] ) if 'mp_id' in md else None,
+             'cif_chemformula': q['formula'] or None }
 
-    final_atoms = cif_content.atoms
-
-    if not refine_with_spglib:
-        warnfct('Structure refinement and verification with spglib was disabled due to explicit request.')
-
-    cellsg, sites, setting = _impl_find_sites( cellsg, final_atoms, setting,
-                                               tols = tols,
-                                               refine = refine_with_spglib,
-                                               permissive = permissive,
-                                               quiet = quiet,
-                                               warnfct = warnfct )
-    if expect_sgno is not None:
-        sgno = int( cellsg['spacegroup']['number'] )
-        if sgno != expect_sgno:
-            raise _nc_core.NCBadInput(
-                'The unit cell parameters are not compatible with the space'
-                f' group of the CIF data ({expect_sgno}), and refining the'
-                f' structure gives space group {sgno}. If the declared'
-                ' symmetry is trusted, try again with a larger tolerance'
-                ' (tol).' )
-        warnfct( 'The unit cell parameters do not exactly fit the'
-                         f' space group of the CIF data ({expect_sgno}), so'
-                         ' the structure was refined to exactly consistent'
-                         ' cell parameters' )
-
-    if int(cellsg['spacegroup']['number']) == 1:
-        warnfct( 'The structure has no symmetry beyond space group 1'
-                         ' (P1). This is rare for real crystals and might'
-                         ' indicate a supercell or low-precision coordinates.'
-                         ' Be wary!' if refine_with_spglib else
-                         'The structure has space group 1 (P1), and was not'
-                         ' checked for further symmetry. Be wary!' )
-
-    atoms, site2atom = _impl_group_sites( sites, tols = tols,
-                                          merge_equiv = merge_equiv )
-    result['cellsg'] = dict_ro( cellsg )
-    result['atoms'] = list_ro( dict_ro(a) for a in atoms )
-    result['sites'] = list_ro( dict_ro(e) for e in sites )
-    result['site2atom'] = tuple( site2atom )
-    result['sgsetting'] = setting
-
-    d = cif_content.description
-    ( result['cifdescr'], result['actual_codid'], result['actual_mpid'],
-      result['cif_chemformula'] ) = ( d['lines'], d['codid'], d['mpid'],
-                                      d['formula'] )
-    return result
+def composer_state( d ):
+    #NOTE: The NCMATComposerImpl state (cf. _ncmatimpl.py) from the result d
+    #of the ["cif","composerstate",ID] query (cf. streamComposerState in
+    #NCCIFQuery.cc), with tuples where JSON has lists.
+    d = dict( d )
+    d['compositions'] = { k: [ tuple( e ) for e in v ]
+                          for k, v in d['compositions'].items() }
+    ap = dict( d['atompos'] )
+    ap['sites'] = [ tuple( e ) for e in ap['sites'] ]
+    if 'uij' in ap:
+        ap['uij'] = [ ( tuple( u ) if u is not None else None )
+                      for u in ap['uij'] ]
+    d['atompos'] = ap
+    return d

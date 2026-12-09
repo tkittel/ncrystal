@@ -22,6 +22,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/utils/NCStrView.hh"
+#include "NCrystal/internal/cif/NCCIFFactVars.hh"
 
 namespace NCRYSTAL_NAMESPACE {
   namespace CIFQuery {
@@ -29,6 +30,9 @@ namespace NCRYSTAL_NAMESPACE {
     //JSON queries about values in CIF data (["cif",...]):
     using Query = SmallVector<StrView,8>;
     void JSONQuery( std::ostream&, const Query& );
+
+    //The CIF variables (one shared instance):
+    const CIF::CIFFactVars& cifFactVars();
 
   }
 }
