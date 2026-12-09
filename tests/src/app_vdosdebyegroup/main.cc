@@ -373,7 +373,7 @@ namespace {
   void testShapes()
   {
     //Entries with anisotropic displacements are split into one entry per
-    //axis, with the cross sections of createVDOSDebyeAxesXSTables:
+    //axis, with the cross sections of createVDOSDebyeAxesXS:
     //(from eigenvalues in any scale)
     auto mkShapes = []( NC::UijEigenvalues ev )
     {
@@ -414,11 +414,13 @@ namespace {
         const auto& sh = e.shapes.value().shapes();
         const auto axes = NCDI::createDebyeAxes( e.debyeTemperature, temp,
                                                  mass, sh );
-        const auto tables = NCDI::createVDOSDebyeAxesXSTables( e.debyeTemperature,
-                                                              temp, mass, sh );
+        const auto ax = NCDI::createVDOSDebyeAxesXS( e.debyeTemperature,
+                                                     temp, mass, sh );
+        ref += e.scale * NC::IsoXSEvaluator::oneShotEval( ax.multiPhonon,
+                                                          ekin );
         for ( auto i : NC::ncrange( axes.size() ) )
           ref += e.scale * axes[i].weight
-            * NC::IsoXSEvaluator::oneShotEval( tables[i], ekin );
+            * NC::IsoXSEvaluator::oneShotEval( ax.onePhonon[i], ekin );
       }
       const double xs = d->xs().eval( ekin );
       REQUIRE( NC::floateq( xs, ref / wsum, 3e-4, 0.0 ) );

@@ -61,11 +61,14 @@ namespace NCRYSTAL_NAMESPACE {
                                                    Temperature );
 
     //Inelastic cross sections of the model per unit bound cross section,
-    //without any phonon expansion, as one table per axis (in the order of
-    //createDebyeAxes): the cross section of the entry is their sum, weighted by
-    //the axis weights. The one-phonon part of each axis is that of the model
-    //(its Debye-Waller factor averaged over directions with a 3-point rule),
-    //while the multi-phonon part (the same for all axes) is an approximation:
+    //without any phonon expansion: the one-phonon part of each axis (in the
+    //order of createDebyeAxes) and the multi-phonon part, so that the cross
+    //section of the entry is the sum of the former weighted by the axis
+    //weights, plus the latter. The one-phonon part of each axis is that of
+    //the model, with its Debye-Waller factor averaged over directions with a
+    //3-point rule (dwTerms, as for VDOSDebyeXS with OnePhononOnly_t and the
+    //Debye temperature of the entry as dwRef), while the multi-phonon part is
+    //an approximation:
     //the direction average of that of isotropic Debye models with the msd of
     //each direction, plus a fitted correction where usesShapeCorrection (see
     //VDOSDebyeXS, whose supported ranges apply to all axes). Where the cross
@@ -74,9 +77,15 @@ namespace NCRYSTAL_NAMESPACE {
     //hydrogen at eigenvalue ratios up to 2. Stronger shapes are less
     //accurate: hydrogen at a ratio of 4 within 2e-2 at room temperature and
     //4e-2 when cold, carbon within 1.1e-2:
-    std::vector<IsoXSTable>
-    createVDOSDebyeAxesXSTables( DebyeTemperature, Temperature, AtomMass,
-                                 const VDOS::DisplacementShapes& );
+    struct VDOSDebyeAxesXS {
+      std::vector<DebyeAxis> axes;
+      std::vector<std::vector<PairDD>> dwTerms;//per axis
+      std::vector<IsoXSTable> onePhonon;//per axis
+      IsoXSTable multiPhonon;
+    };
+    VDOSDebyeAxesXS createVDOSDebyeAxesXS( DebyeTemperature, Temperature,
+                                           AtomMass,
+                                           const VDOS::DisplacementShapes& );
 
     //Whether the correction (VDOSDebyeXS::ShapeCorrection_t) is used: where
     //it is certain to improve the cross section by more than 1e-3

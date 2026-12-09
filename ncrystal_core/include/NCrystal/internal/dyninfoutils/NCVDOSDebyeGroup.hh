@@ -38,7 +38,7 @@ namespace NCRYSTAL_NAMESPACE {
     //and memory usage in check for materials with many entries. Entries with
     //anisotropic displacements first become one entry per axis (see
     //splitEntries), with cross sections which are not exact
-    //(createVDOSDebyeAxesXSTables).
+    //(createVDOSDebyeAxesXS).
     //
     //FIXME: The cross sections of the grouped treatment (VDOSDebyeXS) and of
     //the phonon expansions (vdoslux=6 and 100-106) differ by up to ~2e-3, so
@@ -87,7 +87,7 @@ namespace NCRYSTAL_NAMESPACE {
       //Entries with shapes are split into one entry per axis of their model
       //(createDebyeAxes, the scale split by the axis weights), each with the
       //cross section of the vibrations along that axis
-      //(createVDOSDebyeAxesXSTables)
+      //(createVDOSDebyeAxesXS)
       //and sampled like an isotropic entry with the Debye temperature of the
       //axis. So their outgoing energies follow the spectra of their axes, but
       //the scattering angles those of isotropic displacements. This function
