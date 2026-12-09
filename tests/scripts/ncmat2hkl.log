@@ -1363,7 +1363,7 @@ res># orighdr : (note the ncrystalmatcfg statement is disabled in this
 res># orighdr :  reproduction by adding "<disable>" around it)
 res># orighdr :
 res># orighdr : #
-res># orighdr : # Magnesium silicate (Mg2SiO4, orthorombic, SG-62 / Pnma)
+res># orighdr : # Magnesium silicate (Mg2SiO4, orthorhombic, SG-62 / Pnma)
 res># orighdr : #
 res># orighdr : # Under usual conditions this phase exists from 0 to 2163K.
 res># orighdr : #
@@ -1570,7 +1570,7 @@ res># orighdr : (note the ncrystalmatcfg statement is disabled in this
 res># orighdr :  reproduction by adding "<disable>" around it)
 res># orighdr :
 res># orighdr : #
-res># orighdr : # Magnesium silicate (Mg2SiO4, orthorombic, SG-62 / Pnma)
+res># orighdr : # Magnesium silicate (Mg2SiO4, orthorhombic, SG-62 / Pnma)
 res># orighdr : #
 res># orighdr : # Under usual conditions this phase exists from 0 to 2163K.
 res># orighdr : #
