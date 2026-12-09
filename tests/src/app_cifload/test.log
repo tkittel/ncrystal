@@ -1,0 +1,575 @@
+bcc Fe (two sites at the same positions):
+  setting 229, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1). Setting 229 will be used instead.
+bcc Fe without merging (sg 229 found, one orbit):
+  setting 229, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 2) from Fe1 Fe2 Fe3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 229 (in the same coordinates as the given setting 1). Setting 229 will be used instead.
+bcc Fe without merging or symmetry search (P1):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Fe1 Fe2
+  role 1 Fe, occupancy 1, uiso 0.01 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Fe3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+CsCl (sg 221 found):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+CsCl with Cs remapped:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 0.75 Rb 0.25 K, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: With custom remappings: Cs -> 0.75 Rb 0.25 K
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+CsCl, uiso temperature from the CIF data:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 100K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 100K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were assumed to be associated with a temperature of 100K, based on the _diffrn_ambient_temperature CIF field ("100(2)").
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+CsCl, no uiso temperature in the CIF data:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 293K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 293K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+  warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+CsCl, no uiso temperature in the CIF data (permissive):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 293K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 293K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+  warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
+mixed Al/Cr site:
+  setting 221, cell 4 4 4 90 90 90
+  role 0.75 Al 0.25 Cr, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Al1 Cr1
+  role 1 O, occupancy 0.9, uiso 0.01 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from O1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K, overriding the _diffrn_ambient_temperature CIF field ("100(2)").
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
+CsCl refined by a test refiner:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "tol_symprec=0.01;tol_uij=0.001;tol_occu=0.001;permissive=0;quiet=0"
+CsCl refined by a test refiner (other options):
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0.5 0.5 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "tol_symprec=0.01;tol_uij=0.002;tol_occu=0.001;permissive=1;quiet=0"
+cell misfitting P 6/m m m, refined (to P 6/m m m):
+  setting 191, cell 4 4 4 90 90 121
+  role 1 Cl, occupancy 1, uiso 0.015 at 300K
+    site 0 0 0.5 (multiplicity 1) from Cl1
+  role 1 Cs, occupancy 1, uiso 0.02 at 300K
+    site 0 0 0 (multiplicity 1) from Cs1
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: options "tol_symprec=0.01;tol_uij=0.001;tol_occu=0.001;permissive=0;quiet=0"
+  warning: The unit cell parameters do not exactly fit the space group of the CIF data (191), so the structure was refined to exactly consistent cell parameters
+cell misfitting P 6/m m m, refined (to another space group):
+  BadInput: The unit cell parameters are not compatible with the space group of the CIF data (191), and refining the structure gives space group 123. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
+refiner output with a wrong multiplicity:
+  BadInput: Structure refiner "test_sg221" returned an invalid structure (multiplicity 1 of a site with multiplicity 3)
+unknown refiner:
+  BadInput: No structure refiner named "unknown" is available
+cell misfitting P 6/m m m without refinement:
+  BadInput: Unit cell not compatible with the space group of the CIF data: Lattice angle gamma must be 120 degrees for this space group (got 121)
+chain of occupancies (split at the largest gap):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.5009, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from A3
+  role 1 Al, occupancy 0.5002, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from A1
+    site 0.2 0.2 0.2 (multiplicity 1) from A2
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  ncmat: @ATOMOCCUPANCIES
+  ncmat:   X1 .5009
+  ncmat:   X2 .5002
+  ncmat:   msd 0.01 at_temperature 300
+  ncmat:   msd 0.01 at_temperature 300
+  same roles for 6 of 6 orders of the sites
+chain of occupancies (split at another gap):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.5, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from A1
+  role 1 Al, occupancy 0.5005999999999999, uiso 0.01 at 300K
+    site 0.2 0.2 0.2 (multiplicity 1) from A2
+    site 0.3 0.3 0.3 (multiplicity 1) from A3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  ncmat: @ATOMOCCUPANCIES
+  ncmat:   X1 1/2
+  ncmat:   X2 .5006
+  ncmat:   msd 0.01 at_temperature 300
+  ncmat:   msd 0.01 at_temperature 300
+  same roles for 6 of 6 orders of the sites
+chain of uiso values:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from A1
+  role 1 Al, occupancy 1, uiso 0.010010666666666666 at 300K
+    site 0.2 0.2 0.2 (multiplicity 1) from A2
+    site 0.3 0.3 0.3 (multiplicity 1) from A3
+    site 0.4 0.4 0.4 (multiplicity 1) from A4
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  ncmat:   msd 0.01 at_temperature 300
+  ncmat:   msd 0.010010666666667 at_temperature 300
+  same roles for 24 of 24 orders of the sites
+identical values (kept exactly):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.35, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from A1
+    site 0.2 0.2 0.2 (multiplicity 1) from A2
+    site 0.3 0.3 0.3 (multiplicity 1) from A3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  ncmat: @ATOMOCCUPANCIES
+  ncmat:   Al 7/20
+  ncmat:   msd 0.01 at_temperature 300
+  same roles for 6 of 6 orders of the sites
+chain of occupancies without merging:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.5, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from A1
+  role 1 Al, occupancy 0.5004, uiso 0.01 at 300K
+    site 0.2 0.2 0.2 (multiplicity 1) from A2
+  role 1 Al, occupancy 0.5009, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from A3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  ncmat: @ATOMOCCUPANCIES
+  ncmat:   X1 1/2
+  ncmat:   X2 .5004
+  ncmat:   X3 .5009
+  ncmat:   msd 0.01 at_temperature 300
+  ncmat:   msd 0.01 at_temperature 300
+  ncmat:   msd 0.01 at_temperature 300
+  same roles for 6 of 6 orders of the sites
+sites with 1 and 3 positions:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.9997, uiso 0.010005999399819946 at 300K
+    site 0 0 0 (multiplicity 1) from A1
+    site 0.5 0 0 (multiplicity 3) from A2
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  ncmat: @ATOMOCCUPANCIES
+  ncmat:   Al .9997
+  ncmat:   msd 0.01000599939982 at_temperature 300
+  same roles for 2 of 2 orders of the sites
+two atoms joined by a refiner:
+  setting 229, cell 4 4 4 90 90 90
+  role 1 Fe, occupancy 0.9998, uiso 0.010001999599919986 at 300K
+    site 0 0 0 (multiplicity 2) from Fe1 Fe2
+  metadata name: test.cif
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+formula "Al2 O3":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al4O6":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "O3 Al2":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2 O3.02":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Xq2":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2 O3.1":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2 O3.10":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 O3.10") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al2 O3.07":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 O3.07") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al2.00 O3.07":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2.0 O3.07":
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2 O4":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 O4") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al2 Cr O3":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 Cr O3") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al O":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al O") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al2 H2 O3":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 H2 O3") includes hydrogen, which is missing in the loaded structure (Al2O3), probably because the hydrogen positions were not determined. Hydrogen is important for neutron scattering (try permissive mode to ignore this)
+formula "Al2 D O3":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 D O3") includes deuterium, which is missing in the loaded structure (Al2O3), probably because the deuterium positions were not determined. Deuterium is important for neutron scattering (try permissive mode to ignore this)
+formula "Al2 H D O3":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 H D O3") includes hydrogen and deuterium, which are missing in the loaded structure (Al2O3), probably because the hydrogen and deuterium positions were not determined. Hydrogen and deuterium are important for neutron scattering (try permissive mode to ignore this)
+formula "Al2 T H D O3":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 T H D O3") includes hydrogen, deuterium and tritium, which are missing in the loaded structure (Al2O3), probably because the hydrogen, deuterium and tritium positions were not determined. Hydrogen, deuterium and tritium are important for neutron scattering (try permissive mode to ignore this)
+formula "Al2 H2 O4":
+  BadInput: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 H2 O4") does not match the loaded structure (Al2O3) (try permissive mode to ignore this)
+formula "Al2 O4" (permissive):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 O4") does not match the loaded structure (Al2O3) (ignored due to permissive mode)
+formula "Al2 H2 O3" (permissive):
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Al2 H2 O3") includes hydrogen, which is missing in the loaded structure (Al2O3), probably because the hydrogen positions were not determined. Hydrogen is important for neutron scattering (ignored due to permissive mode)
+formula "H2 O" with D sites:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 D, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from D1
+    site 0.2 0.2 0.2 (multiplicity 1) from D2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Cu0.92 Zn0.08" of a mixed site:
+  setting 1, cell 4 4 4 90 90 90
+  role 0.92 Cu 0.08 Zn, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Cu1 Zn1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Cu Zn" of a mixed site (ignoring the occupancies):
+  setting 1, cell 4 4 4 90 90 90
+  role 0.92 Cu 0.08 Zn, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Cu1 Zn1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_test, line 9) ("Cu Zn") only matches the loaded structure (Cu23Zn2) when ignoring the site occupancies.
+the same in block data_image0 (as written by ASE):
+  setting 1, cell 4 4 4 90 90 90
+  role 0.92 Cu 0.08 Zn, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Cu1 Zn1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_image0, line 9) ("Cu Zn") only matches the loaded structure (Cu23Zn2) when ignoring the site occupancies. This is typical for CIF data written by ASE (which names its data blocks like data_image0).
+the same in block data_image0x:
+  setting 1, cell 4 4 4 90 90 90
+  role 0.92 Cu 0.08 Zn, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Cu1 Zn1
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_image0x, line 9) ("Cu Zn") only matches the loaded structure (Cu23Zn2) when ignoring the site occupancies.
+formula "Al2 O3" with an Al site half occupied:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.5, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+  warning: The chemical formula of the CIF data in "test.cif" (data_image12, line 9) ("Al2 O3") only matches the loaded structure (AlO2) when ignoring the site occupancies. This is typical for CIF data written by ASE (which names its data blocks like data_image0).
+formula "Al1.5 O3" with an Al site half occupied:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 0.5, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+formula "Al2 O3" with Al remapped to Cr:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Cr, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.1 0.1 (multiplicity 1) from Al1
+    site 0.2 0.2 0.2 (multiplicity 1) from Al2
+  role 1 O, occupancy 1, uiso 0.01 at 300K
+    site 0.3 0.3 0.3 (multiplicity 1) from O1
+    site 0.4 0.4 0.4 (multiplicity 1) from O2
+    site 0.5 0.5 0.5 (multiplicity 1) from O3
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: With custom remappings: Al -> Cr
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
+3000 identical sites, number of roles: 1
+3000 sites with distinct occupancies, number of roles: 3000
+atoms joined by the higher symmetry:
+  setting 221, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0 0 0 (multiplicity 1) from Al1
+  role 1 O, occupancy 1, uiso 0.010003999999999999 at 300K
+    site 0.5 0.5 0 (multiplicity 3) from O1 O2
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The atoms of the CIF data in "test.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 123). Setting 221 will be used instead.
+P1 structure:
+  setting 1, cell 4 4 4 90 90 90
+  role 1 Al, occupancy 1, uiso 0.01 at 300K
+    site 0.1 0.2 0.3 (multiplicity 1) from A1
+    site 0.4 0.15 0.7 (multiplicity 1) from A2
+  metadata name: test.cif
+  notice: The crystal structure of the CIF data was used as given (not refined further during the conversion to NCMAT).
+  notice: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data were explicitly chosen to be associated with a temperature of 300K.
+  warning: The structure has space group 1 (P1). It was only checked for higher symmetry in the same coordinates, not refined. Be wary!
+cfg from CIF variables (defaults):
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (all set): cif.permissive="true" cif.spacegroup=" P 62 2@0 0 4 " cif.refiner=" spglib " cif.tol_symprec="0.002nm" cif.tol_uij="0.05" cif.tol_occu="1e-6" cif.nomerge="1" cif.remap="Cs is 0.75 Rb 0.25 K @ Cl is Br" cif.uisotemp="20C" cif.fallbackdt="400" cif.atomdata=" Si 28.09u 4.1491fm 0.004b 0.171b@Al 27u  1fm 0b 0b @Si 28.1u 4.1491fm 0.004b 0.171b"
+  permissive 1, spacegroup "P 62 2 (0 0 4)", refiner "spglib", tolerances 0.02 0.05 1e-6, nomerge 1
+  remap Cs -> 0.75 Rb 0.25 K
+  remap Cl -> 1 Br
+  uisotemp 293.15K, fallbackdt 400K
+  atomdata "Al 27u 1fm 0b 0b"
+  atomdata "Si 28.1u 4.1491fm 0.004b 0.171b"
+cfg from CIF variables (spacegroup without origin shift): cif.spacegroup="F d -3 m:2"
+  permissive 0, spacegroup "F d -3 m:2", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (refiner 0): cif.refiner="0"
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (refiner none): cif.refiner="none"
+  permissive 0, spacegroup "", refiner "none", tolerances 0.01 0.001 0.001, nomerge 0
+  uisotemp unset, fallbackdt 300K
+cfg from CIF variables (bad refiner): cif.refiner=""
+  BadInput: Empty structure refiner name (use "none" for no refinement)
+cfg from CIF variables (bad refiner): cif.refiner="a:b"
+  BadInput: Invalid structure refiner name: "a:b"
+cfg from CIF variables (bad refiner): cif.refiner="x y"
+  BadInput: Invalid structure refiner name: "x y"
+cfg from CIF variables (bad spacegroup): cif.spacegroup=""
+  BadInput: Empty space group setting
+cfg from CIF variables (bad spacegroup): cif.spacegroup="@ 0 0 1"
+  BadInput: Invalid space group setting "@ 0 0 1" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 @"
+  BadInput: Invalid space group setting "P 1 @" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 @ 0 @ 0"
+  BadInput: Invalid space group setting "P 1 @ 0 @ 0" (an origin shift must be given after "@", e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1)"
+  BadInput: Space group "P 1 (0 0 1)": please give the origin shift after "@" instead of in parentheses ("P 1 @ 0 0 1")
+cfg from CIF variables (bad spacegroup): cif.spacegroup=" P 62 2(0 0 4) "
+  BadInput: Space group "P 62 2(0 0 4)": please give the origin shift after "@" instead of in parentheses ("P 62 2 @ 0 0 4")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1"
+  BadInput: Space group "P 1 (0 0 1": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 0 0 1)"
+  BadInput: Space group "P 1 0 0 1)": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 (0 0 1) (0 0 1)"
+  BadInput: Space group "P 1 (0 0 1) (0 0 1)": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 1 ()"
+  BadInput: Space group "P 1 ()": parentheses are not allowed, please give any origin shift after "@" (e.g. "P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)")
+cfg from CIF variables (bad spacegroup): cif.spacegroup="p 3*"
+  BadInput: Space group "p 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="Hall:p 3*"
+  BadInput: Space group "Hall:p 3*" contains characters not allowed in cfg values. Please give the setting "146:r" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="p 31 2""
+  BadInput: Space group "p 31 2"" contains characters not allowed in cfg values. Please give the setting "152" instead
+cfg from CIF variables (bad spacegroup): cif.spacegroup="P 99*"
+  BadInput: Space group "P 99*" contains characters not allowed in cfg values
+cfg from CIF variables (bad spacegroup): cif.spacegroup="-p 3* (0 0 1)"
+  BadInput: Space group "-p 3* (0 0 1)" contains characters not allowed in cfg values
+cfg from CIF variables (bad tolerance): cif.tol_uij="0"
+  BadInput: Invalid value "0" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_uij="0.06"
+  BadInput: Invalid value "0.06" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_uij="-1"
+  BadInput: Invalid value "-1" provided for parameter "tol_uij" (must be greater than 0 and at most 0.05)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0Aa"
+  BadInput: Invalid value "0Aa" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0.6Aa"
+  BadInput: Invalid value "0.6Aa" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad tolerance): cif.tol_symprec="0.1nm"
+  BadInput: Invalid value "0.1nm" provided for parameter "tol_symprec" (must be greater than 0 and at most 0.5Aa)
+cfg from CIF variables (bad remap): cif.remap="Cs"
+  BadInput: Invalid remap "Cs" (should be like "Cs is 0.75 Rb 0.25 K")
+cfg from CIF variables (bad remap): cif.remap="Cs is Rb@"
+  BadInput: Empty remap in "Cs is Rb@" (several must be separated by "@")
+cfg from CIF variables (bad remap): cif.remap="Cs is 0.5 Rb"
+  BadInput: Invalid composition: fractions do not sum to 1
+cfg from CIF variables (bad remap): cif.remap="Cs is Xx"
+  BadInput: Invalid composition: invalid element or isotope identifier "Xx"
+cfg from CIF variables (bad atomdata): cif.atomdata="a@@b"
+  BadInput: Empty atom data line in "a@@b" (several must be separated by "@")
+cfg from CIF variables (bad atomdata): cif.atomdata=""
+  BadInput: Empty atom data line in "" (several must be separated by "@")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si"
+  BadInput: Invalid atom data line "Si" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si is Al"
+  BadInput: Invalid atom data line "Si is Al" (should be like "Si 28.09u 4.1491fm 0.004b 0.171b")
+cfg from CIF variables (bad atomdata): cif.atomdata="Si 28.09 0fm 0b 0b"
+  BadInput: Invalid specification. Line has unsupported format: "Si 28.09 0fm 0b 0b"
+cfg from CIF variables (bad atomdata): cif.atomdata="Xx 1u 1fm 0b 0b"
+  BadInput: Invalid specification. The label "Xx" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X9999).
+cfg from CIF variables (bad uisotemp): cif.uisotemp="-300C"
+  BadInput: Invalid value "-300C" provided for parameter "uisotemp" (must be in the range 0.001K .. 1e6K)

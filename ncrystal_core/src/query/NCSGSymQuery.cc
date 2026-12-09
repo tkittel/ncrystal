@@ -22,6 +22,7 @@
 #include "NCQueryImpl.hh"
 #include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
 #include "NCrystal/internal/sgsym/NCSGIdentify.hh"
+#include "NCrystal/internal/sgsym/NCSGPeriodicGrid.hh"
 #include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
 #include "NCrystal/internal/phys_utils/NCUijUtils.hh"
@@ -239,14 +240,16 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
     //"lbl,x,y,z[,occupancy][,u11,u22,u33,u12,u13,u23]" (occupancy default 1,
     //the first given for a label applies to all of its entries; uij as Ustd,
     //cf. NCUijUtils.hh). Numbers may be printed CIF numbers (e.g.
-    //"0.0123(4)"), whose rounding errors are used with lenient tolerances
-    //(angles printed as 90 or 120 without uncertainty are exact).
+    //"0.0123(4)"), whose rounding errors are used with lenient tolerances,
+    //for "ueq" with their uncertainties (angles printed as 90 or 120 without
+    //uncertainty are exact).
     //Result: {"spacegroup_setting":"227:2","sites":[{"label":..,
     //"multiplicity":n,"split":null|{"positions":k,"distance":d},
     //"uij":null|[6 values, snapped to the site symmetry],"ueq":null|[ueq,
-    //rounding error],"positions":[[x,y,z],...],"uijs":null|[[6 values],...]},
-    //...]}, where "split" describes a split site (cf. expandSiteToOrbit),
-    //"ueq" is that of the given uij (cf. calcUeqWithRoundingError) and "uijs"
+    //its sigma from the uncertainties and rounding errors],
+    //"positions":[[x,y,z],...],"uijs":null|[[6 values],...]},...]}, where
+    //"split" describes a split site (cf. expandSiteToOrbit),
+    //"ueq" is that of the given uij (cf. calcUeqWithUncertainty) and "uijs"
     //are the tensors at the positions.
     //["sgsym","sites",MODE,SG,TOL,"RAWDATA",CELL,"RAWDATA",ENTRIES]: the
     //inverse, grouping unit cell positions (entries as above, with uij at each
@@ -290,7 +293,12 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
         invalid( usage );
       return x.value();
     };
-    CellParameters cell, cellerr{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    CellParameters cell, cellsig{ 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
+    //(sigma of a number, its uncertainty and rounding error in quadrature):
+    auto sigmaOf = []( const CIFNumber& x ) {
+      return std::sqrt( ncsquare( x.uncertainty )
+                        + ncsquare( x.roundingError ) );
+    };
     {
       auto parts = arg(4).splitTrimmed(',');
       if ( parts.size() != 6 )
@@ -302,25 +310,22 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
         //(angles printed as 90 or 120 without uncertainty are exact):
         const bool exact = ( j >= 3 && ( v[j] == 90.0 || v[j] == 120.0 )
                              && !parts.at(j).contains( '(' ) );
-        e[j] = ( lenient && !exact ) ? x.roundingError : 0.0;
+        e[j] = ( lenient && !exact ) ? sigmaOf( x ) : 0.0;
         if ( !( v[j] > 0.0 ) )
           invalid( usage );
       }
       cell = { v[0], v[1], v[2], v[3], v[4], v[5] };
-      cellerr = { e[0], e[1], e[2], e[3], e[4], e[5] };
+      cellsig = { e[0], e[1], e[2], e[3], e[4], e[5] };
     }
     const auto metric = UijUtils::cellMetric( cell.a, cell.b, cell.c,
                                               cell.alpha, cell.beta,
                                               cell.gamma );
-    auto wrap = []( double x ) {
-      double r = x - std::floor( x );
-      return ( r >= 1.0 || r == 0.0 ) ? 0.0 : r;
-    };
     //Entries grouped by label, in order of first appearance:
     struct Entry {
       Vector pos;
       Optional<UijUtils::Uij> uij;
-      UijUtils::Uij uijerr = UijUtils::Uij{};
+      UijUtils::Uij uijerr = UijUtils::Uij{};//(rounding errors)
+      UijUtils::Uij uijsig = UijUtils::Uij{};
     };
     std::vector<std::string> labels;
     std::vector<std::vector<Entry>> entries;
@@ -336,7 +341,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
         v[j] = number( parts.at(j+1) ).value;
         if ( !std::isfinite( v[j] ) )
           invalid( usage );
-        v[j] = wrap( v[j] );
+        v[j] = wrapFractCoord( v[j] );
       }
       e.pos = Vector( v[0], v[1], v[2] );
       double occ = 1.0;
@@ -350,8 +355,10 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
         for ( auto j : ncrange( 6 ) ) {
           const auto x = number( parts.at( np - 6 + j ) );
           u[j] = x.value;
-          if ( lenient )
+          if ( lenient ) {
             e.uijerr[j] = x.roundingError;
+            e.uijsig[j] = sigmaOf( x );
+          }
         }
         e.uij = u;
       }
@@ -408,7 +415,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
     };
     auto descr = [&labels]( std::size_t ilbl, const Vector& p ) {
       std::ostringstream ss;
-      ss << '"' << labels[ilbl] << "\" (" << fmt( p.x(), "%.6g" ) << ", "
+      ss << '"' << labels[ilbl] << "\" at (" << fmt( p.x(), "%.6g" ) << ", "
          << fmt( p.y(), "%.6g" ) << ", " << fmt( p.z(), "%.6g" ) << ")";
       return ss.str();
     };
@@ -547,8 +554,8 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
           os << ",\"ueq\":";
           if ( e.uij.has_value() ) {
             const auto ueq
-              = UijUtils::calcUeqWithRoundingError( e.uij.value(), cell,
-                                                    e.uijerr, cellerr );
+              = UijUtils::calcUeqWithUncertainty( e.uij.value(), cell,
+                                                  e.uijsig, cellsig );
             const double v[2] = { ueq.first, ueq.second };
             streamVals( v, 2 );
           } else {

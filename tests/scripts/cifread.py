@@ -20,13 +20,13 @@
 ##                                                                            ##
 ################################################################################
 
-# Tests of _cifreadimpl.read_cif: CIF text read (via the C++ CIF parser) into
-# a CIFContent (printed strings) used by the rest of the CIF loading.
+# Tests of reading CIF data with the C++ CIF parser (the reading stage, before
+# grouping and refinement, via NCTestUtils.cifread.read_cif), and of CIFLoader.
 
 import NCTestUtils.enable_fpe # noqa F401
 import math
 import NCrystalDev as NC
-from NCrystalDev._cifreadimpl import read_cif
+from NCTestUtils.cifread import read_cif
 from NCrystalDev._common import warn
 
 def cif( *, hm = 'P 1 21/c 1', itno = '14', ops = None, extra = '',
@@ -56,10 +56,10 @@ def cif( *, hm = 'P 1 21/c 1', itno = '14', ops = None, extra = '',
         lines += aniso
     return '\n'.join( lines ) + '\n' + extra
 
-def read( txt, permissive = False, override_spacegroup = None ):
+def read( txt, permissive = False, spacegroup = None ):
     return read_cif( txt, name = "test.cif", permissive = permissive,
-                     quiet = True, warnfct = warn,
-                     override_spacegroup = override_spacegroup )
+                     warnfct = warn,
+                     spacegroup = spacegroup )
 
 def show( descr, c ):
     print( f'{descr}:' )
@@ -91,9 +91,9 @@ def main():
     c = read( txt, permissive = True )
     show( 'monoclinic, listed operations, tensors', c )
     o1, si1, fe1 = c.atoms
-    #(the tensor rescaled to the Uiso, the Si1 tensor ignored, Fe1 without
-    #Uiso):
-    assert o1['aniso'] and o1['uiso'] == 0.0123 and si1['occupancy'] == 0.5
+    #(the Ueq of the tensor used, the Si1 tensor ignored, Fe1 without Uiso):
+    assert o1['aniso'] and abs( o1['uiso'] - 0.013201 ) < 1e-6
+    assert si1['occupancy'] == 0.5
     assert si1['aniso'] is None and fe1['aniso'] is None and fe1['uiso'] is None
     assert c.setting == '14:b1'
     assert c.description['formula'] == 'Fe O Si'
@@ -113,15 +113,14 @@ def main():
                    "_space_group_IT_number .\n_symmetry_Int_Tables_number 14\n" ) )
     assert c.setting == '14:b1'
     #Explicit override of the setting (with a warning):
-    c = read( cif( ops = ops14 ), override_spacegroup = 'P 1 21/n 1' )
+    c = read( cif( ops = ops14 ), spacegroup = 'P 1 21/n 1' )
     assert c.setting == '14:b2'
     #Tensors given as B are converted to U (B = 8 pi^2 U):
     warnings = []
     c = read_cif( cif( extra = 'loop_\n_atom_site_aniso_label\n' + ''.join(
         f'_atom_site_aniso_B_{k}\n' for k in ( '11','22','33','12','13','23' ) )
                        + 'O1 1 1 1 0 0 0\n' ), name = 'test.cif',
-                  permissive = False, quiet = True,
-                  warnfct = warnings.append )
+                  permissive = False, warnfct = warnings.append )
     print( 'tensors as B:', [ a['aniso'] for a in c.atoms ], warnings )
     #Atom counts, a missing type symbol (element from the label and the
     #formula, with a warning), B instead of U:
@@ -169,7 +168,7 @@ def main():
         try:
             lc = CIFLoader( cif( sites = [ 'Fe1 Fe 0 0 0 1 0.012 2' ],
                                  aniso = [ f'Fe1 {aniso}' ], ops = ops14 ),
-                            quiet = True, refine_with_spglib = False )
+                            quiet = True, refiner = 'none' )
         except NC.NCBadInput as e:
             print( f'{descr}: rejected: {e}' )
         else:
@@ -181,7 +180,7 @@ def main():
                    [ 'O1 O 0.1 0.2 0.3 1 ? 4', 'O2 O ? ? ? 0 ? 4' ] ):
         try:
             lc = CIFLoader( cif( sites = sites, ops = ops14 ), quiet = True,
-                            refine_with_spglib = False )
+                            refiner = 'none' )
         except NC.NCBadInput as e:
             print( f'sites {sites}: rejected: {e}' )
         else:
@@ -195,9 +194,9 @@ def main():
            "_atom_site_U_iso_or_equiv\nAl1 Al 0 0 0 0.01\n"
            "Al2 Al 0 0.5 0.5 0.01\nAl3 Al 0.5 0 0.5 0.01\n"
            "Al4 Al 0.5 0.5 0 0.01\n" )
-    lc = CIFLoader( p1, quiet = True, refine_with_spglib = False )
-    info = NC.directLoad( lc.create_ncmat( uiso_temperature = 300,
-                                           quiet = True ) ).info
+    lc = CIFLoader( p1, quiet = True, refiner = 'none',
+                    uisotemp = 300 )
+    info = NC.directLoad( lc.create_ncmat() ).info
     print( 'P1 data with Fm-3m symmetry, without spglib: space group',
            lc.cellsg['spacegroup']['number'], len( lc.sites ), 'site(s),',
            info.structure_info['spacegroup'] )
@@ -210,8 +209,58 @@ def main():
                             '_[local]_ncrystal_mp_database_code mp-1234\n' ),
                           ( 'MP note', mpnote ) ):
         lc = CIFLoader( cif( ops = ops14, extra = extra ), quiet = True,
-                        refine_with_spglib = False )
+                        refiner = 'none' )
         print( f'{descr}: {lc.extracted_description}' )
+    #Obsolete parameter names (None meaning not given):
+    import warnings
+    for kw in ( { 'uiso_temperature': 300, 'refiner': 'none' },
+                { 'override_spacegroup': 'P 1', 'refiner': 'none' },
+                { 'merge_equiv': True, 'refiner': 'none' },
+                { 'refine_with_spglib': False },
+                { 'fallback_debye_temp': 300, 'refiner': 'none' },
+                { 'refine_with_spglib': None, 'refiner': 'none' },
+                { 'mp_apikey': 'abc', 'refiner': 'none' } ):
+        with warnings.catch_warnings( record = True ) as wl:
+            warnings.simplefilter( 'always' )
+            try:
+                lc = CIFLoader( cif( ops = ops14 ), quiet = True, **kw )
+                res = f'ok, {len(lc.sites)} site(s)'
+            except NC.NCBadInput as e:
+                res = f'NCBadInput: {e}'
+        for w in wl:
+            print( f'  warning: {w.message}' )
+        print( f'{sorted(kw.items())}: {res}' )
+    #Parameters of create_ncmat which moved to CIFLoader:
+    lc = CIFLoader( cif( ops = ops14 ), quiet = True, refiner = 'none' )
+    for k in ( 'uiso_temperature', 'remap', 'fallback_debye_temp' ):
+        try:
+            lc.create_ncmat( **{ k : 300 } )
+        except NC.NCBadInput as e:
+            print( f'create_ncmat({k}=...): NCBadInput: {e}' )
+    #Without spglib, the "spglib" refiner gives an ImportError (before any
+    #CIF loading or refinement):
+    import NCrystalDev._spglibrefine as sr
+    def noimport( **kw ):
+        raise ImportError('no spglib')
+    orig, sr._import_spglib = sr._import_spglib, noimport
+    try:
+        data = cif( ops = ops14 )
+        def refine():
+            NC.NCMATComposer.from_cif( data, quiet = True, refiner = 'none',
+                                       uisotemp = 300
+                                      ).refine_crystal_structure()
+        for descr, fct in ( ( 'CIFLoader', lambda : CIFLoader( data ) ),
+                            ( 'refine_crystal_structure', refine ) ):
+            try:
+                fct()
+                print( f'{descr} without spglib: no error' )
+            except ImportError as e:
+                print( f'{descr} without spglib: ImportError: {e}' )
+        print( 'CIFLoader without spglib, refiner none:',
+               len( CIFLoader( data, quiet = True, refiner = 'none' ).sites ),
+               'site(s)' )
+    finally:
+        sr._import_spglib = orig
 
 if __name__ == '__main__':
     main()

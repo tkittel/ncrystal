@@ -55,7 +55,8 @@ namespace {
   }
 
   void test( const char * descr, const std::string& data,
-             Permissive perm = Permissive::NO, double tolSymprec = 0.01 )
+             Permissive perm = Permissive::NO, double tolSymprec = 0.01,
+             double tolOccu = 1e-3, double tolUij = 1e-3 )
   {
     std::vector<std::string> warnings;
     const NCC::CIFWarnFct warnfct = [&warnings]( const std::string& w )
@@ -69,10 +70,11 @@ namespace {
                                         NC::TextData::DataType{ "cif" },
                                         NC::DataSourceName( "test.cif" ) ) );
       auto items = NCC::findUniqueStructProvItems( doc, perm, warnfct );
-      const auto sg = NCC::chooseSetting( doc, items.structureItems, perm,
-                                          NC::StrView(), warnfct );
-      const auto res = NCC::getAtoms( doc, items.structureItems, sg, perm,
-                                      1e-3, tolSymprec, warnfct );
+      const auto chosen = NCC::chooseSetting( doc, items.structureItems,
+                                              perm, NC::StrView(), warnfct );
+      const auto& sg = chosen.setting;
+      const auto res = NCC::getAtoms( doc, items.structureItems, chosen, perm,
+                                      tolUij, tolOccu, tolSymprec, warnfct );
       const auto& atoms = res.atoms;
       if ( res.setting != sg )
         std::cout << " setting " << res.setting.toString();
@@ -82,8 +84,9 @@ namespace {
         for ( auto& l : a.labels )
           std::cout << ( &l == &a.labels.front() ? "" : "+" ) << l;
         std::cout << ":";
-        for ( auto& c : a.composition )
-          std::cout << ' ' << NC::fmt( c.first ) << ' ' << c.second;
+        for ( auto i : NC::ncrange( a.composition.names.size() ) )
+          std::cout << ' ' << NC::fmt( a.composition.fractions[i] ) << ' '
+                    << a.composition.names[i];
         std::cout << ", occupancy " << NC::fmt( a.occupancy )
                   << ", " << a.positions.size() << " positions (first "
                   << NC::fmt( a.positions.front().x() ) << ' '
@@ -129,9 +132,54 @@ int main()
   test( "invalid occupancy",
         cifData( "Na1 Na 0.1 0.2 0.3 x 0.01\n" ) );
   test( "occupancy above 1",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.020 0.01\n" ) );
+  test( "occupancy above 1 within rounding",
         cifData( "Na1 Na 0.1 0.2 0.3 1.01 0.01\n" ) );
   test( "occupancy slightly above 1 (rounding)",
         cifData( "Na1 Na 0.1 0.2 0.3 1.0000004 0.01\n" ) );
+  test( "occupancy above 1 within tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.001 0.01\n" ) );
+  test( "occupancy above 1 beyond tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.0013 0.01\n" ) );
+  test( "occupancy above 1 beyond tol_occu (permissive)",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.0013 0.01\n" ), P );
+  test( "occupancy above 1 within a larger tol_occu",
+        cifData( "Na1 Na 0.1 0.2 0.3 1.0013 0.01\n" ), Permissive::NO,
+        0.01, 0.002 );
+  for ( auto pm : { Permissive::NO, P } ) {
+    //Occupancies above 1 with uncertainties (accepted within 4 sigma, at
+    //most 1.1, or with a warning up to 1.5 in permissive mode):
+    std::cout << "---- " << ( pm == P ? "permissive" : "default" ) << '\n';
+    test( "occupancy 1.002(5)",
+          cifData( "Na1 Na 0.1 0.2 0.3 1.002(5) 0.01\n" ), pm );
+    test( "occupancy 1.09(3)",
+          cifData( "Na1 Na 0.1 0.2 0.3 1.09(3) 0.01\n" ), pm );
+    test( "occupancy 1.5(5)",
+          cifData( "Na1 Na 0.1 0.2 0.3 1.5(5) 0.01\n" ), pm );
+    test( "occupancy 1.6",
+          cifData( "Na1 Na 0.1 0.2 0.3 1.6 0.01\n" ), pm );
+    test( "total occupancy of 0.51(1) twice",
+          cifData( "A Al 0.1 0.2 0.3 0.51(1) 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.51(1) 0.01\n" ), pm );
+    test( "total occupancy of 0.75 twice",
+          cifData( "A Al 0.1 0.2 0.3 0.75 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.75 0.01\n" ), pm );
+    test( "total occupancy of 1 and 0.08",
+          cifData( "A Al 0.1 0.2 0.3 1 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.08 0.01\n" ), pm );
+    test( "total occupancy of 0.70(10) twice",
+          cifData( "A Al 0.1 0.2 0.3 0.70(10) 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.70(10) 0.01\n" ), pm );
+    test( "total occupancy of 0.6 twice",
+          cifData( "A Al 0.1 0.2 0.3 0.6 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.6 0.01\n" ), pm );
+    test( "total occupancy of 0.8 twice",
+          cifData( "A Al 0.1 0.2 0.3 0.8 0.01\n"
+                   "B Cr 0.1 0.2 0.3 0.8 0.01\n" ), pm );
+    test( "same site given twice, permissive irrelevant",
+          cifData( "A Al 0.1 0.2 0.3 1 0.01\nB Al 0.9 0.8 0.7 1 0.01\n" ),
+          pm );
+  }
   test( "invalid coordinates",
         cifData( "Na1 Na 0.1 y 0.3 1 0.01\n" ) );
   test( "no sites with positive occupancy",
@@ -156,6 +204,10 @@ int main()
         cifData( "Na1 ? 0.1 0.2 0.3 1 0.01\nCl1 ? 0.3 0.1 0.2 1 0.01\n"
                  "O(1) ? 0.2 0.3 0.1 1 0.01\nFe2 ? 0.4 0.4 0.1 1 0.01\n"
                  "Al ? 0.1 0.4 0.4 1 0.01\nNa2 ? 0.2 0.1 0.4 1 0.01\n" ) );
+  test( "from labels, deuterium and tritium",
+        cifData( "Mg ? 0.1 0.2 0.3 1 0.01\nD ? 0.3 0.1 0.2 1 0.01\n"
+                 "T1 ? 0.2 0.3 0.1 1 0.01\n",
+                 "_chemical_formula_sum 'Mg D T'\n" ) );
   test( "label not matching the formula",
         cifData( "Xx1 ? 0.1 0.2 0.3 1 0.01\n",
                  "_chemical_formula_sum 'Ca O'\n" ) );
@@ -164,13 +216,56 @@ int main()
   std::cout << "==== Anisotropic displacements ====\n";
   const std::string twosites = "Na1 Na 0.1 0.2 0.3 1 ?\nCl1 Cl 0.3 0.1 0.2 1"
     " 0.0101\n";
-  test( "tensors (uiso from the Ueq, or the Uiso if consistent)",
+  test( "tensors (uiso is the Ueq)",
         cifData( twosites, aniso( "Na1 0.012 0.009 0.015 0.002 -0.003 0.001\n"
                                   "Cl1 0.01 0.0101 0.0102 0 0 0\n" ) ) );
-  test( "Uiso inconsistent with the Ueq",
+  test( "Uiso inconsistent with the Ueq, within the rounding errors",
         cifData( twosites, aniso( "Cl1 0.02 0.02 0.02 0 0 0\n" ) ) );
-  test( "Uiso inconsistent with the Ueq, permissive",
-        cifData( twosites, aniso( "Cl1 0.02 0.02 0.02 0 0 0\n" ) ), P );
+  //Relative differences (to the larger) up to 5% plus 4 sigma (from
+  //uncertainties and rounding errors of the Uiso, tensor and cell) are
+  //accepted, up to 15% (30% if permissive) plus 4 sigma with a warning:
+  for ( auto e : { std::make_pair( "4%", "0.010417" ),
+                   std::make_pair( "6%", "0.010638" ),
+                   std::make_pair( "14%", "0.011628" ),
+                   std::make_pair( "16%", "0.011905" ),
+                   std::make_pair( "29%", "0.014085" ),
+                   std::make_pair( "31%", "0.014493" ),
+                   std::make_pair( "50%", "0.020000" ),
+                   std::make_pair( "10% (Uiso larger)", "0.009000" ) } ) {
+    const std::string u = e.second;
+    const std::string data = cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.010000\n",
+                                      aniso( "Cl1 " + u + " " + u + " " + u
+                                             + " 0 0 0\n" ) );
+    for ( auto perm : { Permissive::NO, P } ) {
+      std::string descr = std::string( "Uiso " ) + e.first + " off the Ueq";
+      if ( perm == P )
+        descr += ", permissive";
+      test( descr.c_str(), data, perm );
+    }
+  }
+  //(tol_uij plays no role here):
+  test( "Uiso 6% off the Ueq, tol_uij=0.05",
+        cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.010000\n",
+                 aniso( "Cl1 0.010638 0.010638 0.010638 0 0 0\n" ) ),
+        Permissive::NO, 0.01, 1e-3, 0.05 );
+  test( "Uiso 6% off the Ueq, within the Uiso uncertainty",
+        cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.0100(2)\n",
+                 aniso( "Cl1 0.010638 0.010638 0.010638 0 0 0\n" ) ) );
+  test( "Uiso 6% off the Ueq, within the tensor uncertainties",
+        cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.010000\n",
+                 aniso( "Cl1 0.01064(20) 0.01064(20) 0.01064(20) 0 0 0\n" ) ) );
+  test( "Uiso 6% off the Ueq, within the rounding errors",
+        cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.010\n",
+                 aniso( "Cl1 0.0106 0.0106 0.0106 0 0 0\n" ) ) );
+  for ( auto beta : { "100", "100(2)" } ) {
+    std::string descr = "Uiso 5.8% off the Ueq, beta=";
+    descr += beta;
+    test( descr.c_str(),
+          cifData( "Cl1 Cl 0.3 0.1 0.2 1 0.010200\n",
+                   aniso( "Cl1 0.010000 0.010000 0.010000 0 0.005000 0\n" ),
+                   "P -1",
+                   ( std::string( "4 4 4 90 " ) + beta + " 90" ).c_str() ) );
+  }
   test( "all-zero tensor (placeholder for none)",
         cifData( twosites, aniso( "Cl1 0 0 0 0 0 0\n" ) ) );
   test( "invalid tensor values",
@@ -179,6 +274,36 @@ int main()
         cifData( "Na1 Na 0 0 0 1 ?\n",
                  aniso( "Na1 0.0100 0.0200 0.0300 0.0010 0 0\n" ),
                  "P m -3 m" ) );
+  {
+    //Snapping to the site symmetry (U11=U22, U12=U13=U23=0 at the origin of
+    //P 4/m m m): 5% of the largest component plus twice the rounding errors,
+    //or with uncertainties 1% plus 4 sigma (borrowing the largest sigma for
+    //components without):
+    auto snaptest = []( const char * descr, const char * row )
+    {
+      test( descr, cifData( "Na1 Na 0 0 0 1 ?\n",
+                            aniso( std::string( "Na1 " ) + row + "\n" ),
+                            "P 4/m m m", "4 4 6 90 90 90" ) );
+    };
+    snaptest( "snap U22 15% off U11 (beyond 5% of max)",
+              "0.0200 0.0230 0.0200 0 0 0" );
+    snaptest( "snap U22 12% off U11 (within 5% of max)",
+              "0.0200 0.0224 0.0200 0 0 0" );
+    snaptest( "snap U22 12% off U11, sigma 1e-4 (beyond 1% plus 4 sigma)",
+              "0.0200(1) 0.0224(1) 0.0200(1) 0 0 0" );
+    snaptest( "snap U22 12% off U11, sigma 2e-4 (beyond 1% plus 4 sigma)",
+              "0.0200(2) 0.0224(2) 0.0200(2) 0 0 0" );
+    snaptest( "snap U22 12% off U11, sigma 3e-4 (within 1% plus 4 sigma)",
+              "0.0200(3) 0.0224(3) 0.0200(3) 0 0 0" );
+    snaptest( "snap U13 without sigma, within 4 sigma borrowed from others",
+              "0.0200(3) 0.0200(3) 0.0200(3) 0 0.0010 0" );
+    snaptest( "snap U13 without sigma, beyond 4 sigma borrowed from others",
+              "0.0200(3) 0.0200(3) 0.0200(3) 0 0.0016 0" );
+    snaptest( "snap U13 with own sigma, within 4 sigma",
+              "0.0200(1) 0.0200(1) 0.0200(1) 0 0.0010(3) 0" );
+    snaptest( "snap U13 with own sigma, beyond 4 sigma",
+              "0.0200(3) 0.0200(3) 0.0200(3) 0 0.0010(1) 0" );
+  }
   test( "tensors given as B (converted to U, B = 8 pi^2 U)",
         cifData( twosites, aniso( "Na1 1.6 0.8 0.8 0 0 0.1\n"
                                   "Cl1 0.8 0.8 0.8 0 0 0\n", 'B' ) ) );
@@ -188,6 +313,21 @@ int main()
                  aniso( "O1 0.011 0.011 0.011 0 0 0\n"
                         "Si1 0.021 0.021 0.021 0 0 0\n"
                         "O1 0.031 0.031 0.031 0 0 0\n" ) ) );
+  {
+    //Operations of a group which is not tabulated (C -1): in permissive mode
+    //the sites are expanded with them into P 1 (in which P -1 is then
+    //found), with transformed tensors (here Na1 on an inversion centre):
+    const std::string ops = ( "loop_\n_space_group_symop_operation_xyz\n"
+                              "x,y,z\nx+1/2,y+1/2,z\n-x,-y,-z\n"
+                              "-x+1/2,-y+1/2,-z\n" );
+    const std::string d
+      = cifData( "Na1 Na 0 0 0 1 ?\nCl1 Cl 0.1 0.2 0.3 1 ?\n",
+                 aniso( "Na1 0.01 0.012 0.014 0.001 0.002 0.003\n"
+                        "Cl1 0.02 0.022 0.024 0.002 0.004 0.006\n" ) + ops,
+                 "C -1", "4 5 6 80 95 100" );
+    test( "non-tabulated group of operations (C -1)", d );
+    test( "non-tabulated group of operations (C -1), permissive", d, P );
+  }
   std::cout << "==== Merging ====\n";
   test( "mixed site (other position of the same orbit)",
         cifData( "Al1 Al 0.1 0.2 0.3 0.75 0.01\n"
@@ -197,6 +337,18 @@ int main()
   test( "rounding of total occupancy slightly above 1",
         cifData( "A Al 0.1 0.2 0.3 0.5000004 0.01\n"
                  "B Cr 0.1 0.2 0.3 0.5000004 0.01\n" ) );
+  test( "total occupancy above 1 within tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.5004 0.01\n"
+                 "B Cr 0.1 0.2 0.3 0.5005 0.01\n" ) );
+  test( "total occupancy above 1 within rounding",
+        cifData( "A Al 0.1 0.2 0.3 0.34 0.01\nB Cr 0.1 0.2 0.3 0.67 0.01\n" ) );
+  test( "total occupancy above 1 beyond tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.340 0.01\n"
+                 "B Cr 0.1 0.2 0.3 0.670 0.01\n" ) );
+  test( "total occupancy above 1 within a larger tol_occu",
+        cifData( "A Al 0.1 0.2 0.3 0.340 0.01\n"
+                 "B Cr 0.1 0.2 0.3 0.670 0.01\n" ),
+        Permissive::NO, 0.01, 0.01 );
   test( "total occupancy above 1",
         cifData( "A Al 0.1 0.2 0.3 0.7 0.01\nB Cr 0.1 0.2 0.3 0.7 0.01\n" ) );
   test( "same site given twice (total occupancy 2)",

@@ -1,0 +1,68 @@
+nothing:
+   name: "test.cif"
+one author, no journal:
+   name: "test.cif"
+   pub_title: "A title"
+   pub_authors: "Doe, J."
+two authors, journal and year:
+   name: "test.cif"
+   pub_authors: "Doe, J.; Roe, R."
+   pub_journal: "J. Test"
+   pub_year: "2001"
+three authors, journal only:
+   name: "test.cif"
+   pub_authors: "A; B; C"
+   pub_journal: "J. Test"
+several authors without journal:
+   name: "test.cif"
+   pub_authors: "A; B"
+journal and year without authors:
+   name: "test.cif"
+   pub_journal: "J. Test"
+   pub_year: "2001"
+multi-line title:
+   name: "test.cif"
+   pub_title: "First line   
+Second line"
+DOI and audit items:
+   name: "test.cif"
+   pub_doi: "10.1000/xyz"
+   cif_creation_method: "by hand"
+   cif_creation_date: "2001-01-01"
+   cif_authors: "A. B.; C. D."
+DOI of the primary citation:
+   name: "test.cif"
+   pub_title: "Cited title"
+   pub_doi: "10.1000/abc"
+COD and MP ids embedded:
+   name: "test.cif"
+   cod_id: "1234567"
+   mp_id: "55"
+requested COD id, the same as the embedded one:
+   name: "test.cif"
+   cod_id: "1234567"
+requested MP id, with an embedded COD id:
+   name: "test.cif"
+   cod_id: "1234567"
+   mp_id: "66"
+requested COD id differing from the embedded one:
+   name: "test.cif"
+   cod_id: "7654321"
+   warning: The CIF data has COD id 1234567, but 7654321 was requested.
+requested MP id differing from the embedded one:
+   name: "test.cif"
+   mp_id: "66"
+   warning: The CIF data has Materials Project id mp-55, but mp-66 was requested.
+requested id without provenance items:
+   name: "test.cif"
+   cod_id: "1000001"
+invalid requested ids:
+   BadInput: Invalid database id: "codid::12x"
+invalid requested ids:
+   BadInput: Invalid database id: "foo::12"
+author names with ';' (removed):
+   name: "test.cif"
+   pub_authors: "Doe J.; Roe, R."
+   cif_authors: "AB"
+   warning: Removed ';' from the author name "Doe; J."
+   warning: Removed ';' from the CIF author name "A;B"

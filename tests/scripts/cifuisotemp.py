@@ -54,8 +54,9 @@ def test( descr, fields, *, chosen = None, permissive = False, with_uiso = True 
         try:
             with contextlib.redirect_stdout( io.StringIO() ):
                 lc = nc_cifutils.CIFLoader( cifdata( fields, with_uiso ),
-                                            permissive = permissive )
-                txt = lc.create_ncmat( uiso_temperature = chosen )
+                                            permissive = permissive,
+                                            uisotemp = chosen )
+                txt = lc.create_ncmat()
         except NC.NCBadInput as e:
             print( f'   ERROR: {e}' )
             txt = None

@@ -426,14 +426,14 @@ Try decoding chem form "D2O"
 Try decoding chem form "C60.5 H57"
   -> Decoding failed!!
 General chem form "Al2O3": 2*Al 3*O
-General chem form "C60.5 H57 Cl Ir4": 60.5*C 57*H 1*Cl 4*Ir
-General chem form "Cu0.92 Zn.08": 0.92*Cu 0.08*Zn
+General chem form "C60.5 H57 Cl Ir4": 60.5+-0.05*C 57*H 1*Cl 4*Ir
+General chem form "Cu0.92 Zn.08": 0.92+-0.005*Cu 0.08+-0.005*Zn
 General chem form "D2O": 2*Z1A2 1*O
 General chem form "T": 1*Z1A3
 General chem form "H2 O": 2*H 1*O
 General chem form " Fe ": 1*Fe
-General chem form "Al1.0": 1*Al
-General chem form "Al2.": 2*Al
+General chem form "Al1.0": 1+-0.05*Al
+General chem form "Al2.": 2+-0.5*Al
 General chem form "Al0": invalid
 General chem form "Al0.0": invalid
 General chem form "Al1..2": invalid
@@ -445,6 +445,7 @@ General chem form "": invalid
 General chem form "Al2 (O3)": invalid
 General chem form "H1e2": invalid
 General chem form "Fe1000000001": 1.000000001e9*Fe
+General chem form "Al2.000 O3.05 Cr0.0005": 2+-5e-4*Al 3.05+-0.005*O 5e-4+-5e-5*Cr
 formatChemicalFormula(Al:2,O:3) = "Al2O3"
 formatChemicalFormula(O:3,Al:2) = "Al2O3"
 formatChemicalFormula(Al:4,O:6) = "Al2O3"

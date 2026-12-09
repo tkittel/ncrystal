@@ -22,5 +22,5 @@ Na occupancy 0.1: incoherent elastic xs per cell at E->0 = 22.4441 barn
 Na occupancy 1: powder Bragg normalisation OK
 Na occupancy 0.7: powder Bragg normalisation OK
 uij: scaled to msd OK
-uij: BadInput: The uij values of the site Na (0, 0, 0) do not form a positive definite matrix
+uij: BadInput: The uij values of the site Na at (0, 0, 0) do not form a positive definite matrix
 All OK

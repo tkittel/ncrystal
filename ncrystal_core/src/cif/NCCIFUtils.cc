@@ -123,9 +123,11 @@ NC::Optional<NC::CIFNumber> NC::parseCIFNumber( StrView sv )
       return NullOpt;
   }
   bool has_uncertainty = false;
+  StrView su_digits;
   if ( i < s.size() && s[i] == '(' ) {
     ++i;
-    if ( takeDigits( s, i ).empty() || i >= s.size() || s[i] != ')' )
+    su_digits = takeDigits( s, i );
+    if ( su_digits.empty() || i >= s.size() || s[i] != ')' )
       return NullOpt;
     ++i;
     has_uncertainty = true;
@@ -180,7 +182,18 @@ NC::Optional<NC::CIFNumber> NC::parseCIFNumber( StrView sv )
     return NullOpt;
   //(below the table, its first entry is still an upper bound):
   const double r = s_rounding[ k < s_kmin ? 0 : k - s_kmin ];
-  return CIFNumber{ value, ncmax( r, ncabs( value ) * 1e-15 ) };
+  //Uncertainty, the digits in units of the last printed digit:
+  double su = 0.0;
+  if ( has_uncertainty ) {
+    const StrView su_sig = withoutLeadingZeros( su_digits );
+    const std::string txt = ( su_sig.to_string() + 'e'
+                              + std::to_string( k ) );
+    if ( !su_sig.empty() && !safe_str2dbl( txt, su ) )
+      su = 0.0;//(underflow)
+    if ( !std::isfinite( su ) )
+      return NullOpt;
+  }
+  return CIFNumber{ value, ncmax( r, ncabs( value ) * 1e-15 ), su };
 }
 
 NC::Optional<NC::CIFElement> NC::elementFromCIFTypeSymbol( StrView sv )

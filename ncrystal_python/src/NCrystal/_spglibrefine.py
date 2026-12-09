@@ -484,8 +484,8 @@ def _refine_sites( cellsg, sites, tols ):
 #'sites' (dicts with 'position', 'multiplicity', 'uij' and 'source_atoms') and
 #'warnings'.
 
-_option_defaults = { 'tol': None, 'tol_symprec': None, 'tol_uij': None,
-                     'tol_occu': None, 'permissive': False, 'quiet': False }
+_option_defaults = { 'tol_symprec': None, 'tol_uij': None, 'tol_occu': None,
+                     'permissive': False, 'quiet': False }
 
 def _parse_options( options ):
     #Options string like "tol_uij=1e-3;permissive=1" as a dict:
@@ -531,7 +531,7 @@ def refine_structure( structure, options ):
     from ._common import infomsg
     from ._sgsymimpl import _resolve_tolerances, _uij_keys
     opts = _parse_options( options )
-    tols = _resolve_tolerances( opts['tol'], tol_symprec = opts['tol_symprec'],
+    tols = _resolve_tolerances( tol_symprec = opts['tol_symprec'],
                                 tol_uij = opts['tol_uij'],
                                 tol_occu = opts['tol_occu'] )
     atoms, positions = structure['atoms'], structure['positions']
