@@ -130,6 +130,10 @@ namespace NCRYSTAL_NAMESPACE {
   //Sample f(x) = exp(-c*x)/sqrt(x) on [a,b], a>=0 b>a, c>0:
   double randExpDivSqrt( RNG&, double c, double a, double b );
 
+  //Sample f(x) = x*exp(-x) on [a,b], 0<=a<b<inf (exact, by rejection with on
+  //average at most ~1.4 tries):
+  double randXExpMinusX( RNG&, double a, double b );
+
   class RandXRSRImpl final : private MoveOnly {
     //Generator implementing the xoroshiro128+ (XOR/rotate/shift/rotate) due to
     //David Blackman and Sebastiano Vigna (released into public domain / CC0
