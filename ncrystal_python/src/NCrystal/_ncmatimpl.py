@@ -951,13 +951,15 @@ class NCMATComposerImpl:
             if u is not None:
                 fu = ' uij ' + ' '.join( fuij[iuij:iuij+6] )
                 iuij += 6
-            #(sorted on the values of the texts, which are reproducible):
-            ll.append( ( lbl_map.get(lbl,lbl),
+            #(sorted naturally on the labels, e.g. X2 before X10, then on the
+            #values of the texts, which are reproducible):
+            nlbl = lbl_map.get(lbl,lbl)
+            ll.append( ( _natural_sort_key( nlbl ),
                          _nc_fmt._parse_text(fx), _nc_fmt._parse_text(fy),
-                         _nc_fmt._parse_text(fz), fx, fy, fz, fu ) )
+                         _nc_fmt._parse_text(fz), nlbl, fx, fy, fz, fu ) )
         ll.sort()
         out = "@ATOMSITES\n" if sites is not None else "@ATOMPOSITIONS\n"
-        for lbl,_,_,_,fx,fy,fz,fu in ll:
+        for _,_,_,_,lbl,fx,fy,fz,fu in ll:
             out += f'{lbl} {fx} {fy} {fz}{fu}\n'
         return out
 
@@ -1910,6 +1912,12 @@ def _ncmatquery( *args ):
     #Evaluates the query ['ncmat',*args]:
     from .misc import evaluate_query
     return evaluate_query( [ 'ncmat', *args ] )
+
+def _natural_sort_key( s ):
+    #Key sorting strings with their digit groups as numbers (X2 before X10):
+    import re
+    return tuple( int( p ) if i % 2 else p
+                  for i, p in enumerate( re.split( r'(\d+)', s ) ) )
 
 def determine_labels_and_atomdb( _self_params, *, fractions ):
     compositions = _self_params.get('compositions',{})
