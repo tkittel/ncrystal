@@ -32,7 +32,6 @@ __all__ = []
 
 from . import _common as _nc_common
 from . import _sgsymimpl as _nc_sgsymimpl
-from . import _spglibrefine as _nc_spglibrefine
 from . import core as _nc_core
 
 
@@ -96,7 +95,8 @@ def _impl_find_sites( cellsg, cif_atoms, setting, *, tols, refine, permissive,
                                          ustd = ( a['uijs'][j] if a['uijs']
                                                   else None ),
                                          tag = i ) )
-    r = _nc_spglibrefine._refine_sites( cellsg, entries, tols )
+    from ._spglibrefine import _refine_sites
+    r = _refine_sites( cellsg, entries, tols )
     for w in r['warnings']:
         warnfct(w)
     if not quiet:
