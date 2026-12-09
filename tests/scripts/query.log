@@ -1026,7 +1026,7 @@ Caught expected NCBadInput('Invalid key for JSON Huge Vector: "2"')
 Caught expected NCBadInput('Invalid key for JSON Huge Vector: "5"')
 Normal query with huge arrays worked afterwards
 >>> Info query ['list']:
-('structure', 'sites', 'occupancies', 'debyeaxes', 'kernel')
+('structure', 'sites', 'occupancies', 'debyeaxes', 'kernel', 'cfgdata')
 >>> Info query ['structure']:
 {'a': 4.04958,
  'alpha': 90.0,
@@ -1043,3 +1043,11 @@ Normal query with huge arrays worked afterwards
 >>> rhombo: spacegroup 166 setting 166:r
 Caught expected NCBadInput('Invalid Info JSON query key: "foo"')
 Caught expected NCBadInput('Invalid Info JSON query (no arguments should follow key "structure")')
+>>> cfgData of 'Al_sg225.ncmat': {}
+Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
+>>> cfgData of 'Al_sg225.ncmat;vdoslux=5;temp=200K;dcutoff=0.5;mos=1deg': {'mos': 0.017453292519943295, 'vdoslux': 5}
+Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
+>>> cfgData of 'phases<0.5*Al_sg225.ncmat;vdoslux=2&0.5*Cu_sg225.ncmat;vdoslux=2;comp=inelas>': {'vdoslux': 2}
+Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
+>>> cfgData of 'phases<0.5*Al_sg225.ncmat;vdoslux=2&0.5*Cu_sg225.ncmat;vdoslux=4>': {}
+Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
