@@ -47,6 +47,7 @@
 #include "NCrystal/misc/NCCompositionUtils.hh"
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
+#include "NCrystal/internal/sgsym/NCStructRefiner.hh"
 #include <cstdio>
 #include <chrono>
 #include <map>
@@ -2634,6 +2635,87 @@ char* ncrystal_jsonquery( const char * raw )
     result = ncc::createString(std::move(os).str());
   } NCCATCH;
   return result;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    void * structRefinerAlloc( std::size_t nbytes )
+    {
+      return new(std::nothrow) char[nbytes];
+    }
+
+    //Throws the exception named in "<name>\a<message>" (cf.
+    //ncrystal_structrefiner_t):
+    [[noreturn]] void throwStructRefinerError( StrView s )
+    {
+      auto i = s.find( '\a' );
+      const auto name = s.substr( 0, i ).to_string();
+      const auto msg = ( i == StrView::npos ? std::string()
+                         : s.substr( i + 1 ).to_string() );
+      if ( name == "std::bad_alloc" )
+        throw std::bad_alloc();
+      if ( name == "BadInput" )
+        NCRYSTAL_THROW(BadInput,msg);
+      if ( name == "FileNotFound" )
+        NCRYSTAL_THROW(FileNotFound,msg);
+      if ( name == "CalcError" )
+        NCRYSTAL_THROW(CalcError,msg);
+      if ( name == "LogicError" )
+        NCRYSTAL_THROW(LogicError,msg);
+      NCRYSTAL_THROW2(LogicError,"Structure refiner failed with invalid"
+                      " error: \""<<s<<"\"");
+    }
+
+    StructureRefinerFct wrapCStructRefiner( ncrystal_structrefiner_t fct )
+    {
+      return [fct]( const RefinableStructure& in, const std::string& options )
+      {
+        if ( options.find('\a') != options.npos )
+          NCRYSTAL_THROW(BadInput,"Invalid structure refiner options");
+        VectD indata = encodeRefinableStructure( in );
+        indata.insert( indata.begin(), static_cast<double>( indata.size() ) );
+        std::string str = options;
+        for ( auto& a : in.atoms ) {
+          if ( a.label.find('\a') != a.label.npos )
+            NCRYSTAL_THROW(BadInput,"Invalid atom label for structure"
+                           " refinement");
+          str += '\a';
+          str += a.label;
+        }
+        double * outdata = nullptr;
+        char * msgs = nullptr;
+        fct( indata.data(), str.c_str(), structRefinerAlloc,
+             &outdata, &msgs );
+        std::unique_ptr<char[]> outdata_owner(reinterpret_cast<char*>(outdata));
+        std::unique_ptr<char[]> msgs_owner( msgs );
+        if ( !outdata && !msgs )
+          throw std::bad_alloc();//(could not even allocate the message)
+        StrView msgs_sv( msgs ? msgs : "" );
+        if ( !outdata )
+          throwStructRefinerError( msgs_sv );
+        if ( !( outdata[0] >= 0.0 && outdata[0] < 1e9 ) )
+          NCRYSTAL_THROW(BadInput,"Invalid structure refiner output");
+        const auto n = static_cast<std::size_t>( outdata[0] );
+        VectS warnings;
+        if ( !msgs_sv.empty() )
+          for ( auto& w : msgs_sv.split( '\a' ) )
+            warnings.push_back( w.to_string() );
+        return decodeRefinementResult( Span<const double>( outdata + 1,
+                                                           outdata + 1 + n ),
+                                       std::move( warnings ) );
+      };
+    }
+  }
+}
+
+void ncrystal_register_structrefiner( const char* name,
+                                      ncrystal_structrefiner_t fct )
+{
+  try {
+    NC::registerStructureRefiner( name,
+                                  ( fct ? NC::wrapCStructRefiner( fct )
+                                    : NC::StructureRefinerFct() ) );
+  } NCCATCH;
 }
 
 char* ncrystal_info_jsonquery( ncrystal_info_t ci, const char * raw )

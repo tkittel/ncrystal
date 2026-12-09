@@ -22,8 +22,8 @@
 """
 
 Internal implementation details for space group and symmetry utilities in
-ncmat.py and cifutils.py (spglib refinement, cell geometry, displacement
-tensors).
+ncmat.py and cifutils.py (cell geometry, displacement tensors, symmetry
+detection helpers).
 
 """
 
@@ -106,7 +106,6 @@ def _cellparams_to_spglib_lattice( cellsg ):
     return _lattice_params_to_vectors( cellsg['a'], cellsg['b'], cellsg['c'],
                                        cellsg['alpha'], cellsg['beta'], cellsg['gamma'] )
 
-
 def _uses_rhombohedral_axes( sgnumber, alpha ):
     #Rhombohedral (R) space groups in rhombohedral rather than hexagonal axes
     #(like usesRhombohedralAxes in NCSpaceGroup.hh):
@@ -123,7 +122,6 @@ def _sgspec( sgno, alpha ):
     #queries, e.g. "166" or "166:r" (rhombohedral axes, judged from the cell
     #angle alpha).
     return f'{sgno}:r' if _uses_rhombohedral_axes( sgno, alpha ) else str(sgno)
-
 
 def _np_is_identity( m ):
     #nb: spglib transformation matrices can have tiny numerical noise
@@ -372,7 +370,6 @@ class SymSite:
         d = { k: getattr( self, k ) for k in self.__slots__ }
         d.update( changes )
         return SymSite( **d )
-
 
 def _parse_xyz_op( op ):
     #Returns (R,t): the rotation R (3x3 numpy array) and translation t of the
