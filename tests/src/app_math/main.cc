@@ -23,7 +23,9 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCRect.hh"
 #include "NCrystal/internal/utils/NCStableDbl.hh"
+#include "NCrystal/internal/utils/NCRandUtils.hh"
 #include <iostream>
+#include <cstring>
 
 namespace NC=NCrystal;
 
@@ -745,7 +747,48 @@ void testIntegrateGaussLegendre()
   std::cout<<"integrateGaussLegendre tests OK"<<std::endl;
 }
 
+namespace {
+  void testMinusRound()
+  {
+    //Bitwise identical to x-std::round(x) for finite x, incl. ties, signs of
+    //zero and large values:
+    auto bits = []( double x ) {
+      std::uint64_t u;
+      std::memcpy( &u, &x, sizeof(u) );
+      return u;
+    };
+    auto check = [&bits]( double x ) {
+      const double ref = x - std::round( x );
+      const double r = NC::ncminusround( x );
+      nc_assert_always( bits( ref ) == bits( r ) );
+    };
+    const double two52 = 4503599627370496.0;
+    std::vector<double> vals = { 0.0, -0.0, 0.5, -0.5, 1.5, -1.5, 2.5, -2.5,
+                                 0.49999999999999994, -0.49999999999999994,
+                                 1.0, -1.0, 3.0, -7.0, 0.25, -0.75, 1e-300,
+                                 -1e-300, 4.9e-324, two52, -two52, two52 - 0.5,
+                                 -( two52 - 0.5 ), two52 + 1, -( two52 + 1 ),
+                                 two52 * 2, 1e300, -1e300,
+                                 std::numeric_limits<double>::max(),
+                                 -std::numeric_limits<double>::max() };
+    for ( double k = -5.0; k <= 5.0; k += 1.0 )
+      for ( double c : { k + 0.5, k - 0.5, k } )
+        for ( double d : { c, std::nextafter( c, 1e9 ),
+                           std::nextafter( c, -1e9 ) } )
+          vals.push_back( d );
+    NC::RandXRSRImpl rng( 12345 );
+    for ( int i = 0; i < 100000; ++i ) {
+      const double u = 1.0 - rng.generate();//[0,1)
+      vals.push_back( ( u - 0.5 ) * ( i % 2 ? 4.0 : 1e6 ) );
+    }
+    for ( auto x : vals )
+      check( x );
+    std::cout<<"ncminusround tests OK ("<<vals.size()<<" values)"<<std::endl;
+  }
+}
+
 int main() {
+  testMinusRound();
 
   testGaussLegendre8();
   testGaussLegendreRules();
