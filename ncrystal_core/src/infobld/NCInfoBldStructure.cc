@@ -111,8 +111,8 @@ namespace NCRYSTAL_NAMESPACE {
       Optional<SpaceGroup> best;
       double bestdev = kInfinity;
       for ( auto& sg : cands ) {
-        const double dev
-          = NC::checkStructureSymmetry( sg, positions ).maxDeviation;
+        const double dev = NC::checkStructureSymmetry( sg, positions,
+                                                       tol_error ).maxDeviation;
         if ( dev <= tol_error && dev < bestdev ) {//(first one on ties)
           best.emplace( sg );
           bestdev = dev;
@@ -166,7 +166,8 @@ namespace NCRYSTAL_NAMESPACE {
         //(e.g. 17:abc declared while the positions are in 17:cab):
         std::vector<SpaceGroup> fits;
         for ( auto& s : SpaceGroup::settingsOfNumber( si.spacegroup ) )
-          if ( NC::checkStructureSymmetry( s, positions ).maxDeviation
+          if ( NC::checkStructureSymmetry( s, positions,
+                                           tol_error ).maxDeviation
                <= tol_error )
             fits.push_back( s );
         if ( fits.empty() ) {

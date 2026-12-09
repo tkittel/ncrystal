@@ -455,6 +455,8 @@ namespace NCRYSTAL_NAMESPACE {
                     atoms[i].positions.end() );
         }
         const double maxlen = ncmax( cell.a, ncmax( cell.b, cell.c ) );
+        //(the bound has a margin, so the product below is exact when needed):
+        const double bound = ( 1.0 + 1e-6 ) * tolSymprec / maxlen;
         Optional<SpaceGroup> best;
         unsigned bestOrder = 0;
         for ( auto& cand : settingsWithMoreOperations( sg ) ) {
@@ -466,7 +468,7 @@ namespace NCRYSTAL_NAMESPACE {
             continue;
           if ( !snapCell( doc, s, cand ).cell.has_value() )
             continue;
-          if ( !( checkStructureSymmetry( cand, species ).maxDeviation
+          if ( !( checkStructureSymmetry( cand, species, bound ).maxDeviation
                   * maxlen <= tolSymprec ) )
             continue;
           best = cand;
