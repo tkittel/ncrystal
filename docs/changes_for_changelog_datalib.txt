@@ -4,5 +4,11 @@ CHANGELOG at release time, after which this file is dropped).
 
 ### Data library
 
+     * Anisotropic displacements (uij) added to the stdlib files of anatase,
+       rutile, pyrolytic graphite, MgCO3, Ca(OH)2 and Mg(OH)2 (H only), from
+       published diffraction studies, and to MgH2 and MgD2 from phonon
+       calculations (phonopy, using the phonondb of A. Togo). This changes
+       Bragg structure factors and inelastic cross sections of these
+       materials, and they can no longer be used with legacy vdoslux values.
      * GaSe_sg194_GalliumSelenide.ncmat: Ga and Se positions exchanged, as
        they are swapped in the referenced COD entry.

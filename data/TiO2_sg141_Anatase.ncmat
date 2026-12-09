@@ -30,14 +30,28 @@ NCMAT v8
 #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
 #
+# The shapes of the anisotropic displacements (uij) are from the neutron powder
+# diffraction refinement in:
+#
+#    "Structural and thermal parameters for rutile and anatase"
+#    Howard, C. J., et al. (1991)
+#    DOI: https://dx.doi.org/10.1107/S010876819100335X
+#    Crystallography Open Database entry 9015929
+#    https://www.crystallography.net/cod/9015929.html
+#
+# The values in that entry are in the order U11 U12 U13 U22 U23 U33, not in the
+# order of its labels. They agree with DFT values (mp-390 in the phonondb of A.
+# Togo, PBEsol) at 293K. Only the shapes are used, the magnitudes of the
+# displacements follow from the VDOS curves.
+#
 @CELL
   lengths 3.7842 !! 9.5146
   angles 90 90 90
 @SPACEGROUP
   141:1
 @ATOMSITES
-  Ti 0 0 0
-  O 0 0 .2081
+  Ti 0 0 0 uij 0.0052 0.0052 0.007 0 0 0
+  O 0 0 .2081 uij 0.0117 0.0027 0.0072 0 0 0
 @DYNINFO
   element  Ti
   fraction 1/3

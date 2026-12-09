@@ -212,6 +212,7 @@ Caught expected NCBadInput('Invalid MiniMC scenario string: "1Aa on slab 1mm: ".
 >>> Testing
   scenario = "1BT on 1mm"
   cfgstr   = "phases<0.001*stdlib::C_sg194_pyrolytic_graphite.ncmat;temp=100K&0.999*solid::Al/1gcm3;temp=200K>"
+NCrystal WARNING: Anisotropic displacements (uij) of the element with mass 12.011u can not be fully reproduced from its VDOS at 100K: in inelastic scattering the largest principal mean-squared displacement is 5.41 times the smallest instead of 5.48
 
     -> geomcfg   = "sphere;r=5e-4"
     -> srccfg    = "circular;z=-5e-4;r=5e-4;wl=6.711;n=1e6"
@@ -481,6 +482,6 @@ Testing scenario: "gasmix::air/0.9relhumidity" + "1.8Aa on 10cm slab"
   override_n set => Appending ";n=2e5" to src_cfg
 
 Testing scenario: "C_sg194_pyrolytic_graphite.ncmat" + "0.99BT on 2mfp 1e5 times"
-  decoded geomcfg="sphere;r=0.01175035"
-  decoded srccfg="circular;z=-0.01175035;r=0.01175035;wl=6.64389;n=1e5"
+  decoded geomcfg="sphere;r=0.0120319"
+  decoded srccfg="circular;z=-0.0120319;r=0.0120319;wl=6.64389;n=1e5"
   override_n set => Appending ";n=2e5" to src_cfg

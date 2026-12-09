@@ -8,6 +8,7 @@
 =====> stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=3000;vdoslux=2;knllux=4
 =====> stdlib::MgH2_sg136_MagnesiumHydride.ncmat;temp=293.15;vdoslux=4;knllux=0
 =====> stdlib::MgD2_sg136_MagnesiumDeuteride.ncmat;temp=5;vdoslux=0;knllux=3
+NCrystal WARNING: Anisotropic displacements (uij) of the element with mass 2.0141u can not be fully reproduced from its VDOS at 5K: in inelastic scattering the largest principal mean-squared displacement is 2.2 times the smallest instead of 2.53. A higher vdoslux value might help.
 =====> stdlib::MgD2_sg136_MagnesiumDeuteride.ncmat;temp=1000;vdoslux=2;knllux=5
 =====> stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat;temp=700;vdoslux=4;knllux=1
 =====> stdlib::LiquidWaterH2O_T293.6K.ncmat;vdoslux=0;knllux=4

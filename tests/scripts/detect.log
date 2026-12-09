@@ -1,17 +1,21 @@
 CaO2H2_sg164_CalciumHydroxide.ncmat;temp=3000K
-NCrystal WARNING: VDOS expansion could only reach Emax=2.54993eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=3.08645eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=1.54272eV and not the target Emax=5eV
    ['coh_elas', 'incoh_elas', 'inelas']
    cohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;incoh_elas=0;inelas=0;sans=0;temp=3000
    incohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;coh_elas=0;inelas=0;sans=0;temp=3000
    inelas: CaO2H2_sg164_CalciumHydroxide.ncmat;coh_elas=0;incoh_elas=0;sans=0;temp=3000
 CaO2H2_sg164_CalciumHydroxide.ncmat;temp=5000K
-NCrystal WARNING: VDOS expansion could only reach Emax=0.471238eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=1.27455eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=0.733318eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=0.142505eV and not the target Emax=5eV
    ['coh_elas', 'incoh_elas', 'inelas']
+NCrystal WARNING: VDOS expansion could only reach Emax=1.27455eV and not the target Emax=5eV
    cohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;incoh_elas=0;inelas=0;sans=0;temp=5000
    incohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;coh_elas=0;inelas=0;sans=0;temp=5000
    inelas: CaO2H2_sg164_CalciumHydroxide.ncmat;coh_elas=0;incoh_elas=0;sans=0;temp=5000
 CaO2H2_sg164_CalciumHydroxide.ncmat;temp=2000K;vdoslux=1
-NCrystal WARNING: VDOS expansion could only reach Emax=4.34373eV and not the target Emax=5eV
+NCrystal WARNING: VDOS expansion could only reach Emax=2.68134eV and not the target Emax=5eV
    ['coh_elas', 'incoh_elas', 'inelas']
    cohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;incoh_elas=0;inelas=0;sans=0;temp=2000;vdoslux=1
    incohelas: CaO2H2_sg164_CalciumHydroxide.ncmat;coh_elas=0;inelas=0;sans=0;temp=2000;vdoslux=1

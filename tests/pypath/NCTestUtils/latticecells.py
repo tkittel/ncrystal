@@ -115,18 +115,42 @@ def all_hkl( G, dcut ):
                 if d >= dcut:
                     yield (h,k,ll), d
 
-def ref_planes( info, dcut ):
+def site_ustar( ai, p, G, ops ):
+    #Displacement tensor in fractional form, Ustar=N.U.N (N=diag(a*,b*,c*)),
+    #at position p of atom ai, from its site tensors (uij, CIF convention)
+    #mapped with the symmetry operations ops=(rotations,translations). None if
+    #ai has no uij.
+    sites = [ s for s in ( ai.sites or [] ) if s['uij'] is not None ]
+    if not sites:
+        return None
+    N = np.diag( np.sqrt( np.diag( np.linalg.inv( G ) ) ) )
+    for s in sites:
+        u11, u22, u33, u12, u13, u23 = s['uij']
+        U = N @ np.array( [ [ u11, u12, u13 ],
+                            [ u12, u22, u23 ],
+                            [ u13, u23, u33 ] ] ) @ N
+        for R, t in zip( *ops ):
+            dp = R @ np.asarray( s['position'] ) + t - np.asarray( p )
+            if np.abs( dp - np.round( dp ) ).max() < 1e-6:
+                return R @ U @ R.T
+    raise RuntimeError(f'no symmetry operation maps a site to {p}')
+
+def ref_planes( info, dcut, ops = None ):
     #Independent calculation of d-spacings and structure factors (in barn,
-    #including Debye-Waller factors) of all planes with d>=dcut.
+    #including Debye-Waller factors) of all planes with d>=dcut. Anisotropic
+    #displacements (uij) need the symmetry operations ops (cf. site_ustar).
     G = metric_tensor( *cellpars_of( info.structure_info ) )
-    atoms = [ ( ai.atomData.coherentScatLen(), ai.msd, p )
+    atoms = [ ( ai.atomData.coherentScatLen(), ai.msd, p,
+                site_ustar( ai, p, G, ops ) )
               for ai in info.atominfos for p in ai.positions ]
     out = {}
     for hkl, d in all_hkl( G, dcut ):
         q2 = ( 2*math.pi/d )**2
-        F = sum( b * math.exp(-0.5*msd*q2)
+        h = np.asarray( hkl, dtype = float )
+        F = sum( b * math.exp( -0.5*msd*q2 if U is None
+                               else -2*math.pi**2*float(h@U@h) )
                  * cmath.exp( 2j*math.pi*float(np.dot(hkl,p)) )
-                 for b, msd, p in atoms )
+                 for b, msd, p, U in atoms )
         out[hkl] = ( d, abs(F)**2 )
     return out
 
@@ -142,9 +166,9 @@ def safe_dcutoff( cellpars, nplanes ):
             return 0.5*(d1+d2)
     raise RuntimeError('no gap found')
 
-def check_cell( name, info, dcut ):
+def check_cell( name, info, dcut, ops = None ):
     #Checks volume, density, and every individual plane against independent
-    #calculations. Returns number of planes.
+    #calculations (ops as for ref_planes). Returns number of planes.
     si = info.structure_info
     V = math.sqrt( np.linalg.det( metric_tensor( *cellpars_of(si) ) ) )
     assert abs( si['volume']/V - 1.0 ) < 1e-12, (name,si['volume'],V)
@@ -155,7 +179,7 @@ def check_cell( name, info, dcut ):
     amu_per_aa3_in_gcm3 = 1.66053906660
     assert abs( info.density/(mass*amu_per_aa3_in_gcm3/V) - 1.0 ) < 1e-6
     assert abs( info.numberdensity*V/natoms - 1.0 ) < 1e-12
-    ref = ref_planes( info, dcut )
+    ref = ref_planes( info, dcut, ops )
     f2max = max( f2 for _,f2 in ref.values() )
     symeqv = info.hklIsSymEqvGroup()
     def f2eq( x, y ):
@@ -383,12 +407,12 @@ def test_stdlib():
         dcut = safe_dcutoff( cellpars, 150 )
         info = load_info( NC.createTextData(f'stdlib::{fe.name}').rawData,
                           dcut )
-        check_cell( fe.name, info, dcut )
         atoms = [ ( ai.atomData.displayLabel(), )+tuple(p)
                   for ai in info.atominfos for p in ai.positions ]
         ds = symmetry_dataset( spglib_cell( cellpars, atoms )[0],
                                symprec = 1e-5 )
         assert ds.number == info.structure_info['spacegroup'], fe.name
+        check_cell( fe.name, info, dcut, ( ds.rotations, ds.translations ) )
         check_symmetry_groups( fe.name, info, ds )
         n += 1
     print(f'Standard library crystals OK ({n} files)')

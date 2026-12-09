@@ -38,14 +38,20 @@ NCMAT v8
 #       Giannozzi, P., Baroni, S., et al.,
 #       2009. Q. J. Phys.: Condens. Matter 21, 395502.
 #
+# The shapes of the anisotropic displacements (uij) were calculated with
+# Phonopy for 293K from the PBEsol phonon calculation of mp-23710 in the
+# phonondb of A. Togo (https://mdr.nims.go.jp/concern/datasets/w9505434j). Only
+# the shapes are used, the magnitudes of the displacements follow from the VDOS
+# curves.
+#
 @CELL
   lengths 4.5168 !! 3.0205
   angles 90 90 90
 @SPACEGROUP
   136
 @ATOMSITES
-  Mg 0 0 0
-  H .194 .806 1/2
+  Mg 0 0 0 uij 0.01158 0.01158 0.00741 -0.00154 0 0
+  H .194 .806 1/2 uij 0.02945 0.02945 0.02074 0.0118 0 0
 @DYNINFO
   element  H
   fraction 2/3

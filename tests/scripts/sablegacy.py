@@ -26,12 +26,15 @@
 #Emax, sampling above Emax and at very low energies, the legacy VDOS expansion
 #error, and the sharing of SABScatterHelper objects.
 
-import NCTestUtils.enable_fpe # noqa F401
-import NCTestUtils.enable_testdatapath # noqa F401
+import re
+
 import NCrystalDev.core as nccore
+import NCTestUtils.enable_fpe
+import NCTestUtils.enable_testdatapath  # noqa: F401
 from NCrystalDev.exceptions import NCCalcError
 from NCTestUtils.common import ensure_error
 from NCTestUtils.sab import extract_scathelper_uids
+
 
 def xs_and_sampling( cfgstr, ekins ):
     sc = nccore.createScatter( cfgstr + ';comp=inelas' )
@@ -57,10 +60,13 @@ def main():
     #VDOS-based kernel:
     xs_and_sampling( 'stdlib::Al_sg225.ncmat;vdoslux=1003;knllux=-1',
                      [ 1e-7, 0.025, 20.0 ] )
-    #Legacy VDOS expansion error (it can not reach the needed energy):
+    #Legacy VDOS expansion error (it can not reach the needed energy), with
+    #the uij removed (not supported with legacy vdoslux values):
+    data = re.sub( r'[ \t]+uij([ \t]+\S+){6}', '', nccore.createTextData(
+        'stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat' ).rawData )
     with ensure_error( NCCalcError, None ):
-        nccore.createScatter( 'stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat;'
-                              'temp=1000K;vdoslux=1000;comp=inelas' )
+        nccore.directLoad( data, 'temp=1000K;vdoslux=1000;comp=inelas',
+                           doInfo = False, doAbsorption = False )
     print('Legacy VDOS expansion error: OK')
     #Sharing of SABScatterHelper objects:
     su = extract_scathelper_uids

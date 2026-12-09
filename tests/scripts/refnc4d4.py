@@ -33,10 +33,26 @@ from NCrystalDev.datasrc import browseFiles
 #Stdlib files deliberately changed since 4.4.6 must be added here (with the
 #reason) to be excluded from the comparison:
 excluded_files = {
+    'C_sg194_pyrolytic_graphite.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
+    'CaO2H2_sg164_CalciumHydroxide.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
     'GaSe_sg194_GalliumSelenide.ncmat':
     'Ga and Se positions exchanged for release 5.0.0',
+    'MgCO3_sg167_MagnesiumCarbonate.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
+    'MgD2_sg136_MagnesiumDeuteride.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
+    'MgH2_sg136_MagnesiumHydride.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
+    'MgO2H2_sg164_MagnesiumHydroxide.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
     'SiO2-beta_sg180_BetaQuartz.ncmat':
     'O z-coordinates snapped to exact fractions for release 5.0.0',
+    'TiO2_sg136_Rutile.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
+    'TiO2_sg141_Anatase.ncmat':
+    'anisotropic displacements (uij) added for release 5.0.0',
     'void.ncmat':
     'state of matter (gas) declared for release 5.0.0',
 }

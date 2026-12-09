@@ -600,8 +600,8 @@ separately as desired.
     What:   100000 neutrons at a wavelength which is 99% of the Bragg threshold
             of PG, uniformly illuminating a PG filled sphere whose diameter is 2
             times the mean free path length between scatterings.
-    Output: geomcfg="sphere;r=0.01175035"
-            srccfg="circular;z=-0.01175035;r=0.01175035;wl=6.64389;n=1e5"
+    Output: geomcfg="sphere;r=0.0120319"
+            srccfg="circular;z=-0.0120319;r=0.0120319;wl=6.64389;n=1e5"
 
 Full syntax
 -----------
@@ -1049,8 +1049,8 @@ separately as desired.
     What:   100000 neutrons at a wavelength which is 99% of the Bragg threshold
             of PG, uniformly illuminating a PG filled sphere whose diameter is 2
             times the mean free path length between scatterings.
-    Output: geomcfg="sphere;r=0.01175035"
-            srccfg="circular;z=-0.01175035;r=0.01175035;wl=6.64389;n=1e5"
+    Output: geomcfg="sphere;r=0.0120319"
+            srccfg="circular;z=-0.0120319;r=0.0120319;wl=6.64389;n=1e5"
 
 Full syntax
 -----------

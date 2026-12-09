@@ -17,12 +17,12 @@ BeF2_sg152_Beryllium_Fluoride.ncmat: identical
 BeO_sg186.ncmat: identical
 Be_sg194.ncmat: identical
 Bi_sg166.ncmat: identical
-C_sg194_pyrolytic_graphite.ncmat: identical
+C_sg194_pyrolytic_graphite.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
 C_sg227_Diamond.ncmat: identical
 CaCO3_sg62_Aragonite.ncmat: identical
 CaF2_sg225_CalciumFlouride.ncmat: identical
 CaH2_sg62_CalciumHydride.ncmat: identical
-CaO2H2_sg164_CalciumHydroxide.ncmat: identical
+CaO2H2_sg164_CalciumHydroxide.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
 CaO_sg225_CalciumOxide.ncmat: identical
 CaSiO3_sg2_Wollastonite.ncmat: identical
 Ca_sg225.ncmat: identical
@@ -57,11 +57,11 @@ Lu2O3_sg206_LutetiumOxide.ncmat: identical
 Lu2SiO5_sg15.ncmat: identical
 Mg2SiO4_sg62_MagnesiumSilicate.ncmat: identical
 MgAl2O4_sg227_MAS.ncmat: identical
-MgCO3_sg167_MagnesiumCarbonate.ncmat: identical
-MgD2_sg136_MagnesiumDeuteride.ncmat: identical (incl. inelastic)
+MgCO3_sg167_MagnesiumCarbonate.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
+MgD2_sg136_MagnesiumDeuteride.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
 MgF2_sg136_MagnesiumFlouride.ncmat: identical
-MgH2_sg136_MagnesiumHydride.ncmat: identical
-MgO2H2_sg164_MagnesiumHydroxide.ncmat: identical
+MgH2_sg136_MagnesiumHydride.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
+MgO2H2_sg164_MagnesiumHydroxide.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
 MgO_sg225_Periclase.ncmat: identical
 Mg_sg194.ncmat: identical
 Mo_sg229.ncmat: identical
@@ -107,8 +107,8 @@ Sr_sg225.ncmat: identical
 Th3N4_sg166_ThoriumNitride.ncmat: identical
 ThO2_sg225_ThoriumDioxide.ncmat: identical
 Th_sg225.ncmat: identical
-TiO2_sg136_Rutile.ncmat: identical
-TiO2_sg141_Anatase.ncmat: identical
+TiO2_sg136_Rutile.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
+TiO2_sg141_Anatase.ncmat: excluded (anisotropic displacements (uij) added for release 5.0.0)
 Ti_sg194.ncmat: identical
 TlBr_sg221_ThaliumBromide.ncmat: identical
 Tm2O3_sg206_ThuliumOxide.ncmat: identical
@@ -130,4 +130,4 @@ ZrO2_sg137_Zirconia.ncmat: identical
 ZrO2_sg14_Zirconia.ncmat: identical
 Zr_sg194.ncmat: identical
 void.ncmat: excluded (state of matter (gas) declared for release 5.0.0)
-All 129 compared files identical.
+All 121 compared files identical.

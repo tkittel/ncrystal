@@ -356,7 +356,12 @@ def test_largeindices():
 # to be skipped (giving errors of several percent).
 def test_weakf2():
     def check( fn, cfg ):
-        info = NC.createInfo( f'stdlib::{fn};{cfg}' )
+        #Isotropic Debye-Waller factors (uij removed, latticecells.py covers
+        #anisotropic ones):
+        raw = re.sub( r'[ \t]+uij([ \t]+\S+){6}', '',
+                      NC.createTextData( f'stdlib::{fn}' ).rawData )
+        info = NC.directLoad( raw, cfg, doScatter = False,
+                              doAbsorption = False ).info
         hkl, d, f2 = [], [], []
         for e in info.hklObjects():
             #All planes of the family, with the family values:
