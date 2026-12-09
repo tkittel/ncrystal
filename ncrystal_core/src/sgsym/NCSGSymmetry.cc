@@ -929,7 +929,8 @@ namespace NCRYSTAL_NAMESPACE {
     //periodic distance of an image of a position (under the coset
     //representatives and centring translations, invariance under which
     //implies invariance under all operations) from the nearest position of
-    //the same species. Exact if below bound, else just some value >= bound:
+    //the same species. Exact if at most bound, else just some value above
+    //bound:
     double settingDeviation( const SGSymmetry& sym,
                              const PreparedPositions& wrapped,
                              double bound )
@@ -945,7 +946,7 @@ namespace NCRYSTAL_NAMESPACE {
           for ( auto& p : plist ) {
             const Vector img = wrapFractPos( op.apply( p ) );
             dev = ncmax( dev, nearestDist( plist, img, window ) );
-            if ( dev >= bound )
+            if ( dev > bound )
               return dev;
           }
         }
@@ -1028,8 +1029,11 @@ NC::checkStructureSymmetry( unsigned number, bool rhombohedral_axes,
       continue;
     const SpaceGroup sg( SpaceGroupSettingIdx{ hn } );
     const SGSymmetry& sym = SGSymmetry::get( sg );
-    //(abandoned as soon as it exceeds the best so far):
-    const double dev = settingDeviation( sym, wrapped, best.maxDeviation );
+    //(abandoned as soon as it reaches the best so far, as the bound is the
+    //next lower double, so any value above it is at least the best):
+    const double dev = settingDeviation( sym, wrapped,
+                                         std::nextafter( best.maxDeviation,
+                                                         0.0 ) );
     if ( dev < best.maxDeviation ) {
       best.settingIdx = SpaceGroupSettingIdx{ hn };
       best.maxDeviation = dev;
@@ -1042,13 +1046,14 @@ NC::checkStructureSymmetry( unsigned number, bool rhombohedral_axes,
 
 NC::SGStructureCheck
 NC::checkStructureSymmetry( const SpaceGroup& setting,
-                            const std::vector<std::vector<Vector>>& positions )
+                            const std::vector<std::vector<Vector>>& positions,
+                            double bound )
 {
   SGStructureCheck res;
   res.settingIdx = setting.settingIdx();
   res.maxDeviation = settingDeviation( SGSymmetry::get( setting ),
                                        preparePositions( positions ),
-                                       kInfinity );
+                                       bound );
   return res;
 }
 
