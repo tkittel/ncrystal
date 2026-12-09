@@ -164,15 +164,20 @@ NC::PairDD NCU::calcUeqWithRoundingError( const Uij& u,
 
 bool NCU::isPositiveDefinite( const Uij& u )
 {
-  //Sylvester's criterion (leading principal minors positive), with explicit
-  //FMA for results independent of FP contraction:
+  //Sylvester's criterion (leading principal minors positive, here above
+  //1e-12 times the products of their diagonal elements, i.e. determinants of
+  //the correlation matrices, so singular tensors are not positive definite by
+  //rounding), with explicit FMA for results independent of FP contraction:
   const double m2 = diffOfProducts( u[0], u[1], u[3], u[3] );
   const double m3 = ncfma( u[0], diffOfProducts( u[1], u[2], u[5], u[5] ),
                            ncfma( -u[3],
                                   diffOfProducts( u[3], u[2], u[5], u[4] ),
                                   u[4] * diffOfProducts( u[3], u[5],
                                                          u[1], u[4] ) ) );
-  return u[0] > 0.0 && m2 > 0.0 && m3 > 0.0;
+  constexpr double eps = 1e-12;
+  return ( u[0] > 0.0 && u[1] > 0.0 && u[2] > 0.0
+           && m2 > eps * ( u[0] * u[1] )
+           && m3 > eps * ( u[0] * u[1] * u[2] ) );
 }
 
 double NCU::maxAbs( const Uij& u )
