@@ -613,7 +613,8 @@ namespace NCRYSTAL_NAMESPACE {
                     //from a VDOS. Direct kernels provide none and fall
                     //back to the free-gas extender for now:
                     Optional<Temperature> teff
-                      = NCDI::extractTeffFromDynInfo( di_scatknl );
+                      = NCDI::extractTeffFromDynInfo( di_scatknl,
+                                                      vdosluxCfg );
                     auto sabext =
                       SAB::createSABExtendedWithCache(knllux, sabdata, teff,
                                                       di_scatknl->energyGrid());
@@ -698,15 +699,9 @@ namespace NCRYSTAL_NAMESPACE {
                 return complist;
               }
               const auto teff
-                = ( shapes.has_value()
-                    ? NCDI::calcDebyeAxesEffectiveTemperature
-                    ( NCDI::createDebyeAxes( ai.debyeTemp().value(),
-                                             info.getTemperature(),
-                                             ai.atomData().averageMassAMU(),
-                                             shapes.value().shapes() ),
-                      info.getTemperature() )
-                    : NCDI::debyeEffectiveTemperature
-                    ( ai.debyeTemp().value(), info.getTemperature() ) );
+                = NCDI::calcDebyeModelEffectiveTemperature
+                ( ai.debyeTemp().value(), info.getTemperature(),
+                  ai.atomData().averageMassAMU(), shapes );
               auto sabext = SAB::createSABExtendedWithCache( knllux, sabdata,
                                                              teff, nullptr );
               complist.emplace_back(scale,makeSO<SABScatter>(std::move(sabext),

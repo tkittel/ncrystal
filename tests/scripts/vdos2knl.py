@@ -65,6 +65,8 @@ def test( vdos, m, T, do_plot, vdoslux, target_emax = None ):
     for k,v in knl.items():
         if hasattr(v,'shape'):
             v = 'NumpyArray( shape={} )'.format(*v.shape)
+        elif k == 'teff':
+            v = f'{v:.10g}'
         print(f" Got {k} : {v}")
     print()
 

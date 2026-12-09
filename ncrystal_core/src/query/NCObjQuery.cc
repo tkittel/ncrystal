@@ -176,7 +176,7 @@ namespace NCRYSTAL_NAMESPACE {
       //DynInfoUtils::extractSABDataFromDynInfo), with EMAX the maximum
       //energy (0: none) and ORDERS phonon order scale factors (see
       //VDOS::PhononOrderScaling). The suggested_emax is null if ORDERS is not
-      //empty:
+      //empty, and teff is the effective temperature used with the kernel:
       if ( query.size() != 5 )
         NCRYSTAL_THROW(BadInput, "Invalid Info JSON query (\"kernel\" needs"
                        " 4 arguments)");
@@ -203,7 +203,8 @@ namespace NCRYSTAL_NAMESPACE {
       opts.orderScaling = VDOS::PhononOrderScaling( query.at(4).to_string() );
       QueryImpl::streamKernelJSON
         ( os, DynInfoUtils::extractSABDataFromDynInfo( di, opts ),
-          opts.orderScaling.isTrivial() );
+          opts.orderScaling.isTrivial(),
+          DynInfoUtils::extractTeffFromDynInfo( di, opts.vdoslux ) );
     }
   }
 }

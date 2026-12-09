@@ -90,7 +90,7 @@ namespace NCRYSTAL_NAMESPACE {
         }
         const VDOS::VDOSLux vdoslux( cfg.get_vdoslux() );
         return { DynInfoUtils::extractSABDataFromDynInfo( di_knl, vdoslux ),
-                 DynInfoUtils::extractTeffFromDynInfo( di_knl ),
+                 DynInfoUtils::extractTeffFromDynInfo( di_knl, vdoslux ),
                  teff_vdos,
                  msd_vdos,
                  di_knl->energyGrid(),
