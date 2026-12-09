@@ -373,7 +373,8 @@ namespace {
   void testShapes()
   {
     //Entries with anisotropic displacements are split into one entry per
-    //axis, with the cross sections of createVDOSDebyeAxesXS:
+    //axis (for the levels), with the cross sections of createVDOSDebyeAxesXS,
+    //and the group is sampled by parts:
     //(from eigenvalues in any scale)
     auto mkShapes = []( NC::UijEigenvalues ev )
     {
@@ -397,12 +398,42 @@ namespace {
     const NC::VDOS::VDOSLux lux3( 3 );
     auto d = NCDI::createVDOSDebyeGroupData( v, temp, mass, lux3, 3 );
     REQUIRE( d->nEntries() == v.size() );
-    std::size_t ntot = 0;
+    //Parts: the clusters of the 4 entries without shapes, the multi-phonon
+    //clusters of the 2 directions of each of the 2 entries with shapes, and
+    //the one-phonon parts of their 5 axes:
+    const auto ps = d->partsSampling();
+    REQUIRE( ps != nullptr );
+    std::size_t niso = 0, nmulti = 0;
     for ( auto& c : d->clusters() )
-      ntot += c.n;
-    REQUIRE( ntot == split.size() );
+      niso += c.n;
+    for ( auto& c : ps->multiPhononClusters )
+      nmulti += c.n;
+    REQUIRE( niso == 4 && nmulti == 4 && ps->onePhonon.size() == 5 );
+    REQUIRE( ps->nParts == d->clusters().size() + 1 + 5 );
+    auto partsXS = [&d,ps]( double e )
+    {
+      NC::VectD xsv;
+      for ( auto& c : d->clusters() )
+        xsv.push_back( c.xs.value().eval( e ) );
+      xsv.push_back( ps->multiPhononXS.value().eval( e ) );
+      for ( auto& x : ps->onePhononXS )
+        xsv.push_back( x.eval( e ) );
+      return xsv;
+    };
+    //The bounds per grid cell (every 1/20 decade from 1e-6 eV) hold at 100
+    //points per cell:
+    double maxratio = 0.0;
+    for ( std::size_t ic = 0; ic < 160; ++ic ) {
+      const double * row = ps->cumulBound.data() + ic * ps->nParts;
+      for ( int k = 0; k <= 100; ++k ) {
+        const auto xsv = partsXS( std::pow( 10.0, -6.0 + ( ic + k / 100.0 ) / 20.0 ) );
+        for ( std::size_t ip = 0; ip < ps->nParts; ++ip )
+          maxratio = NC::ncmax( maxratio, xsv[ip] / ( row[ip] - ( ip ? row[ip-1] : 0.0 ) ) );
+      }
+    }
+    REQUIRE( maxratio < 1.0 && maxratio > 0.9 );
     //Cross sections: the scaled sum of those of the entries, and of the
-    //clusters:
+    //parts:
     for ( double ekin : NC::logspace( -5.0, 1.0, 25 ) ) {
       double ref = 0.0;
       for ( auto& e : v ) {
@@ -424,10 +455,19 @@ namespace {
       }
       const double xs = d->xs().eval( ekin );
       REQUIRE( NC::floateq( xs, ref / wsum, 3e-4, 0.0 ) );
-      double xssum = 0.0;
-      for ( auto& c : d->clusters() )
-        xssum += c.xs.value().eval( ekin );
-      REQUIRE( NC::floateq( xssum, xs, 1e-12, 0.0 ) );
+      double sumparts = 0.0;
+      for ( auto x : partsXS( ekin ) )
+        sumparts += x;
+      REQUIRE( NC::floateq( sumparts, xs, 3e-4, 0.0 ) );
+    }
+    //Sampled energies are finite:
+    auto rng = NC::createBuiltinRNG( 7 );
+    for ( double ekin : { 1e-6, 1e-3, 0.025, 1.0, 1e3 } ) {
+      for ( int i = 0; i < 1000; ++i ) {
+        const auto o = d->sampleScatter( *rng, NC::NeutronEnergy{ ekin } );
+        REQUIRE( std::isfinite( o.ekin.dbl() ) && o.ekin.dbl() >= 0.0 );
+        REQUIRE( o.mu.dbl() >= -1.0 && o.mu.dbl() <= 1.0 );
+      }
     }
     //Cache: same shapes hit, other shapes (or none) miss:
     Entries v2( v.rbegin(), v.rend() );
@@ -436,8 +476,11 @@ namespace {
     REQUIRE( &*d != &*NCDI::createVDOSDebyeGroupData( v2, temp, mass, lux3, 3 ) );
     v2[1].shapes = NC::NullOpt;
     REQUIRE( &*d != &*NCDI::createVDOSDebyeGroupData( v2, temp, mass, lux3, 3 ) );
-    std::cout << "Entries with shapes: " << split.size() << " split entries in "
-              << d->clusters().size() << " clusters, cross sections OK"
+    std::cout << "Entries with shapes: sampled by parts in "
+              << d->clusters().size() << " clusters, "
+              << ps->multiPhononClusters.size() << " multi-phonon clusters and "
+              << ps->onePhonon.size() << " one-phonon parts, cross sections and"
+              << " bounds OK"
               << std::endl;
   }
 }

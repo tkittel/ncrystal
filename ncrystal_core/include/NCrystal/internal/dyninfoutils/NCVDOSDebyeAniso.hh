@@ -82,6 +82,15 @@ namespace NCRYSTAL_NAMESPACE {
       std::vector<std::vector<PairDD>> dwTerms;//per axis
       std::vector<IsoXSTable> onePhonon;//per axis
       IsoXSTable multiPhonon;
+      //The isotropic Debye models of the directions in multiPhonon (with
+      //weights and multi-phonon cross sections), i.e. multiPhonon without
+      //the fitted correction:
+      struct MultiPhononModel {
+        DebyeTemperature debyeTemperature;
+        double weight;
+        IsoXSTable xs;
+      };
+      std::vector<MultiPhononModel> multiPhononModels;
     };
     VDOSDebyeAxesXS createVDOSDebyeAxesXS( DebyeTemperature, Temperature,
                                            AtomMass,
