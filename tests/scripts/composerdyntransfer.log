@@ -1,0 +1,21 @@
+one to one:
+  strict=False: transferred, 0 warning(s)
+  strict=True: transferred, 0 warning(s)
+two labels of one element:
+  strict=False: transferred, 0 warning(s)
+  strict=True: transferred, 0 warning(s)
+label of a mixture:
+  strict=False: transferred, 1 warning(s)
+    warning: Transferring dynamics by element: Label "M" is not a single element.
+  strict=True: NCBadInput: Dynamics could not be transferred by element (a mapping can be given instead). Label "M" is not a single element.
+label without source entry:
+  strict=False: transferred, 1 warning(s)
+    warning: Transferring dynamics by element: The source has no dynamics for label "C".
+  strict=True: NCBadInput: Dynamics could not be transferred by element (a mapping can be given instead). The source has no dynamics for label "C".
+unused source entry:
+  strict=False: transferred, 0 warning(s)
+  strict=True: NCBadInput: Dynamics could not be transferred by element (a mapping can be given instead). The dynamics of "O" in the source are not used.
+several source entries for an element:
+  strict=False: transferred, 1 warning(s)
+    warning: Transferring dynamics by element: The source has several dynamics ("O", "O") for label "B".
+  strict=True: NCBadInput: Dynamics could not be transferred by element (a mapping can be given instead). The source has several dynamics ("O", "O") for label "B". The dynamics of "O", "O" in the source are not used.
