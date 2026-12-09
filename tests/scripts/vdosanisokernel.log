@@ -28,3 +28,4 @@ debyekernel query, nan Emax: BadInput
 extractKnl without vdos and debye_temperature: BadInput
 extractKnl with both vdos and debye_temperature: BadInput
 vdosdebye with two site shapes: grouped and separate cross sections agree within 0.5%
+loadKernel and extract_custom_knl use the vdoslux of the Info by default

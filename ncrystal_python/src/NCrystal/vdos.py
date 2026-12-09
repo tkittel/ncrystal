@@ -249,7 +249,8 @@ def _extract_knl_of_dyninfo( di, vdoslux, order_weights, target_emax,
     _keepalive, ( rawinfo, idx ) = di._key
     res = eval_info_query_huge_arrays( rawinfo,
                                        [ 'kernel', str(int(idx)),
-                                         str(int(vdoslux)),
+                                         ( '' if vdoslux is None
+                                           else str(int(vdoslux)) ),
                                          _fmt_emax( target_emax ),
                                          _fmt_order_weights( order_weights ) ] )
     scatxs = 1.0 if without_xsect else di.atomData.scatteringXS()

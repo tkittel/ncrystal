@@ -89,7 +89,8 @@ NC::VectD NC::QueryImpl::decodeHexDoubles( StrView s )
 
 void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
                                       bool withSuggestedEmax,
-                                      Optional<Temperature> teff )
+                                      Optional<Temperature> teff,
+                                      const VectD* egrid )
 {
   os << "{\"alpha\":";
   streamJSON( os, sab.alphaGrid() );
@@ -107,5 +108,9 @@ void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
     streamJSON( os, teff.value().dbl() );
   else
     os << "null";
+  if ( egrid ) {
+    os << ",\"egrid\":";
+    streamJSON( os, *egrid );
+  }
   os << '}';
 }

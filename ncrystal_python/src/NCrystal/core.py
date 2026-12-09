@@ -980,35 +980,35 @@ class Info(RCBase):
         def __init__(self,theinfoobj_wr,fr,atomidx,tt):
             """internal usage only"""
             super().__init__(theinfoobj_wr,fr,atomidx,tt)
-            self.__lastknl,self.__lastvdoslux = None,None
+            self.__lastknl = None
 
-        def _loadKernel( self, vdoslux = 3 ):
-            import numbers
-            assert isinstance(vdoslux,numbers.Integral)
-            assert ( 0<=vdoslux<=6 or 100<=vdoslux<=106
-                     or 1000<=vdoslux<=1005 or 2000<=vdoslux<=2006 )
-            vdoslux=int(vdoslux)
-            if 2000<=vdoslux<=2006:
-                vdoslux -= 2000
-            if self.__lastvdoslux != vdoslux:
-                _keepalive, key = self._key
-                res={}
-                #Returned pointers are only valid until the next call, so we
-                #copy the data while holding a lock:
-                with _impl.extract_scatknl_lock:
-                    sugEmax,ne,na,nb,eptr,aptr,bptr,sabptr = _rawfct['ncrystal_dyninfo_extract_scatknl'](key,vdoslux)
-                    assert ne>=0
-                    res['suggestedEmax'] = float(sugEmax)
-                    res['egrid'] = self._copy_cptr_2_nparray(eptr,ne) if ne > 0 else self._np().zeros(0)
-                    assert na>1 and nb>1
-                    res['alpha'] = self._copy_cptr_2_nparray(aptr,na)
-                    res['beta']  = self._copy_cptr_2_nparray(bptr,nb)
-                    res['sab']   = self._copy_cptr_2_nparray(sabptr,na*nb)
-                self.__lastvdoslux = vdoslux
-                res['temperature'] = self.temperature
-                self.__lastknl = res
-            assert self.__lastknl is not None
-            return self.__lastknl
+        def _loadKernel( self, vdoslux = None ):
+            #Kernel via the "kernel" Info query (vdoslux None: that of the
+            #cfgData of the Info object):
+            if vdoslux is not None:
+                import numbers
+                assert isinstance(vdoslux,numbers.Integral)
+                assert ( 0<=vdoslux<=6 or 100<=vdoslux<=106
+                         or 1000<=vdoslux<=1005 or 2000<=vdoslux<=2006 )
+                vdoslux=int(vdoslux)
+                if 2000<=vdoslux<=2006:
+                    vdoslux -= 2000
+            if self.__lastknl is None or self.__lastknl[0] != vdoslux:
+                from ._miscimpl import eval_info_query_huge_arrays
+                _keepalive, ( rawinfo, idx ) = self._key
+                r = eval_info_query_huge_arrays(
+                    rawinfo, [ 'kernel', str(int(idx)),
+                               '' if vdoslux is None else str(vdoslux),
+                               '0', '' ] )
+                np = self._np()
+                res = { 'suggestedEmax': float(r['suggested_emax']),
+                        'egrid': np.asarray( r['egrid'], dtype=float ),
+                        'alpha': np.asarray( r['alpha'], dtype=float ),
+                        'beta': np.asarray( r['beta'], dtype=float ),
+                        'sab': np.asarray( r['sab'], dtype=float ),
+                        'temperature': self.temperature }
+                self.__lastknl = ( vdoslux, res )
+            return self.__lastknl[1]
 
     class DI_ScatKnlDirect(DI_ScatKnl):
         """Pre-calculated scattering kernel which at most needs a (hidden) conversion to
@@ -1024,7 +1024,7 @@ class Info(RCBase):
             Note that the sab array is ordered so that
             S(alpha[i],beta[j])=sab[j*len(alpha)+i].
             """
-            return self._loadKernel(vdoslux=3)#vdoslux value not actually used
+            return self._loadKernel()
 
         def plot_knl( self, **kwargs ):
             """Plot the scattering kernel using the NCrystal.plot.plot_knl
@@ -1095,9 +1095,10 @@ class Info(RCBase):
             """Access the VDOS density array"""
             return self.vdosData()[1]
 
-        def loadKernel( self, vdoslux = 3 ):
+        def loadKernel( self, vdoslux = None ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given
-            by the vdoslux parameter.
+            by the vdoslux parameter. If vdoslux is None, the value from the
+            cfgData of the Info object (or the default 3 if absent) is used.
 
             Note that the sab array is ordered so that
             S(alpha[i],beta[j])=sab[j*len(alpha)+i].
@@ -1110,11 +1111,11 @@ class Info(RCBase):
             return analyseVDOS(*self.vdos_egrid,self.vdos_density,
                                self.temperature,self.atomData.averageMassAMU())
 
-        def plot_knl( self, vdoslux=3, **kwargs ):
+        def plot_knl( self, vdoslux=None, **kwargs ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given
-            by the vdoslux parameter, and subsequently plots it with the
-            NCrystal.plot.plot_knl function. Any kwargs are simply passed along
-            to the plot_knl call.
+            by the vdoslux parameter (as in .loadKernel), and subsequently
+            plots it with the NCrystal.plot.plot_knl function. Any kwargs are
+            simply passed along to the plot_knl call.
             """
             from .plot import plot_knl
             plot_knl( self.loadKernel(vdoslux=vdoslux), **kwargs )
@@ -1185,10 +1186,11 @@ class Info(RCBase):
             """Access the VDOS density array"""
             return self.vdosData()[1]
 
-        def loadKernel( self, vdoslux = 3 ):
+        def loadKernel( self, vdoslux = None ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given by the
                vdoslux parameter, which is similar to the vdoslux parameter used
-               in DI_VDOS. Notice that the vdoslux parameter specified here on
+               in DI_VDOS. If vdoslux is None, the value from the cfgData of the
+               Info object (or the default 3 if absent) is used. Notice that the vdoslux parameter specified here on
                DI_VDOSDebye will be reduced internally by 3 (but not less than
                0), since the Debye model is anyway only a crude approximation
                and it accordingly does not need the same level of precise
@@ -1210,7 +1212,7 @@ class Info(RCBase):
             return analyseVDOS(*self.vdos_egrid,self.vdos_density,
                                self.temperature,self.atomData.averageMassAMU())
 
-        def plot_knl( self, vdoslux=3, **kwargs ):
+        def plot_knl( self, vdoslux=None, **kwargs ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given
             by the vdoslux parameter (but see the description of the .loadKernel
             method for important details).

@@ -936,23 +936,6 @@ extern "C" {
                                            double* temperature,
                                            unsigned* ditypeid );
 
-  /* Extract scattering kernel for ditype 2,3,4 (vdoslux ignored for type 2). The  */
-  /* returned pointers are only guaranteed to be valid until the next call to the  */
-  /* function (from any thread) or to ncrystal_clear_caches. Data must therefore   */
-  /* be copied immediately, and multi-threaded callers must use a lock to prevent  */
-  /* concurrent calls while doing so.                                              */
-  NCRYSTAL_API void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t,
-                                                      unsigned idyninfo,
-                                                      unsigned vdoslux,
-                                                      double* suggestedEmax,
-                                                      unsigned* negrid,
-                                                      unsigned* nalpha,
-                                                      unsigned* nbeta,
-                                                      const double** egrid,
-                                                      const double** alphagrid,
-                                                      const double** betagrid,
-                                                      const double** sab );
-
   /* Extract Sjolander Gn functions directly from VDOS curves. The res_gn_vals     */
   /* array should be freed with ncrystal_dealloc_doubleptr after usage.            */
   NCRYSTAL_API void ncrystal_raw_vdos2gn( const double* vdos_egrid,
@@ -1521,6 +1504,20 @@ extern "C" {
                                            double** alpha,
                                            double** beta,
                                            double** sab );
+
+  /* Obsolete function. Calling it will result in an error. Use the           */
+  /* ["kernel",...] query of ncrystal_info_jsonquery(..) instead.             */
+  NCRYSTAL_API void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t,
+                                                      unsigned idyninfo,
+                                                      unsigned vdoslux,
+                                                      double* suggestedEmax,
+                                                      unsigned* negrid,
+                                                      unsigned* nalpha,
+                                                      unsigned* nbeta,
+                                                      const double** egrid,
+                                                      const double** alphagrid,
+                                                      const double** betagrid,
+                                                      const double** sab );
 
   /* Obsolete function. Calling it will result in an error. Use the           */
   /* ncrystal_jsonquery(..) function instead.                                 */

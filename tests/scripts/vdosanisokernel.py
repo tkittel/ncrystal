@@ -317,3 +317,22 @@ x3, x103 = ( NC.createScatter( f'two_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' 
 assert np.max( np.abs( x3 / x103 - 1 ) ) < 5e-3
 print( 'vdosdebye with two site shapes: grouped and separate cross sections'
        ' agree within 0.5%' )
+
+#Kernels from Python use the vdoslux of the cfgData of the Info object unless
+#a vdoslux is given:
+for dname in dyns:
+    info3 = NC.createInfo( f'ani_{dname}.ncmat' )
+    info1 = NC.createInfo( f'ani_{dname}.ncmat;vdoslux=1' )
+    assert dict( info3.cfgData ) == {} and dict( info1.cfgData ) == { 'vdoslux': 1 }
+    di3, di1 = info3.dyninfos[0], info1.dyninfos[0]
+    def same( k1, k2 ):
+        return all( np.array_equal( a, b ) for a, b in
+                    zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
+    assert same( di1.loadKernel(), di1.loadKernel( vdoslux = 1 ) )
+    assert same( di3.loadKernel(), di1.loadKernel( vdoslux = 3 ) )
+    assert not same( di1.loadKernel(), di3.loadKernel() )
+    assert same( di1.extract_custom_knl(), di3.extract_custom_knl( vdoslux = 1 ) )
+    assert di1.extract_custom_knl()['teff'] == di3.extract_custom_knl( vdoslux = 1 )['teff']
+    #(the energy grid of the entry, empty unless specified in the data)
+    assert di1.loadKernel()['egrid'].size == 0
+print( 'loadKernel and extract_custom_knl use the vdoslux of the Info by default' )

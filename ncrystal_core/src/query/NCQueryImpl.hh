@@ -38,9 +38,10 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Kernel as a JSON dict with alpha, beta, sab, suggested_emax (null
     //unless withSuggestedEmax) and teff (the effective temperature used with
-    //the kernel, or null):
+    //the kernel, or null), plus egrid if provided:
     void streamKernelJSON( std::ostream&, const SABData&,
-                           bool withSuggestedEmax, Optional<Temperature> teff );
+                           bool withSuggestedEmax, Optional<Temperature> teff,
+                           const VectD* egrid = nullptr );
   }
 }
 
