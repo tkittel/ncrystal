@@ -27,13 +27,6 @@ Internal implementation details for functionality in core.py
 
 __all__ = []
 
-import _thread
-
-#The C function ncrystal_dyninfo_extract_scatknl provides pointers which are
-#only valid until the next call, so calls and subsequent copying of data must
-#be protected with this lock:
-extract_scatknl_lock = _thread.allocate_lock()
-
 class divdos_methods:
 
     """Common methods shared between DI_VDOS and DI_VDOSDebye"""
@@ -81,7 +74,7 @@ class divdos_methods:
     @staticmethod
     def _extract_custom_knl():
         def extract_custom_knl( _self,
-                                vdoslux = 3,
+                                vdoslux = None,
                                 order_weights = None,
                                 without_xsect = False,
                                 plot = False,
@@ -94,7 +87,8 @@ class divdos_methods:
             temperature, scatxs, and displacement_shapes parameters are those
             of the entry here, and the without_xsect parameter can be used to
             avoid having the kernel include a factor of the bound scattering
-            cross section.
+            cross section. If vdoslux is None, the value from the cfgData of
+            the Info object (or the default 3 if absent) is used.
             """
             from .vdos import _extract_knl_of_dyninfo
             return _extract_knl_of_dyninfo( _self, vdoslux, order_weights,

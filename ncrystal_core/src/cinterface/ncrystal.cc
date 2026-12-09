@@ -964,9 +964,8 @@ void ncrystal_dealloc_doubleptr( double* arr )
   delete[] arr;
 }
 
-void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t ci,
-                                       unsigned idyninfo,
-                                       unsigned vdoslux_raw,
+void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t,
+                                       unsigned, unsigned,
                                        double * suggestedEmax,
                                        unsigned* negrid,
                                        unsigned* nalpha,
@@ -976,72 +975,13 @@ void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t ci,
                                        const double** betagrid,
                                        const double** sab )
 {
-  try {
-    NC::VDOS::VDOSLux vdoslux(vdoslux_raw);
-    auto& di = ncc::extract(ci)->getDynamicInfoList().at(idyninfo);
-    nc_assert_always(!!di);
-    std::shared_ptr<const NC::SABData> shptr_sabdata;
-    NC::DI_ScatKnl::EGridShPtr shptr_egrid;
-    auto di_sk = dynamic_cast<const NC::DI_ScatKnl*>(di.get());
-    if (di_sk) {
-      shptr_sabdata = NC::DynInfoUtils::extractSABDataFromDynInfo( di_sk,
-                                                                   vdoslux );
-      shptr_egrid = di_sk->energyGrid();
-      //In case the sabdata factory does not keep strong references, we must
-      //keep the newly created object in shptr_sabdata alive when returning to
-      //C/Python code without shared pointers. As documented, this is only
-      //guaranteed until the next call:
-      static std::shared_ptr<const NC::SABData> s_keepAlive;
-      static std::mutex s_keepAlive_mutex;
-      NCRYSTAL_LOCK_GUARD(s_keepAlive_mutex);
-      s_keepAlive = shptr_sabdata;
-      static bool first = true;
-      if (first) {
-        //Register for clearance by global clearCaches function:
-        first = false;
-        NC::registerCacheCleanupFunction([]()
-        {
-          NCRYSTAL_LOCK_GUARD(s_keepAlive_mutex);
-          s_keepAlive.reset();
-        });
-      }
-
-    }
-    if (!!shptr_sabdata) {
-      const auto& sabdata = *shptr_sabdata;
-      unsigned na = static_cast<unsigned>(sabdata.alphaGrid().size());
-      unsigned nb = static_cast<unsigned>(sabdata.betaGrid().size());
-      unsigned nsab = static_cast<unsigned>(sabdata.sab().size());
-      nc_assert_always(na>1&&nb>1&&na*nb==nsab);
-      *nalpha = na;
-      *nbeta = nb;
-      *alphagrid = &sabdata.alphaGrid()[0];
-      *betagrid = &sabdata.betaGrid()[0];
-      *sab = &sabdata.sab()[0];
-      *suggestedEmax = sabdata.suggestedEmax();
-    } else {
-      *nalpha = 0;
-      *nbeta = 0;
-      *alphagrid = nullptr;
-      *betagrid = nullptr;
-      *sab = nullptr;
-      *suggestedEmax = 0.0;
-    }
-    if ( !shptr_egrid || shptr_egrid->empty() ) {
-      *negrid = 0;
-      //make sure egrid does at least point to valid memory (and avoid actually
-      //using 0-length arrays);
-      static const double dummy[1] = { 0.0 };
-      *egrid = &dummy[0];
-    } else {
-      *negrid = shptr_egrid->size();
-      *egrid = &(*shptr_egrid)[0];
-    }
-    return;
-  } NCCATCH;
   *suggestedEmax = -1.0;
   *negrid = *nalpha = *nbeta = 0;
   *egrid = *alphagrid = *betagrid = *sab = nullptr;
+  try {
+    NCRYSTAL_THROW(LogicError,"The ncrystal_dyninfo_extract_scatknl function"
+                   " is obsolete and should no longer be used.");
+  } NCCATCH;
 }
 
 void ncrystal_dyninfo_extract_vdos( ncrystal_info_t ci,
