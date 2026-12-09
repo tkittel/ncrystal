@@ -199,9 +199,11 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
     #expand=False, norm=False in the next call is to not do normalisation both
     #here and in C++. Not only is that wasteful, it also introduces additional
     #rounding errors.
+    from ._numpy import _ensure_numpy
+    np = _ensure_numpy()
     res = evaluate_query( [ 'vdos', 'kernel',
-                            fmtlist( v.egrid(expand=False) ),
-                            fmtlist( v.dos(norm=False) ),
+                            np.asarray( v.egrid(expand=False), dtype=float ),
+                            np.asarray( v.dos(norm=False), dtype=float ),
                             repr(float(scatxs)), repr(float(mass_amu)),
                             repr(float(temperature)), str(int(vdoslux)),
                             _fmt_emax( target_emax ),
