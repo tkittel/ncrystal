@@ -352,6 +352,19 @@ def test_info_queries():
                       'Invalid Info JSON query (no arguments should'
                       ' follow key "structure")'):
         info._query('structure','bar')
+    #Info.cfgData: the variables kept for Scatter/Absorption defaults (not the
+    #Info-level ones like temp and dcutoff), for multiphase only those set to
+    #the same value in all phases:
+    for c in ( 'Al_sg225.ncmat',
+               'Al_sg225.ncmat;vdoslux=5;temp=200K;dcutoff=0.5;mos=1deg',
+               ( 'phases<0.5*Al_sg225.ncmat;vdoslux=2&0.5*Cu_sg225.ncmat;'
+                 'vdoslux=2;comp=inelas>' ),
+               ( 'phases<0.5*Al_sg225.ncmat;vdoslux=2&0.5*Cu_sg225.ncmat;'
+                 'vdoslux=4>' ) ):
+        cfgdata = NC.createInfo( c ).cfgData
+        print( f'>>> cfgData of {c!r}:', dict( cfgdata ) )
+        with ensure_error( TypeError ):
+            cfgdata['vdoslux'] = 1
 
 def test_huge_arrays():
     #In the mode where huge arrays are transferred separately from the JSON
