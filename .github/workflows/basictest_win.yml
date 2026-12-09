@@ -76,6 +76,8 @@ jobs:
 
     - name: Various commandline tests
       shell: cmd
+      env:
+        NCRYSTAL_ONLINEDB_FORBID_NETWORK: 1
       run: |
         ncrystal-config --summary
         if %errorlevel% neq 0 exit /b %errorlevel%
@@ -101,7 +103,12 @@ jobs:
         if %errorlevel% neq 0 exit /b %errorlevel%
         ncrystal_hfg2ncmat --help
         if %errorlevel% neq 0 exit /b %errorlevel%
-        ncrystal_cif2ncmat codid::9008460
+        set "NCRYSTAL_ONLINEDB_CACHEDIR=%CD%\codidcache"
+        mkdir "%NCRYSTAL_ONLINEDB_CACHEDIR%"
+        if %errorlevel% neq 0 exit /b %errorlevel%
+        copy .\src\tests\data\fake_cod_9005777.cif "%NCRYSTAL_ONLINEDB_CACHEDIR%\cod_9005777.cif"
+        if %errorlevel% neq 0 exit /b %errorlevel%
+        ncrystal_cif2ncmat codid::9005777
         if %errorlevel% neq 0 exit /b %errorlevel%
         ncrystal_ncmat2hkl --help
         if %errorlevel% neq 0 exit /b %errorlevel%
