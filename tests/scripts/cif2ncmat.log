@@ -1,14 +1,15 @@
 ============= CLI >>--help<< ====================
-usage: ncrystal_cif2ncmat CIFFILE [-o OUTPUT] [--debyetemp VAL] [--uisotemp VAL]
+usage: ncrystal_cif2ncmat CIFSRC [-o OUTPUT] [--fallbackdt VAL] [--uisotemp VAL]
                           [<<other advanced options described below>>]
 
 Script which can be used to generate NCMAT files from crystal structures in local
 or remote CIF files. The script can optionally also compare existing NCMAT files
 with online structures indicated in their comments.  It is essentially a command-
 line front-end for the functionality provided by the NCrystal.cifutils Python
-module. Behind the scenes, CIF data is processed with the spglib module, which
-must be available on the system. It can be either installed via PyPi ("python3
--mpip install spglib") or conda ("conda install -c conda-forge spglib").
+module. Behind the scenes, CIF data is processed with the spglib module (unless
+--refiner=none), which must be available on the system. It can be either installed
+via PyPi ("python3 -mpip install spglib") or conda ("conda install -c conda-forge
+spglib").
 
 IMPORTANT NOTE: It is important to realise that while most CIF files contain
 crystal structure information, most of them lack appropriate information about
@@ -19,7 +20,7 @@ _diffrn_ambient_temperature (or else _cell_measurement_temperature) field, or
 otherwise assumed to be 293K (likely wrong). The --uisotemp parameter can be used
 to specify this temperature explicitly (it might of course require the user to
 perform a bit of detective work to figure out the correct value). Atoms without
-Uiso (or Biso) values are assigned a Debye temperature of 300K (the --debyetemp
+Uiso (or Biso) values are assigned a Debye temperature of 300K (the --fallbackdt
 flag can be used to modify this value if desired). For more detailed options, one
 can either manually edit the generated NCMAT data, or use the Python API
 (specifically the CIFLoader class from the NCrystal.cifutils module) which offers
@@ -31,12 +32,12 @@ Example invocations:
           $> ncrystal_cif2ncmat myfile.cif --output=myfile.ncmat
           $> ncrystal_cif2ncmat myfile.cif --output=stdout
           $> ncrystal_cif2ncmat myfile.cif --uisotemp=25
-          $> ncrystal_cif2ncmat myfile.cif --debyetemp=500
+          $> ncrystal_cif2ncmat myfile.cif --fallbackdt=500
           $> ncrystal_cif2ncmat mpid::127
-          $> ncrystal_cif2ncmat codid::9008460 --debyetemp=412
+          $> ncrystal_cif2ncmat codid::9008460 --fallbackdt=412
 
 positional arguments:
-  CIFFILE               CIF file to use as source. This can either be a path to a
+  CIFSRC                CIF file to use as source. This can either be a path to a
                         physical file, or an online database ID, specified using a
                         syntax like "codid::1000055" or "mpid::127". Do not specify
                         with --valplot.
@@ -47,13 +48,14 @@ options:
                         stdout). If not supplied, a name will be automatically
                         generated. Alternatively, this can be used with --valplot to
                         force output to a pdf file
-  --debyetemp VALUE     Fall-back Debye temperature value (kelvin) to use for atoms
-                        without Uiso/Biso values (default: 300.0K)
-  --uisotemp VALUE      Temperature value (kelvin) associated with any atomic
-                        displacement (Uiso/Biso) values in the input. Without this
-                        parameter, it is taken from the _diffrn_ambient_temperature
-                        (or else _cell_measurement_temperature) CIF field, or
-                        otherwise assumed to be 293K.
+  --fallbackdt VALUE    Debye temperature (kelvin, or with a unit like "20C") of
+                        atoms without Uiso/Biso values (default: 300K).
+  --uisotemp VALUE      Temperature (kelvin, or with a unit like "20C") associated
+                        with any atomic displacement (Uiso/Biso) values in the
+                        input. Without this parameter, it is taken from the
+                        _diffrn_ambient_temperature (or else
+                        _cell_measurement_temperature) CIF field, or otherwise
+                        assumed to be 293K.
   --quiet, -q           Silence non-error output (automatic if --output=stdout).
   --noval               Do not validate generated NCMAT data by trying to load it.
   --remap COMP          Redefine the composition of elements in the input CIF data,
@@ -64,21 +66,15 @@ options:
                         isotopes, using a syntax like the one in @ATOMDB sections of
                         NCMAT files. Example: "Si 28.09u 4.1491fm 0.004b 0.171b".
                         Colons can be used in place of spaces if desired.
-  --dynamics, -d FILE   Data file from which to copy over dynamics information
-                        (matching up atoms based on Z-values). If this argument is
-                        not provided, or if a required element is not present in the
-                        indicated file, dynamics will be created with a fall-back
-                        Debye temperature (cf. --debyetemp).
+  --refiner REFINER     Structure refiner verifying and refining the structure:
+                        "spglib" (default) or "none" (also "0", not recommended).
   --nomerge             Do not use same label for different non-equivalent positions
                         of the same atom species.
-  --tol VALUE           Relative tolerance (default 0.001) for treating site data as
-                        equal when detecting symmetries and merging sites. Sets the
-                        defaults of --tol-uij and --tol-occu (VALUE) and --tol-
-                        symprec (10*VALUE Aa).
-  --tol-symprec VALUE   Tolerance for positions (in Aa).
+  --tol-symprec VALUE   Tolerance for positions (in Aa, default 0.01) when detecting
+                        symmetries and merging sites.
   --tol-uij VALUE       Relative tolerance for Uiso values and eigenvalues of
-                        anisotropic displacements.
-  --tol-occu VALUE      Relative tolerance for site occupancies.
+                        anisotropic displacements (default 0.001).
+  --tol-occu VALUE      Relative tolerance for site occupancies (default 0.001).
   --permissive          Load some CIF data with inconsistent information anyway
                         (with warnings), e.g. by discarding anisotropic
                         displacements. Use with care.
@@ -95,12 +91,15 @@ options:
   --spacegroup SPACEGROUP
                         Override the space group (setting like "70:1", H-M symbol
                         like "F d d d:1", or Hall symbol like "-F 2 2 2", optionally
-                        prefixed with "HM:" or "Hall:"), disregarding the symmetry
-                        information in the file.
+                        prefixed with "HM:" or "Hall:", and with the origin shift of
+                        a tabulated Hall symbol after "@", like "P 62 2 @ 0 0 4" for
+                        "P 62 2 (0 0 4)"), disregarding the symmetry information in
+                        the file.
   --via-ase             Load input file via ASE (this can be useful to support non-
                         CIF input files).
   --list-spacegroups    List the space group settings with their H-M and Hall
-                        symbols (as accepted by --spacegroup) and exit.
+                        symbols and exit. Settings (e.g. "146:r") can be provided to
+                        --spacegroup.
 
 =================================================
 ============= CLI >>codid::9005777 --showcif<< ====================
@@ -177,9 +176,9 @@ OC3 0.27350 0.51260 0.09310
 ============= CLI >>codid::9005777 --nomerge<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -198,12 +197,6 @@ OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
 OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have no
@@ -220,35 +213,35 @@ OUT>  2
 OUT>@ATOMSITES
 OUT>  X1 .2394 .57734 .80169
 OUT>  X2 .23599 .07081 .79759
-OUT>  X3 .9062 .1296 .7287
-OUT>  X4 .9069 .4874 .7265
-OUT>  X5 .7316 .6125 .8149
-OUT>  X6 .7309 .0458 .8151
-OUT>  X7 .9439 .2764 .6027
-OUT>  X8 .47309 .2496 .49667
-OUT>  X9 .5372 .5384 .6966
-OUT>  X10 .5359 .0615 .6986
-OUT>  X11 .8012 .2312 .4295
-OUT>  X12 .7345 .6261 .0168
-OUT>  X13 .7352 .1323 .0181
-OUT>  X14 .1704 .2734 .5982
-OUT>  X15 .7746 .8215 .7817
+OUT>  X3 .47309 .2496 .49667
+OUT>  X4 .5372 .5384 .6966
+OUT>  X5 .5359 .0615 .6986
+OUT>  X6 .8012 .2312 .4295
+OUT>  X7 .7345 .6261 .0168
+OUT>  X8 .7352 .1323 .0181
+OUT>  X9 .1704 .2734 .5982
+OUT>  X10 .7746 .8215 .7817
+OUT>  X11 .9062 .1296 .7287
+OUT>  X12 .9069 .4874 .7265
+OUT>  X13 .7316 .6125 .8149
+OUT>  X14 .7309 .0458 .8151
+OUT>  X15 .9439 .2764 .6027
 OUT>@ATOMDB
 OUT>  X1 is Ca
 OUT>  X2 is Ca
-OUT>  X3 is O
+OUT>  X3 is Ca
 OUT>  X4 is O
-OUT>  X5 is Si
-OUT>  X6 is Si
-OUT>  X7 is Si
-OUT>  X8 is Ca
+OUT>  X5 is O
+OUT>  X6 is O
+OUT>  X7 is O
+OUT>  X8 is O
 OUT>  X9 is O
 OUT>  X10 is O
 OUT>  X11 is O
 OUT>  X12 is O
-OUT>  X13 is O
-OUT>  X14 is O
-OUT>  X15 is O
+OUT>  X13 is Si
+OUT>  X14 is Si
+OUT>  X15 is Si
 OUT>@DYNINFO
 OUT>  # WARNING: Using fallback Debye temperature value!
 OUT>  element X1
@@ -343,9 +336,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -363,12 +356,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -421,9 +408,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777 --uisotemp=50<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -441,12 +428,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -496,12 +477,12 @@ OUT>  fraction 1/5
 OUT>  type vdosdebye
 OUT>  debye_temp 300
 =======================================================================
-============= CLI >>codid::9005777 --debyetemp=50<< ====================
+============= CLI >>codid::9005777 --fallbackdt=50<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -519,12 +500,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -573,7 +548,7 @@ OUT>  element Si
 OUT>  fraction 1/5
 OUT>  type vdosdebye
 OUT>  debye_temp 50
-========================================================================
+=========================================================================
 ============= CLI >>codid::1000257<< ====================
 NCrystal: Getting cod_1000257.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
@@ -598,16 +573,6 @@ OUT>#   Laligant, Y, et al. [Journal of Solid State Chemistry, 1989]
 OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -695,12 +660,6 @@ OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
 OUT>#         were explicitly chosen to be associated with a temperature of 50K.
 OUT>#
@@ -759,104 +718,7 @@ OUT>  fraction 1/11
 OUT>  type vdosdebye
 OUT>  msd 0.0072 at_temperature 50
 =======================================================================
-============= CLI >>codid::1000257 --debyetemp=150<< ====================
-NCrystal: Getting cod_1000257.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
-NCrystal: Parsing CIF data
-NCrystal: Self-consistency of structure was verified by spglib
-NCrystal WARNING: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
-NCrystal: Verifying that resulting ncmat data can be loaded
-NCrystal: Writing autogen_F7FeNa2Ni_sg74_cod1000257.ncmat
-OUT>NCMAT v8
-OUT># Autogenerated by NCrystal
-OUT>#
-OUT># F7FeNa2Ni (orthorhombic, SG-74)
-OUT>#
-OUT># Atoms per unit cell: 28xF+4xFe+8xNa+4xNi
-OUT>#
-OUT># Crystal structure from:
-OUT>#
-OUT>#   "Ordered Magnetic Frustration VII. Na~2~ Ni Fe F~7~: Reexamination of
-OUT>#   Its Crystal Structure in the True Space Group after Corrections from
-OUT>#   Renninger Effect and Refinement of Its Frustrated Magnetic Structure at
-OUT>#   4.2 and 55 K"
-OUT>#   Laligant, Y, et al. [Journal of Solid State Chemistry, 1989]
-OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
-OUT>#   Crystallography Open Database entry 1000257
-OUT>#   https://www.crystallography.net/cod/1000257.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
-OUT>#
-OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
-OUT>#
-OUT>#   NCrystalWarning : The CIF data specifies no temperature, so its Uiso (msd)
-OUT>#                     values are assumed to be associated with a fallback
-OUT>#                     temperature of 293K. Specify the temperature explicitly,
-OUT>#                     as this is likely wrong.
-OUT>#
-OUT>@CELL
-OUT>  lengths 7.2338 10.305 7.4529
-OUT>  angles 90 90 90
-OUT>@SPACEGROUP
-OUT>  74:abc
-OUT>@ATOMSITES
-OUT>  Fe 0 0 1/2 uij 0.009 0.0084 0.0083 0 0 0.0025
-OUT>  Ni 1/4 1/4 1/4 uij 0.0068 0.0066 0.0082 0 0.0011 0
-OUT>  X1 0 1/4 .1473 uij 0.0074 0.0286 0.0177 0 0 0
-OUT>  X2 0 .4109 .7299 uij 0.0229 0.0207 0.0109 0 0 0.0016
-OUT>  X3 .196 .384 .4348 uij 0.0162 0.0188 0.029 0.0051 0.0011 -0.0108
-OUT>  X4 0 0 0 uij 0.0236 0.0568 0.019 0 0 0.0189
-OUT>  X5 1/4 1/4 3/4 uij 0.0223 0.023 0.0667 0 -0.0036 0
-OUT>@ATOMDB
-OUT>  X1 is F
-OUT>  X2 is F
-OUT>  X3 is F
-OUT>  X4 is Na
-OUT>  X5 is Na
-OUT>@DYNINFO
-OUT>  element X1
-OUT>  fraction 1/11
-OUT>  type vdosdebye
-OUT>  msd 0.0179 at_temperature 293
-OUT>@DYNINFO
-OUT>  element X2
-OUT>  fraction 2/11
-OUT>  type vdosdebye
-OUT>  msd 0.018166666666667 at_temperature 293
-OUT>@DYNINFO
-OUT>  element X3
-OUT>  fraction 4/11
-OUT>  type vdosdebye
-OUT>  msd 0.021333333333333 at_temperature 293
-OUT>@DYNINFO
-OUT>  element Fe
-OUT>  fraction 1/11
-OUT>  type vdosdebye
-OUT>  msd 0.0085666666666667 at_temperature 293
-OUT>@DYNINFO
-OUT>  element X4
-OUT>  fraction 1/11
-OUT>  type vdosdebye
-OUT>  msd 0.033133333333333 at_temperature 293
-OUT>@DYNINFO
-OUT>  element X5
-OUT>  fraction 1/11
-OUT>  type vdosdebye
-OUT>  msd 0.037333333333333 at_temperature 293
-OUT>@DYNINFO
-OUT>  element Ni
-OUT>  fraction 1/11
-OUT>  type vdosdebye
-OUT>  msd 0.0072 at_temperature 293
-=========================================================================
-============= CLI >>codid::1000257 --debyetemp=150 --uisotemp=50<< ====================
+============= CLI >>codid::1000257 --fallbackdt=150K --uisotemp=-223.15C<< ====================
 NCrystal: Getting cod_1000257.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
 NCrystal: Self-consistency of structure was verified by spglib
@@ -879,15 +741,10 @@ OUT>#   Laligant, Y, et al. [Journal of Solid State Chemistry, 1989]
 OUT>#   DOI: https://dx.doi.org/10.1016/0022-4596(89)90128-X
 OUT>#   Crystallography Open Database entry 1000257
 OUT>#   https://www.crystallography.net/cod/1000257.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># NOTICE: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#         were explicitly chosen to be associated with a temperature of 50K.
+OUT>#         were explicitly chosen to be associated with a temperature of
+OUT>#         49.99999999999997K.
 OUT>#
 OUT>@CELL
 OUT>  lengths 7.2338 10.305 7.4529
@@ -943,7 +800,7 @@ OUT>  element Ni
 OUT>  fraction 1/11
 OUT>  type vdosdebye
 OUT>  msd 0.0072 at_temperature 50
-=======================================================================================
+===============================================================================================
 ============= CLI >>mpid::55<< ====================
 NCrystal: Getting mp_55.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
@@ -961,12 +818,6 @@ OUT># Crystal structure from:
 OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
@@ -1001,12 +852,6 @@ OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
@@ -1024,56 +869,13 @@ OUT>  type vdosdebye
 OUT>  debye_temp 300
 ===========================================================
 ============= CLI >>mpid::55 --dynamics stdlib::Sn_sg141.ncmat<< ====================
-NCrystal: Getting mp_55.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
-NCrystal: Parsing CIF data
-NCrystal: Self-consistency of structure was verified by spglib
-NCrystal: Verifying that resulting ncmat data can be loaded
-NCrystal: Writing autogen_Sn_sg139_mp55.ncmat
-OUT>NCMAT v8
-OUT># Autogenerated by NCrystal
-OUT>#
-OUT># Sn (tetragonal, SG-139)
-OUT>#
-OUT># Atoms per unit cell: 2xSn
-OUT>#
-OUT># Crystal structure from:
-OUT>#
-OUT>#   The Materials Project
-OUT>#   https://www.materialsproject.org/materials/mp-55
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT>@CELL
-OUT>  lengths 4.0583788219706 !! 3.32151997921
-OUT>  angles 90 90 90
-OUT>@SPACEGROUP
-OUT>  139
-OUT>@ATOMSITES
-OUT>  Sn 0 0 0
-OUT>@DYNINFO
-OUT>  # Transferred from "Sn" in "stdlib::Sn_sg141.ncmat"
-OUT>  element Sn
-OUT>  fraction 1
-OUT>  type vdos
-OUT>  vdos_egrid 0.0016759 0.0184349
-OUT>  vdos_density .0531392 .0945335 .150109 .213574 .286094 .396231 .503733 .592516
-OUT>     .655594 .692495 .689801 .669612 .633298 .588878 .54714 .51319 .48579 .468322
-OUT>     .456413 .448441 .441464 .434488 .428441 .42271 .417991 .415075 .411851
-OUT>     .407347 .402843 .394486 .386226 .37996 .378779 .382702 .397434 .423217
-OUT>     .474034 .543061 .622614 .721921 .819083 .903185 .971724 1 .972552 .896022
-OUT>     .796909 .678025 .547771 .432472 .32284 .240839 .17676 .123845 .0778986
-OUT>     .0462663 .0247447 .0118274 .00659815 .00298692 0
-=====================================================================================
-============= CLI >>codid::9005777 --dynamics stdlib::CaSiO3_sg2_Wollastonite.ncmat<< ====================
+Caught expected ArgumentError('The --dynamics option is no longer supported (use the transfer_dyninfo_objects method of the NCMATComposer class from the NCrystal.ncmat Python module instead)')
+============= CLI >>mpid::55 --debyetemp=150<< ====================
+Caught expected ArgumentError('The --debyetemp option is no longer supported (use --fallbackdt instead)')
+============= CLI >>codid::9005777 --refiner=none<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
 NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
-NCrystal: Unit cell was transformed to the standard setting by spglib
-NCrystal: Self-consistency of structure was verified by spglib
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1092,11 +894,8 @@ OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
+OUT># NOTICE: The crystal structure of the CIF data was used as given (not refined
+OUT>#         further during the conversion to NCMAT).
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1104,46 +903,48 @@ OUT>#   NCrystalWarning : Some CIF sites in "codid::9005777" (data_9005777) have
 OUT>#                     _atom_site_type_symbol, so their elements were taken from
 OUT>#                     their labels (Ca from CaM1, Si from Si1, O from OA1)
 OUT>#
+OUT># WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
+OUT>#
 OUT>@CELL
-OUT>  lengths 7.0653 7.3202 7.9258
-OUT>  angles 103.426 95.217 90.055
+OUT>  lengths 7.9258 7.3202 7.0653
+OUT>  angles 90.055 95.217 103.426
 OUT>@SPACEGROUP
 OUT>  2
 OUT>@ATOMSITES
-OUT>  Ca .23599 .07081 .79759
-OUT>  Ca .2394 .57734 .80169
-OUT>  Ca .47309 .2496 .49667
-OUT>  O .1704 .2734 .5982
-OUT>  O .5359 .0615 .6986
-OUT>  O .5372 .5384 .6966
-OUT>  O .7345 .6261 .0168
-OUT>  O .7352 .1323 .0181
-OUT>  O .7746 .8215 .7817
-OUT>  O .8012 .2312 .4295
-OUT>  O .9062 .1296 .7287
-OUT>  O .9069 .4874 .7265
-OUT>  Si .7309 .0458 .8151
-OUT>  Si .7316 .6125 .8149
-OUT>  Si .9439 .2764 .6027
+OUT>  Ca .19831 .42266 .7606
+OUT>  Ca .20241 .92919 .76401
+OUT>  Ca .50333 .7504 .52691
+OUT>  O .2183 .1785 .2254
+OUT>  O .2713 .8704 .0938
+OUT>  O .2735 .5126 .0931
+OUT>  O .3014 .9385 .4641
+OUT>  O .3034 .4616 .4628
+OUT>  O .4018 .7266 .8296
+OUT>  O .5705 .7688 .1988
+OUT>  O .9819 .8677 .2648
+OUT>  O .9832 .3739 .2655
+OUT>  Si .1849 .9542 .2691
+OUT>  Si .1851 .3875 .2684
+OUT>  Si .3973 .7236 .0561
 OUT>@DYNINFO
-OUT>  # Transferred from "Ca" in "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3"
+OUT>  # WARNING: Using fallback Debye temperature value!
 OUT>  element Ca
 OUT>  fraction 1/5
 OUT>  type vdosdebye
-OUT>  debye_temp 539
+OUT>  debye_temp 300
 OUT>@DYNINFO
-OUT>  # Transferred from "O" in "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3"
+OUT>  # WARNING: Using fallback Debye temperature value!
 OUT>  element O
 OUT>  fraction 3/5
 OUT>  type vdosdebye
-OUT>  debye_temp 539
+OUT>  debye_temp 300
 OUT>@DYNINFO
-OUT>  # Transferred from "Si" in "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3"
+OUT>  # WARNING: Using fallback Debye temperature value!
 OUT>  element Si
 OUT>  fraction 1/5
 OUT>  type vdosdebye
-OUT>  debye_temp 539
-==========================================================================================================
+OUT>  debye_temp 300
+========================================================================
 ============= CLI >>codid::9005777 --showcif<< ====================
 #------------------------------------------------------------------------------
 #$Date: 2016-02-16 14:49:47 +0200 (Tue, 16 Feb 2016) $
@@ -1233,12 +1034,6 @@ OUT># Crystal structure from:
 OUT>#
 OUT>#   Anonymous CIF data
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
@@ -1274,12 +1069,6 @@ OUT>#   Anonymous CIF data
 OUT>#
 OUT>#   Note: With custom remappings: Al -> 0.99 Al 0.01 Cr
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
@@ -1312,17 +1101,7 @@ OUT># Atoms per unit cell: 3xC+2xD
 OUT>#
 OUT># Crystal structure from:
 OUT>#
-OUT>#   CIF file: dummy_D.cif
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
+OUT>#   CIF data: dummy_D.cif
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1365,19 +1144,9 @@ OUT># Atoms per unit cell: 3xC+2xH
 OUT>#
 OUT># Crystal structure from:
 OUT>#
-OUT>#   CIF file: dummy_D.cif
+OUT>#   CIF data: dummy_D.cif
 OUT>#
-OUT>#   Note: With custom remappings: H2 -> H
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
+OUT>#   Note: With custom remappings: D -> H
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1406,7 +1175,8 @@ OUT>  type vdosdebye
 OUT>  msd 0.019 at_temperature 293
 =======================================================================
 ============= CLI >>dummy_D.cif --remap 'D = H'<< ====================
-Caught expected ArgumentError('invalid --remap syntax in "D = H"')
+NCrystal: Parsing CIF data
+Caught expected NCBadInput('Forbidden character "=" in remap parameter value!')
 ============= CLI >>--valplot stdlib::Al_sg225.ncmat --showcif<< ====================
 Caught expected ArgumentError('Conflicting options')
 ============= CLI >>--valplot stdlib::Al_sg225.ncmat --via-ase<< ====================
@@ -1426,19 +1196,9 @@ OUT># Atoms per unit cell: 3xC+0.8xD+1.2xH
 OUT>#
 OUT># Crystal structure from:
 OUT>#
-OUT>#   CIF file: dummy_D.cif
+OUT>#   CIF data: dummy_D.cif
 OUT>#
-OUT>#   Note: With custom remappings: H2 -> 0.6 H 0.4 D
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
-OUT>#
-OUT># WARNING: When converting CIF to NCMAT, the Uiso (msd) values in the CIF data
-OUT>#          were assumed to be associated with a fallback temperature of 293K,
-OUT>#          since the CIF data specified no temperature. This is likely wrong.
+OUT>#   Note: With custom remappings: D -> 0.6 H 0.4 D
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1479,12 +1239,6 @@ NCMAT v8
 # Crystal structure from:
 #
 #   Anonymous CIF data
-#
-# IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-#                   verified!  In particular the @DYNINFO sections might need
-#                   post-editing. Before distributing this file to other people,
-#                   please review this, amend the comments here to document,
-#                   anything done, and remove this notice.
 #
 # WARNING: Fallback (dummy) Debye temperature values were used for 3 atoms!
 #
@@ -1528,7 +1282,7 @@ NCMAT v8
   type vdosdebye
   debye_temp 300
 ============================================================================
-============= CLI >>mpid::55 --dynamics stdlib::Sn_sg141.ncmat -obla.ncmat<< ====================
+============= CLI >>mpid::55 -obla.ncmat<< ====================
 NCrystal: Getting mp_55.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
 NCrystal: Self-consistency of structure was verified by spglib
@@ -1546,11 +1300,7 @@ OUT>#
 OUT>#   The Materials Project
 OUT>#   https://www.materialsproject.org/materials/mp-55
 OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
+OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
 OUT>@CELL
 OUT>  lengths 4.0583788219706 !! 3.32151997921
@@ -1560,25 +1310,18 @@ OUT>  139
 OUT>@ATOMSITES
 OUT>  Sn 0 0 0
 OUT>@DYNINFO
-OUT>  # Transferred from "Sn" in "stdlib::Sn_sg141.ncmat"
+OUT>  # WARNING: Using fallback Debye temperature value!
 OUT>  element Sn
 OUT>  fraction 1
-OUT>  type vdos
-OUT>  vdos_egrid 0.0016759 0.0184349
-OUT>  vdos_density .0531392 .0945335 .150109 .213574 .286094 .396231 .503733 .592516
-OUT>     .655594 .692495 .689801 .669612 .633298 .588878 .54714 .51319 .48579 .468322
-OUT>     .456413 .448441 .441464 .434488 .428441 .42271 .417991 .415075 .411851
-OUT>     .407347 .402843 .394486 .386226 .37996 .378779 .382702 .397434 .423217
-OUT>     .474034 .543061 .622614 .721921 .819083 .903185 .971724 1 .972552 .896022
-OUT>     .796909 .678025 .547771 .432472 .32284 .240839 .17676 .123845 .0778986
-OUT>     .0462663 .0247447 .0118274 .00659815 .00298692 0
-=================================================================================================
+OUT>  type vdosdebye
+OUT>  debye_temp 300
+===============================================================
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u::4.1491fm 0.004b 0.171b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1596,12 +1339,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1656,9 +1393,9 @@ OUT>  debye_temp 300
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u 0fm 0b 0b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1676,12 +1413,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1734,13 +1465,15 @@ OUT>  type vdosdebye
 OUT>  debye_temp 300
 ==========================================================================================
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09 0fm 0b 0b'<< ====================
-Caught expected ArgumentError('invalid --atomdata syntax in "Si 28.09 0fm 0b 0b"')
+NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
+NCrystal: Parsing CIF data
+Caught expected NCBadInput('Invalid specification. Line has unsupported format: "Si 28.09 0fm 0b 0b"')
 ============= CLI >>codid::9005777 --atomdata 'Si 28.09u 0fm 0b 0b' --atomdata 'Ca 128.09u 0fm 0b 0b'<< ====================
 NCrystal: Getting cod_9005777.cif from local file cache in $NCRYSTAL_ONLINEDB_CACHEDIR
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "codid::9005777" (data_9005777) have no _atom_site_type_symbol, so their elements were taken from their labels (Ca from CaM1, Si from Si1, O from OA1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_CaO3Si_sg2_cod9005777.ncmat
 OUT>NCMAT v8
@@ -1758,12 +1491,6 @@ OUT>#   Ohashi, Y. [Physics and Chemistry of Minerals, 1984]
 OUT>#   DOI: https://dx.doi.org/10.1007/BF00309314
 OUT>#   Crystallography Open Database entry 9005777
 OUT>#   https://www.crystallography.net/cod/9005777.html
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1816,6 +1543,8 @@ OUT>  fraction 1/5
 OUT>  type vdosdebye
 OUT>  debye_temp 300
 ============================================================================================================================
+Caught expected NCBadInput('Invalid COD ID: 0')
+Caught expected NCBadInput('Invalid Materials Project ID: 0')
 ============= CLI >>--valplot stdlib::Al_sg225.ncmat<< ====================
 UNITTEST: Would invoke nc_cifutils.produce_validation_plots with pdf_target= None
 ===========================================================================
@@ -1836,8 +1565,8 @@ UNITTEST: Would invoke nc_cifutils.produce_validation_plots with pdf_target= bla
 ============================================================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif<< ====================
 NCrystal: Parsing CIF data
-NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
 NCrystal: Self-consistency of structure was verified by spglib
+NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
@@ -1851,12 +1580,6 @@ OUT># Crystal structure from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1885,9 +1608,9 @@ OUT>  debye_temp 300
 ==========================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif --spacegroup 'F d d d:1'<< ====================
 NCrystal: Parsing CIF data
+NCrystal: Self-consistency of structure was verified by spglib
 NCrystal WARNING: Overriding spacegroup to "F d d d:1" due to explicit request
 NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
-NCrystal: Self-consistency of structure was verified by spglib
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
@@ -1901,12 +1624,6 @@ OUT># Crystal structure from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -1937,9 +1654,9 @@ OUT>  debye_temp 300
 ===================================================================================================
 ============= CLI >>Wyckoff1963_Sulphor_0011255.cif --spacegroup 'F d d d:2'<< ====================
 NCrystal: Parsing CIF data
+NCrystal: Self-consistency of structure was verified by spglib
 NCrystal WARNING: Overriding spacegroup to "F d d d:2" due to explicit request
 NCrystal WARNING: Some CIF sites in "Wyckoff1963_Sulphor_0011255.cif" (data_global) have no _atom_site_type_symbol, so their elements were taken from their labels (S from S1)
-NCrystal: Self-consistency of structure was verified by spglib
 NCrystal: Verifying that resulting ncmat data can be loaded
 NCrystal: Writing autogen_S_sg70.ncmat
 OUT>NCMAT v8
@@ -1953,12 +1670,6 @@ OUT># Crystal structure from:
 OUT>#
 OUT>#   "Second edition. Interscience Publishers, New York, New York"
 OUT>#   Wyckoff R W G [Crystal Structures, 1963]
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
 OUT>#
 OUT># Notice: The following WARNINGS were emitted when loading the CIF data:
 OUT>#
@@ -2001,13 +1712,7 @@ OUT># Atoms per unit cell: 2xSn
 OUT>#
 OUT># Crystal structure from:
 OUT>#
-OUT>#   CIF file: mp_55_unrefined_conventional.cif
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
+OUT>#   CIF data: mp_55_unrefined_conventional.cif
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#
@@ -2040,13 +1745,7 @@ OUT># Atoms per unit cell: 2xSn
 OUT>#
 OUT># Crystal structure from:
 OUT>#
-OUT>#   CIF file: mp_55_unrefined_primitive.cif
-OUT>#
-OUT># IMPORTANT NOTICE: This is a mostly automatic conversion which has not been
-OUT>#                   verified!  In particular the @DYNINFO sections might need
-OUT>#                   post-editing. Before distributing this file to other people,
-OUT>#                   please review this, amend the comments here to document,
-OUT>#                   anything done, and remove this notice.
+OUT>#   CIF data: mp_55_unrefined_primitive.cif
 OUT>#
 OUT># WARNING: Fallback (dummy) Debye temperature value was used for 1 atom!
 OUT>#

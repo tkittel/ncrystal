@@ -34,48 +34,43 @@ def show( **kw ):
     return r
 
 def test_resolve():
-    #Default position tolerance is 0.01Aa, scaling linearly with tol:
+    #Defaults and checks are those of the cif.tol_* cfg variables:
     d = show()
     assert d['symprec'] == 0.01
-    assert d['uij'] == d['occu'] == sgs._TOL_DEFAULT
-    t = 5 * sgs._TOL_DEFAULT
-    d = show( tol = t )
-    assert abs( d['symprec'] - 0.05 ) < 1e-15
-    assert d['uij'] == d['occu'] == t
-    #Individual overrides:
-    d = show( tol = t, tol_symprec = 0.003 )
-    assert d['symprec'] == 0.003 and d['uij'] == t
+    assert d['uij'] == d['occu'] == 0.001
+    d = show( tol_symprec = 0.003 )
+    assert d['symprec'] == 0.003 and d['uij'] == 0.001
     d = show( tol_uij = 0.02, tol_occu = 0.03 )
     assert d['symprec'] == 0.01 and d['uij'] == 0.02 and d['occu'] == 0.03
-
-def test_anchor():
-    #The 0.01Aa anchor does not depend on the value of _TOL_DEFAULT:
-    orig = sgs._TOL_DEFAULT
-    try:
-        sgs._TOL_DEFAULT = 0.02
-        d = show()
-        assert d['symprec'] == 0.01 and d['uij'] == 0.02
-        d = show( tol = 0.04 )
-        assert abs( d['symprec'] - 0.02 ) < 1e-15
-    finally:
-        sgs._TOL_DEFAULT = orig
+    #Strings, also with units:
+    d = show( tol_symprec = '0.002nm', tol_uij = '1e-4' )
+    assert abs( d['symprec'] - 0.02 ) < 1e-15 and d['uij'] == 1e-4
 
 def test_errors():
-    for kw in ( { 'tol': 0 }, { 'tol': -1e-3 }, { 'tol': 1.0 },
-                { 'tol': 0.0501 }, { 'tol_uij': 0.06 }, { 'tol_symprec': 0.51 },
-                { 'tol': float('nan') }, { 'tol': 'abc' }, { 'tol': '0.01' },
-                { 'tol': True },
+    for kw in ( { 'tol_uij': 0 }, { 'tol_uij': -1e-3 }, { 'tol_uij': 1.0 },
+                { 'tol_occu': 0.0501 }, { 'tol_uij': 0.06 },
+                { 'tol_symprec': 0.51 }, { 'tol_uij': float('nan') },
+                { 'tol_uij': 'abc' }, { 'tol_uij': True },
                 { 'tol_symprec': 0.0 }, { 'tol_symprec': float('inf') },
-                { 'tol_uij': 2.0 }, { 'tol_occu': -0.1 } ):
+                { 'tol_symprec': '1K' }, { 'tol_uij': 2.0 },
+                { 'tol_occu': -0.1 }, { 'tol_occu': '' } ):
+        print( f'{kw!r:50} -> ', end = '' )
         with ensure_error( NCBadInput, None ):
             sgs._resolve_tolerances( **kw )
+    #The underlying query takes values as "_"+VALUE (empty for the default):
+    from NCrystalDev.misc import evaluate_query
+    for args in ( [ '_0.02', '', '' ], [ '0.02', '', '' ] ):
+        q = [ 'cif', 'tolerances', 'RAWMODE', *args ]
+        print( f'{args!r:50} -> ', end = '' )
+        try:
+            print( evaluate_query( q ) )
+        except NCBadInput as e:
+            print( f'NCBadInput({str(e)!r})' )
     #Any real number type is accepted:
     import fractions
-    show( tol = fractions.Fraction( 1, 100 ) )
+    show( tol_uij = fractions.Fraction( 1, 100 ) )
     #The largest values:
-    d = show( tol = 0.05 )
-    assert abs( d['symprec'] - 0.5 ) < 1e-12
-    show( tol = 1e-3, tol_symprec = 0.5, tol_uij = 0.05, tol_occu = 0.05 )
+    show( tol_symprec = 0.5, tol_uij = 0.05, tol_occu = 0.05 )
 
 def test_compare():
     rc = sgs._relclose
@@ -100,7 +95,6 @@ def test_group():
     print( g( [ 'a', 'b', 'a' ], lambda a, b : a == b ) )
 
 test_resolve()
-test_anchor()
 test_errors()
 test_compare()
 test_group()

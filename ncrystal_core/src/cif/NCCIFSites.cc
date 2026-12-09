@@ -19,11 +19,13 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cif/NCCIFSites.hh"
+#include "NCrystal/internal/cif/NCCIFLoad.hh"
 #include "NCrystal/internal/cif/NCCIFSetting.hh"
 #include "NCrystal/internal/cif/NCCIFUtils.hh"
+#include "NCrystal/internal/sgsym/NCSGPeriodicGrid.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCFMA.hh"
-#include <unordered_map>
+#include "NCCIFMerge.hh"
 
 namespace NC = NCrystal;
 namespace NCC = NCrystal::CIF;
@@ -47,6 +49,14 @@ namespace NCRYSTAL_NAMESPACE {
       Optional<CIFNumber> number( StrView s )
       {
         return s.has_value() ? parseCIFNumber( s ) : NullOpt;
+      }
+
+      //Sigma of a CIF number, its uncertainty and rounding error in
+      //quadrature:
+      double sigmaOf( const CIFNumber& x )
+      {
+        return std::sqrt( ncsquare( x.uncertainty )
+                          + ncsquare( x.roundingError ) );
       }
 
       //v*num/den, deterministic on all platforms and correctly rounded except
@@ -93,8 +103,14 @@ namespace NCRYSTAL_NAMESPACE {
         std::string marker;
         Vector pos;//as given (wrapped)
         double occupancy;//(at most 1)
-        Optional<PairDD> uiso;//(value and rounding error)
-        Optional<Uij> uij, uijerr;
+        double occSigma = 0.0;//(uncertainty and rounding error, quadrature)
+        Optional<PairDD> uiso;//(value and sigma)
+        //(uijerr: rounding errors, or twice the uncertainties if larger, using
+        //the largest uncertainty of the tensor for components given without
+        //one, like a U12 written as 0. Snapping to the site symmetry allows
+        //twice uijerr plus 5% of the largest component, or 1% if uijHasSu):
+        Optional<Uij> uij, uijerr, uijsigma;
+        bool uijHasSu = false;
         SGSiteOrbit orbit;
         Optional<double> finalUiso;
         Optional<Uij> finalUij;
@@ -190,11 +206,15 @@ namespace NCRYSTAL_NAMESPACE {
                              " \"O(1)\")" );
           }
           sites[i].marker = marker( e.value() );
+          //(D and T as such in the message, not as H2 and H3):
+          const bool dt = ( e.value().Z == 1 && e.value().A >= 2 );
+          const std::string shown = ( dt ? ( e.value().A == 2 ? "D" : "T" )
+                                      : sites[i].marker );
           bool known = false;
           for ( auto& ex : examples )
-            known = known || ( ex.first == sites[i].marker );
+            known = known || ( ex.first == shown );
           if ( !known )
-            examples.emplace_back( sites[i].marker, lbl );
+            examples.emplace_back( shown, lbl );
         }
         if ( examples.empty() )
           return;
@@ -210,33 +230,51 @@ namespace NCRYSTAL_NAMESPACE {
                  " their labels (" + ex + ")" );
       }
 
-      //Uiso of a site with a tensor, from its Uiso (if given) and the Ueq of
-      //its tensor (both with rounding errors). Differences explained by the
-      //rounding errors plus tolUij are accepted:
-      double resolveUisoUeq( const std::string& site,
-                             const Optional<PairDD>& uiso, const PairDD& ueq,
-                             double tolUij, bool permissive,
-                             const CIFWarnFct& warnfct )
+      //Check the Uiso of a site with a tensor (if given) against the Ueq of
+      //the tensor, which is used (both with sigma from uncertainties and
+      //rounding errors). Relative differences (to the larger) up to 5% plus 4
+      //combined sigma are accepted silently, up to 15% (30% if permissive)
+      //plus 4 sigma with a warning, and larger ones are BadInput:
+      void checkUisoUeq( const std::string& site,
+                         const Optional<PairDD>& uiso, const PairDD& ueq,
+                         bool permissive, const CIFWarnFct& warnfct )
       {
         if ( !uiso.has_value() )
-          return ueq.first;
+          return;
         const auto& u = uiso.value();
-        const double allow = u.second + ueq.second
-          + tolUij * ncmax( ueq.first, u.first );
-        if ( ncabs( ueq.first - u.first ) > allow ) {
-          //%g, since the values can be computed (Ueq, or Uiso from Biso):
-          const std::string msg
-            = ( site + " has Uiso=" + dbl2shortstr( u.first, "%g" ).to_string()
-                + " which differs from the Ueq="
-                + dbl2shortstr( ueq.first, "%g" ).to_string()
-                + " of its anisotropic displacements by more than the"
-                " rounding errors of the printed values and tol_uij allow" );
-          if ( !permissive )
-            NCRYSTAL_THROW2( BadInput, msg << " (try permissive mode to use"
-                             " the Uiso value, or a larger tol_uij)" );
-          warnfct( msg + " (using the Uiso value due to permissive mode)" );
+        const double umax = ncmax( ueq.first, u.first );
+        const double diff = ncabs( ueq.first - u.first );
+        const double fsig = 4.0 * std::sqrt( ncsquare( u.second )
+                                             + ncsquare( ueq.second ) );
+        auto within = [umax,diff,fsig]( double rel )
+        {
+          return diff <= rel * umax + fsig;
+        };
+        if ( within( 0.05 ) )
+          return;
+        //%g, since the values can be computed (Ueq, or Uiso from Biso):
+        const std::string msg
+          = ( site + " has Uiso=" + dbl2shortstr( u.first, "%g" ).to_string()
+              + " which differs from the Ueq="
+              + dbl2shortstr( ueq.first, "%g" ).to_string()
+              + " of its anisotropic displacements by "
+              + dbl2shortstr( 100.0 * diff / umax, "%.2g" ).to_string()
+              + "%, which is more than " );
+        const char * sig = ( " plus 4 sigma from uncertainties and rounding"
+                             " errors" );
+        if ( within( 0.15 ) || ( permissive && within( 0.3 ) ) ) {
+          warnfct( msg + "5%" + sig + ", so the Ueq value is used"
+                   + ( within( 0.15 ) ? ""
+                       : " (accepted due to permissive mode)" ) );
+          return;
         }
-        return u.first;
+        if ( permissive )
+          NCRYSTAL_THROW2( BadInput, msg << "the limit of 30%" << sig
+                           << " in permissive mode" );
+        NCRYSTAL_THROW2( BadInput, msg << "the limit of 15%" << sig
+                         << ( within( 0.3 ) ? " (try permissive mode, which"
+                              " accepts up to 30%, to use the Ueq value)"
+                              : "" ) );
       }
 
       //Total number of atoms in the cell stated in the data (0 if not, or
@@ -257,67 +295,122 @@ namespace NCRYSTAL_NAMESPACE {
         return n.sum();
       }
 
-      //Grid of positions (fractional, wrapped) for finding those within 1e-4
-      //(cf. cellDistance) of a given one:
-      class PositionGrid final {
-      public:
-        static constexpr int nbins = 1024;//(bin width above 1e-4)
-        void add( const Vector& p, std::size_t idx )
+      //Checks an occupancy above 1 (of a site, or the total at a position)
+      //with its uncertainty sigma. Accepted as 1 silently if at most
+      //1+tolOccu, or at most 1+tolOccu+4*sigma and 1.1. Otherwise an error,
+      //except up to 1.5 in permissive mode (with a warning). The messages
+      //start with descr (e.g. 'X has an occupancy of 1.2'):
+      void checkOccupancy( const std::string& descr, double occ, double sigma,
+                           double tolOccu, bool permissive,
+                           const CIFWarnFct& warnfct )
+      {
+        constexpr double capSigma = 1.1;
+        constexpr double capPermissive = 1.5;
+        const double limit = ncmax( 1.0 + tolOccu,
+                                    ncmin( 1.0 + tolOccu + 4.0 * sigma,
+                                           capSigma ) );
+        if ( !( occ > limit ) )
+          return;
+        auto shortstr = []( double x )
         {
-          m_bins[ key( bin( p[0] ), bin( p[1] ), bin( p[2] ) ) ]
-            .push_back( idx );
+          return dbl2shortstr( x, "%.3g" ).to_string();
+        };
+        const std::string msg = ( descr + ", which is "
+                                  + shortstr( occ - limit ) + " above the"
+                                  " limit of "
+                                  + dbl2shortstr( limit, "%.5g" ).to_string()
+                                  + " (1+tol_occu"
+                                  "+4 sigma from uncertainties and rounding,"
+                                  " at most " + shortstr( capSigma ) + ")" );
+        if ( permissive && occ <= capPermissive ) {
+          warnfct( msg + " (using 1 due to permissive mode)" );
+          return;
         }
-        //Indices of positions in the bins around p (including more distant
-        //ones):
-        template<class Fct>
-        void forNear( const Vector& p, Fct&& f ) const
-        {
-          const int b[3] = { bin( p[0] ), bin( p[1] ), bin( p[2] ) };
-          for ( int dx = -1; dx <= 1; ++dx )
-            for ( int dy = -1; dy <= 1; ++dy )
-              for ( int dz = -1; dz <= 1; ++dz ) {
-                auto it = m_bins.find( key( b[0] + dx, b[1] + dy,
-                                            b[2] + dz ) );
-                if ( it != m_bins.end() )
-                  for ( auto idx : it->second )
-                    f( idx );
-              }
+        if ( permissive )
+          NCRYSTAL_THROW2( BadInput, msg << ", and above "
+                           << shortstr( capPermissive ) << ", the limit in"
+                           " permissive mode" );
+        //(only suggestions which would help):
+        const double tolMax = CIFLoadCfg::tol_rel_max;
+        const bool tolHelps = ( occ <= ncmax( 1.0 + tolMax,
+                                              ncmin( 1.0 + tolMax
+                                                     + 4.0 * sigma,
+                                                     capSigma ) ) );
+        const bool permHelps = ( occ <= capPermissive );
+        std::string hint;
+        if ( permHelps )
+          hint = " (try permissive mode to use 1";
+        if ( tolHelps )
+          hint += ( std::string( permHelps ? ", or" : " (try" )
+                    + " a larger tol_occu, at most " + shortstr( tolMax ) );
+        if ( !hint.empty() )
+          hint += ")";
+        NCRYSTAL_THROW( BadInput, msg + hint );
+      }
+
+      //Sites (in P 1, with resolved displacements) replaced by their distinct
+      //images under the operations (positions within 1e-4 are the same, cf.
+      //NCInfoBuilder), with their tensors transformed:
+      std::vector<Site> expandWithOps( const std::vector<Site>& sites,
+                                       const std::vector<SymOp>& ops,
+                                       const UijUtils::CellMetric& metric )
+      {
+        constexpr double posTolerance = 0.0001;
+        std::vector<Site> res;
+        for ( auto& site : sites ) {
+          nc_assert( site.orbit.positions.size() == 1 );
+          const Vector& p0 = site.orbit.positions.front();
+          std::vector<Vector> images;
+          for ( auto& op : ops ) {
+            const Vector p = wrapFractPos( op.apply( p0 ) );
+            bool seen = false;
+            for ( auto& q : images )
+              seen = seen || ( cellDistance( p, q ) < posTolerance );
+            if ( seen )
+              continue;
+            images.push_back( p );
+            Site t = site;
+            t.pos = p;
+            t.orbit.positions.assign( 1, p );
+            if ( site.finalUij.has_value() ) {
+              namespace U = UijUtils;
+              const auto u = U::convertUstarToUstd(
+                U::applySymOpToUstar( op, U::convertUstdToUstar(
+                                        site.finalUij.value(), metric ) ),
+                metric );
+              t.finalUij = u;
+              t.finalUijs.assign( 1, u );
+            }
+            res.push_back( std::move( t ) );
+          }
         }
-      private:
-        static int bin( double x )
-        {
-          const int i = static_cast<int>( ( x - std::floor( x ) ) * nbins );
-          return i < 0 ? 0 : ( i >= nbins ? nbins - 1 : i );
-        }
-        static std::uint64_t key( int x, int y, int z )
-        {
-          auto w = []( int i ) {
-            return static_cast<std::uint64_t>( ( i % nbins + nbins ) % nbins );
-          };
-          return ( w( x ) * nbins + w( y ) ) * nbins + w( z );
-        }
-        std::unordered_map<std::uint64_t,std::vector<std::size_t>> m_bins;
-      };
+        return res;
+      }
 
       //Sites at the same positions merged into atoms, with the composition
       //and total occupancy, checked against the expected number of positions
-      //(if not 0). The sites of each atom are added to groups:
+      //(if not 0). Total occupancies above 1 are checked with checkOccupancy.
+      //The sites of each atom are added to groups:
       std::vector<CIFAtom> mergeSites( BlockView b,
                                        const std::vector<Site>& sites,
-                                       double expectedCount,
+                                       double expectedCount, double tolOccu,
+                                       bool permissive,
+                                       const CIFWarnFct& warnfct,
                                        const SGSymmetry& sym,
                                        const CellParameters& cell,
                                        Groups& groups )
       {
         //(positions within this distance are the same, cf. NCInfoBuilder):
         constexpr double posTolerance = 0.0001;
-        PositionGrid grid;
-        std::vector<std::pair<std::size_t,std::size_t>> allpos;
+        std::vector<Vector> allpos;//(wrapped)
+        std::vector<std::size_t> siteOf;
         for ( auto i : ncrange( sites.size() ) )
-          for ( auto j : ncrange( sites[i].orbit.positions.size() ) ) {
-            grid.add( sites[i].orbit.positions[j], allpos.size() );
-            allpos.emplace_back( i, j );
+          for ( auto& p : sites[i].orbit.positions ) {
+            allpos.push_back( wrapFractPos( p ) );
+            siteOf.push_back( i );
           }
+        const unsigned ncells = gridCells( allpos.size(), posTolerance );
+        const PeriodicGrid grid( allpos, { ncells, ncells, ncells } );
         std::vector<bool> done( sites.size(), false );
         std::vector<CIFAtom> res;
         //(atoms of several sites, with their first site):
@@ -329,14 +422,14 @@ namespace NCRYSTAL_NAMESPACE {
           const auto& s1 = sites[i];
           const auto& p1 = s1.orbit.positions.front();
           std::vector<std::size_t> group;
-          grid.forNear( p1, [&]( std::size_t idx ) {
-            const auto j = allpos[idx].first;
-            if ( done[j] || sites[j].orbit.positions.size()
-                 != s1.orbit.positions.size() )
-              return;
-            if ( cellDistance( sites[j].orbit.positions[allpos[idx].second],
-                               p1 ) < posTolerance )
+          grid.visitNear( wrapFractPos( p1 ), posTolerance,
+                          [&]( unsigned idx ) {
+            const auto j = siteOf[idx];
+            if ( !done[j] && ( sites[j].orbit.positions.size()
+                               == s1.orbit.positions.size() )
+                 && cellDistance( allpos[idx], p1 ) < posTolerance )
               group.push_back( j );
+            return false;
           } );
           std::sort( group.begin(), group.end() );
           group.erase( std::unique( group.begin(), group.end() ),
@@ -355,32 +448,41 @@ namespace NCRYSTAL_NAMESPACE {
           for ( auto j : group )
             gsites.push_back( &sites[j] );
           CIFAtom a;
-          StableSum occsum;
+          StableSum occsum, varsum;
           for ( auto j : group ) {
             a.labels.push_back( sites[j].label );
-            a.composition.emplace_back( sites[j].occupancy, sites[j].marker );
+            a.composition.names.push_back( sites[j].marker );
+            a.composition.fractions.push_back( sites[j].occupancy );
             occsum.add( sites[j].occupancy );
+            varsum.add( ncsquare( sites[j].occSigma ) );
           }
           double occupancy = occsum.sum();
           if ( ncabs( occupancy - 1.0 ) <= 1e-12 )
             occupancy = 1.0;//numerical noise
           nc_assert( occupancy > 0.0 );
           if ( occupancy != 1.0 ) {
-            for ( auto& c : a.composition )
-              c.first /= occupancy;
-            if ( occupancy > 1.0 + 1e-6 ) {
-              std::string m = ( sitesRef( b, gsites ) + " are at the same"
-                                " positions with a total occupancy above 1 ("
-                                + dbl2shortstr( occupancy, "%g" ).to_string()
-                                + ")" );
-              if ( ncabs( std::floor( occupancy + 0.5 ) - occupancy ) < 1e-10 )
-                m += ( ", probably the same site listed twice (e.g. at"
-                       " symmetry-equivalent coordinates)" );
-              NCRYSTAL_THROW( BadInput, m );
+            for ( auto& f : a.composition.fractions )
+              f /= occupancy;
+            if ( occupancy > 1.0 + tolOccu ) {
+              const std::string descr = ( sitesRef( b, gsites ) + " are at the"
+                                          " same positions with a total"
+                                          " occupancy of "
+                                          + dbl2shortstr( occupancy,
+                                                          "%g" ).to_string() );
+              if ( occupancy >= 1.5
+                   && ncabs( std::floor( occupancy + 0.5 ) - occupancy )
+                   < 1e-10 )
+                NCRYSTAL_THROW2( BadInput, descr << ", probably the same site"
+                                 " listed twice (e.g. at symmetry-equivalent"
+                                 " coordinates)" );
+              checkOccupancy( descr, occupancy, std::sqrt( varsum.sum() ),
+                              tolOccu, permissive, warnfct );
             }
             occupancy = ncmin( 1.0, occupancy );
           }
-          std::sort( a.composition.begin(), a.composition.end() );
+          //Normalised, so equal compositions compare equal (e.g. two Fe
+          //sites at the same positions give a single Fe entry):
+          a.composition = normaliseAtomComposition( a.composition );
           a.occupancy = occupancy;
           a.uiso = s1.finalUiso;
           a.uij = s1.finalUij;
@@ -525,8 +627,11 @@ namespace NCRYSTAL_NAMESPACE {
             Groups::value_type g;
             std::vector<const Site*> gsites;
             for ( auto io : olds ) {
-              a.labels.insert( a.labels.end(), atoms[io].labels.begin(),
-                               atoms[io].labels.end() );
+              //(labels repeat for sites expanded with expandOps):
+              for ( auto& l : atoms[io].labels )
+                if ( std::find( a.labels.begin(), a.labels.end(), l )
+                     == a.labels.end() )
+                  a.labels.push_back( l );
               g.insert( g.end(), groups[io].begin(), groups[io].end() );
             }
             for ( auto j : g )
@@ -566,11 +671,16 @@ namespace NCRYSTAL_NAMESPACE {
                 res.inconsistency = sref + " have different Uiso values";
                 return res;
               }
-              StableSum sum;
-              for ( auto u : uisos )
-                sum.add( u );
-              a.uiso = ( *mm.first == *mm.second ? *mm.first
-                         : sum.sum() / static_cast<double>( uisos.size() ) );
+              //(weighted by the positions of each in the orbit):
+              std::vector<MergeEntry> me;
+              for ( auto io : olds ) {
+                const auto npos = std::count_if(
+                  orbit.begin(), orbit.end(),
+                  [&]( std::size_t m ) { return refs[m].first == io; } );
+                me.push_back( { atoms[io].occupancy, atoms[io].uiso,
+                                double( npos ) } );
+              }
+              a.uiso = mergedValues( me ).second;
             }
             if ( allUij && anyUij ) {
               std::vector<Vector> opos;
@@ -623,15 +733,19 @@ namespace NCRYSTAL_NAMESPACE {
 }
 
 NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
-                             const SpaceGroup& sg, CIFPermissive perm,
-                             double tolUij, double tolSymprec,
+                             const CIFSetting& cs, CIFPermissive perm,
+                             double tolUij, double tolOccu,
+                             double tolSymprec,
                              const CIFWarnFct& warnfct )
 {
 #ifndef NDEBUG
   nc_assert_always( bool(warnfct) );
   nc_assert_always( tolUij > 0.0 && std::isfinite( tolUij ) );
+  nc_assert_always( tolOccu > 0.0 && std::isfinite( tolOccu ) );
   nc_assert_always( tolSymprec >= 0.0 && std::isfinite( tolSymprec ) );
+  nc_assert_always( cs.expandOps.empty() || cs.setting.number() == 1 );
 #endif
+  const SpaceGroup& sg = cs.setting;
   const bool permissive = ( perm == CIFPermissive::YES );
   const auto b = s.block( doc );
   const auto& cols = s.sites;
@@ -650,18 +764,26 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     site.line = cols.label[i].line;
     const auto occtext = colValue( cols.occupancy, i );
     PairDD occ{ 1.0, 0.0 };
+    double occsu = 0.0;
     if ( occtext.has_value() ) {
       const auto x = parseCIFNumber( occtext );
       if ( !x.has_value() )
         NCRYSTAL_THROW2( BadInput, siteRef( b, site ) << " has an invalid"
                          " occupancy (\"" << occtext << "\")" );
       occ = { x.value().value, x.value().roundingError };
+      occsu = x.value().uncertainty;
     }
     if ( !( occ.first > 0.0 ) )
       continue;
-    if ( occ.first > 1.0 + 1e-6 )
-      NCRYSTAL_THROW2( BadInput, siteRef( b, site ) << " has an occupancy"
-                       " above 1 (" << fmt( occ.first ) << ")" );
+    //(the rounding error of a plain "1" is not used, as it means a full
+    //site rather than 1+-0.5):
+    const double re = ( occ.first == 1.0 && occ.second == 0.5
+                        ? 0.0 : occ.second );
+    site.occSigma = std::sqrt( ncsquare( re ) + ncsquare( occsu ) );
+    if ( occ.first > 1.0 )
+      checkOccupancy( siteRef( b, site ) + " has an occupancy of "
+                      + occtext.to_string(), occ.first, site.occSigma,
+                      tolOccu, permissive, warnfct );
     double xyz[3];
     const ValueColumn* xyzcols[3] = { &cols.fractX, &cols.fractY,
                                       &cols.fractZ };
@@ -675,7 +797,7 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     }
     site.pos = Vector( xyz[0], xyz[1], xyz[2] );
     if ( vectAt( aniso, i )[0].has_value() ) {
-      Uij u, e;
+      Uij u, e, us, su;
       bool allzero = true;
       for ( auto j : ncrange( 6 ) ) {
         const auto x = parseCIFNumber( vectAt( aniso, i )[j] );
@@ -684,21 +806,28 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
                            " anisotropic displacement values" );
         u[j] = x.value().value * anisoFactor;
         e[j] = x.value().roundingError * anisoFactor;
+        su[j] = x.value().uncertainty * anisoFactor;
+        us[j] = sigmaOf( x.value() ) * anisoFactor;
         allzero = allzero && ( u[j] == 0.0 );
       }
+      const double sumax = UijUtils::maxAbs( su );
+      site.uijHasSu = sumax > 0.0;
+      for ( auto j : ncrange( 6 ) )
+        e[j] = ncmax( e[j], 2.0 * ( su[j] > 0.0 ? su[j] : sumax ) );
       if ( !allzero ) {//(all zero: a placeholder for no tensor)
         site.uij = u;
         site.uijerr = e;
+        site.uijsigma = us;
       }
     }
     auto u = number( colValue( cols.uIsoOrEquiv, i ) );
     if ( u.has_value() && u.value().value > 0.0 ) {
-      site.uiso = PairDD{ u.value().value, u.value().roundingError };
+      site.uiso = PairDD{ u.value().value, sigmaOf( u.value() ) };
     } else {
       const auto bi = number( colValue( cols.bIsoOrEquiv, i ) );
       if ( bi.has_value() && bi.value().value > 0.0 ) {
         site.uiso = PairDD{ bi.value().value * bToU,
-                            bi.value().roundingError * bToU };
+                            sigmaOf( bi.value() ) * bToU };
       }
     }
     site.occupancy = ncmin( occ.first, 1.0 );
@@ -723,8 +852,8 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
               s.formulaSum.has_value() && !isNull( s.formulaSum.value() )
               ? s.formulaSum.value().text : StrView(), warnfct );
 
-  //Cell (with rounding errors, except for angles printed as 90 or 120
-  //without uncertainty, which are exact):
+  //Cell (with sigma, except for angles printed as 90 or 120 without
+  //uncertainty, which are exact):
   double cv[6], ce[6];
   for ( auto j : ncrange( 6 ) ) {
     const auto x = parseCIFNumber( s.cell[j].text );
@@ -735,10 +864,10 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     cv[j] = x.value().value;
     const bool exact = ( j >= 3 && ( cv[j] == 90.0 || cv[j] == 120.0 )
                          && !s.cell[j].text.contains( '(' ) );
-    ce[j] = exact ? 0.0 : x.value().roundingError;
+    ce[j] = exact ? 0.0 : sigmaOf( x.value() );
   }
   const CellParameters cell{ cv[0], cv[1], cv[2], cv[3], cv[4], cv[5] };
-  const CellParameters cellerr{ ce[0], ce[1], ce[2], ce[3], ce[4], ce[5] };
+  const CellParameters cellsig{ ce[0], ce[1], ce[2], ce[3], ce[4], ce[5] };
   const auto metric = UijUtils::cellMetric( cell.a, cell.b, cell.c,
                                             cell.alpha, cell.beta,
                                             cell.gamma );
@@ -755,41 +884,42 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
     if ( !site.uij.has_value() )
       continue;
     std::ostringstream descr;
-    descr << '"' << site.qlabel << "\" (" << fmt( site.pos.x(), "%.6g" )
+    descr << '"' << site.qlabel << "\" at (" << fmt( site.pos.x(), "%.6g" )
           << ", " << fmt( site.pos.y(), "%.6g" ) << ", "
           << fmt( site.pos.z(), "%.6g" ) << ")";
     snapped.back() = UijUtils::snapUstdToSiteSymmetry(
       sym, metric, site.orbit.positions.front(), site.uij.value(),
-      descr.str(), 0.05, site.uijerr.value() );
-    ueqs.back() = UijUtils::calcUeqWithRoundingError( site.uij.value(), cell,
-                                                      site.uijerr.value(),
-                                                      cellerr );
+      descr.str(), site.uijHasSu ? 0.01 : 0.05, site.uijerr.value() );
+    ueqs.back() = UijUtils::calcUeqWithUncertainty( site.uij.value(), cell,
+                                                    site.uijsigma.value(),
+                                                    cellsig );
   }
 
-  //A single magnitude of the displacements of each site (the uiso, with the
-  //tensors rescaled to it):
+  //A single magnitude of the displacements of each site (the Uiso, or the
+  //Ueq of its tensor if any, checked against the Uiso):
   for ( auto i : ncrange( sites.size() ) ) {
     auto& site = sites[i];
     if ( site.uiso.has_value() )
       site.finalUiso = site.uiso.value().first;
     if ( !snapped[i].has_value() )
       continue;
-    const auto& ueq = ueqs[i];
-    const double uiso = resolveUisoUeq( siteRef( b, site ), site.uiso, ueq,
-                                        tolUij, permissive, warnfct );
-    site.finalUiso = uiso;
-    site.finalUij = rescaled( snapped[i].value(), ueq.first, uiso );
+    checkUisoUeq( siteRef( b, site ), site.uiso, ueqs[i], permissive,
+                  warnfct );
+    site.finalUiso = ueqs[i].first;
+    site.finalUij = snapped[i].value();
     for ( auto& p : site.orbit.positions )
       site.finalUijs.push_back(
-        rescaled( UijUtils::mapUstdToPosition( sym, metric,
-                                               site.orbit.positions.front(),
-                                               p, snapped[i].value() ),
-                  ueq.first, uiso ) );
+        UijUtils::mapUstdToPosition( sym, metric,
+                                     site.orbit.positions.front(), p,
+                                     snapped[i].value() ) );
   }
 
+  if ( !cs.expandOps.empty() )
+    sites = expandWithOps( sites, cs.expandOps, metric );
+
   Groups groups;
-  auto atoms = mergeSites( b, sites, expectedAtomCount( s ), sym, cell,
-                           groups );
+  auto atoms = mergeSites( b, sites, expectedAtomCount( s ), tolOccu,
+                           permissive, warnfct, sym, cell, groups );
 
   //A higher symmetry of the atoms in the same coordinates is adopted, unless
   //their displacements contradict it:
@@ -814,7 +944,8 @@ NCC::CIFAtoms NCC::getAtoms( const Document& doc, const StructureItems& s,
       warnfct( msg + " (setting " + given + " kept due to permissive"
                " mode)" );
     } else {
-      warnfct( msg + ", which is used" );
+      warnfct( msg + ". Setting " + hs.value().toString()
+               + " will be used instead." );
       atoms = std::move( rg.atoms );
       groups = std::move( rg.groups );
       finalSG = hs.value();

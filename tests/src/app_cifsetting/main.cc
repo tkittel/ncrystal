@@ -104,7 +104,13 @@ namespace {
       const auto sg = NCC::chooseSetting( doc, items.structureItems, perm,
                                           ovr ? NC::StrView( ovr )
                                           : NC::StrView(), warnfct );
-      std::cout << sg << std::endl;
+      std::cout << sg.setting;
+      if ( !sg.expandOps.empty() ) {
+        std::cout << ", expanded with";
+        for ( auto& o : sg.expandOps )
+          std::cout << ' ' << o;
+      }
+      std::cout << std::endl;
     } catch ( NC::Error::BadInput& e ) {
       std::cout << "rejected: " << e.what() << std::endl;
     }
@@ -149,6 +155,23 @@ int main()
       test( ( std::string( e.first ) + ", permissive="
               + ( perm == P ? "yes" : "no" ) ).c_str(),
             { cubic, e.second, "", "F d -3 m:2" }, perm );
+  //A.2b: operations forming a group which is not tabulated (here C -1) are
+  //an error, in permissive mode they are returned with the setting P 1 (also
+  //in place of the symbol). Operations not forming a group are not:
+  const VectS opsCm1 = { "x,y,z", "x+1/2,y+1/2,z", "-x,-y,-z",
+                         "-x+1/2,-y+1/2,-z" };
+  const VectS opsNoGroup = { "x,y,z", "-x,y+1/3,z" };
+  for ( auto perm : { Permissive::NO, Permissive::YES } ) {
+    const std::string sfx = ( perm == P ? ", permissive" : "" );
+    test( ( "non-tabulated group (C -1)" + sfx ).c_str(),
+          { cubic, opsCm1, "", "C -1" }, perm );
+    test( ( "non-tabulated group, without symbol" + sfx ).c_str(),
+          { cubic, opsCm1 }, perm );
+    test( ( "not a group, without symbol" + sfx ).c_str(),
+          { cubic, opsNoGroup }, perm );
+    test( ( "not a group, with symbol" + sfx ).c_str(),
+          { cubic, opsNoGroup, "", "P 1" }, perm );
+  }
   test( "missing operation, without symbol, permissive",
         { cubic, ops227m1 }, P );
   test( "missing operation, pymatgen file",
