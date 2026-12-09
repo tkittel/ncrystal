@@ -352,8 +352,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
 
     _wrap('ncrystal_info_ndyninfo',_uint,(ncrystal_info_t,))
     _raw_di_base = _wrap('ncrystal_dyninfo_base',None,(ncrystal_info_t,_uint,_dblp,_uintp,_dblp,_uintp),hide=True)
-    _raw_di_scatknl = _wrap('ncrystal_dyninfo_extract_scatknl',None,(ncrystal_info_t,_uint,_uint,_dblp,_uintp,_uintp,_uintp,
-                                                                     _dblpp,_dblpp,_dblpp,_dblpp),hide=True)
     _raw_di_vdos = _wrap('ncrystal_dyninfo_extract_vdos',None,(ncrystal_info_t,_uint,_dblp,_dblp,_uintp,_dblpp),hide=True)
     _raw_di_vdosdebye = _wrap('ncrystal_dyninfo_extract_vdosdebye',None,(ncrystal_info_t,_uint,_dblp),hide=True)
     _raw_di_vdos_input = _wrap('ncrystal_dyninfo_extract_vdos_input',None,(ncrystal_info_t,_uint,_uintp,_dblpp,_uintp,_dblpp),hide=True)
@@ -392,12 +390,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         fr,tt,atomindex,ditype=_dbl(),_dbl(),_uint(),_uint()
         _raw_di_base(infoobj,dynidx,fr,atomindex,tt,ditype)
         return (fr.value,tt.value,atomindex.value,ditype.value)
-    def ncrystal_dyninfo_extract_scatknl(key,vdoslux):
-        infoobj,dynidx = key
-        sugEmax,ne,na,nb,e,a,b,sab = _dbl(),_uint(),_uint(),_uint(),_dblp(),_dblp(),_dblp(),_dblp()
-        _raw_di_scatknl(infoobj,dynidx,vdoslux,sugEmax,ne,na,nb,
-                        ctypes.byref(e),ctypes.byref(a),ctypes.byref(b),ctypes.byref(sab))
-        return (sugEmax.value,ne.value,na.value,nb.value,e,a,b,sab)
     def ncrystal_dyninfo_extract_vdos(key):
         infoobj,dynidx = key
         egrid_min,egrid_max,ndensity,densityptr = _dbl(),_dbl(),_uint(),_dblp()
@@ -414,7 +406,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _raw_di_vdos_input(infoobj,dynidx,negrid,ctypes.byref(egridptr),ndensity,ctypes.byref(densityptr))
         return (negrid.value,egridptr,ndensity.value,densityptr)
     functions['ncrystal_dyninfo_base'] = ncrystal_dyninfo_base
-    functions['ncrystal_dyninfo_extract_scatknl'] = ncrystal_dyninfo_extract_scatknl
     functions['ncrystal_dyninfo_extract_vdos'] = ncrystal_dyninfo_extract_vdos
     functions['ncrystal_dyninfo_extract_vdosdebye'] = ncrystal_dyninfo_extract_vdosdebye
     functions['ncrystal_dyninfo_extract_vdos_input'] = ncrystal_dyninfo_extract_vdos_input

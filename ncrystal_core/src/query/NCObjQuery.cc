@@ -174,10 +174,12 @@ namespace NCRYSTAL_NAMESPACE {
     {
       //["kernel",IDX,VDOSLUX,EMAX,ORDERS]: the kernel of entry IDX of the
       //dynamic info list, as used in scattering (see
-      //DynInfoUtils::extractSABDataFromDynInfo), with EMAX the maximum
-      //energy (0: none) and ORDERS phonon order scale factors (see
-      //VDOS::PhononOrderScaling). The suggested_emax is null if ORDERS is not
-      //empty, and teff is the effective temperature used with the kernel:
+      //DynInfoUtils::extractSABDataFromDynInfo), with VDOSLUX empty for that
+      //of the cfg data of the Info, EMAX the maximum energy (0: none) and
+      //ORDERS phonon order scale factors (see VDOS::PhononOrderScaling). The
+      //suggested_emax is null if ORDERS is not empty, teff is the effective
+      //temperature used with the kernel, and egrid the energy grid of the
+      //entry (empty if none):
       if ( query.size() != 5 )
         NCRYSTAL_THROW(BadInput, "Invalid Info JSON query (\"kernel\" needs"
                        " 4 arguments)");
@@ -192,8 +194,11 @@ namespace NCRYSTAL_NAMESPACE {
       if ( !di )
         NCRYSTAL_THROW(BadInput,"Dynamic info entry has no kernel");
       DynInfoUtils::KernelOptions opts;
-      opts.vdoslux = VDOS::VDOSLux( str2int( query.at(2), "Invalid vdoslux in"
-                                             " Info JSON query" ) );
+      opts.vdoslux = VDOS::VDOSLux( query.at(2).trimmed().empty()
+                                    ? Cfg::CfgManip::get_vdoslux
+                                    ( info.getCfgData() )
+                                    : str2int( query.at(2), "Invalid vdoslux"
+                                               " in Info JSON query" ) );
       const double emax = str2dbl( query.at(3), "Invalid maximum energy in"
                                    " Info JSON query" );
       if ( !std::isfinite( emax ) || emax < 0.0 )
@@ -202,10 +207,13 @@ namespace NCRYSTAL_NAMESPACE {
       if ( emax != 0.0 )
         opts.emax = NeutronEnergy{ emax };
       opts.orderScaling = VDOS::PhononOrderScaling( query.at(4).to_string() );
+      const auto egrid = di->energyGrid();
+      const VectD noegrid;
       QueryImpl::streamKernelJSON
         ( os, DynInfoUtils::extractSABDataFromDynInfo( di, opts ),
           opts.orderScaling.isTrivial(),
-          DynInfoUtils::extractTeffFromDynInfo( di, opts.vdoslux ) );
+          DynInfoUtils::extractTeffFromDynInfo( di, opts.vdoslux ),
+          egrid ? egrid.get() : &noegrid );
     }
   }
 }
