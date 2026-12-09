@@ -927,7 +927,8 @@ Caught expected NCBadInput('Invalid space group specification: "227" (space grou
  'fromhm',
  'fromnumber',
  'cell',
- 'fmtcoords']
+ 'fmtcoords',
+ 'refine']
 ===========================================
 ============= CLI >>sgsym fromops RAWDATA x,y,z@-x,-y,-z<< ====================
 ['2']

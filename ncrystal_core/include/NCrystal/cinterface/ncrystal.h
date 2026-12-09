@@ -558,6 +558,14 @@ extern "C" {
 #  undef ncrystal_register_in_mem_file_data
 #endif
 #define ncrystal_register_in_mem_file_data NCRYSTAL_APPLY_C_NAMESPACE(register_in_mem_file_data)
+#ifdef ncrystal_register_structrefiner
+#  undef ncrystal_register_structrefiner
+#endif
+#define ncrystal_register_structrefiner NCRYSTAL_APPLY_C_NAMESPACE(register_structrefiner)
+#ifdef ncrystal_structrefiner_t
+#  undef ncrystal_structrefiner_t
+#endif
+#define ncrystal_structrefiner_t NCRYSTAL_APPLY_C_NAMESPACE(structrefiner_t)
 #ifdef ncrystal_remove_all_data_sources
 #  undef ncrystal_remove_all_data_sources
 #endif
@@ -1330,6 +1338,22 @@ extern "C" {
                                           (const double* const* data,
                                            unsigned long cbtype,
                                            unsigned long n ) );
+
+  /* Register structure refinement function. This function is considered an  */
+  /* implementation detail internal to NCrystal. The function gets indata    */
+  /* (indata[0] is the number n of values following it) and options (the     */
+  /* option string followed by the atom labels, all separated by '\a'). It   */
+  /* sets outdata (likewise with the count first) and msgs (warnings          */
+  /* separated by '\a', or on failure outdata NULL and msgs                  */
+  /* "<exception name>\a<message>"), both allocated with allocfct and owned   */
+  /* by the caller. A NULL function unregisters the name:                    */
+  typedef void (*ncrystal_structrefiner_t)( const double* indata,
+                                            const char* options,
+                                            void* (*allocfct)( size_t nbytes ),
+                                            double** outdata,
+                                            char** msgs );
+  NCRYSTAL_API void ncrystal_register_structrefiner( const char* name,
+                                                     ncrystal_structrefiner_t );
 
 
 

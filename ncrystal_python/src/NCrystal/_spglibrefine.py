@@ -34,6 +34,7 @@ import math
 from . import core as _nc_core
 from ._sgsymimpl import (
     SymSite,
+    _cellarg,
     _cellparams_to_spglib_lattice,
     _compose_transforms,
     _eigclose,
@@ -44,6 +45,7 @@ from ._sgsymimpl import (
     _periodic_distsq_fn,
     _relclose,
     _remap_fract_pos,
+    _sgspec,
     _snap_lattice_params,
     _transform_position,
     _transform_ustar,
@@ -160,11 +162,17 @@ def _spglib_apply_std_transform( spglib_cell, transform ):
                           np.asarray( lattice, dtype = float ) )
     return lattice_std, pos, typ
 
+def _import_for_refiner( refiner, *, sysexit = False ):
+    #Imports spglib if refiner selects the "spglib" refiner, so a missing
+    #spglib gives an ImportError (or SystemExit) rather than an error from
+    #inside the refiner:
+    if str( refiner ).strip() == 'spglib':
+        _import_spglib( sysexit = sysexit )
+
 def _import_spglib( *, sysexit = False ):
     from ._imports import import_optional
     spglib = import_optional( 'spglib', sysexit = sysexit,
-                              purpose = ( 'to standardise and verify crystal'
-                                          ' structures' ) )
+                              purpose = 'to refine crystal structures' )
     if hasattr(spglib,'spglib'):
         #spglib version < 2.7
         return spglib.spglib
@@ -269,10 +277,11 @@ def _spglib_refine_cell( spglib_cell, symprec = 0.01 ):
              'transform' : trackinfo['transform'] }
 
 def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
-                              trackinfo, nrepeat = 0 ):
+                              trackinfo, nrepeat = 0, sgno_in = None ):
     #trackinfo['cell'] is the original cell, which is transformed along with
     #spglib_cell (so it can be compared with the final cell in the same basis),
-    #and trackinfo['transform'] the total (P,p) applied to it so far.
+    #and trackinfo['transform'] the total (P,p) applied to it so far. sgno_in
+    #is the space group number of spglib_cell (None if not known).
     orig_cell = spglib_cell
     if trackinfo['cell'] is not None:
         tr = _spglib_std_transform( orig_cell, symprec )
@@ -290,8 +299,7 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
     orig_cell_copy = copy.deepcopy( orig_cell )#copy is just a safeguard
     refined_cell = _spglib_call( 'standardize_cell', orig_cell_copy,
                                  symprec = symprec )
-    symdata = _spglib_call( 'get_symmetry_dataset', orig_cell_copy )
-    if not refined_cell or not symdata or refined_cell[0] is None:
+    if not refined_cell or refined_cell[0] is None:
         #(spglib<2.7 returns None instead of raising)
         raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
                                    ' structure' )
@@ -300,19 +308,29 @@ def _impl_spglib_refine_cell( spglib_cell, *, symprec, warnings, msgs,
 
     snaplog, p = _snap_lattice_params( p )
     if snaplog or nrepeat == 0:
-        #This is either the first try, or we snapped some parameter
-        #(e.g. alpha=89.99999 -> alpha=90.0). After this a second refinement
-        #might find a different (higher) symmetry:
         warnings += snaplog[:]
         refined_cell = tuple( [ _cellparams_to_spglib_lattice( p ) ]
                               + list( refined_cell[1:] ) )
-        if nrepeat <= 3:
-            return _impl_spglib_refine_cell( refined_cell,
-                                             symprec = symprec,
-                                             warnings=warnings,
-                                             msgs=msgs,
-                                             trackinfo = trackinfo,
-                                             nrepeat = nrepeat + 1 )
+
+    #The symmetry of the returned cell, which can be higher than the one it
+    #was standardised to (idealised positions can have more symmetry):
+    symdata = _spglib_call( 'get_symmetry_dataset',
+                            copy.deepcopy( refined_cell ), symprec = symprec )
+    if not symdata:
+        raise _nc_core.NCBadInput( 'spglib could not analyse the crystal'
+                                   ' structure' )
+    sgno = _spglib_extractsg( symdata )[0]
+
+    #Refine again if this was the first try, if we snapped some parameter
+    #(e.g. alpha=89.99999 -> alpha=90.0), or if the symmetry changed:
+    if ( snaplog or nrepeat == 0 or sgno != sgno_in ) and nrepeat <= 3:
+        return _impl_spglib_refine_cell( refined_cell,
+                                         symprec = symprec,
+                                         warnings=warnings,
+                                         msgs=msgs,
+                                         trackinfo = trackinfo,
+                                         nrepeat = nrepeat + 1,
+                                         sgno_in = sgno )
 
     return refined_cell, symdata
 
@@ -455,3 +473,187 @@ def _refine_sites( cellsg, sites, tols ):
     return { 'cellsg': newcell, 'sgsymb_hm': d['sgsymb_hm'],
              'warnings': d['warnings'], 'msgs': d['msgs'],
              'allpos': allpos, 'types': types, 'sites': res }
+
+################################################################################
+#The structure refinement function registered as "spglib" (cf.
+#NCStructRefiner.hh). Input structures are dicts with the same fields as
+#RefinableStructure: 'setting' (setting index or None), 'cell' (dict with a,
+#b, c, alpha, beta, gamma), 'atoms' (dicts with 'label', 'tag', 'occupancy'
+#and 'uiso') and 'positions' (dicts with 'atom_idx', 'xyz' and 'uij'). Results
+#are dicts with the same fields as RefinementResult: 'setting', 'cell',
+#'sites' (dicts with 'position', 'multiplicity', 'uij' and 'source_atoms') and
+#'warnings'.
+
+_option_defaults = { 'tol': None, 'tol_symprec': None, 'tol_uij': None,
+                     'tol_occu': None, 'permissive': False, 'quiet': False }
+
+def _parse_options( options ):
+    #Options string like "tol_uij=1e-3;permissive=1" as a dict:
+    res = dict( _option_defaults )
+    for e in options.split( ';' ):
+        if not e.strip():
+            continue
+        k, sep, v = ( x.strip() for x in e.partition( '=' ) )
+        if not sep or k not in res:
+            raise _nc_core.NCBadInput( 'Invalid spglib refinement option:'
+                                       f' "{e}"' )
+        try:
+            if k in ( 'permissive', 'quiet' ):
+                if v not in ( '0', '1' ):
+                    raise ValueError()
+                res[k] = ( v == '1' )
+            else:
+                res[k] = float( v )
+        except ValueError as exc:
+            raise _nc_core.NCBadInput( 'Invalid value of spglib refinement'
+                                       f' option: "{e}"' ) from exc
+    return res
+
+def _settingidx( setting ):
+    from .misc import evaluate_query
+    return evaluate_query( [ 'sgsym', 'info', 'strict',
+                             setting ] )['settingidx']
+
+def _query_sites( setting, cell, entries ):
+    #The ["sgsym","sites",...] query of entries (label, xyz, occupancy) in the
+    #cell (dict), with the setting parsed in relaxed mode:
+    from .misc import evaluate_query
+    def fmt( lbl, xyz, occu ):
+        return ','.join( [ lbl ] + [ repr( float( v ) )
+                                     for v in tuple( xyz ) + ( occu, ) ] )
+    return evaluate_query( [ 'sgsym', 'sites', 'relaxed', setting, 'lenient',
+                             'RAWDATA', _cellarg( cell ), 'RAWDATA',
+                             '@'.join( fmt( *e ) for e in entries ) ] )
+
+def refine_structure( structure, options ):
+    from collections import Counter
+
+    from ._common import infomsg
+    from ._sgsymimpl import _resolve_tolerances, _uij_keys
+    opts = _parse_options( options )
+    tols = _resolve_tolerances( opts['tol'], tol_symprec = opts['tol_symprec'],
+                                tol_uij = opts['tol_uij'],
+                                tol_occu = opts['tol_occu'] )
+    atoms, positions = structure['atoms'], structure['positions']
+    sites = []
+    for p in positions:
+        a = atoms[ p['atom_idx'] ]
+        sites.append( SymSite( key = a['tag'], pos = p['xyz'],
+                               occu = a['occupancy'], uiso = a['uiso'],
+                               ustd = ( dict( zip( _uij_keys, p['uij'] ) )
+                                        if p['uij'] else None ),
+                               tag = p['atom_idx'] ) )
+    r = _refine_sites( structure['cell'], sites, tols )
+    if not opts['quiet']:
+        for m in r['msgs']:
+            infomsg( m )
+    warnings = list( r['warnings'] )
+    newcell = r['cellsg']
+    types = r['types']
+    #Input atoms of each type (of input sites considered equivalent), in order
+    #of first appearance:
+    type2src = {}
+    for i, typ in enumerate( types ):
+        src = type2src.setdefault( typ, [] )
+        if sites[i].tag not in src:
+            src.append( sites[i].tag )
+    #The refined positions grouped into sites per type, in the setting of the
+    #refined space group (also to check the orbits followed through the
+    #refinement against):
+    q = _query_sites( _sgspec( newcell['spacegroup'], newcell['alpha'] ),
+                      newcell, [ ( f't{types[i]}', x, sites[i].occu )
+                                 for i, x in r['allpos'] ] )
+    res_sites, dropped = None, []
+    tracked = r['sites']
+    if tracked is not None and ( Counter( s['label'] for s in q['sites'] )
+                                 == Counter( f't{types[e["index"]]}'
+                                             for e in tracked ) ):
+        #One site per orbit followed through the refinement, with the
+        #multiplicity scaled by the change of the number of positions:
+        nin, nref = len( sites ), len( r['allpos'] )
+        res_sites = []
+        for e in tracked:
+            m, rem = divmod( len( e['members'] ) * nref, nin )
+            if rem:
+                raise _nc_core.NCLogicError( 'Inconsistent number of refined'
+                                             ' positions' )
+            if e['aniso_dropped']:
+                dropped += [ atoms[ sites[i].tag ]['label']
+                             for i in e['members'] ]
+            src = []
+            for i in e['members']:
+                if sites[i].tag not in src:
+                    src.append( sites[i].tag )
+            res_sites.append( { 'position': e['pos'], 'multiplicity': m,
+                                'uij': ( tuple( e['aniso'][k]
+                                                for k in _uij_keys )
+                                         if e['aniso'] else None ),
+                                'source_atoms': src } )
+    else:
+        #The sites per type (the change of basis could not be followed, so
+        #anisotropic displacements can not be kept):
+        dropped = [ atoms[ s.tag ]['label'] for s in sites if s.ustd ]
+        res_sites = [ { 'position': s['position'],
+                        'multiplicity': s['multiplicity'], 'uij': None,
+                        'source_atoms': type2src[ int( s['label'][1:] ) ] }
+                      for s in q['sites'] ]
+    if dropped:
+        lbls = ', '.join( f'"{x}"' for x in sorted( set( dropped ) ) )
+        reason = ( ' by the structure refinement with spglib, since those of'
+                   ' symmetry equivalent sites are not symmetry images of each'
+                   ' other, or the change of basis could not be followed' )
+        if not opts['permissive']:
+            raise _nc_core.NCBadInput( 'The anisotropic displacements of the'
+                                       f' sites {lbls} can not be kept'
+                                       + reason + ' (try permissive mode to'
+                                       ' discard them)' )
+        warnings.append( f'The anisotropic displacements of the sites {lbls}'
+                         ' were discarded' + reason )
+    return { 'setting': _settingidx( q['spacegroup_setting'] ),
+             'cell': { k: newcell[k] for k in _cellkeys },
+             'sites': res_sites, 'warnings': warnings }
+
+_cellkeys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
+
+def _structure_from_values( values, labels ):
+    #Structure dict from its encoding as flat array (cf.
+    #encodeRefinableStructure in NCStructRefiner.hh):
+    it = iter( values )
+    def nxt():
+        return float( next( it ) )
+    def uij():
+        u = tuple( nxt() for _ in range( 6 ) )
+        return u if any( u ) else None
+    setting = int( nxt() ) or None
+    cell = { k: nxt() for k in _cellkeys }
+    atoms = []
+    for i in range( int( nxt() ) ):
+        atoms.append( { 'label': labels[i], 'tag': int( nxt() ),
+                        'occupancy': nxt(), 'uiso': nxt() or None } )
+    positions = []
+    for _ in range( int( nxt() ) ):
+        iatom = int( nxt() )
+        xyz = ( nxt(), nxt(), nxt() )
+        positions.append( { 'atom_idx': iatom, 'xyz': xyz, 'uij': uij() } )
+    return { 'setting': setting, 'cell': cell, 'atoms': atoms,
+             'positions': positions }
+
+def _values_from_refined( res ):
+    #Encoding of a refinement result as flat array (cf.
+    #decodeRefinementResult in NCStructRefiner.hh):
+    v = [ res['setting'] ] + [ res['cell'][k] for k in _cellkeys ]
+    v.append( len( res['sites'] ) )
+    for s in res['sites']:
+        v += list( s['position'] ) + [ s['multiplicity'] ]
+        v += list( s['uij'] ) if s['uij'] else [ 0.0 ] * 6
+        v += [ len( s['source_atoms'] ) ] + list( s['source_atoms'] )
+    return v
+
+def _refiner_fct( values, options, labels ):
+    try:
+        _import_spglib()
+    except ImportError as e:
+        raise _nc_core.NCBadInput( 'The "spglib" structure refiner is not'
+                                   f' available: {e}' ) from e
+    res = refine_structure( _structure_from_values( values, labels ), options )
+    return _values_from_refined( res ), res['warnings']

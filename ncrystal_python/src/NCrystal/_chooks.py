@@ -39,7 +39,18 @@ def _get_raw_cfcts():
             raise
         assert _rawfcts[0] is not None
         _namespace[0] = namespace or ''
+        _rawfcts[0]['register_structrefiner']( 'spglib', _spglib_refiner )
+        #(unregistered at exit, as the callback dies with the interpreter):
+        import atexit
+        atexit.register( _rawfcts[0]['register_structrefiner'], 'spglib',
+                         None )
     return _rawfcts[0]
+
+def _spglib_refiner( values, options, labels ):
+    #The "spglib" structure refiner, registered when the library is loaded
+    #(with _spglibrefine and spglib only imported when used):
+    from ._spglibrefine import _refiner_fct
+    return _refiner_fct( values, options, labels )
 
 def _get_build_namespace():
     if _namespace[0] is None:
@@ -821,6 +832,79 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _keepalive.append(keepalive)
         _raw_setmsghandler(keepalive[-1])
     functions['setmsghandler'] = ncrystal_setmsghandler
+
+    _STRUCTREFINER_ALLOCFCTTYPE = ctypes.CFUNCTYPE( _voidp, _size_t )
+    _STRUCTREFINERFCTTYPE = ctypes.CFUNCTYPE( None, _dblp, _cstr,
+                                              _STRUCTREFINER_ALLOCFCTTYPE,
+                                              ctypes.POINTER(_voidp),
+                                              ctypes.POINTER(_voidp) )
+    _raw_register_structrefiner = _wrap( 'ncrystal_register_structrefiner',
+                                         None,
+                                         (_cstr,_STRUCTREFINERFCTTYPE),
+                                         hide=True )
+    def _structrefiner_errname( e ):
+        #Name of the NCrystal exception (or std::bad_alloc) reported for e:
+        from . import exceptions as nce
+        if isinstance( e, MemoryError ):
+            return 'std::bad_alloc'
+        if isinstance( e, ( nce.NCLogicError, AssertionError ) ):
+            return 'LogicError'
+        for t, name in ( ( nce.NCBadInput, 'BadInput' ),
+                         ( nce.NCFileNotFound, 'FileNotFound' ) ):
+            if isinstance( e, t ):
+                return name
+        return 'CalcError'
+    def _structrefiner_errmsg( name, e ):
+        #Message reported for e: that of NCrystal exceptions, otherwise also
+        #naming the type of the Python exception:
+        from . import exceptions as nce
+        if isinstance( e, nce.NCException ):
+            return str( e )
+        if isinstance( e, MemoryError ):
+            return str( e ) or 'MemoryError'
+        return ( f'Python {type( e ).__name__} in structure refiner "{name}"'
+                 + ( f': {e}' if str( e ) else '' ) )
+    def _copy_to_allocated( allocfct, data ):
+        #Address of a copy of the bytes data in memory from allocfct (None if
+        #the allocation failed):
+        addr = allocfct( len( data ) )
+        if addr:
+            ctypes.memmove( addr, data, len( data ) )
+        return addr
+    def ncrystal_register_structrefiner( name, fct ):
+        #Register fct(values,options,labels)->(values,warnings) as structure
+        #refiner (cf. ncrystal_structrefiner_t), keeping references as needed,
+        #or unregister name if fct is None. All exceptions (also
+        #KeyboardInterrupt, which can not cross the C boundary) are caught and
+        #passed on as error messages:
+        if fct is None:
+            _raw_register_structrefiner( _str2cstr( name ),
+                                         _STRUCTREFINERFCTTYPE() )
+            return
+        import struct
+        def cb( indata, instr, allocfct, outdata, msgs ):
+            try:
+                n = int( indata[0] )
+                parts = _cstr2str( instr ).split( '\x07' )
+                vals, warnings = fct( indata[1:n+1], parts[0], parts[1:] )
+                vals = [ float( len( vals ) ) ] + [ float( v ) for v in vals ]
+                s = '\x07'.join( str( w ).replace( '\x07', ' ' )
+                                  for w in warnings )
+                addr = _copy_to_allocated(
+                    allocfct, struct.pack( f'{len(vals)}d', *vals ) )
+                if not addr:
+                    raise MemoryError()
+                outdata[0] = addr
+            except BaseException as e: # noqa: BLE001
+                s = ( _structrefiner_errname( e ) + '\x07'
+                      + _structrefiner_errmsg( name, e ).replace( '\x07',
+                                                                  ' ' ) )
+                outdata[0] = None
+            msgs[0] = _copy_to_allocated( allocfct, _str2cstr( s ) + b'\0' )
+        keepalive = _STRUCTREFINERFCTTYPE( cb )
+        _keepalive.append( keepalive )
+        _raw_register_structrefiner( _str2cstr( name ), keepalive )
+    functions['register_structrefiner'] = ncrystal_register_structrefiner
 
     _raw_jsonquery = _wrap('ncrystal_jsonquery',_charptr,(_cstr,), hide=True)
 
