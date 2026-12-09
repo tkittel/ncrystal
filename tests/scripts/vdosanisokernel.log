@@ -15,9 +15,9 @@ vdos, uzz/uxx=4: no warning at room temperature
 Legacy vdoslux: Anisotropic displacements are not supported with legacy vdoslux values.
 extract_custom_knl with site shapes OK
 extract_custom_knl with order weights OK
-vdosdebye vdoslux=1: kernel is isotropic
-vdosdebye vdoslux=101: kernel is anisotropic
-vdosdebye vdoslux=2: kernel is anisotropic
+vdosdebye vdoslux=1: kernel is isotropic (Teff 308.313K, isotropic 308.313K)
+vdosdebye vdoslux=101: kernel is anisotropic (Teff 310.051K, isotropic 308.313K)
+vdosdebye vdoslux=2: kernel is anisotropic (Teff 310.051K, isotropic 308.313K)
 extractKnl with debye_temperature OK
 kernel query, nan Emax: BadInput
 kernel query, negative Emax: BadInput

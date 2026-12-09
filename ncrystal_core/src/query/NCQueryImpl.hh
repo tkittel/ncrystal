@@ -36,10 +36,11 @@ namespace NCRYSTAL_NAMESPACE {
     //conversions. Throws BadInput for invalid texts:
     VectD decodeHexDoubles( StrView );
 
-    //Kernel as a JSON dict with alpha, beta, sab and suggested_emax (null
-    //unless withSuggestedEmax):
+    //Kernel as a JSON dict with alpha, beta, sab, suggested_emax (null
+    //unless withSuggestedEmax) and teff (the effective temperature used with
+    //the kernel, or null):
     void streamKernelJSON( std::ostream&, const SABData&,
-                           bool withSuggestedEmax );
+                           bool withSuggestedEmax, Optional<Temperature> teff );
   }
 }
 

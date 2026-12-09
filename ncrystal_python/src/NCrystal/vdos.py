@@ -170,7 +170,9 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
 
     The results will include alpha, beta, and sab arrays, as well as a
     suggested_emax value (eV) which provides the actual Emax value of the
-    kernel. The latter will be None if order_weights are provided.
+    kernel. The latter will be None if order_weights are provided. The teff
+    value (kelvin) is the effective temperature NCrystal uses with the kernel
+    when extending it beyond its range.
 
     If plot=True, the extracted kernel will be plotted with the
     NCrystal.plot.plot_knl function.
@@ -232,7 +234,8 @@ def _knl_result( res, mass_amu, temperature, scatxs, plot, plotkwargs ):
           'mass_amu': mass_amu,
           'temperature': temperature,
           'scatxs': scatxs,
-          'suggested_emax': res['suggested_emax'] or None }
+          'suggested_emax': res['suggested_emax'] or None,
+          'teff': res['teff'] }
     if plot:
         from .plot import plot_knl
         plot_knl( k, **plotkwargs )

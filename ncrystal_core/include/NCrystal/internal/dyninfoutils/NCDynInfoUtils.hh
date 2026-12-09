@@ -60,8 +60,11 @@ namespace NCRYSTAL_NAMESPACE {
                                bool useCache = true );
 
     //Effective temperature and mean-squared displacement associated
-    //with a dyninfo, when available:
-    Optional<Temperature> extractTeffFromDynInfo( const DI_ScatKnl* );
+    //with a dyninfo, when available. The effective temperature is that used
+    //with the kernel at vdoslux (for VDOSDebye entries, with the same
+    //displacement shapes as the kernel):
+    Optional<Temperature> extractTeffFromDynInfo( const DI_ScatKnl*,
+                                                  VDOS::VDOSLux );
     Optional<double> extractMSDFromDynInfo( const DI_ScatKnl* );//[Aa^2]
 
     //Kernel of the Debye model, as for VDOSDebye entries, with the shapes as
@@ -80,6 +83,12 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Effective temperature of the idealised Debye VDOS:
     Temperature debyeEffectiveTemperature( DebyeTemperature, Temperature );
+
+    //Effective temperature of the Debye model of VDOSDebye entries, with the
+    //shapes as from VDOS::prepareInelasticShapes (NullOpt: isotropic):
+    Temperature calcDebyeModelEffectiveTemperature
+    ( DebyeTemperature, Temperature, AtomMass,
+      const Optional<VDOS::DisplacementShapesPtr>& );
   }
 
 }

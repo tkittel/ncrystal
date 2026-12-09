@@ -258,11 +258,13 @@ namespace NCRYSTAL_NAMESPACE {
         const auto scaling = PhononOrderScaling( s_orders.to_string() );
         auto shapes = prepareInelasticShapes( parseShapes( s_shapes ), lux,
                                               vdosdata );
+        const Temperature teff{ DoValidate,
+                                VDOSEval( vdosdata ).calcEffectiveTemperature() };
         QueryImpl::streamKernelJSON
           ( os, SAB::transformKernelToStdFormat
             ( createScatteringKernel( vdosdata, lux.expansionLux(), targetEmax,
                                       scaling, std::move( shapes ) ) ),
-            scaling.isTrivial() );
+            scaling.isTrivial(), teff );
       }
 
       void query_impl_debyekernel( std::ostream& os, StrView s_tdebye,
@@ -295,11 +297,13 @@ namespace NCRYSTAL_NAMESPACE {
         auto shapes = prepareInelasticShapes( parseShapes( s_shapes ),
                                               opts.vdoslux, tdebye, temp,
                                               mass );
+        const auto teff = DynInfoUtils::calcDebyeModelEffectiveTemperature
+          ( tdebye, temp, mass, shapes );
         QueryImpl::streamKernelJSON
           ( os, DynInfoUtils::extractSABDataFromVDOSDebyeModel
             ( tdebye, temp, SigmaBound{ str2dbl( s_xs, errmsg ) }, mass, opts,
               true, std::move( shapes ) ),
-            opts.orderScaling.isTrivial() );
+            opts.orderScaling.isTrivial(), teff );
       }
     }
   }
