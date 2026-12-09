@@ -121,9 +121,12 @@ namespace NCRYSTAL_NAMESPACE {
     //  isotropic (all eigenvalues equal): 1 point, exact for any S
     //  uniaxial (two equal)             : 3 points, exact to 5th order in the
     //                                     fraction of the unique axis
-    //  triaxial (all different)         : npoints_triaxial (3 or 6) points,
-    //                                     exact to 2nd or 4th order
-    using PowderAveragePoints = TinyVector<PowderAveragePoint,6>;
+    //  triaxial (all different)         : npoints_triaxial (3, 6 or 25)
+    //                                     points, exact to 2nd or 4th order
+    //                                     (3 or 6), or the 5x5 product of
+    //                                     Gauss-Legendre rules in the polar
+    //                                     cosine and the azimuth (25)
+    using PowderAveragePoints = TinyVector<PowderAveragePoint,25>;
     PowderAveragePoints
     createPowderAveragePoints( const UijShape& shape_of_tensor,
                                unsigned npoints_triaxial );

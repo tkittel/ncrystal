@@ -1164,9 +1164,12 @@ namespace {
                 << NC::fmt( cfg.fill_cut_factor_g12 )
                 << " aniso_npoints_triaxial=";
       if ( cfg.aniso_npoints_triaxial.has_value() )
-        std::cout << cfg.aniso_npoints_triaxial.value() << std::endl;
+        std::cout << cfg.aniso_npoints_triaxial.value();
       else
-        std::cout << "unset" << std::endl;
+        std::cout << "unset";
+      if ( cfg.aniso_triaxial_lvl.has_value() )
+        std::cout << " aniso_triaxial_lvl=" << cfg.aniso_triaxial_lvl.value();
+      std::cout << std::endl;
     }
   }
 }
