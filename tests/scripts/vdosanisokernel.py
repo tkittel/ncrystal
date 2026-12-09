@@ -229,8 +229,18 @@ for lux, same in ( ( 1, True ), ( 101, False ), ( 2, False ) ):
                for i in ( info_a, info_i ) )
     assert same == all( np.array_equal( a, b ) for a, b in
                         zip( kernel_arrays( ka ), kernel_arrays( ki ) ) )
+    #The effective temperature (used with the kernel) follows the kernel:
+    assert same == ( ka['teff'] == ki['teff'] )
     print( f'vdosdebye vdoslux={lux}: kernel is',
-           'isotropic' if same else 'anisotropic' )
+           'isotropic' if same else 'anisotropic',
+           f'(Teff {ka["teff"]:.6g}K, isotropic {ki["teff"]:.6g}K)' )
+for k in ( 'iso', 'ani' ):
+    #(for VDOS entries the spectrum, and therefore Teff, does not depend on the
+    #displacements)
+    info = NC.createInfo( f'{k}_vdos.ncmat' )
+    teffs = { info.dyninfos[0].extract_custom_knl( vdoslux = lux )['teff']
+              for lux in ( 1, 3, 103 ) }
+    assert len( teffs ) == 1
 
 #The free-standing extractKnl with a Debye temperature gives the kernels of
 #VDOSDebye entries, with and without displacement tensors:
@@ -249,6 +259,7 @@ for k in ( 'iso', 'ani' ):
                                  displacement_shapes = shapes )
         assert all( np.array_equal( a, b ) for a, b in
                     zip( kernel_arrays( k1 ), kernel_arrays( k2 ) ) )
+        assert k1['teff'] == k2['teff']
 print( 'extractKnl with debye_temperature OK' )
 
 #Malformed input to the kernel queries and to extractKnl gives BadInput:

@@ -6,6 +6,7 @@ Calling nc_vdos.extractKnl( m=27, T=0.5, vdoslux=1, target_emax=0 )
  Got temperature : 0.5
  Got scatxs : 1.0
  Got suggested_emax : 5.0
+ Got teff : 149.9999877
 
 Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=1, target_emax=0 )
  Got alpha : NumpyArray( shape=110 )
@@ -15,6 +16,7 @@ Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=1, target_emax=0 )
  Got temperature : 300.0
  Got scatxs : 1.0
  Got suggested_emax : 5.0
+ Got teff : 326.1202198
 
 Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=1, target_emax=50 )
  Got alpha : NumpyArray( shape=110 )
@@ -24,6 +26,7 @@ Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=1, target_emax=50 )
  Got temperature : 300.0
  Got scatxs : 1.0
  Got suggested_emax : 50.0
+ Got teff : 326.1202198
 
 Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=4, target_emax=0 )
  Got alpha : NumpyArray( shape=470 )
@@ -33,6 +36,7 @@ Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=4, target_emax=0 )
  Got temperature : 300.0
  Got scatxs : 1.0
  Got suggested_emax : 5.0
+ Got teff : 326.1202198
 
 Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=4, target_emax=0.5 )
  Got alpha : NumpyArray( shape=470 )
@@ -42,6 +46,7 @@ Calling nc_vdos.extractKnl( m=27, T=300, vdoslux=4, target_emax=0.5 )
  Got temperature : 300.0
  Got scatxs : 1.0
  Got suggested_emax : 0.5
+ Got teff : 326.1202198
 
 Calling nc_vdos.extractKnl( m=27, T=0.5, vdoslux=1, target_emax=5000 )
 Caught expected NCCalcError: VDOS expansion would require excessive resources to reach E=5000eV

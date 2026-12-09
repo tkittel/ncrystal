@@ -127,6 +127,17 @@ namespace NCRYSTAL_NAMESPACE {
         return VDOS::extractDisplacementShapes( *ai );
       }
 
+      //Shapes of a VDOSDebye entry for its inelastic scattering at vdoslux
+      //(as used for both its kernel and its effective temperature):
+      Optional<VDOS::DisplacementShapesPtr>
+      inelasticShapesOf( const DI_VDOSDebye& di, VDOSLux vdoslux )
+      {
+        return VDOS::prepareInelasticShapes( shapesOfDynInfo( di ), vdoslux,
+                                             di.debyeTemperature(),
+                                             di.temperature(),
+                                             di.atomData().averageMassAMU() );
+      }
+
       struct VDOSExpandCacheKey {
         UniqueIDValue uid_vdosdata = {0};
         UniqueIDValue uid_shapes = {0};//0: isotropic
@@ -390,10 +401,7 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
   //==> VDOSDebye
   auto di_vdosdebye = dynamic_cast<const DI_VDOSDebye*>(di);
   if (di_vdosdebye) {
-    auto shapes = VDOS::prepareInelasticShapes
-      ( DICache::shapesOfDynInfo( *di_vdosdebye ), opts.vdoslux,
-        di_vdosdebye->debyeTemperature(), di_vdosdebye->temperature(),
-        di_vdosdebye->atomData().averageMassAMU() );
+    auto shapes = DICache::inelasticShapesOf( *di_vdosdebye, opts.vdoslux );
     DICache::VDOSDebyeKeyThick key{ DICache::getDebyeKey
                                     ( opts.vdoslux.expansionLux(),
                                       *di_vdosdebye ),
@@ -425,19 +433,13 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
 }
 
 NC::Optional<NC::Temperature>
-NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di )
+NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di, VDOS::VDOSLux vdoslux )
 {
-  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) ) {
-    //(with all shapes: nearly isotropic ones change it at second order only)
-    const auto shapes = DICache::shapesOfDynInfo( *di_vdebye );
-    if ( shapes.has_value() )
-      return calcDebyeAxesEffectiveTemperature
-        ( createDebyeAxes( di_vdebye->debyeTemperature(), di->temperature(),
-                           di->atomData().averageMassAMU(),
-                           shapes.value() ), di->temperature() );
-    return debyeEffectiveTemperature( di_vdebye->debyeTemperature(),
-                                      di->temperature() );
-  }
+  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) )
+    return calcDebyeModelEffectiveTemperature
+      ( di_vdebye->debyeTemperature(), di->temperature(),
+        di->atomData().averageMassAMU(),
+        DICache::inelasticShapesOf( *di_vdebye, vdoslux ) );
   if ( auto di_vdos = dynamic_cast<const DI_VDOS*>( di ) ) {
     //NB: both VDOSEval and the DoValidate constructor here guard the
     //sanity of the value (as does the SCT code itself later):
@@ -475,6 +477,17 @@ NCDI::extractMSDFromDynInfo( const DI_ScatKnl* di )
       ::estimateTeffMSD( *di_direct->ensureBuildThenReturnSAB() ).msd;
   }
   return NullOpt;
+}
+
+NC::Temperature
+NCDI::calcDebyeModelEffectiveTemperature
+( DebyeTemperature td, Temperature temp, AtomMass mass,
+  const Optional<VDOS::DisplacementShapesPtr>& shapes )
+{
+  if ( !shapes.has_value() )
+    return debyeEffectiveTemperature( td, temp );
+  return calcDebyeAxesEffectiveTemperature
+    ( createDebyeAxes( td, temp, mass, shapes.value().shapes() ), temp );
 }
 
 //Idealised VDOS based only on Debye temperature:

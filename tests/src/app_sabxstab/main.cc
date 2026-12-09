@@ -133,7 +133,8 @@ namespace {
       ( info->getDynamicInfoList().front().get() );
     nc_assert_always( di_knl != nullptr );
     auto sabdata = NC::DynInfoUtils::extractSABDataFromDynInfo( di_knl );
-    const auto teff = NC::DynInfoUtils::extractTeffFromDynInfo( di_knl );
+    const auto teff = NC::DynInfoUtils::extractTeffFromDynInfo
+      ( di_knl, NC::DynInfoUtils::KernelOptions().vdoslux );
     using SupportXS = NCS::SABExtended::SupportXS;
     auto mk = [&sabdata,&teff]( SupportXS sx )
     {
