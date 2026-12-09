@@ -77,6 +77,12 @@ namespace NCPluginNamespace {
 //including the file, which will then generate the C-mangled hooks needed for
 //dynamic access to the plugin:
 #if defined(NCPLUGIN_BOILERPLATE_CC)
+#  ifdef NCPLUGIN_STATIC
+//   Special support for plugins compiled into NCrystal (non-standard)
+#    define ncpluginhh_regfct0(m) ncplugin_register_##m
+#    define ncpluginhh_regfct(m) ncpluginhh_regfct0(m)
+extern "C" void ncpluginhh_regfct(NCPLUGIN_NAME)() { NCP::registerPlugin(); }
+#  else
 //C-mangled hooks (only for dynamic plugins)
 #  if defined (_WIN32) || defined (__CYGWIN__) || defined (WIN32)
 #    define ncpluginhh_export __declspec(dllexport)
@@ -104,6 +110,7 @@ extern "C" {
 #  endif
   }
 }
+#  endif
 
 const std::string& NCP::pluginName()
 {
