@@ -464,6 +464,13 @@ namespace {
                 << NC::fmt( ev[1], "%.17g" ) << ' ' << NC::fmt( ev[2], "%.17g" )
                 << std::endl;
     }
+    //Singular, with leading minor x*x-x*x, exactly the rounding error of x*x
+    //with explicit FMA (sometimes positive), but 0 if evaluated without:
+    for ( double x : { 0.1, 0.3, 0.7, 1.1 } ) {
+      const U::Uij u{ x, x, 1.0, x, 0.0, 0.0 };
+      std::cout << "  positive definite (x=" << x << "): "
+                << ( U::isPositiveDefinite( u ) ? "yes" : "no" ) << std::endl;
+    }
   }
 }
 
