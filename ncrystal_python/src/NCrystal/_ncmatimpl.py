@@ -553,6 +553,10 @@ class NCMATComposerImpl:
         self.__dirty()
         self.__params['fallback_debye_temp'] = dt
 
+    def allow_lower_symmetry( self ):
+        self.__dirty()
+        self.__params['allow_lower_symmetry'] = True
+
     def set_dyninfo_vdosdebye( self, label, debye_temp, *, comment, fraction ):
         self.__add_dyninfo( label, fraction,
                             { 'ditype': 'vdosdebye',
@@ -966,8 +970,9 @@ class NCMATComposerImpl:
 
     def __verify_structure( self, cellsg, atompos ):
         #Verifies (with the symmetry code of NCrystal, without spglib) that the
-        #cell and the positions have the symmetry of the space group, and no
-        #higher symmetry in the same coordinates:
+        #cell and the positions have the symmetry of the space group, and warns
+        #about a higher symmetry in the same coordinates (unless allowed by
+        #allow_lower_symmetry):
         #
         #TODO: A higher symmetry which needs another cell (e.g. a primitive
         #cell of a centred lattice given in P1, or a supercell) is not detected
@@ -990,19 +995,15 @@ class NCMATComposerImpl:
             raise _nc_core.NCBadInput( 'The cell parameters are not consistent'
                                        ' with space group setting'
                                        f' {setting} (expected {exp})' )
-        if q['higher_symmetry']:
+        if ( q['higher_symmetry']
+             and not self.__params.get('allow_lower_symmetry') ):
             def order( sg ):
                 return evaluate_query( [ 'sgsym', 'info', 'strict',
                                          sg ] )['order']
             best = max( q['higher_symmetry'], key = order )
-            raise _nc_core.NCBadInput( 'The crystal structure has the higher'
-                                       ' symmetry of space group setting'
-                                       f' {best} (in the same coordinates) than'
-                                       f' the given {setting}. Use'
-                                       ' refine_crystal_structure() to change'
-                                       ' to it, or'
-                                       ' verify_crystal_structure=False to'
-                                       ' keep the given one.' )
+            _nc_common.warn( f'The declared space group is "{setting}", but'
+                             ' the structure also has the higher symmetry of'
+                             f' "{best}" (cf. .refine_crystal_structure()).' )
 
     def __atomsites( self, cellsg, atompos ):
         #Returns the crystallographic sites (and the space group setting) of
@@ -1275,8 +1276,7 @@ class NCMATComposerImpl:
         self.__dirty()
         self.__params['unofficial_hacks'] = old  + [ line ]
 
-    def create_ncmat( self, *, cfg_params='', meta_data = False,
-                      verify_crystal_structure = True ):
+    def create_ncmat( self, *, cfg_params='', meta_data = False ):
         #docstr: set meta_data to also return a dictionary with a bit of high
         #level metadata like chemical composition, spacegroup, etc.
         md = {} if meta_data else None
@@ -1284,11 +1284,8 @@ class NCMATComposerImpl:
         cellsg = self.__params.get('cellsg')
         atompos = self.__atompos()
 
-        is_crystal = bool(cellsg or atompos)
-        did_verify_xtal_struct = False
-        if verify_crystal_structure and cellsg and atompos:
+        if cellsg and atompos:
             self.__verify_structure( cellsg, atompos )
-            did_verify_xtal_struct = True
 
         dyninfos = self.__params.get('dyninfos',None)
 
@@ -1456,12 +1453,6 @@ class NCMATComposerImpl:
             _n = natoms_with_fallback_dyninfo
             comments += [ ( f'WARNING: Fallback (dummy) Debye temperature {_}'
                             f' used for {_n} atom{"s" if _n>1 else ""}!' ), '' ]
-
-        if is_crystal and not did_verify_xtal_struct:
-            if comments and comments[-1]:
-                comments.append('')
-            comments += ['WARNING: crystal structure was not verified.']
-
 
         #determine chemical formula
         if atompos_fractions is not None:
