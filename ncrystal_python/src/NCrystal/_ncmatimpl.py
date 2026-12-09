@@ -32,6 +32,7 @@ import math
 from . import _common as _nc_common
 from . import _fmt as _nc_fmt
 from . import _sgsymimpl as _nc_sgsymimpl
+from . import _spglibrefine as _nc_spglibrefine
 from . import core as _nc_core
 
 _magic_two_space=b'\xc3\x98@'.decode('utf8')
@@ -755,7 +756,7 @@ class NCMATComposerImpl:
         ops = evaluate_query( [ 'sgsym', 'info', 'strict',
                                 _sgspec_for_sites( cellsg ) ] )['ops']
         expanded = _nc_sgsymimpl._expand_sites( ops, cellsg, sites )
-        r = _nc_sgsymimpl._refine_sites( cellsg, expanded, tols )
+        r = _nc_spglibrefine._refine_sites( cellsg, expanded, tols )
         if not quiet:
             for m in r['msgs']:
                 _nc_common.infomsg(m)
@@ -842,7 +843,7 @@ class NCMATComposerImpl:
                                       ' .refine_crystal_structure()) before it is'
                                       ' possible to verify a crystal structure')
         spglib_cell, spglib_idx2lbl = self.as_spglib_cell()
-        d =  _nc_sgsymimpl._spglib_refine_cell( spglib_cell, symprec = symprec ) if spglib_cell else None
+        d =  _nc_spglibrefine._spglib_refine_cell( spglib_cell, symprec = symprec ) if spglib_cell else None
         if not d:
             raise _nc_core.NCBadInput(f'Failed to {"refine" if mode_refine else "verify"} crystal structure with spglib.')
         assert len(d)==9
