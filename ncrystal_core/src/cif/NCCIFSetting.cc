@@ -175,12 +175,18 @@ namespace NCRYSTAL_NAMESPACE {
         const auto hm = settingsFromHMSymbol( t );
         const auto hall = settingsFromHallSymbol( t );
         if ( !hm.empty() && !hall.empty() && hm != hall ) {
+          //Two different settings as examples:
+          auto ex = hm;
+          for ( auto& s : hall )
+            if ( std::find( ex.begin(), ex.end(), s ) == ex.end() )
+              ex.push_back( s );
+          nc_assert_always( ex.size() >= 2 );
           NCRYSTAL_THROW2( BadInput, "Space group \"" << t << "\" is"
                            " ambiguous: as Hermann-Mauguin symbol it is "
                            << describeSettings( hm ) << ", as Hall symbol "
                            << describeSettings( hall ) << ". Please give the"
-                           " setting instead (e.g. \"" << hm.front().toString()
-                           << "\" or \"" << hall.front().toString() << "\"), or"
+                           " setting instead (e.g. \"" << ex[0].toString()
+                           << "\" or \"" << ex[1].toString() << "\"), or"
                            " prefix the symbol with \"HM:\" or \"Hall:\"" );
         }
         if ( !hm.empty() )
