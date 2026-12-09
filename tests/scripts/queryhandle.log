@@ -1,0 +1,31 @@
+live handles: 3
+get h1: hello
+get h2: world
+get hb as A: NCBadInput: Query handle "3" is of another type
+after release of h1: 2
+h1.hid(): NCLogicError: Invalid query handle (already released)
+get released id: NCBadInput: Invalid query handle "1" (unknown or released)
+release released id: NCBadInput: Invalid query handle "1" (unknown or released)
+after second release of h1: 2
+get id "0": NCBadInput: Invalid query handle "0"
+release id "0": NCBadInput: Invalid query handle "0"
+get id "999999999": NCBadInput: Invalid query handle "999999999" (unknown or released)
+release id "999999999": NCBadInput: Invalid query handle "999999999" (unknown or released)
+get id "abc": NCBadInput: Invalid query handle "abc"
+release id "abc": NCBadInput: Invalid query handle "abc"
+get id "-1": NCBadInput: Query items can not start with a "-" character. Problem found in: "-1"
+release id "-1": NCBadInput: Query items can not start with a "-" character. Problem found in: "-1"
+get id "": NCBadInput: Invalid query handle ""
+release id "": NCBadInput: Invalid query handle ""
+bad handle query: NCBadInput: Invalid JSON query (correct usage: ["handle","release",ID] or ["handle","count"])
+bad handle query: NCBadInput: Invalid JSON query (correct usage: ["handle","release",ID] or ["handle","count"])
+after del h2: 1
+get in with-block: in block
+in with-block: 2
+after with-block: 1
+hid() after with-block: NCLogicError: Invalid query handle (already released)
+in raising with-block: 2
+caught: some error
+after raising with-block: 1
+increasing ids: True
+at end: 0

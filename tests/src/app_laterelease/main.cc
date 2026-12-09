@@ -18,18 +18,26 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-// C API objects released after the function-local static objects of NCrystal
-// are destroyed (as in applications keeping NCrystal objects in static
-// objects of their own). Should also be free of errors and leaks when run
-// under valgrind.
+// Objects released after the function-local static objects of NCrystal are
+// destroyed (as in applications keeping NCrystal objects in static objects
+// of their own): C API objects and query handles. Should also be free of
+// errors and leaks when run under valgrind.
 
 #include "NCrystal/ncrystal.h"
+#include "NCrystal/internal/query/NCQuery.hh"
 #include <iostream>
-#include <vector>
+#include <sstream>
 
 namespace NC = NCrystal;
 
 namespace {
+
+  std::string query( const NC::Query& q )
+  {
+    std::ostringstream os;
+    NC::JSONQuery( os, q );
+    return os.str();
+  }
 
   //Constructed before any function-local static object of NCrystal (which
   //are first constructed in main), and thus destroyed after them:
@@ -37,6 +45,7 @@ namespace {
     std::vector<ncrystal_info_t> infos;
     std::vector<ncrystal_scatter_t> scatters;
     std::vector<ncrystal_absorption_t> absorptions;
+    std::vector<std::string> handles;
     ~Late()
     {
       for ( auto& e : scatters )
@@ -45,9 +54,12 @@ namespace {
         ncrystal_unref( &e );
       for ( auto& e : infos )
         ncrystal_unref( &e );
+      for ( auto& h : handles )
+        query( { "handle", "release", h } );
       std::cout << "released " << infos.size() << " info, "
                 << scatters.size() << " scatter and " << absorptions.size()
-                << " absorption objects after main" << std::endl;
+                << " absorption objects and " << handles.size()
+                << " query handles after main" << std::endl;
     }
   };
   Late s_late;
@@ -70,5 +82,15 @@ int main()
     std::cout << cfg << ": absorption " << xs << " barn at 25meV"
               << std::endl;
   }
+  for ( auto txt : { "a", "b", "c" } ) {
+    auto r = query( { "test", "handlestore", "A", txt } );
+    //(result is {"handle":"ID"}):
+    const auto i = r.find( ":\"" ) + 2;
+    s_late.handles.push_back( r.substr( i, r.rfind( '"' ) - i ) );
+  }
+  query( { "handle", "release", s_late.handles.back() } );
+  s_late.handles.pop_back();
+  std::cout << "handles in use: " << query( { "handle", "count" } )
+            << std::endl;
   return 0;
 }
