@@ -116,6 +116,14 @@ namespace NCRYSTAL_NAMESPACE {
       double sigmaShapeCorr( double u ) const;
     };
 
+    //Debye-Waller factor per unit alpha (times the mass in neutron masses) of
+    //the Debye model, for x=TDebye/T: lambda = int_0^x 3/x^3 b coth(b/2) db.
+    double debyeLambda( double x );
+
+    //P(2,zp)-P(2,zm) for zm<=zp, with P(2,z) = 1-exp(-z)*(1+z) (regularised
+    //lower incomplete gamma):
+    double p2diff( double zm, double zp );
+
   }
 }
 
