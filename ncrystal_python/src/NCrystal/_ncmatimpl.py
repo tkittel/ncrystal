@@ -2087,10 +2087,12 @@ def _is_nonempty_array( x ):
 def _standardise_vdos( egrid, density ):
     #VDOS curve in NCrystal's standard form (excess trailing zeros dropped, a
     #final zero appended if missing), via the C++ implementation:
+    from ._numpy import _ensure_numpy
     from .misc import evaluate_query
-    fmt = lambda v : ','.join( repr(float(e)) for e in v )
+    np = _ensure_numpy()
     r = evaluate_query( [ 'vdos', 'standardise', 'append',
-                          fmt(egrid), fmt(density) ] )
+                          np.asarray( egrid, dtype=float ),
+                          np.asarray( density, dtype=float ) ] )
     return r['egrid'], r['density']
 
 def _copyarray_or_None( x ):

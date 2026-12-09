@@ -242,8 +242,8 @@ namespace NCRYSTAL_NAMESPACE {
                               StrView s_orders, StrView s_shapes )
       {
         const char * errmsg = "Invalid number in VDOS JSON query";
-        auto vdosdata = createVDOSDataFromRaw( parseCommaSepDbls( s_egrid ),
-                                               parseCommaSepDbls( s_density ),
+        auto vdosdata = createVDOSDataFromRaw( takeJSONInputDblVect( s_egrid ),
+                                               takeJSONInputDblVect( s_density ),
                                                Temperature{ str2dbl( s_temp, errmsg ) },
                                                SigmaBound{ str2dbl( s_xs, errmsg ) },
                                                AtomMass{ str2dbl( s_mass, errmsg ) } );
@@ -341,9 +341,9 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
     if ( mode != sv_require && mode != sv_append )
       invalid("correct usage: [\"vdos\",\"standardise\",FINALZERO,EGRID,"
               "DENSITY] (FINALZERO is \"require\" or \"append\", EGRID and"
-              " DENSITY comma-separated numbers)");
-    VectD egrid = parseCommaSepDbls( arg(1) );
-    VectD density = parseCommaSepDbls( arg(2) );
+              " DENSITY input arrays)");
+    VectD egrid = takeJSONInputDblVect( arg(1) );
+    VectD density = takeJSONInputDblVect( arg(2) );
     VDOSEval::checkAndStandardiseInput( egrid, density,
                                         ( mode == sv_require
                                           ? VDOSEval::FinalZero::Require
@@ -369,7 +369,7 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs != 9 )
       invalid("correct usage: [\"vdos\",\"kernel\",EGRID,DENSITY,SCATXS,"
               "MASS,TEMP,VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] (EGRID and"
-              " DENSITY comma-separated numbers, TARGETEMAX 0 for the default,"
+              " DENSITY input arrays, TARGETEMAX 0 for the default,"
               " ORDERSCALING like \"2-5:0.5;7-:0\" and SHAPES like"
               " \"2:1,1,3;1:0.7,1,1.3\", both possibly empty)");
     query_impl_kernel( os, arg(0), arg(1), arg(2), arg(3), arg(4), arg(5),
