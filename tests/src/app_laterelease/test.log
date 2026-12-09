@@ -1,0 +1,7 @@
+Al_sg225.ncmat: absorption 0.232377 barn at 25meV
+Be_sg194.ncmat;temp=100K: absorption 0.00764529 barn at 25meV
+void.ncmat: absorption 0 barn at 25meV
+Polyethylene_CH2.ncmat: absorption 0.224228 barn at 25meV
+Ge_sg227.ncmat;mos=40arcsec;dir1=@crys_hkl:5,1,1@lab:0,0,1;dir2=@crys_hkl:0,-1,1@lab:0,1,0: absorption 2.21311 barn at 25meV
+phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>: absorption 2.31854 barn at 25meV
+released 6 info, 6 scatter and 6 absorption objects after main
