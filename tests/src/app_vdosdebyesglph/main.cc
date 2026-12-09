@@ -115,7 +115,7 @@ int main()
             sa2.add( ab.first * ab.first );
           }
           const auto ex = exactMeans( e, c.td / T, cw );
-          auto pull = [n]( const NC::StableSum& s1, const NC::StableSum& s2,
+          auto pull = []( const NC::StableSum& s1, const NC::StableSum& s2,
                            double exact )
           {
             const double m = s1.sum() / n;
