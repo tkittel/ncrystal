@@ -374,9 +374,10 @@ NCP::PluginInfo NCP::loadDynamicPlugin( std::string path_to_shared_lib )
 {
   PluginInfo res;
   const bool run_test_functions = ncgetenv_bool("PLUGIN_RUNTESTS");
+  //Only run the test functions which this plugin adds:
   std::size_t ntestfcts = ( run_test_functions
-                            ? 0
-                            : getRegisteredPluginTestFunctions().size() );
+                            ? getRegisteredPluginTestFunctions().size()
+                            : 0 );
   {
     NCRYSTAL_LOCK_GUARD(getPluginMgmtMutex());
     res = loadDynamicPluginImpl( path_to_shared_lib );
