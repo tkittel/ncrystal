@@ -1,6 +1,6 @@
-defaults: 1098 bytes, values within tolerance
-vector_rtol=1e-3: 858 bytes, values within tolerance
-exact: 1807 bytes, values within tolerance
+defaults: 1093 bytes, values within tolerance
+vector_rtol=1e-3: 853 bytes, values within tolerance
+exact: 1802 bytes, values within tolerance
 exact: identical values read back
 formatVectorForNCMAT: default number format
 set_number_format only changes the given settings
