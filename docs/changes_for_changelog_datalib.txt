@@ -1,0 +1,8 @@
+Input for the CHANGELOG from the tk_datalib branch (data library updates), in
+the same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+### Data library
+
+     * GaSe_sg194_GalliumSelenide.ncmat: Ga and Se positions exchanged, as
+       they are swapped in the referenced COD entry.

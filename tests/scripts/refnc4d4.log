@@ -36,7 +36,7 @@ Epoxy_Araldite506_C18H20O3.ncmat: identical
 Fe_sg225_Iron-gamma.ncmat: identical
 Fe_sg229_Iron-alpha.ncmat: identical
 GaN_sg186_GalliumNitride.ncmat: identical
-GaSe_sg194_GalliumSelenide.ncmat: identical
+GaSe_sg194_GalliumSelenide.ncmat: excluded (Ga and Se positions exchanged for release 5.0.0)
 Ge3Bi4O12_sg220_BismuthGermanate.ncmat: identical
 Ge_sg227.ncmat: identical
 He_Gas_STP.ncmat: identical
@@ -130,4 +130,4 @@ ZrO2_sg137_Zirconia.ncmat: identical
 ZrO2_sg14_Zirconia.ncmat: identical
 Zr_sg194.ncmat: identical
 void.ncmat: excluded (state of matter (gas) declared for release 5.0.0)
-All 130 compared files identical.
+All 129 compared files identical.

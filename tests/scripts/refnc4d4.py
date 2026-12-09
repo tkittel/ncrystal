@@ -33,6 +33,8 @@ from NCrystalDev.datasrc import browseFiles
 #Stdlib files deliberately changed since 4.4.6 must be added here (with the
 #reason) to be excluded from the comparison:
 excluded_files = {
+    'GaSe_sg194_GalliumSelenide.ncmat':
+    'Ga and Se positions exchanged for release 5.0.0',
     'SiO2-beta_sg180_BetaQuartz.ncmat':
     'O z-coordinates snapped to exact fractions for release 5.0.0',
     'void.ncmat':
