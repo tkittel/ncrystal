@@ -25,6 +25,7 @@
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCrystal/internal/utils/NCString.hh"
+#include "NCrystal/internal/cfgutils/NCCfgManip.hh"
 
 namespace NC = NCrystal;
 
@@ -220,6 +221,7 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
   constexpr auto sv_occupancies = StrView::make("occupancies");
   constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
   constexpr auto sv_kernel = StrView::make("kernel");
+  constexpr auto sv_cfgdata = StrView::make("cfgdata");
   if ( key == sv_kernel ) {
     queryimpl_kernel( os, info, query );
     return;
@@ -229,7 +231,7 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
                     " should follow key \""<<key<<"\")");
   if ( key == sv_list ) {
     os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
-       << "\"kernel\"]";
+       << "\"kernel\",\"cfgdata\"]";
   } else if ( key == sv_structure ) {
     queryimpl_structure( os, info );
   } else if ( key == sv_sites ) {
@@ -238,6 +240,9 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
     queryimpl_occupancies( os, info );
   } else if ( key == sv_debyeaxes ) {
     queryimpl_debyeaxes( os, info );
+  } else if ( key == sv_cfgdata ) {
+    //The cfg variables of Info::getCfgData, as [[name,value],...]:
+    Cfg::CfgManip::streamJSON( info.getCfgData(), os );
   } else {
     NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query key: \""<<key<<'"');
   }

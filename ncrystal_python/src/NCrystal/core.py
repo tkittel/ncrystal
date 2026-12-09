@@ -1257,6 +1257,18 @@ class Info(RCBase):
         return self.__dyninfo
     dyninfos = property(getDynamicInfoList)
 
+    @property
+    def cfgData(self):
+        """Read-only mapping of the cfg variables (e.g. vdoslux) which this
+        object keeps from the cfg-string with which it was created, and which
+        provide the defaults for Scatter and Absorption objects created from
+        it. Variables not set in the cfg-string are absent. For multiphase
+        objects, only variables set to the same value in all phases are
+        included.
+        """
+        from ._common import create_read_only_view
+        return create_read_only_view( dict( self._query( 'cfgdata' ) ) )
+
     def findDynInfo( self, display_label ):
         """Look in the dyninfos list for an entry with the given
         display-label. Returns it if found, otherwise returns None."""
