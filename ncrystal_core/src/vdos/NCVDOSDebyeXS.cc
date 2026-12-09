@@ -68,20 +68,6 @@ namespace NCRYSTAL_NAMESPACE {
       return c.front() + t * b1 - 0.5 * b2;
     }
 
-    //Debye-Waller factor per unit alpha: lambda = int_0^x 3/x^3 b coth(b/2) db.
-    double debyeLambda( double x )
-    {
-      auto f = []( double b )
-      {
-        return b > 1e-8 ? b / std::tanh( 0.5 * b ) : 2.0;
-      };
-      StableSum s;
-      constexpr unsigned n = 16;
-      for ( auto i : ncrange( n ) )
-        s.add( integrateGaussLegendre8( f, x * i / n, x * ( i + 1 ) / n ) );
-      return 3.0 * s.sum() / ( x * x * x );
-    }
-
     //P(2,z) = 1-exp(-z)*(1+z) (regularised lower incomplete gamma):
     double p2( double z )
     {
@@ -94,14 +80,6 @@ namespace NCRYSTAL_NAMESPACE {
         sum += ( k - 1 ) * term;
       }
       return sum;
-    }
-
-    //P(2,zp)-P(2,zm), zm<=zp:
-    double p2diff( double zm, double zp )
-    {
-      if ( zm > 2.0 )
-        return std::exp( -zm ) * ( 1.0 + zm ) - std::exp( -zp ) * ( 1.0 + zp );
-      return p2( zp ) - p2( zm );
     }
   }
 }
@@ -548,4 +526,24 @@ NC::IsoXSTable NC::VDOS::VDOSDebyeXS::createXSTabulation() const
     res.tail[2] = ( one ? s1 : m_sigUmax - m_sigfree - s1 ) * emax;
   }
   return res;
+}
+
+double NC::VDOS::debyeLambda( double x )
+{
+  auto f = []( double b )
+  {
+    return b > 1e-8 ? b / std::tanh( 0.5 * b ) : 2.0;
+  };
+  StableSum s;
+  constexpr unsigned n = 16;
+  for ( auto i : ncrange( n ) )
+    s.add( integrateGaussLegendre8( f, x * i / n, x * ( i + 1 ) / n ) );
+  return 3.0 * s.sum() / ( x * x * x );
+}
+
+double NC::VDOS::p2diff( double zm, double zp )
+{
+  if ( zm > 2.0 )
+    return std::exp( -zm ) * ( 1.0 + zm ) - std::exp( -zp ) * ( 1.0 + zp );
+  return p2( zp ) - p2( zm );
 }
