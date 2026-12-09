@@ -496,9 +496,9 @@ configuration parameter as noted above), which might redefine the meaning of
 element names throughout the files (e.g. define particular isotopic abundances
 in "B", or define "Al" as actually being a mixture of 99% Al and 1% Cr), or
 provide/override physics constants associated with a given isotope or
-element. It can also define any of the generic markers: X, X1, X2, ..., X99. If
-such are defined, they may be used in place of element names throughout the
-existing sections.
+element. It can also define any of the generic markers: X, X1, X2, ..., X99 (or
+up to X9999 starting with *NCMAT v8*, described below). If such are defined,
+they may be used in place of element names throughout the existing sections.
 
 ## The @ATOMDB section ##
 
@@ -896,8 +896,8 @@ materials and provide their own displacement and effective temperature data,
 rather than relying on the automatic estimation of these quantities directly
 from the kernels. Additionally, some rules concerning the @STATEOFMATTER,
 @SPACEGROUP, and @DYNINFO sections have been updated, the @DEBYETEMPERATURE
-section is no longer allowed, and new @ATOMSITES and @ATOMOCCUPANCIES sections
-are introduced.
+section is no longer allowed, new @ATOMSITES and @ATOMOCCUPANCIES sections
+are introduced, and the generic labels of @ATOMDB go up to X9999.
 
 
 ## The @SPACEGROUP section accepts a setting ##
@@ -1130,6 +1130,12 @@ sections of type *freegas* or *sterile* (which do not support the two
 keywords, and whose atoms previously got the Debye-Waller information needed
 for Bragg diffraction from the @DEBYETEMPERATURE section) can no longer be
 used in crystalline materials.
+
+## Changes for the @ATOMDB section ##
+
+Starting with *NCMAT v8*, the generic labels described for *NCMAT v3* go up to
+X9999 rather than X99 (i.e. X, X1, X2, ..., X9999), for materials with many
+different mixtures.
 
 # EMACS Syntax highlighting #
 

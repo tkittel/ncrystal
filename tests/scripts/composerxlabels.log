@@ -1,0 +1,4 @@
+99 labels: 99 generic labels, e.g. ['X1', 'X2'] ... ['X98', 'X99']
+  loaded: StateOfMatter.Solid with 99 atom roles
+150 labels: 150 generic labels, e.g. ['X1', 'X2'] ... ['X149', 'X150']
+  loaded: StateOfMatter.Solid with 150 atom roles

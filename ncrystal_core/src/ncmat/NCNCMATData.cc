@@ -298,7 +298,7 @@ void NC::NCMATData::validateAtomDB() const
     const AtomDBLine& line = e.val;
     nc_assert(!line.empty());
     try {
-      validateAtomDBLine( line );
+      validateAtomDBLine( line, static_cast<unsigned>( version ) );
     } catch (Error::BadInput&err) {
       NCRYSTAL_THROW2(BadInput,"Invalid entry in @ATOMDB section in the line: \""<<joinstr(line)<<"\". Error is: "<<err.what());
     }
@@ -339,6 +339,13 @@ void NC::NCMATData::validateElementNameByVersion(const std::string& s, unsigned 
   AtomSymbol atomsymbol(s);
   if ( atomsymbol.isInvalid() )
     NCRYSTAL_THROW2(BadInput,"Invalid element name \""<<s<<"\"");//invalid in any version
+  //custom markers with s.size()<=5 means X9999 at most:
+  nc_assert( !atomsymbol.isCustomMarker() || s.size() <= 5 );
+  //custom markers with s.size()>3 means X100+ which needs v8:
+  if ( theversion < 8 && atomsymbol.isCustomMarker() && s.size() > 3 )
+    NCRYSTAL_THROW2(BadInput,"Invalid element name \""<<s
+                    <<"\" (custom markers beyond X99 are only supported from"
+                    " NCMAT v8).");
   if (theversion>=3)
     return;//All is supported in v3, v4, ...
 
