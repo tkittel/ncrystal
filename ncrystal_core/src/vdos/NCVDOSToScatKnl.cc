@@ -395,13 +395,28 @@ namespace NCRYSTAL_NAMESPACE {
 
 NC::SAB::ScatKnlData
 NCV::createScatteringKernel( const VDOSData& vdosdata,
-                             VDOSLux vdoslux,
+                             VDOSLux vdoslux_requested,
                              Optional<NeutronEnergy> targetEmax_requested,
                              const PhononOrderScaling& orderScaling,
                              Optional<DisplacementShapesPtr> shapes )
 {
   //(the 100..106 flag of vdoslux only affects the inputs, cf. VDOSLux)
-  nc_assert_always( vdoslux == vdoslux.expansionLux() );
+  nc_assert_always( vdoslux_requested == vdoslux_requested.expansionLux() );
+  const auto cfg = createConfig( vdoslux_requested );
+  //Atoms with a triaxial site might use a lower level:
+  auto isTriaxial = []( const DisplacementShapes::Entry& e )
+  {
+    return e.l[0] < e.l[1] && e.l[1] < e.l[2];
+  };
+  const bool anyTriaxial
+    = ( shapes.has_value()
+        && std::any_of( shapes.value().shapes().entries().begin(),
+                        shapes.value().shapes().entries().end(),
+                        isTriaxial ) );
+  const VDOSLux vdoslux = ( anyTriaxial && cfg.aniso_triaxial_lvl.has_value()
+                            ? VDOSLux( static_cast<int>
+                                       ( cfg.aniso_triaxial_lvl.value() ) )
+                            : vdoslux_requested );
   //With anisotropic displacements, S(alpha,beta) is the weighted sum of
   //ordinary (isotropic) expansions of the spectra seen at a few orientations
   //(see NCVDOSDirSpectra.hh), filled into one table. Shapes more anisotropic
@@ -412,7 +427,7 @@ NCV::createScatteringKernel( const VDOSData& vdosdata,
       NCRYSTAL_THROW(BadInput,"Anisotropic displacements are not supported"
                      " with legacy vdoslux values.");
     VDOSEval validated( vdosdata );//BadInput for unusable spectra
-    const auto npts = createConfig( vdoslux ).aniso_npoints_triaxial;
+    const auto npts = cfg.aniso_npoints_triaxial;
     const auto sh = shapes.value().shapes().entries();
     dirs = createDirectionalSpectra( vdosdata, shapes.value().shapes(), npts );
     //Treating all sites together can be out of reach where treating each

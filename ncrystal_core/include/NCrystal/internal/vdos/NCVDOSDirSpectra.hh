@@ -140,7 +140,7 @@ namespace NCRYSTAL_NAMESPACE {
     };
 
     //Creates the spectra and weights of the powder average of an atom. If
-    //npoints_triaxial is set (3 or 6), model 2 is applied: each site is
+    //npoints_triaxial is set (3, 6 or 25), model 2 is applied: each site is
     //treated by itself and gives 1 entry if its tensor is isotropic, 3 if it
     //is uniaxial and npoints_triaxial if it is triaxial. If it is not set,
     //model 3 is applied: all sites are treated together, giving at most 3
