@@ -29,6 +29,7 @@
 import NCTestUtils.enable_fpe # noqa F401
 import numpy as np
 import NCrystalDev._sgsymimpl as sgs
+import NCrystalDev._spglibrefine as spglibrefine
 
 def latt( c ):
     #Columns are the lattice vectors (a along x, b in the xy plane):
@@ -196,7 +197,7 @@ def refine_primitive( name, conv, frac, ucart_site, prim_pinv, expect_sg ):
         if not any( np.allclose( xp, q ) for q in pos ):
             pos.append( xp )
     aniso_p = cif_from_ucart( R @ ucart_site @ R.T, pcell )
-    d = sgs._spglib_refine_cell( ( Lp2.T, pos, [ 0 ] * len( pos ) ) )
+    d = spglibrefine._spglib_refine_cell( ( Lp2.T, pos, [ 0 ] * len( pos ) ) )
     print( '   space group:', d['sgno'], d['sgsymb_hm'],
            '  can_keep_aniso:', d['can_keep_anisotropic_properties'] )
     assert d['sgno'] == expect_sg
