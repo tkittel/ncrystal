@@ -61,10 +61,14 @@ namespace NCRYSTAL_NAMESPACE {
       double fill_cut_factor_g12 = 1e-12;
 
       //For atoms with anisotropic displacement tensors: the number of
-      //quadrature points (3 or 6) for the powder average of each triaxial
-      //site (model 2 of NCVDOSDirSpectra.hh). If not set, the cheaper model
-      //3 is used instead.
+      //quadrature points (3, 6 or 25) for the powder average of each
+      //triaxial site (model 2 of NCVDOSDirSpectra.hh). If not set, the
+      //cheaper model 3 is used instead.
       Optional<unsigned> aniso_npoints_triaxial;
+
+      //For atoms with a triaxial site: if set, the level of their kernels
+      //(expansions and grids) instead of that of the vdoslux.
+      Optional<unsigned> aniso_triaxial_lvl;
 
       //For atoms with anisotropic displacement tensors: the largest estimated
       //change of the inelastic cross section (see calcIsotropyErrorFactor in

@@ -923,6 +923,13 @@ namespace {
       for ( unsigned order = 0; order <= 4; ++order )
         REQUIRE( maxError( p6, order ) < 1e-14 );
       REQUIRE( maxError( p6, 5 ) > 1e-5 );
+      //25 points: exact to 4th order in the fraction of eigenvalue 2 only,
+      //but better for the steep functions of high orders (below):
+      const auto p25 = NCV::createPowderAveragePoints( l, 25 );
+      checkBasics( p25, 25 );
+      for ( unsigned order = 0; order <= 4; ++order )
+        REQUIRE( maxError( p25, order, 2 ) < 1e-14 );
+      REQUIRE( maxError( p25, 4 ) < 1e-4 );
     }
     //A Debye-Waller factor, exp(-x*sum(l_i*f_i)), against a fine powder
     //average (the polar cosine and a quarter turn of the azimuth):
@@ -954,6 +961,7 @@ namespace {
       };
       REQUIRE( NC::ncabs( est( 3 ) - ref.sum() ) < 6e-3 );
       REQUIRE( NC::ncabs( est( 6 ) - ref.sum() ) < 6e-4 );
+      REQUIRE( NC::ncabs( est( 25 ) - ref.sum() ) < 5e-6 );
     }
     std::cout << "createPowderAveragePoints ok" << std::endl;
   }

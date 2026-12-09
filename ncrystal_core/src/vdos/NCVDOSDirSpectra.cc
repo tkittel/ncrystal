@@ -350,7 +350,8 @@ NCV::createDirectionalSpectra( const VDOSData& vd,
   nc_assert_always( vd.vdos_egrid().second > vd.vdos_egrid().first );
   nc_assert_always( !npoints_triaxial.has_value()
                     || npoints_triaxial.value() == 3
-                    || npoints_triaxial.value() == 6 );
+                    || npoints_triaxial.value() == 6
+                    || npoints_triaxial.value() == 25 );
 #endif
   return ( npoints_triaxial.has_value()
            ? createSpectraPerSite( vd, shapes, npoints_triaxial.value() )

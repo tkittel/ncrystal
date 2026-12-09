@@ -1092,7 +1092,8 @@ NC::VDOS::createPowderAveragePoints( const UijShape& l,
 #ifndef NDEBUG
   nc_assert_always( l[0] > 0.0 && l[0] <= l[1] && l[1] <= l[2] );
   nc_assert_always( floateq( l[0] + l[1] + l[2], 3.0, 1e-12, 0.0 ) );
-  nc_assert_always( npoints_triaxial == 3 || npoints_triaxial == 6 );
+  nc_assert_always( npoints_triaxial == 3 || npoints_triaxial == 6
+                    || npoints_triaxial == 25 );
 #endif
   PowderAveragePoints res;
   if ( l[0] == l[2] ) {
@@ -1131,7 +1132,28 @@ NC::VDOS::createPowderAveragePoints( const UijShape& l,
       res.push_back( p );
     }
   };
-  if ( npoints_triaxial == 3 ) {
+  if ( npoints_triaxial == 25 ) {
+    //5-point Gauss-Legendre rules on [0,1] in mu (cosine of the polar angle
+    //from the axis of eigenvalue 2) and on [0,pi/2] in the azimuth phi, with
+    //fractions (1-mu^2)cos^2(phi), (1-mu^2)sin^2(phi) and mu^2:
+    const double s = 2.0 * std::sqrt( 10.0 / 7.0 );
+    const double r70 = 13.0 * std::sqrt( 70.0 );
+    const double x[5] = { -std::sqrt( 5.0 + s ) / 3.0, -std::sqrt( 5.0 - s ) / 3.0,
+                          0.0,
+                          std::sqrt( 5.0 - s ) / 3.0, std::sqrt( 5.0 + s ) / 3.0 };
+    const double w[5] = { ( 322.0 - r70 ) / 900.0, ( 322.0 + r70 ) / 900.0,
+                          128.0 / 225.0,
+                          ( 322.0 + r70 ) / 900.0, ( 322.0 - r70 ) / 900.0 };
+    for ( unsigned i = 0; i < 5; ++i ) {
+      const double mu2 = ncsquare( 0.5 * ( 1.0 + x[i] ) );
+      for ( unsigned j = 0; j < 5; ++j ) {
+        const double c2 = ncsquare( std::cos( 0.25 * kPi * ( 1.0 + x[j] ) ) );
+        res.push_back( { 0.25 * w[i] * w[j],
+                         { ( 1.0 - mu2 ) * c2, ( 1.0 - mu2 ) * ( 1.0 - c2 ),
+                           mu2 } } );
+      }
+    }
+  } else if ( npoints_triaxial == 3 ) {
     addSet( 1.0 / 3.0, ( 4.0 - std::sqrt( 6.4 ) ) / 12.0 );
   } else {
     constexpr double kkk = 0.15517806306849048;

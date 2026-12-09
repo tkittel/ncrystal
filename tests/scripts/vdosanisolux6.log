@@ -1,0 +1,4 @@
+triaxial, vdoslux 6: grid 770x1770
+triaxial, vdoslux 5: grid 770x1770
+largest relative difference of the cross sections at vdoslux 6 and 105
+  below 1e-3: True
