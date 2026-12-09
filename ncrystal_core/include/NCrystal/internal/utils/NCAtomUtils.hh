@@ -44,7 +44,8 @@ namespace NCRYSTAL_NAMESPACE {
     //1) Elements: "H", "He", "Li", ...
     //2) Isotopes: "H1", "H2", "He3", "Li6", ... (impossible ones with A<Z are invalid)#
     //   NB: special aliases: "D" for "H2" and "T" for "H3".
-    //3) Custom markers: "X", "X1", "X2", ..., "X99" (and no others).
+    //3) Custom markers: "X", "X1", "X2", ..., "X9999" (and no others, and only
+    //   up to "X99" before NCMAT v8).
 
     AtomSymbol(const std::string&);
     ~AtomSymbol() = default;
@@ -64,7 +65,7 @@ namespace NCRYSTAL_NAMESPACE {
 
   private:
     unsigned m_z = 0, m_a = 0;
-    //(Z,0)=element, (Z,A>Z)=isotope, (0,1-100)=custom("X{i-1}") (0,0)=invalid
+    //(Z,0)=element, (Z,A>Z)=isotope, (0,1-10000)=custom("X{i-1}") (0,0)=invalid
     void longInit(const std::string&);
   };
 
