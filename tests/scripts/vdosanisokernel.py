@@ -312,11 +312,21 @@ NC.registerInMemoryFileData( 'two_vdosdebye.ncmat', """NCMAT v8
   type vdosdebye
   debye_temp 300
 """ )
-x3, x103 = ( NC.createScatter( f'two_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' )
-             .crossSectionIsotropic( energies ) for lux in ( 3, 103 ) )
+sc3, sc103 = ( NC.createScatter( f'two_vdosdebye.ncmat;comp=inelas;vdoslux={lux}' )
+               for lux in ( 3, 103 ) )
+x3, x103 = ( sc.crossSectionIsotropic( energies ) for sc in ( sc3, sc103 ) )
 assert np.max( np.abs( x3 / x103 - 1 ) ) < 5e-3
 print( 'vdosdebye with two site shapes: grouped and separate cross sections'
        ' agree within 0.5%' )
+#Sampling of the grouped treatment (by parts, see VDOSDebyeGroupData) against
+#the kernels of the entries: mean energy transfer and scattering angle cosine:
+for E in ( 1e-3, 0.025, 0.1 ):
+    (e3, mu3), (e103, mu103) = ( sc.sampleScatterIsotropic( E, repeat = 400000 )
+                                 for sc in ( sc3, sc103 ) )
+    assert abs( np.mean( E - e3 ) / np.mean( E - e103 ) - 1 ) < 0.02
+    assert abs( np.mean( mu3 ) - np.mean( mu103 ) ) < 0.01
+print( 'vdosdebye with two site shapes: grouped and separate sampling agree'
+       ' (mean energy transfer within 2%, mean mu within 0.01)' )
 
 #Kernels from Python use the vdoslux of the cfgData of the Info object unless
 #a vdoslux is given:
