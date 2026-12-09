@@ -7,7 +7,7 @@ NCMAT v8
 #
 # The VDOS curves were calculated using VASP DFT[1], with Phonopy[2] and
 # OCLIMAX[3] software by Kemal Ramic from ESS Spallation Physics group.  The
-# calculation used an orthorombic unit cell with space group Pnma (62) (specific
+# calculation used an orthorhombic unit cell with space group Pnma (62) (specific
 # PE structure taken from [4]). and the calculation was done on 3x5x9 k-point
 # grid.
 #
