@@ -164,6 +164,8 @@ void test_parse()
   test("1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_is_D");
   testBad("1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_isss_D");
   testBad("1.0xSiH4/ Si_28.09u_4.1491fm_0.004b_0.171b  /  /  H_is_G");
+  test("1.0xSiH4/X100_is_0.5_H_0.5_D/H_is_X100");
+  testBad("1.0xSiH4/X10000_is_0.5_H_0.5_D/H_is_X10000");
   testBad("1kgm3");
   test("1.0xHe/1kgm3");
   test("//1.0xHe/1kgm3");
