@@ -208,8 +208,8 @@ f"""
 #  if ( defined(__clang__) && __clang_major__ >= 14 ) || ( defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 6 )
 #    if !defined(__clang__) || defined(NDEBUG)
 #      define NCRYSTAL_FMADISPATCH_ATTR __attribute__((target_clones("default,fma")))
-#      define NCRYSTAL_FMADISPATCH_ENABLED 1
 #    endif
+#    define NCRYSTAL_FMADISPATCH_ENABLED 1
 #  endif
 #endif
 //Uncomment to debug deadlocks: #define NCRYSTAL_DEBUG_LOCKS

@@ -448,11 +448,21 @@ NCDI::createVDOSDebyeGroupData( std::vector<DebyeTempAndScale> entries,
     NCRYSTAL_THROW2( BadInput, "VDOSDebyeGroupData: not supported for vdoslux="
                      << vdoslux.raw() << " and knllux=" << knllux );
   //Canonical key: sorted entries, scales normalised:
-  std::vector<VDGKeyEntry> v;
-  v.reserve( entries.size() );
+  //Sorted via indices: std::sort on the entries themselves triggers a false
+  //-Wmaybe-uninitialized from GCC 13 (Optional<shared_ptr> moved in heaps).
+  std::vector<VDGKeyEntry> u, v;
+  u.reserve( entries.size() );
   for ( auto& e : entries )
-    v.push_back( { e.debyeTemperature.dbl(), e.scale, e.shapes } );
-  std::sort( v.begin(), v.end() );
+    u.push_back( { e.debyeTemperature.dbl(), e.scale, e.shapes } );
+  std::vector<std::size_t> idx;
+  idx.reserve( u.size() );
+  for ( auto i : ncrange( u.size() ) )
+    idx.push_back( i );
+  std::sort( idx.begin(), idx.end(), [&u]( std::size_t a, std::size_t b )
+             { return vectAt( u, a ) < vectAt( u, b ); } );
+  v.reserve( u.size() );
+  for ( auto i : idx )
+    v.push_back( std::move( vectAt( u, i ) ) );
   StableSum stot;
   for ( auto& e : v )
     stot.add( e.scale );
