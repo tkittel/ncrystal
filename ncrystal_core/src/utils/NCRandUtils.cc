@@ -702,3 +702,47 @@ double NC::randKPowX( double k, double lnk, double R )
                        : std::log1p(R*u) );
   return ncclamp( nom / lnk, 0.0, 1.0);
 }
+
+double NC::randXExpMinusX( RNG& rng, double a, double b )
+{
+#ifndef NDEBUG
+  nc_assert_always( a >= 0.0 && b > a && std::isfinite( b ) );
+#endif
+  //Exponential exp(-r*x) on [a,b] for any sign of r (uniform for tiny r*(b-a)):
+  auto expInterval = [&rng,a,b]( double r )
+  {
+    const double rL = r * ( b - a );
+    if ( ncabs( rL ) < 1e-8 )
+      return a + rng.generate() * ( b - a );
+    return a - std::log1p( rng.generate() * std::expm1( -rL ) ) / r;
+  };
+  //f has its maximum at x=1. With x0 the end of [a,b] nearest to 1, the
+  //tangent of log(f) at x0, exp(-(1-1/x0)*x) (times a constant), is above f
+  //on [a,b] (log(f) is concave), and the acceptance is f/overlay =
+  //(x/x0)*exp(1-x/x0)<=1:
+  if ( a >= 1.0 || b <= 1.0 ) {
+    const double x0 = ( a >= 1.0 ? a : b );
+    while ( true ) {
+      const double x = expInterval( 1.0 - 1.0 / x0 );
+      const double q = x / x0;
+      if ( rng.generate() < q * std::exp( 1.0 - q ) )
+        return x;
+    }
+  }
+  //1 inside [a,b]: Gamma(2) samples (sums of two exponentials) kept if inside,
+  //accepting with the mass of f on [a,b] (at most 1), or uniform samples under
+  //the peak value exp(-1), accepting with that mass over (b-a)*exp(-1). The
+  //former is better if b-a>e:
+  if ( b - a > 2.718281828459045 ) {
+    while ( true ) {
+      const double x = -std::log( rng.generate() ) - std::log( rng.generate() );
+      if ( x >= a && x <= b )
+        return x;
+    }
+  }
+  while ( true ) {
+    const double x = a + rng.generate() * ( b - a );
+    if ( rng.generate() < x * std::exp( 1.0 - x ) )
+      return x;
+  }
+}
