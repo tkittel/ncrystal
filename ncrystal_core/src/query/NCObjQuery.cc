@@ -936,6 +936,8 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //  ["createhandle","info",MATCFGID]: Info object of MatCfg handle MATCFGID.
   //  ["createhandle","scatter",MATCFGID] and ["createhandle","absorption",
   //    MATCFGID]: scatter or absorption process (see "processhandle").
+  //  ["createhandle","multi",MATCFGID]: all three, as {"info":ID,
+  //    "scatter":ID,"absorption":ID}.
   const auto n = query.size();
   const StrView type = ( n >= 2 ? query.at(1) : StrView() );
   if ( type == "matcfg" ) {
@@ -976,9 +978,27 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
                                       : FactImpl::createAbsorption( cfg ) ) );
     return;
   }
+  if ( type == "multi" ) {
+    if ( n != 3 )
+      NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                      " [\"createhandle\",\"multi\",MATCFGID])" );
+    //Creating all objects before any handles, so nothing is left on errors:
+    const auto& cfg = QueryImpl::getHandle<MatCfgHandle>( query.at(2) )->cfg;
+    auto info = createInfo( cfg );
+    auto scat = FactImpl::createScatter( cfg );
+    auto abs = FactImpl::createAbsorption( cfg );
+    streamJSONDictEntry( os, "info", createInfoQueryHandle( std::move( info ) ),
+                         JSONDictPos::FIRST );
+    streamJSONDictEntry( os, "scatter", addProcessHandle( std::move( scat ) ) );
+    streamJSONDictEntry( os, "absorption",
+                         addProcessHandle( std::move( abs ) ),
+                         JSONDictPos::LAST );
+    return;
+  }
   NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                   " [\"createhandle\",TYPE,...] with TYPE \"matcfg\","
-                  " \"info\", \"scatter\" or \"absorption\")" );
+                  " \"info\", \"scatter\", \"absorption\" or"
+                  " \"multi\")" );
 }
 
 void NC::processProcessHandleQuery( std::ostream& os, const Query& query )

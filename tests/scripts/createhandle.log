@@ -10,6 +10,9 @@ info handle usable after releasing matcfg handle: 225
 info from info handle: NCBadInput: Query handle "5" is of another type
 info from released handle: NCBadInput: Invalid query handle "4" (unknown or released)
 info without id: NCBadInput: Invalid JSON query (correct usage: ["createhandle","info",MATCFGID])
-unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter" or "absorption")
-no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter" or "absorption")
+multi keys: ['info', 'scatter', 'absorption'] new handles: 3
+multi info: 4.04958 scatter: scatter absorption: absorption
+multi without id: NCBadInput: Invalid JSON query (correct usage: ["createhandle","multi",MATCFGID])
+unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption" or "multi")
+no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption" or "multi")
 at end: 0
