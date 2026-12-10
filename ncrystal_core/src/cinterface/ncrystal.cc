@@ -1848,7 +1848,7 @@ void ncrystal_register_in_mem_file_data(const char* virtual_filename, const char
     std::string s(cdata);
     if ( NC::startswith(s,"ondisk://") ) {
       if ( NC::contains(s,'\n') || NC::contains(s,'\r') )
-        NCRYSTAL_THROW2(BadInput,"ncrystal_register_in_mem_file_data: newlines not allowed in data starting with 'ondisk://'");
+        NCRYSTAL_THROW(BadInput,"ncrystal_register_in_mem_file_data: newlines not allowed in data starting with 'ondisk://'");
       NC::DataSources::registerVirtualFileAlias( virtual_filename, s.substr(9) );
     } else {
       NC::DataSources::registerInMemoryFileData(virtual_filename,std::string(cdata));
@@ -1863,7 +1863,7 @@ ncrystal_atomdata_t ncrystal_create_atomdata( ncrystal_info_t ci,
     auto& info = ncc::extract(ci);
     NC::AtomIndex aidx{atomdataindex};
     if ( aidx.isInvalid() )
-      NCRYSTAL_THROW2(BadInput,"ncrystal_create_atomdata: provided atomdataidx is invalid.");
+      NCRYSTAL_THROW(BadInput,"ncrystal_create_atomdata: provided atomdataidx is invalid.");
     return ncc::createNewCHandle<ncc::Wrapped_AtomData>( info->atomDataSP(aidx),
                                                          info->displayLabel(aidx) );
   } NCCATCH;

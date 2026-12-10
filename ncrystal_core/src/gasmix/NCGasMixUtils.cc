@@ -434,7 +434,7 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
     auto cf_h2o = decodeSimpleChemicalFormula("H2O");
     for ( auto& e : res.components )
       if ( e.second == cf_h2o )
-        NCRYSTAL_THROW2(BadInput,"Water (H2O) molecules should not be added explicitly in the component list when setting a non-zero relhumidity value");
+        NCRYSTAL_THROW(BadInput,"Water (H2O) molecules should not be added explicitly in the component list when setting a non-zero relhumidity value");
 
     //Now add back the water:
     const double molarfrac_water = Pwater.dbl() / ( Pwater.dbl() + res.pressure.dbl() );

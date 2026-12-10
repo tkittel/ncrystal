@@ -381,8 +381,8 @@ namespace NCRYSTAL_NAMESPACE {
           if ( s_ekin == "help" )
             NCRYSTAL_THROW(BadInput,energy_helpstr);
           if ( str_wl.has_value() )
-            NCRYSTAL_THROW2(BadInput,
-                            "Do not set both \"ekin\" and \"wl\" parameters.");
+            NCRYSTAL_THROW(BadInput,
+                           "Do not set both \"ekin\" and \"wl\" parameters.");
           if ( s_ekin.startswith("thermal") ) {
             //Special hook for Maxwell ("thermal:300K"):
             s_ekin = s_ekin.substr(7).trimmed();
