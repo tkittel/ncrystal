@@ -47,6 +47,22 @@ def info_from_matcfg( matcfgquery ):
     with QueryHandle( q( [ 'createhandle', 'matcfg', *matcfgquery ] ) ) as m:
         return QueryHandle( q( [ 'createhandle', 'info', m.hid() ] ) )
 
+def fmtv( v ):
+    #Floats with %.14g (no ulp noise in the log), recursively:
+    if isinstance( v, float ):
+        return f'{v:.14g}'
+    if isinstance( v, dict ):
+        return '{'+', '.join( f'{k}: {fmtv(e)}' for k,e in v.items() )+'}'
+    if isinstance( v, ( list, tuple ) ):
+        return '['+', '.join( fmtv(e) for e in v )+']'
+    return str( v )
+
+def tryfct( fct, *args ):
+    try:
+        return fct( *args )
+    except NC.NCException as e:
+        return f'{e.__class__.__name__}: {e}'
+
 def create( cfgstr ):
     return info_from_matcfg( [ 'RAWDATA', cfgstr ] )
 
@@ -83,6 +99,40 @@ show( 'phasehandle bad index', iq, hm, 'phasehandle', 'x' )
 show( 'phasehandle single phase', iq, h, 'phasehandle', '0' )
 show( 'phasehandle missing index', iq, h, 'phasehandle' )
 show( 'createdirect bad datatype', createdirect, data, 'foo', '' )
+
+#Keys "basic", "bulk" and "braggthreshold", compared with the C functions
+#used by the Info class:
+for cfg in ( 'Al_sg225.ncmat;temp=200K',
+             'phases<0.4*Al_sg225.ncmat&0.6*Cu_sg225.ncmat>',
+             'gasmix::air', 'LiquidWaterH2O_T293.6K.ncmat',
+             'solid::B4C/2.52gcm3' ):
+    hc = create( cfg )
+    info = NC.createInfo( cfg )
+    b = iq( hc, 'basic' )
+    bu = iq( hc, 'bulk' )
+    bt = tryfct( iq, hc, 'braggthreshold' )
+    print( f'{cfg}:' )
+    print( '   basic phases:', fmtv( b['phases'] ),
+           'density:', fmtv( b['density'] ),
+           'numberdensity:', fmtv( b['numberdensity'] ) )
+    print( '   bulk:', fmtv( bu ) )
+    print( '   braggthreshold:', fmtv( bt ) )
+    exp_phases = ( None if info.isSinglePhase()
+                   else [ f for f,_ in info.phases ] )
+    exp_temp = info.getTemperature() if info.hasTemperature() else None
+    ok = ( b['phases'] == exp_phases
+           and b['density'] == info.density
+           and b['numberdensity'] == info.numberdensity
+           and b['uid'] == int( info.uid )
+           and b['uid_underlying'] == int( info._getUnderlyingUniqueID() )
+           and bu['stateofmatter'] == info.stateOfMatter().name.lower()
+           and bu['temperature'] == exp_temp
+           and bu['sld'] == info.sld
+           and bu['xsect_absorption'] == info.getXSectAbsorption()
+           and bu['xsect_free'] == info.getXSectFree()
+           and bt == tryfct( info.getBraggThreshold ) )
+    print( '   same as Info methods:', ok )
+    hc.release()
 
 h.release()
 hm.release()

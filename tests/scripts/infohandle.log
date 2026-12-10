@@ -11,4 +11,29 @@ phasehandle bad index: NCBadInput: Invalid phase index: "x"
 phasehandle single phase: NCBadInput: Info object is not multi-phase
 phasehandle missing index: NCBadInput: Invalid JSON query (correct usage: ["infohandle",ID,"phasehandle",IDX])
 createdirect bad datatype: NCBadInput: Could not find factory to service Info creation request for "<anonymous-foo-data>" (3 factories considered)
+Al_sg225.ncmat;temp=200K:
+   basic phases: None density: 2.6986455646919 numberdensity: 0.060232382561316
+   bulk: {stateofmatter: solid, temperature: 200, sld: 2.0774148745398, xsect_absorption: 0.231, xsect_free: 1.3966686415497}
+   braggthreshold: 4.6760522062098
+   same as Info methods: True
+phases<0.4*Al_sg225.ncmat&0.6*Cu_sg225.ncmat>:
+   basic phases: [0.4, 0.6] density: 6.4403323364302 numberdensity: 0.074897285947592
+   bulk: {stateofmatter: solid, temperature: 293.15, sld: 4.7520443648181, xsect_absorption: 2.6383579604757, xsect_free: 5.73090291067}
+   braggthreshold: NCLogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+   same as Info methods: True
+gasmix::air:
+   basic phases: None density: 0.0012041520979269 numberdensity: 4.9845530370931e-05
+   bulk: {stateofmatter: gas, temperature: 293.15, sld: 0.0042740226411035, xsect_absorption: 1.493354058417, xsect_free: 8.6482430432865}
+   braggthreshold: None
+   same as Info methods: True
+LiquidWaterH2O_T293.6K.ncmat:
+   basic phases: None density: 0.9982 numberdensity: 0.10010350139152
+   bulk: {stateofmatter: liquid, temperature: 293.6, sld: -0.55891121610268, xsect_absorption: 0.22179666666667, xsect_free: 14.908583127486}
+   braggthreshold: None
+   same as Info methods: True
+solid::B4C/2.52gcm3:
+   basic phases: None density: 2.52 numberdensity: 0.13733461791673
+   bulk: {stateofmatter: solid, temperature: 293.15, sld: 7.6484395410186, xsect_absorption: 613.6007, xsect_free: 4.4451639554394}
+   braggthreshold: None
+   same as Info methods: True
 at end: 0
