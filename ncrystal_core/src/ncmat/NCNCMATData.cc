@@ -548,8 +548,8 @@ void NC::NCMATData::validate() const
                         " the same section via the debye_temp (NCMAT v5+) or msd (NCMAT v8+) keywords,"
                         " or in the @DEBYETEMPERATURE section (until NCMAT v7).");
       if ( hasDebyeTemp && has_debye_temp_kw )
-        NCRYSTAL_THROW2(BadInput,"@DYNINFO sections of type vdosdebye can not have a debye_temp"
-                        " entry when there is a @DEBYETEMPERATURE section in the file.");
+        NCRYSTAL_THROW(BadInput,"@DYNINFO sections of type vdosdebye can not have a debye_temp"
+                       " entry when there is a @DEBYETEMPERATURE section in the file.");
     }
     if ( version >= 8 && hasCell()
          && ( di.dyninfo_type==DynInfo::FreeGas

@@ -142,7 +142,7 @@ double NC::PointwiseDist::sampleBelow( RNG& rng, double xtrunc ) const
   if ( xtrunc <= m_x.front() ) {
     if ( xtrunc == m_x.front() )
       return m_x.front();
-    NCRYSTAL_THROW2(BadInput,"PointwiseDist::sampleBelow asked to sample point below distribution");
+    NCRYSTAL_THROW(BadInput,"PointwiseDist::sampleBelow asked to sample point below distribution");
   }
   if ( xtrunc >= m_x.back() )
     return sample(rng);

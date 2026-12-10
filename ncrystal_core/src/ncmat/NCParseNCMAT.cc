@@ -957,7 +957,7 @@ void NC::NCMATParser::handleSectionData_DYNINFO(const Parts& parts, unsigned lin
       if (srcrepeatstr) {
         int irc = str2int(*srcrepeatstr);
         if (irc<2)
-          NCRYSTAL_THROW2(BadInput,"repeated entry count parameter must be >= 2");
+          NCRYSTAL_THROW(BadInput,"repeated entry count parameter must be >= 2");
         repeat_count = irc;
       }
       val = parseDbl(*srcnumstr);

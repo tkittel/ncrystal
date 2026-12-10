@@ -123,8 +123,8 @@ namespace NCRYSTAL_NAMESPACE {
     void queryimpl_version( std::ostream& os, const Query& query )
     {
       if ( query.size() != 1 || query.front() != "version" )
-        NCRYSTAL_THROW2(BadInput, "Invalid JSON query (no arguments"
-                        " should follow key \"version\")");
+        NCRYSTAL_THROW(BadInput, "Invalid JSON query (no arguments"
+                       " should follow key \"version\")");
       int vmajor = NCRYSTAL_VERSION_MAJOR;
       int vminor = NCRYSTAL_VERSION_MINOR;
       int vpatch = NCRYSTAL_VERSION_PATCH;

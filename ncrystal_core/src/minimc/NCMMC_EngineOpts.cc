@@ -779,8 +779,8 @@ NCMMC::TallyHistDescr NCMMC::getTallyHistDescr( TallyFlags f )
     }
   }
   if ( idx == -1 || !( v & TallyFlags::Flags::ALLHISTS ) )
-    NCRYSTAL_THROW2(BadInput,
-                    "getTallyHistDescr accepts only single histogram flags");
+    NCRYSTAL_THROW(BadInput,
+                   "getTallyHistDescr accepts only single histogram flags");
 
   return getTallyHistDescrImpl( idx );
 }

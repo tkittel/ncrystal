@@ -269,7 +269,7 @@ NC::SABData NC::SAB::transformKernelToStdFormat( ScatKnlData&& input_orig )
   if ( input.knltype == ScatKnlData::KnlType::SQW ) {
     //Convert  S(q,w) -> S(alpha,beta).
     //Postponed for later release.
-    NCRYSTAL_THROW2(LogicError,"Support for kernels in S(q,w) format is planned, but not yet implemented.");
+    NCRYSTAL_THROW(LogicError,"Support for kernels in S(q,w) format is planned, but not yet implemented.");
 #if 0
     //Leftover notes from previous attempt:
 
