@@ -855,6 +855,9 @@ void ncrystal_info_gethkl_allindices( ncrystal_info_t nfo, int idx,
 unsigned ncrystal_info_ndyninfo( ncrystal_info_t ci )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_ndyninfo function is obsolete and should no"
+       " longer be used.");
     return static_cast<unsigned>(ncc::extract(ci)->getDynamicInfoList().size());
   } NCCATCH;
   return 0;
@@ -869,6 +872,9 @@ void ncrystal_dyninfo_base( ncrystal_info_t ci,
                             unsigned* ditypeid )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_dyninfo_base function is obsolete and should no"
+       " longer be used.");
     auto& di = ncc::extract(ci)->getDynamicInfoList().at(idyninfo);
     *fraction = di->fraction();
     *temperature = di->temperature().dbl();
@@ -993,6 +999,9 @@ void ncrystal_dyninfo_extract_vdos( ncrystal_info_t ci,
                                     const double ** vdos_density )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_dyninfo_extract_vdos function is obsolete and should no"
+       " longer be used.");
     auto& di = ncc::extract(ci)->getDynamicInfoList().at(idyninfo);
     nc_assert_always(!!di);
     auto di_vdos = dynamic_cast<const NC::DI_VDOS*>(di.get());
@@ -1027,6 +1036,9 @@ void ncrystal_dyninfo_extract_vdos_input( ncrystal_info_t ci,
                                           const double ** vdos_density )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_dyninfo_extract_vdos_input function is obsolete and should no"
+       " longer be used.");
     auto& di = ncc::extract(ci)->getDynamicInfoList().at(idyninfo);
     nc_assert_always(!!di);
     auto di_vdos = dynamic_cast<const NC::DI_VDOS*>(di.get());
@@ -1057,6 +1069,9 @@ void ncrystal_dyninfo_extract_vdosdebye( ncrystal_info_t ci,
                                          double * debye_temp )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_dyninfo_extract_vdosdebye function is obsolete and should no"
+       " longer be used.");
     auto& di = ncc::extract(ci)->getDynamicInfoList().at(idyninfo);
     nc_assert_always(!!di);
     auto di_vdosdebye = dynamic_cast<const NC::DI_VDOSDebye*>(di.get());
@@ -1443,10 +1458,8 @@ int ncrystal_info_hasatompos( ncrystal_info_t ci_t ) {
   //obsolete fct:
   try {
     static NC::Msg::WarnFirstTime wf;
-    wf("The ncrystal_info_hasatompos function is obsolete."
-       " Please stop using it and instead call"
-       " ncrystal_info_natominfo() which returns 0"
-       " when atom positions are unavailable.");
+    wf("The ncrystal_info_hasatompos function is obsolete and should no"
+       " longer be used.");
     return int(ncc::extract(ci_t)->hasAtomInfo());
   } NCCATCH;
   return 0;
@@ -1457,11 +1470,11 @@ int ncrystal_info_hasanydebyetemp( ncrystal_info_t ci_t )
   //obsolete fct:
   try {
     static NC::Msg::WarnFirstTime wf;
-    wf("The ncrystal_info_hasanydebyetemp function is obsolete."
-       " Please stop using it and instead call"
-       " ncrystal_info_hasatomdebyetemp().");
+    wf("The ncrystal_info_hasanydebyetemp function is obsolete and should no"
+       " longer be used.");
+    return int(ncc::extract(ci_t)->hasAtomDebyeTemp());
   } NCCATCH;
-  return ncrystal_info_hasatomdebyetemp(ci_t);
+  return 0;
 }
 
 double ncrystal_info_getglobaldebyetemp( ncrystal_info_t ci )
@@ -1724,6 +1737,9 @@ const char * ncrystal_version_str(void)
 unsigned ncrystal_info_natominfo( ncrystal_info_t ci_t )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_natominfo function is obsolete and should no"
+       " longer be used.");
     auto& info = ncc::extract(ci_t);
     if (!info->hasAtomInfo())
       return 0;
@@ -1735,6 +1751,9 @@ unsigned ncrystal_info_natominfo( ncrystal_info_t ci_t )
 int ncrystal_info_hasatommsd( ncrystal_info_t ci_t )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_hasatommsd function is obsolete and should no"
+       " longer be used.");
     return int(ncc::extract(ci_t)->hasAtomMSD());
   } NCCATCH;
   return 0;
@@ -1743,6 +1762,9 @@ int ncrystal_info_hasatommsd( ncrystal_info_t ci_t )
 int ncrystal_info_hasatomdebyetemp( ncrystal_info_t ci_t )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_hasatomdebyetemp function is obsolete and should no"
+       " longer be used.");
     return int(ncc::extract(ci_t)->hasAtomDebyeTemp());
   } NCCATCH;
   return 0;
@@ -1760,6 +1782,9 @@ void ncrystal_info_getatominfo( ncrystal_info_t ci, unsigned iatom,
                                 double* debye_temp, double* msd )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_getatominfo function is obsolete and should no"
+       " longer be used.");
     auto& info = ncc::extract(ci);
     auto& atominfos = info->getAtomInfos();
     if ( iatom >= atominfos.size() )
@@ -1784,6 +1809,9 @@ void ncrystal_info_getatompos( ncrystal_info_t ci,
                                double* x, double* y, double* z )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_getatompos function is obsolete and should no"
+       " longer be used.");
     auto& info = ncc::extract(ci);
     auto& atominfos = info->getAtomInfos();
     if ( iatom >= atominfos.size() )
@@ -1805,6 +1833,9 @@ void ncrystal_info_getatompos( ncrystal_info_t ci,
 unsigned ncrystal_info_ncustomsections( ncrystal_info_t ci )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_ncustomsections function is obsolete and should no"
+       " longer be used.");
     return static_cast<unsigned>( ncc::extract(ci)->getAllCustomSections().size() );
   } NCCATCH;
   return 0;
@@ -1813,6 +1844,9 @@ unsigned ncrystal_info_ncustomsections( ncrystal_info_t ci )
 const char* ncrystal_info_customsec_name( ncrystal_info_t ci, unsigned isection )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_customsec_name function is obsolete and should no"
+       " longer be used.");
     return ncc::extract(ci)->getAllCustomSections().at(isection).first.c_str();
   } NCCATCH;
   return "";
@@ -1821,6 +1855,9 @@ const char* ncrystal_info_customsec_name( ncrystal_info_t ci, unsigned isection 
 unsigned ncrystal_info_customsec_nlines( ncrystal_info_t ci, unsigned isection )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_customsec_nlines function is obsolete and should no"
+       " longer be used.");
     return static_cast<unsigned>( ncc::extract(ci)->getAllCustomSections().at(isection).second.size() );
   } NCCATCH;
   return 0;
@@ -1829,6 +1866,9 @@ unsigned ncrystal_info_customsec_nlines( ncrystal_info_t ci, unsigned isection )
 unsigned ncrystal_info_customline_nparts( ncrystal_info_t ci, unsigned isection, unsigned iline )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_customline_nparts function is obsolete and should no"
+       " longer be used.");
     return static_cast<unsigned>( ncc::extract(ci)->getAllCustomSections().at(isection).second.at(iline).size() );
   } NCCATCH;
   return 0;
@@ -1837,6 +1877,9 @@ unsigned ncrystal_info_customline_nparts( ncrystal_info_t ci, unsigned isection,
 const char* ncrystal_info_customline_getpart( ncrystal_info_t ci, unsigned isection, unsigned iline, unsigned ipart )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_info_customline_getpart function is obsolete and should no"
+       " longer be used.");
     return ncc::extract(ci)->getAllCustomSections().at(isection).second.at(iline).at(ipart).c_str();
   } NCCATCH;
   return "";
@@ -1860,6 +1903,9 @@ ncrystal_atomdata_t ncrystal_create_atomdata( ncrystal_info_t ci,
                                               unsigned atomdataindex )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_create_atomdata function is obsolete and should no"
+       " longer be used.");
     auto& info = ncc::extract(ci);
     NC::AtomIndex aidx{atomdataindex};
     if ( aidx.isInvalid() )
@@ -1918,6 +1964,9 @@ ncrystal_atomdata_t ncrystal_create_atomdata_subcomp( ncrystal_atomdata_t o,
 {
   *fraction = -1.0;
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_create_atomdata_subcomp function is obsolete and should no"
+       " longer be used.");
     const auto& comp = ncc::extract(o).atomData().getComponent(icomponent);
     *fraction = comp.fraction;
     return ncc::createNewCHandle<ncc::Wrapped_AtomData>( comp.data );
@@ -1957,6 +2006,9 @@ void ncrystal_info_getcomponent( ncrystal_info_t ci, unsigned icomponent,
 ncrystal_atomdata_t ncrystal_create_atomdata_fromdb( unsigned z, unsigned a )
 {
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_create_atomdata_fromdb function is obsolete and should no"
+       " longer be used.");
     auto opt_atomdatasp = NC::AtomDB::getIsotopeOrNatElem(z,a);
     if ( opt_atomdatasp != nullptr )
       return ncc::createNewCHandle<ncc::Wrapped_AtomData>( std::move(opt_atomdatasp) );
@@ -1968,6 +2020,9 @@ ncrystal_atomdata_t ncrystal_create_atomdata_fromdbstr( const char* name )
 {
   unsigned z(0),a(0);
   try {
+    static NC::Msg::WarnFirstTime wf;
+    wf("The ncrystal_create_atomdata_fromdbstr function is obsolete and should no"
+       " longer be used.");
     nc_assert(name);
     NC::AtomSymbol symb(name);
     if (symb.isElement()||symb.isIsotope()) {
