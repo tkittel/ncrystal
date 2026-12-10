@@ -21,6 +21,8 @@
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
+#include "NCrystal/factories/NCFactImpl.hh"
+#include "NCrystal/factories/NCDataSources.hh"
 #include "NCrystal/internal/minimc/NCMMC_Query.hh"
 #include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
 #include "NCSABQuery.hh"
@@ -38,6 +40,41 @@ namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
+    void queryimpl_textdata( std::ostream& os, const Query& query )
+    {
+      //["textdata","RAWDATA",NAME]: {"content":...,"datatype":...,
+      //"path":...} of the text data NAME (path of the file, or null).
+      //["textdata","register","RAWDATA",NAME,"RAWDATA",DATA]: registers DATA
+      //(may be an input text placeholder) as in-memory data with the name
+      //NAME, result null:
+      const auto n = query.size();
+      if ( n == 3 && query.at(1) == "RAWDATA" ) {
+        auto td = FactImpl::createTextData( query.at(2).to_string() );
+        os << "{\"content\":";
+        streamJSON( os, std::string( td->rawData().begin(),
+                                     td->rawData().end() ) );
+        streamJSONDictEntry( os, "datatype", td->dataType() );
+        if ( td->getLastKnownOnDiskLocation().has_value() )
+          streamJSONDictEntry( os, "path",
+                               td->getLastKnownOnDiskLocation().value(),
+                               JSONDictPos::LAST );
+        else
+          streamJSONDictEntry( os, "path", json_null_t{}, JSONDictPos::LAST );
+        return;
+      }
+      if ( n == 6 && query.at(1) == "register" && query.at(2) == "RAWDATA"
+           && query.at(4) == "RAWDATA" ) {
+        DataSources::registerInMemoryFileData( query.at(3).to_string(),
+                                               QueryImpl::textItem
+                                               ( query.at(5) ) );
+        os << "null";
+        return;
+      }
+      NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                      " [\"textdata\",\"RAWDATA\",NAME] or [\"textdata\","
+                      "\"register\",\"RAWDATA\",NAME,\"RAWDATA\",DATA])" );
+    }
+
     void queryimpl_noexcept( std::ostream& os, const Query& query )
     {
       //["noexcept",...]: runs the remaining items as a query, giving
@@ -149,6 +186,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_handle = StrView::make("handle");
   constexpr auto sv_infohandle = StrView::make("infohandle");
   constexpr auto sv_createhandle = StrView::make("createhandle");
+  constexpr auto sv_textdata = StrView::make("textdata");
   constexpr auto sv_atomdb = StrView::make("atomdb");
 
   if ( key == sv_mmc ) {
@@ -160,7 +198,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
           " \"ncmat\", \"handle\", \"createhandle\", \"infohandle\","
-          " \"atomdb\", \"noexcept\", \"test\"]";
+          " \"atomdb\", \"noexcept\", \"textdata\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
   } else if ( key == sv_util ) {
@@ -194,6 +232,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     processInfoHandleQuery( os, query );
   } else if ( key == sv_createhandle ) {
     processCreateHandleQuery( os, query );
+  } else if ( key == sv_textdata ) {
+    queryimpl_textdata( os, query );
   } else if ( key == sv_atomdb ) {
     processAtomDBQuery( os, query );
   } else if ( key == sv_test ) {
