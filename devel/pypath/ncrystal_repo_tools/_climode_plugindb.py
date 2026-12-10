@@ -77,10 +77,12 @@ def _prepare_data_and_check_errors( data ):
     if not isinstance(data,dict):
         return "top-level info must be a dictionary"
     known_keys = {'github_repo_key','gitref','repo_subdir','description',
-                   'disable_tests', 'is_on_pypi' }
+                   'disable_tests', 'is_on_pypi', 'depends_on_plugins' }
     required_keys = {'github_repo_key','description'}
     boolean_keys = {'disable_tests', 'is_on_pypi'}
+    list_keys = {'depends_on_plugins'}
     assert not ( boolean_keys - known_keys )
+    assert not ( list_keys - known_keys )
     assert not (required_keys-known_keys)
     import textwrap
     for k0, v0 in data.items():
@@ -101,8 +103,15 @@ def _prepare_data_and_check_errors( data ):
             _type,_type_str = str, 'string'
             if k1 in boolean_keys:
                 _type,_type_str = bool, 'bool'
+            if k1 in list_keys:
+                _type,_type_str = list, 'list'
             if not isinstance(v1,_type):
                 return f'value for {k0}.{k1}={v1!r} is not a {_type_str}'
+        for dep in v0.get('depends_on_plugins',[]):
+            if not isinstance(dep,str) or dep not in data or dep == k0:
+                return ( f'invalid entry in {k0}.depends_on_plugins: {dep!r}'
+                         ' (must be the name of another plugin in the'
+                         ' database)' )
         assert 'description' in v0
         v0['description'] = textwrap.fill(v0['description'],9999999)
         if v0['github_repo_key'].count('/')!=1:
@@ -113,11 +122,48 @@ def _prepare_data_and_check_errors( data ):
         for bk in boolean_keys:
             #Booleans should be marked as '1' if true and empty string '' else:
             v0[bk] = '1' if v0.get(bk) else ''
-        #All known keys are set to empty strings if absent:
+        #Lists are empty if absent, all other known keys are set to empty
+        #strings if absent:
+        for k in list_keys:
+            v0.setdefault(k,[])
         for k in known_keys:
             if k not in v0:
                 v0[k] = ''
         _add_piptargets_srcurls_etc(k0, v0)
+
+def _normalise_pkgname( name ):
+    import re
+    return re.sub(r'[-_.]+', '-', name).lower()
+
+def check_pyproject_deps( pluginname, info, pyproject ):
+    #Returns an error message if the ncrystal-plugin-* dependencies in the
+    #pyproject.toml file of a plugin are not exactly the plugins in its
+    #depends_on_plugins entry, otherwise None.
+    import re
+
+    from .toml import parse_toml
+    deps = parse_toml( pyproject ).get('project',{}).get('dependencies',[])
+    prefix = 'ncrystal-plugin-'
+    found = {}#normalised name -> name as written
+    for d in deps:
+        m = re.match(r'\s*([A-Za-z0-9][A-Za-z0-9._-]*)', d)
+        if m and _normalise_pkgname( m.group(1) ).startswith( prefix ):
+            found[ _normalise_pkgname( m.group(1) ) ] = m.group(1)
+    expected = { _normalise_pkgname( prefix + p ): p
+                 for p in info['depends_on_plugins'] }
+    missing = sorted( p for n,p in expected.items() if n not in found )
+    extra = sorted( w for n,w in found.items() if n not in expected )
+    if not missing and not extra:
+        return None
+    msgs = []
+    if missing:
+        msgs.append( 'it lacks dependencies on the plugin(s) '
+                     + ', '.join(missing) )
+    if extra:
+        msgs.append( 'it depends on ' + ', '.join(extra)
+                     + ', missing in the depends_on_plugins entry'
+                     f' of {pluginname}' )
+    return f'{pyproject} does not match {dbfilerelpath}: '+'; '.join(msgs)
 
 def main( parser ):
     parser.init( short_description() )
@@ -136,16 +182,34 @@ def main( parser ):
         help="""List of keys to extract values from."""
     )
 
+    parser.add_argument(
+        '--check-pyproject', nargs=2, metavar=('PLUGIN','PYPROJECTTOML'),
+        help="""Check that the ncrystal-plugin-* dependencies in the
+        pyproject.toml file of the plugin are exactly the plugins in its
+        depends_on_plugins entry."""
+    )
+
     args = parser.parse_args()
-    if args.extract:
-        if args.mode is not None:
+    if args.extract or args.check_pyproject:
+        if args.mode is not None or ( args.extract and args.check_pyproject ):
             parser.error('Incompatible flags')
-        args.mode = 'extract'
+        args.mode = 'extract' if args.extract else 'checkpyproject'
 
     if not args.mode:
         parser.error('No mode selected')
 
     data = load_and_check_data()
+    if args.mode=='checkpyproject':
+        pluginname, pyproject = args.check_pyproject
+        if pluginname not in data:
+            parser.error(f'Unknown plugin "{pluginname}"')
+        errmsg = check_pyproject_deps( pluginname, data[pluginname],
+                                       pyproject )
+        if errmsg:
+            raise SystemExit(f'ERROR: {errmsg}')
+        print(f'Plugin dependencies in {pyproject} are as expected')
+        return
+
     if args.mode=='pprint':
         import pprint
         pprint.pprint( data )
@@ -183,7 +247,7 @@ def main( parser ):
                 parser.error(f'Key not found: "{k}" '
                              '(item at this position is not a dictionary)')
         data = data[k]
-    print(data)
+    print(' '.join(data) if isinstance(data,list) else data)
 
 def _www_plugin_sort( e ):
     pluginname, info = e
@@ -226,6 +290,9 @@ def _produce_wiki( data ):
         if info['disable_tests']:
             print(f"* **WARNING:** `ncrystal-pluginmanager --test {pluginname}`"
                   " is currently failing for this plugin")
+        if info['depends_on_plugins']:
+            print("* **Requires other plugins:** "
+                  + ", ".join(info['depends_on_plugins']))
         print("* **Install with:** `pip install"
               f" {info['quoted_pip_target']}`")
         if info['is_on_pypi']:
