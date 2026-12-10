@@ -127,15 +127,73 @@ class HKLEntry:
         """The number of hkl points in the group."""
         return self.__mult
 
-def _iter_hklobjects( info ):
-    #The two calls below raise errors for multiphase or non-crystalline
+def _iter_hklobjects( info, start, stop ):
+    #The calls below raise errors for multiphase or non-crystalline
     #materials. This function is not a generator (only _gen is), so they do so
     #when it is called rather than at the first iteration:
     hklinfotype = info.hklInfoType()
     issymeqv = info.hklIsSymEqvGroup()
+    hkllist = info.hklList( all_indices = True, start = start, stop = stop )
     def _gen():
-        for hh,kk,ll,mult,dsp,fsq in info.hklList(all_indices=True):
+        for hh,kk,ll,mult,dsp,fsq in hkllist:
             yield HKLEntry(hh,kk,ll,mult,dsp,fsq,
                            hklinfotype,issymeqv)
+    return _gen()
+
+#Number of HKL groups and planes fetched per Info query in _iter_hkllist,
+#limiting peak memory usage:
+_hkl_chunk_groups = 10000
+_hkl_chunk_planes = 100000
+
+def _iter_hkllist( info, all_indices, start, stop ):
+    #Implementation of Info.hklList. Not a generator (only _gen is), so errors
+    #are raised when it is called:
+    from ._miscimpl import evalquery
+    from .core import HKLInfoType
+    from .exceptions import NCBadInput
+    first, end, step = slice( start, stop ).indices( info.nHKL() )
+    assert step == 1
+    if ( all_indices and first < end
+         and info.hklInfoType() not in ( HKLInfoType.SymEqvGroup,
+                                         HKLInfoType.ExplicitHKLs ) ):
+        raise NCBadInput('hklList(all_indices=True) requires HKL info type'
+                         ' SymEqvGroup or ExplicitHKLs')
+    def q( *query ):
+        #The reference to info also keeps the Info object (and its handle)
+        #alive while iterating:
+        return evalquery( [ 'infohandle', info._queryhandle_id(), *query ],
+                          unpack = True, readonly = False, huge_arrays = True )
+    def _gen():
+        if all_indices:
+            from ._numpy import _ensure_numpy, _np
+            _ensure_numpy()
+        for c0 in range( first, end, _hkl_chunk_groups ):
+            g = q( 'hkl', str(c0), str(min(_hkl_chunk_groups,end-c0)) )
+            g = g['groups']
+            groups = [ ( int(g[i]), int(g[i+1]), int(g[i+2]), int(g[i+3]),
+                         float(g[i+4]), float(g[i+5]) )
+                       for i in range( 0, len(g), 6 ) ]
+            del g
+            if not all_indices:
+                yield from groups
+                continue
+            i = 0
+            while i < len(groups):
+                #Groups [i,j) with at most _hkl_chunk_planes planes (but at
+                #least one group):
+                j, nplanes = i + 1, groups[i][3] // 2
+                while ( j < len(groups)
+                        and nplanes + groups[j][3]//2 <= _hkl_chunk_planes ):
+                    nplanes += groups[j][3] // 2
+                    j += 1
+                v = q( 'hklindices', str(c0+i), str(j-i) )
+                offset = 0
+                for e in groups[i:j]:
+                    w = v[3*offset:3*(offset+e[3]//2)]
+                    offset += e[3]//2
+                    yield ( _np.array( w[0::3], dtype = _np.intc ),
+                            _np.array( w[1::3], dtype = _np.intc ),
+                            _np.array( w[2::3], dtype = _np.intc ), *e[3:] )
+                i = j
     return _gen()
 
