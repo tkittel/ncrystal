@@ -179,6 +179,11 @@ namespace NCRYSTAL_NAMESPACE {
         ( info.getDynamicInfoList().at( static_cast<std::size_t>( idx ) ).get() );
       if ( !di )
         NCRYSTAL_THROW(BadInput,"Dynamic info entry has no kernel");
+      if ( !query.at(2).trimmed().empty()
+           && dynamic_cast<const DI_ScatKnlDirect*>( di ) )
+        NCRYSTAL_THROW(BadInput,"Info JSON query \"kernel\" can not use"
+                       " VDOSLUX for a dynamic info entry with a direct"
+                       " kernel");
       DynInfoUtils::KernelOptions opts;
       opts.vdoslux = VDOS::VDOSLux( query.at(2).trimmed().empty()
                                     ? Cfg::CfgManip::get_vdoslux
@@ -445,6 +450,79 @@ namespace NCRYSTAL_NAMESPACE {
       }
       streamJSONHugeDblVect( os, std::move( v ) );
     }
+
+    const DynamicInfo& dynInfoFromQuery( const Info& info, const Query& query )
+    {
+      //Entry query.at(1) of the dynamic info list (query has 2 or 3 parts):
+      const auto idx = str2uint64( query.at(1), "Invalid dynamic info index"
+                                   " in Info JSON query" );
+      if ( !info.hasDynamicInfo()
+           || !( idx < info.getDynamicInfoList().size() ) )
+        NCRYSTAL_THROW(BadInput,"Invalid dynamic info index in Info JSON"
+                       " query");
+      return *info.getDynamicInfoList().at( static_cast<std::size_t>( idx ) );
+    }
+
+    void queryimpl_dyninfos( std::ostream& os, const Info& info )
+    {
+      //["dyninfos"]: per dynamic info entry (in order) its atomindex,
+      //fraction, temperature (K), type (see QueryImpl::dynInfoTypeName) and
+      //debyetemp (K, null unless type is "vdosdebye"):
+      os << '[';
+      bool first = true;
+      for ( auto& di : info.getDynamicInfoList() ) {
+        if ( !first )
+          os << ',';
+        first = false;
+        streamJSONDictEntry( os, "atomindex", di->atom().index.get(),
+                             JSONDictPos::FIRST );
+        streamJSONDictEntry( os, "fraction", di->fraction() );
+        streamJSONDictEntry( os, "temperature", di->temperature().dbl() );
+        streamJSONDictEntry( os, "type", QueryImpl::dynInfoTypeName( *di ) );
+        auto didebye = dynamic_cast<const DI_VDOSDebye*>( di.get() );
+        if ( didebye )
+          streamJSONDictEntry( os, "debyetemp",
+                               didebye->debyeTemperature().dbl(),
+                               JSONDictPos::LAST );
+        else
+          streamJSONDictEntry( os, "debyetemp", json_null_t{},
+                               JSONDictPos::LAST );
+      }
+      os << ']';
+    }
+
+    void queryimpl_vdos( std::ostream& os, const Info& info,
+                         const Query& query )
+    {
+      //["vdos",IDX,"input"|"regularised"]: the VDOS of dynamic info entry IDX
+      //(which must be of type "vdos") as {"egrid":...,"density":...} (huge
+      //arrays). The "input" VDOS is as given, and the "regularised" one is
+      //that used in calculations, with egrid [emin,emax]:
+      if ( query.size() != 3 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"vdos\" needs"
+                        " 2 arguments)" );
+      auto di = dynamic_cast<const DI_VDOS*>( &dynInfoFromQuery( info,
+                                                                 query ) );
+      if ( !di )
+        NCRYSTAL_THROW( BadInput, "Dynamic info entry has no VDOS" );
+      VectD egrid, density;
+      if ( query.at(2) == "input" ) {
+        egrid = di->vdosOrigEgrid();
+        density = di->vdosOrigDensity();
+      } else if ( query.at(2) == "regularised" ) {
+        const auto& vd = di->vdosData();
+        egrid = { vd.vdos_egrid().first, vd.vdos_egrid().second };
+        density = vd.vdos_density();
+      } else {
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"vdos\" needs"
+                        " \"input\" or \"regularised\")" );
+      }
+      os << "{\"egrid\":";
+      streamJSONHugeDblVect( os, std::move( egrid ) );
+      os << ",\"density\":";
+      streamJSONHugeDblVect( os, std::move( density ) );
+      os << '}';
+    }
   }
   void processAtomDBQuery( std::ostream&, const Query& );
 }
@@ -496,12 +574,18 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_composition = StrView::make("composition");
       constexpr auto sv_atominfos = StrView::make("atominfos");
       constexpr auto sv_atompositions = StrView::make("atompositions");
+      constexpr auto sv_dyninfos = StrView::make("dyninfos");
+      constexpr auto sv_vdos = StrView::make("vdos");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
         return;
       }
       if ( key == sv_atompositions ) {
         queryimpl_atompositions( os, info, query );
+        return;
+      }
+      if ( key == sv_vdos ) {
+        queryimpl_vdos( os, info, query );
         return;
       }
       if ( query.size() != 1 )
@@ -511,7 +595,7 @@ namespace NCRYSTAL_NAMESPACE {
         os << "[\"structure\",\"sites\",\"debyeaxes\","
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
            << "\"braggthreshold\",\"atomdatatable\",\"composition\","
-           << "\"atominfos\",\"atompositions\"]";
+           << "\"atominfos\",\"atompositions\",\"dyninfos\",\"vdos\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -531,6 +615,8 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_composition( os, info );
       } else if ( key == sv_atominfos ) {
         queryimpl_atominfos( os, info );
+      } else if ( key == sv_dyninfos ) {
+        queryimpl_dyninfos( os, info );
       } else if ( key == sv_cfgdata ) {
         //The cfg variables of Info::getCfgData, as [[name,value],...]:
         Cfg::CfgManip::streamJSON( info.getCfgData(), os );

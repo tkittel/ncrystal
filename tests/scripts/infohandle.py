@@ -23,11 +23,15 @@
 # Tests of Info query handles (from ["createhandle","info",...]), "phasehandle"
 # and the Info keys queried through them.
 
+# NEEDS: numpy
+
 import NCTestUtils.enable_fpe # noqa F401
 import gc
+import numpy as np
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
 from NCrystalDev._queryhandle import QueryHandle
+from NCrystalDev._miscimpl import evalquery
 
 def count():
     return q( [ 'handle', 'count' ] )
@@ -215,6 +219,51 @@ for cfg in ( 'Al2O3_sg167_Corundum.ncmat', 'C_sg194_pyrolytic_graphite.ncmat',
 del info
 show( 'atompositions bad index', iq, h, 'atompositions', '9' )
 show( 'atompositions missing index', iq, h, 'atompositions' )
+
+#Keys "dyninfos" and "vdos", compared with the DynamicInfo objects:
+tnames = { 'DI_Sterile':'sterile', 'DI_FreeGas':'freegas',
+           'DI_ScatKnlDirect':'scatknl', 'DI_VDOS':'vdos',
+           'DI_VDOSDebye':'vdosdebye' }
+for cfg in ( 'Al_sg225.ncmat', 'LiquidWaterH2O_T293.6K.ncmat',
+             'solid::B4C/2.5gcm3', 'void.ncmat' ):
+    hc = create( cfg )
+    info = NC.createInfo( cfg )
+    dis = iq( hc, 'dyninfos' )
+    print( f'{cfg}:' )
+    print( '   dyninfos:', fmtv( dis ) )
+    ok = len( dis ) == len( info.dyninfos )
+    for i,(e,di) in enumerate( zip( dis, info.dyninfos ) ):
+        ok = ok and ( e['atomindex'] == di._atomidx
+                      and e['fraction'] == di.fraction
+                      and e['temperature'] == di.temperature
+                      and e['type'] == tnames[di.__class__.__name__]
+                      and e['debyetemp'] == ( di.debyeTemperature()
+                                              if e['type'] == 'vdosdebye'
+                                              else None ) )
+        if e['type'] == 'vdos':
+            vi, vr = ( evalquery( [ 'infohandle', hc.hid(), 'vdos', str(i),
+                                    mode ], unpack = True, readonly = False,
+                                  huge_arrays = True )
+                       for mode in ( 'input', 'regularised' ) )
+            print( f'   vdos {i}: input npts={len(vi["density"])},'
+                   f' regularised npts={len(vr["density"])}' )
+            ok = ok and ( np.array_equal( vi['egrid'], di.vdosOrigEgrid() )
+                          and np.array_equal( vi['density'],
+                                              di.vdosOrigDensity() )
+                          and tuple( vr['egrid'] ) == tuple( di.vdos_egrid )
+                          and np.array_equal( vr['density'],
+                                              di.vdos_density ) )
+        if e['type'] == 'scatknl':
+            show( '   kernel with VDOSLUX', iq, hc, 'kernel', str(i), '3', '0',
+                  '' )
+    print( '   same as Info:', ok )
+    hc.release()
+del info
+hw = create( 'LiquidWaterH2O_T293.6K.ncmat' )
+show( 'vdos of non-vdos entry', iq, hw, 'vdos', '0', 'input' )
+hw.release()
+show( 'vdos bad mode', iq, h, 'vdos', '0', 'foo' )
+show( 'vdos bad index', iq, h, 'vdos', '9', 'input' )
 
 h.release()
 hm.release()

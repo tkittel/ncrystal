@@ -1107,7 +1107,9 @@ Normal query with huge arrays worked afterwards
  'atomdatatable',
  'composition',
  'atominfos',
- 'atompositions')
+ 'atompositions',
+ 'dyninfos',
+ 'vdos')
 >>> Info query ['structure']:
 {'a': 4.04958,
  'alpha': 90.0,
