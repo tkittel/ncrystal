@@ -64,6 +64,19 @@ show( 'matcfg bad cfg parameter', q,
       [ 'createhandle', 'matcfg', 'RAWDATA', 'Al_sg225.ncmat;foo=1' ] )
 show( 'matcfg text data bad usage', q,
       [ 'createhandle', 'matcfg', 'RAWDATA', '', 'RAWDATA', data ] )
+#Info handles from MatCfg handles:
+hm = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA',
+                       'Al_sg225.ncmat;temp=200K' ] ) )
+hi = QueryHandle( q( [ 'createhandle', 'info', hm.hid() ] ) )
+hm_id = hm.hid()
+hm.release()
+print( 'info handle usable after releasing matcfg handle:',
+       q( [ 'infohandle', hi.hid(), 'structure' ] )['spacegroup'] )
+show( 'info from info handle', q, [ 'createhandle', 'info', hi.hid() ] )
+hi.release()
+show( 'info from released handle', q, [ 'createhandle', 'info', hm_id ] )
+show( 'info without id', q, [ 'createhandle', 'info' ] )
+
 show( 'unknown type', q, [ 'createhandle', 'foo' ] )
 show( 'no type', q, [ 'createhandle' ] )
 

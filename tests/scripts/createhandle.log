@@ -6,6 +6,10 @@ matcfg without RAWDATA: NCBadInput: Invalid JSON query (correct usage: ["createh
 matcfg bad cfg: NCFileNotFound: Could not find data: "nonexisting.ncmat"
 matcfg bad cfg parameter: NCBadInput: Syntax error in parameter string: unknown parameter "foo".
 matcfg text data bad usage: NCBadInput: Invalid JSON query (correct usage: ["createhandle","matcfg","RAWDATA",CFGSTR] or ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE])
-unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg")
-no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg")
+info handle usable after releasing matcfg handle: 225
+info from info handle: NCBadInput: Query handle "5" is of another type
+info from released handle: NCBadInput: Invalid query handle "4" (unknown or released)
+info without id: NCBadInput: Invalid JSON query (correct usage: ["createhandle","info",MATCFGID])
+unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg" or "info")
+no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg" or "info")
 at end: 0
