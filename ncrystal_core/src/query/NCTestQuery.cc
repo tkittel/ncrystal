@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCTestQuery.hh"
+#include "NCrystal/internal/utils/NCMsg.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/phys_utils/NCKinUtils.hh"
@@ -130,12 +131,21 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_cifstructure = StrView::make("cifstructure");
   constexpr auto sv_handlestore = StrView::make("handlestore");
   constexpr auto sv_handleget = StrView::make("handleget");
+  constexpr auto sv_warning = StrView::make("warning");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
       " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
-      " \"inputarray\", \"cifstructure\", \"handlestore\", \"handleget\"]";
+      " \"inputarray\", \"cifstructure\", \"handlestore\", \"handleget\","
+      " \"warning\"]";
+  } else if ( key == sv_warning ) {
+    //["test","warning",MSG,...]: emits each MSG as a warning, result null:
+    if ( nargs == 0 )
+      invalid( "correct usage: [\"test\",\"warning\",MSG,...]" );
+    for ( auto i : ncrange( nargs ) )
+      NCRYSTAL_WARN( arg(i) );
+    os << "null";
   } else if ( key == sv_inputarray ) {
     //["test","inputarray",ARR1,ARR2,...]: size and sum of each input array
     //(placeholders from registerJSONInputDblVect), as [[n1,sum1],...]:

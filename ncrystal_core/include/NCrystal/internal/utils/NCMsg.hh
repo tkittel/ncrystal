@@ -81,6 +81,24 @@ namespace NCRYSTAL_NAMESPACE {
                  ::NCRYSTAL_NAMESPACE::MsgType::Warning );
 #endif
 
+    //Captures the warnings emitted by the current thread while alive (the
+    //innermost one if nested; not those of other threads, even if started by
+    //this one). With Mode::Spy they are still passed on as usual, with
+    //Mode::Collect and Mode::Quiet they are not. Spy and Collect keep them,
+    //available from warnings():
+    class WarningCapture final : private NoCopyMove {
+    public:
+      enum class Mode { Spy, Collect, Quiet };
+      explicit WarningCapture( Mode );
+      ~WarningCapture();
+      const VectS& warnings() const noexcept { return m_warnings; }
+      //Implementation detail (true if the warning must not be passed on):
+      bool detail_capture( const char * msg );
+    private:
+      Mode m_mode;
+      VectS m_warnings;
+    };
+
     class WarnFirstTime : private NoCopyMove {
       std::mutex m_mtx;
       bool m_first = true;

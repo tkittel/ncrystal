@@ -1,0 +1,5 @@
+jobs with captures: 6 x 300, wrong results: 0
+warnings passed on from the job without captures: 2000 of 2000
+inner (spy) got 1 warning(s): w2
+outer (collect) got 2 warnings: w1 w3
+passed on: 1
