@@ -410,6 +410,60 @@ namespace NCRYSTAL_NAMESPACE {
       }
       os << "]}";
     }
+
+    void queryimpl_atominfos( std::ostream& os, const Info& info )
+    {
+      //["atominfos"]: per AtomInfo (in order) its atomindex, npositions (per
+      //unit cell), nsites (null if unknown), occupancy, debyetemp (K) and msd
+      //(Aa^2) (both null if unavailable), or null if there are no AtomInfo
+      //objects:
+      if ( !info.hasAtomInfo() ) {
+        os << "null";
+        return;
+      }
+      os << '[';
+      bool first = true;
+      for ( auto& ai : info.getAtomInfos() ) {
+        if ( !first )
+          os << ',';
+        first = false;
+        streamJSONDictEntry( os, "atomindex", ai.atom().index.get(),
+                             JSONDictPos::FIRST );
+        streamJSONDictEntry( os, "npositions", ai.numberOfPositions() );
+        if ( ai.sites().empty() )
+          streamJSONDictEntry( os, "nsites", json_null_t{} );
+        else
+          streamJSONDictEntry( os, "nsites", ai.sites().size() );
+        streamJSONDictEntry( os, "occupancy", ai.occupancy() );
+        streamJSONDictEntry( os, "debyetemp", ai.debyeTemp() );
+        streamJSONDictEntry( os, "msd", ai.msd(), JSONDictPos::LAST );
+      }
+      os << ']';
+    }
+
+    void queryimpl_atompositions( std::ostream& os, const Info& info,
+                                  const Query& query )
+    {
+      //["atompositions",IDX]: the unit cell positions of AtomInfo IDX, as a
+      //flat (huge) array x0,y0,z0,x1,y1,z1,... of fractional coordinates:
+      if ( query.size() != 2 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"atompositions\""
+                        " needs 1 argument)" );
+      const auto idx = str2uint64( query.at(1), "Invalid AtomInfo index in"
+                                   " Info JSON query" );
+      if ( !info.hasAtomInfo() || !( idx < info.getAtomInfos().size() ) )
+        NCRYSTAL_THROW( BadInput, "Invalid AtomInfo index in Info JSON query" );
+      const auto& pos = info.getAtomInfos().at( static_cast<std::size_t>( idx ) )
+        .unitCellPositions();
+      VectD v;
+      v.reserve( 3 * pos.size() );
+      for ( auto& p : pos ) {
+        v.push_back( p[0] );
+        v.push_back( p[1] );
+        v.push_back( p[2] );
+      }
+      streamJSONHugeDblVect( os, std::move( v ) );
+    }
   }
   void processAtomDBQuery( std::ostream&, const Query& );
 }
@@ -460,8 +514,14 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_braggthreshold = StrView::make("braggthreshold");
       constexpr auto sv_atomdatatable = StrView::make("atomdatatable");
       constexpr auto sv_composition = StrView::make("composition");
+      constexpr auto sv_atominfos = StrView::make("atominfos");
+      constexpr auto sv_atompositions = StrView::make("atompositions");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
+        return;
+      }
+      if ( key == sv_atompositions ) {
+        queryimpl_atompositions( os, info, query );
         return;
       }
       if ( query.size() != 1 )
@@ -470,7 +530,8 @@ namespace NCRYSTAL_NAMESPACE {
       if ( key == sv_list ) {
         os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
-           << "\"braggthreshold\",\"atomdatatable\",\"composition\"]";
+           << "\"braggthreshold\",\"atomdatatable\",\"composition\","
+           << "\"atominfos\",\"atompositions\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -490,6 +551,8 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_atomdatatable( os, info );
       } else if ( key == sv_composition ) {
         queryimpl_composition( os, info );
+      } else if ( key == sv_atominfos ) {
+        queryimpl_atominfos( os, info );
       } else if ( key == sv_cfgdata ) {
         //The cfg variables of Info::getCfgData, as [[name,value],...]:
         Cfg::CfgManip::streamJSON( info.getCfgData(), os );
