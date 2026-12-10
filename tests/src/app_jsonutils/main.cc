@@ -148,11 +148,57 @@ namespace {
     to = t;
     test(to);
   }
+
+  template<class T>
+  void checkInt( T v )
+  {
+    std::ostringstream ref, os;
+    ref << v;
+    NC::streamJSON( os, v );
+    nc_assert_always( os.str() == ref.str() );
+  }
+
+  template<class T>
+  void checkIntType()
+  {
+    using L = std::numeric_limits<T>;
+    for ( T v : { L::min(), L::max(), T(0), T(1), T(9), T(10), T(99),
+                  T(100), static_cast<T>( L::max() / 10 ),
+                  static_cast<T>( L::min() / 10 ),
+                  static_cast<T>( L::min() + 1 ) } )
+      checkInt( v );
+    if ( std::is_signed<T>::value )
+      for ( T v : { T(-1), T(-9), T(-10), T(-99), T(-100) } )
+        checkInt( v );
+  }
+
+  void testIntegers()
+  {
+    checkIntType<short>();
+    checkIntType<unsigned short>();
+    checkIntType<int>();
+    checkIntType<unsigned>();
+    checkIntType<long>();
+    checkIntType<unsigned long>();
+    checkIntType<long long>();
+    checkIntType<unsigned long long>();
+    checkIntType<std::int64_t>();
+    checkIntType<std::uint64_t>();
+    checkIntType<std::size_t>();
+    for ( std::int64_t v = -100000; v <= 100000; ++v )
+      checkInt( v );
+    std::cout << "streamJSON(integers) identical to operator<<" << std::endl;
+    NC::streamJSON( std::cout, std::numeric_limits<std::int64_t>::min() );
+    std::cout << ' ';
+    NC::streamJSON( std::cout, std::numeric_limits<std::uint64_t>::max() );
+    std::cout << std::endl;
+  }
 }
 
 int main()
 {
   testStringsVsReference();
+  testIntegers();
   test("Hello world");
   test("Hello world\\n");
   test_wopt(std::string("Hello worldopt\\n"));
