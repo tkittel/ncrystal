@@ -231,6 +231,25 @@ def test_lazlau():
     NC.enableRelativePaths(False)
     print('LAZ/LAU data OK')
 
+def test_extension_case():
+    #The case of extensions is ignored when browsing directories, as when
+    #loading files:
+    import pathlib
+
+    from NCTestUtils.common import work_in_tmpdir
+    NC.enableRelativePaths(True)
+    with work_in_tmpdir():
+        pathlib.Path('upper.NCMAT').write_text(_crystal)
+        pathlib.Path('mixed.Laz').write_text(lazlau('laz'))
+        pathlib.Path('other.txt').write_text(_crystal)
+        names = sorted( e.name for e in NC.browseFiles( factory = 'relpath' ) )
+        print(f'  relpath files: {names}')
+        assert names == ['mixed.Laz','upper.NCMAT']
+        for n in names:
+            assert NC.createInfo(n).hasStructureInfo()
+    NC.enableRelativePaths(False)
+    print('Case of extensions OK')
+
 def test_elements():
     #Natural elements and isotopes never match each other:
     NC.registerInMemoryFileData('b10.ncmat',
@@ -285,6 +304,7 @@ def main():
     test_errors()
     test_lazy_loading()
     test_lazlau()
+    test_extension_case()
     test_elements()
     test_yesno()
     test_threads()

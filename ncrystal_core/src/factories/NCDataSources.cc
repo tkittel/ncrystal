@@ -41,7 +41,8 @@ namespace NCRYSTAL_NAMESPACE {
     using BrowseEntry = FactImpl::TextDataFactory::BrowseEntry;
     std::vector<BrowseEntry> browseDir( const std::string& dirname, Priority priority ) {
       //Browse for known extensions in directory and any direct sub-dirs without
-      //"." in the name.
+      //"." in the name. The case of extensions is ignored, as when loading
+      //(cf. FactImpl::guessDataType).
       std::vector<BrowseEntry> out;
       out.reserve(16);
       VectS subdirs;
@@ -53,7 +54,7 @@ namespace NCRYSTAL_NAMESPACE {
           //might be subdir (or file without '.' in the name, but the glob below
           //will get no hits in that case).
           subdirs.push_back(bn);
-        } else if ( extensions.count(getfileext(bn))!=0 ) {
+        } else if ( extensions.count(lowerCase(getfileext(bn)))!=0 ) {
           out.push_back( { bn, dirname, priority } );
         }
       }
@@ -61,7 +62,7 @@ namespace NCRYSTAL_NAMESPACE {
       for ( const auto& subdir : subdirs ) {
         auto subdir_fullpath = path_join( dirname, subdir );
         for ( const auto& f : ncglob(subdir_fullpath+"/*.*") ) {
-          if ( extensions.count(getfileext(f))!=0 )
+          if ( extensions.count(lowerCase(getfileext(f)))!=0 )
             out.push_back( { path_join(subdir,basename(f)), dirname, priority } );
         }
       }
@@ -763,6 +764,8 @@ void NCD::addRecognisedFileExtensions( std::string s )
     return;
   if ( s.at(0) == '.' )
     s = s.substr(1);
+  //Lowercase, as the extensions of file names are compared in lowercase:
+  s = lowerCase( std::move(s) );
   auto& db = extensionsDB();
   NCRYSTAL_LOCK_GUARD(db.mtx);
   if ( std::find( db.list.begin(), db.list.end(), s )  == db.list.end() )

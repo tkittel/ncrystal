@@ -172,7 +172,8 @@ namespace NCRYSTAL_NAMESPACE {
     //plugins enabling support for a given file type also use this method to
     //register their associated extension here). This list only affects the
     //ability to browse available files, not which files can actually be
-    //provided by e.g. createTextData:
+    //provided by e.g. createTextData. Extensions are kept in lowercase, and
+    //the case of the extensions of file names is ignored:
     NCRYSTAL_API void addRecognisedFileExtensions(std::string);
     NCRYSTAL_API VectS recognisedFileExtensions();
   }
