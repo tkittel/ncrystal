@@ -839,6 +839,13 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
                  for a in arrays ]
     functions['jsonquery_inputarrays'] = jsonquery_inputarrays
 
+    _raw_jsonqueryintxt = _wrap('ncrystal_jsonquery_inputtext',_charptr,
+                                (ctypes.c_char_p,ctypes.c_size_t),hide=True)
+    def jsonquery_inputtexts( texts ):
+        return [ decode_query_result( _raw_jsonqueryintxt( t, len(t) ) )
+                 for t in texts ]
+    functions['jsonquery_inputtexts'] = jsonquery_inputtexts
+
     functions['getjsonarr'] = getjsonarr
     functions['enablejsonarr'] = enablejsonarr
 

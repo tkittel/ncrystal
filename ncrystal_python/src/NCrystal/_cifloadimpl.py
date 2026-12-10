@@ -68,7 +68,8 @@ def load_crystal_raw( name, dbid, cifdata, *, options, quiet ):
     r = evaluate_query( [ 'cif', 'load', '1' if quiet else '0', dbid,
                           b( 'permissive' ), b( 'nomerge' ), 'RAWMODE',
                           *( a( k ) for k in _strvars ), name or '',
-                          cifdata ] )
+                          ( cifdata if isinstance( cifdata, bytes )
+                            else cifdata.encode() ) ] )
     return QueryHandle( r['handle'] ), r['warnings']
 
 def _valarg( v ):
