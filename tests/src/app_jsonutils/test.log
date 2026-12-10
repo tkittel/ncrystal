@@ -1,3 +1,10 @@
+streamJSON(StrView) identical to reference for 66818 strings
+  ""
+  "abc"
+  "a\"b\\c\nd\re\tf"
+  "\u0001\u001f end"
+  "before"
+  "Å"
 Test object: >>>Hello world<<<
 As JSON: >>>"Hello world"<<<
 Test object: >>>Hello world\n<<<
