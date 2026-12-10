@@ -20,6 +20,7 @@
 
 
 #include "NCBrowseQuery.hh"
+#include "NCQueryImpl.hh"
 #include "NCrystal/factories/NCDataSources.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/factories/NCMatCfg.hh"
@@ -152,21 +153,6 @@ namespace NCRYSTAL_NAMESPACE {
           collectSinglePhases( ph.second, out );
       }
 
-      const char * dynInfoTypeName( const DynamicInfo& di )
-      {
-        if ( dynamic_cast<const DI_Sterile*>(&di) )
-          return "sterile";
-        if ( dynamic_cast<const DI_FreeGas*>(&di) )
-          return "freegas";
-        if ( dynamic_cast<const DI_ScatKnlDirect*>(&di) )
-          return "scatknl";
-        if ( dynamic_cast<const DI_VDOS*>(&di) )
-          return "vdos";
-        if ( dynamic_cast<const DI_VDOSDebye*>(&di) )
-          return "vdosdebye";
-        return "other";
-      }
-
       //Physics properties of loaded material as a JSON dict:
       std::string infoPropsJSON( const Info& info )
       {
@@ -178,7 +164,7 @@ namespace NCRYSTAL_NAMESPACE {
           if ( sp->isCrystalline() )
             crystalline = true;
           for ( auto& di : sp->getDynamicInfoList() )
-            ditypes.insert( dynInfoTypeName( *di ) );
+            ditypes.insert( QueryImpl::dynInfoTypeName( *di ) );
         }
         Optional<unsigned> sg, npositions;
         if ( !info.isMultiPhase() && info.hasStructureInfo() ) {
