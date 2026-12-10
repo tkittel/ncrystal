@@ -88,18 +88,21 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       void distToVolumeExit( const NeutronBasket& nb,
-                             BasketValBufDbl& tgt ) const
+                             BasketValBufDbl& tgt,
+                             ScratchBufs& scratch ) const
       {
         BasketUtils::basket_validateIfDbg(nb);
         const std::size_t n = nb.nused;
         auto& f = nb.fields;
+        scratch.ensure( 3 );
+        double * bufs[3] = { scratch[0], scratch[1], scratch[2] };
         distToVolumeExitUnboundedImpl( f.x.data, f.y.data, f.z.data,
                                        f.ux.data, f.uy.data, f.uz.data,
-                                       tgt.data, n );
+                                       tgt.data, n, bufs );
         if ( !m_dy )
           return;
         //check and apply slab limits as well:
-        double tslab[basket_N];
+        double * ncrestrict tslab = scratch[0];
         Utils::distToSlabExit( f.y.data, f.uy.data, tslab, n, m_dy );
         for ( std::size_t i = 0; i < n; ++i )
           tgt.data[i] = ncmin(tgt[i],tslab[i]);
@@ -107,11 +110,16 @@ namespace NCRYSTAL_NAMESPACE {
 
       void distToVolumeEntry( const NeutronBasket& nb,
                               BasketValBufDbl& tgt,
-                              std::size_t offset ) const
+                              std::size_t offset,
+                              ScratchBufs& scratch ) const
       {
         BasketUtils::basket_validateIfDbg(nb);
         nc_assert( offset < nb.nused);
         auto& f = nb.fields;
+        scratch.ensure( m_dy ? 5 : 3 );
+        double * bufs[5] = { scratch[0], scratch[1], scratch[2],
+                             m_dy ? scratch[3] : nullptr,
+                             m_dy ? scratch[4] : nullptr };
         if ( !m_dy ) {
           distToVolumeEntryUnboundedImpl( f.x.data + offset,
                                           f.y.data + offset,
@@ -119,7 +127,8 @@ namespace NCRYSTAL_NAMESPACE {
                                           f.ux.data + offset,
                                           f.uy.data + offset,
                                           f.uz.data + offset,
-                                          tgt.data + offset, nb.nused-offset );
+                                          tgt.data + offset, nb.nused-offset,
+                                          bufs );
         } else {
           distToVolumeEntryBoundedImpl( f.x.data + offset,
                                         f.y.data + offset,
@@ -127,7 +136,8 @@ namespace NCRYSTAL_NAMESPACE {
                                         f.ux.data + offset,
                                         f.uy.data + offset,
                                         f.uz.data + offset,
-                                        tgt.data + offset, nb.nused-offset );
+                                        tgt.data + offset, nb.nused-offset,
+                                        bufs );
         }
       }
 
@@ -165,14 +175,19 @@ namespace NCRYSTAL_NAMESPACE {
                                          const double * ncrestrict uy,
                                          const double * ncrestrict uz,
                                          double * ncrestrict tgt,
-                                         std::size_t n ) const ncnoexceptndebug
+                                         std::size_t n,
+                                         double * const * bufs ) const ncnoexceptndebug
       {
         validateInputIfDbg( x, y, z, ux, uy, uz, n );
 
         // First find intersections with infinite cylinder:
-        double twoA[basket_N], B[basket_N], C[basket_N], D[basket_N];
+        //(bufs holds 5 scratch buffers)
+        double * ncrestrict twoA = bufs[0];
+        double * ncrestrict B = bufs[1];
+        double * ncrestrict C = bufs[2];
+        double * ncrestrict D = bufs[3];
         calcCylIntersectionParams( x, z, ux, uz, twoA, B, C, D, n );
-        double tmax[basket_N];//tmax here, using tgt itself for tmin
+        double * ncrestrict tmax = bufs[4];//tmax here, using tgt itself for tmin
 
         for ( std::size_t i = 0; i < n; ++i ) {
           if ( twoA[i] == 0.0 ) {
@@ -251,13 +266,17 @@ namespace NCRYSTAL_NAMESPACE {
                                            const double * ncrestrict uy,
                                            const double * ncrestrict uz,
                                            double * ncrestrict tgt,
-                                           std::size_t n ) const ncnoexceptndebug
+                                           std::size_t n,
+                                           double * const * bufs ) const ncnoexceptndebug
       {
         validateInputIfDbg( x, y, z, ux, uy, uz, n );
 
-        double twoA[basket_N], B[basket_N], C[basket_N];
-        //Note: using the tgt array for the discriminator D, to save a local
-        //array.
+        //(bufs holds at least 3 scratch buffers)
+        double * ncrestrict twoA = bufs[0];
+        double * ncrestrict B = bufs[1];
+        double * ncrestrict C = bufs[2];
+        //Note: using the tgt array for the discriminator D, to save a
+        //buffer.
         calcCylIntersectionParams( x, z, ux, uz, twoA, B, C, tgt, n );
 
         for ( std::size_t i = 0; i < n; ++i ) {
@@ -356,7 +375,8 @@ namespace NCRYSTAL_NAMESPACE {
                                           const double * ncrestrict uy,
                                           const double * ncrestrict uz,
                                           double * ncrestrict tgt,
-                                          std::size_t n ) const ncnoexceptndebug
+                                          std::size_t n,
+                                          double * const * bufs ) const ncnoexceptndebug
       {
         validateInputIfDbg( x, y, z, ux, uy, uz, n );
 #ifndef NDEBUG
@@ -366,8 +386,11 @@ namespace NCRYSTAL_NAMESPACE {
         }
 #endif
 
-        //To save place, using the tgt array for the D (discriminator) parameter:
-        double twoA[basket_N], B[basket_N], C[basket_N];
+        //To save place, using the tgt array for the D (discriminator) parameter
+        //(bufs holds at least 3 scratch buffers):
+        double * ncrestrict twoA = bufs[0];
+        double * ncrestrict B = bufs[1];
+        double * ncrestrict C = bufs[2];
         calcCylIntersectionParams( x, z, ux, uz, twoA, B, C, tgt, n );
 
         //tgt array now holds "D". Convert it into sqrt(D)-B:

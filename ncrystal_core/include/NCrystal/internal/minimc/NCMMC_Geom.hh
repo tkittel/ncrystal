@@ -31,7 +31,9 @@ namespace NCRYSTAL_NAMESPACE {
     class Geometry : NoCopyMove {
     public:
       //Geometry interface works on entire NeutronBasket's for efficiency,
-      //writing results into provided data arrays.
+      //writing results into provided data arrays. For temporary values they use
+      //the ScratchBufs passed in (and allocate them on first use), rather than
+      //the stack. Callers keep one ScratchBufs object per thread.
 
       //Finds the distance a particle needs to propagate forward in space in
       //order to enter the volume. Returns 0.0 for neutrons already inside the
@@ -46,7 +48,8 @@ namespace NCRYSTAL_NAMESPACE {
       //destination buffer are ignored.
       virtual void distToVolumeEntry( const NeutronBasket&,
                                       BasketValBufDbl&,
-                                      size_t offset ) const = 0;
+                                      size_t offset,
+                                      ScratchBufs& ) const = 0;
 
       //Finds the distance out of a volume. This is usually the most performance
       //critical geometry function. It is undefined behaviour to invoke this
@@ -56,7 +59,8 @@ namespace NCRYSTAL_NAMESPACE {
       //words, a neutron sitting directly on the surface and a direction
       //pointing into the shape should not have a distToVolumeExit of 0).
       virtual void distToVolumeExit( const NeutronBasket&,
-                                     BasketValBufDbl& ) const = 0;
+                                     BasketValBufDbl&,
+                                     ScratchBufs& ) const = 0;
 
       //Check if a particular point is inside (scalar method meant to be used by
       //source-geometry checks, not neutron baskets):

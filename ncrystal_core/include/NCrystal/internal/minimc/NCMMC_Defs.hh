@@ -65,6 +65,31 @@ namespace NCRYSTAL_NAMESPACE {
       //NB: No mutable operator[] since it causes cppcheck false positives
     };
 
+    //Scratch buffers of basket_N values, for temporary values in functions
+    //working on baskets (on the heap, since they are too large for small
+    //stacks). Start empty, and get allocated on first use. Not to be shared
+    //between threads.
+    class ScratchBufs final : private MoveOnly {
+    public:
+      //Makes sure there are at least n buffers (contents are not kept):
+      void ensure( unsigned n )
+      {
+        if ( n > m_n ) {
+          m_bufs = ncmake_unique_array_noinit<BasketValBufDbl>( n );
+          m_n = n;
+        }
+      }
+      BasketValBufDbl& buf( unsigned i ) ncnoexceptndebug
+      {
+        nc_assert( i < m_n );
+        return m_bufs[i];
+      }
+      double * operator[]( unsigned i ) ncnoexceptndebug { return buf(i).data; }
+    private:
+      std::unique_ptr<BasketValBufDbl[]> m_bufs;
+      unsigned m_n = 0;
+    };
+
     //For efficiency, handle larger number of neutrons at once, with each field
     //in a separate array. This has several advantages, mainly to reduce
     //overhead of context switches and branches, as well is making it easier to

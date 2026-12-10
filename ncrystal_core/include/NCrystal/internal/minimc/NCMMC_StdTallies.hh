@@ -113,12 +113,20 @@ namespace NCRYSTAL_NAMESPACE {
         void merge(const TallyStdHists_Data&);
       };
 
+      //Scratch buffers for tallyRecord (on the heap, since they are too large
+      //for small stacks):
+      struct TallyStdHists_Scratch final : NoCopyMove {
+        DetailedHistsIDVect histid;
+        BasketValBufDbl work1, work2;
+      };
+
       void tallyRecord( TallyStdHists_Data&,
                         const TallyStdHists_Options&,
                         const NeutronBasket&,
                         const BasketValBufInt&,
                         const BasketValBufInt&,
-                        const NeutronBasketFields* );
+                        const NeutronBasketFields*,
+                        TallyStdHists_Scratch& );
 
       class TallyStdHists final : public Tally {
       public:
@@ -127,9 +135,11 @@ namespace NCRYSTAL_NAMESPACE {
       private:
         using this_class_t = TallyStdHists;
         using TFlags = TallyFlags::Flags;
-        //Do not add other data members than these two:
+        //Do not add other data members than these two (and the scratch
+        //buffers, which hold no state):
         Options m_opt;
         Data m_data;
+        std::unique_ptr<TallyStdHists_Scratch> m_scratch;
         //Private struct, to prevent accidental usage of a constructor which
         //should really be private, but can not be since we use makeSO<..>:
         struct private_constructor_t {};

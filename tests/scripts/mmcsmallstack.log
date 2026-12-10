@@ -1,0 +1,6 @@
+  sphere;r=0.05: ok
+  cyl;r=0.001: ok
+  cyl;r=0.007;dy=0.03: ok
+  slab;dz=0.1: ok
+  box;dx=0.1;dy=0.2;dz=0.3: ok
+MiniMC with a small stack OK

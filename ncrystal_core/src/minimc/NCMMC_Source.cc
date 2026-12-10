@@ -240,7 +240,8 @@ namespace NCRYSTAL_NAMESPACE {
 #ifndef NDEBUG
         static int validate = []()
         {
-          BasketValBufDbl vbuf;
+          auto vbuf_ptr = ncmake_unique<BasketValBufDbl>();
+          auto& vbuf = *vbuf_ptr;
           vbuf.data[0] = 0.0;
           vbuf.data[1] = std::numeric_limits<double>::infinity();
           vbuf.data[2] = 1.8;
