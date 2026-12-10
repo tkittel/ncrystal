@@ -113,11 +113,11 @@ void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
                                       const VectD* egrid )
 {
   os << "{\"alpha\":";
-  streamJSON( os, sab.alphaGrid() );
+  streamJSONHugeDblVect( os, VectD( sab.alphaGrid() ) );
   os << ",\"beta\":";
-  streamJSON( os, sab.betaGrid() );
+  streamJSONHugeDblVect( os, VectD( sab.betaGrid() ) );
   os << ",\"sab\":";
-  streamJSON( os, sab.sab() );
+  streamJSONHugeDblVect( os, VectD( sab.sab() ) );
   os << ",\"suggested_emax\":";
   if ( withSuggestedEmax )
     streamJSON( os, sab.suggestedEmax() );
@@ -130,7 +130,7 @@ void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,
     os << "null";
   if ( egrid ) {
     os << ",\"egrid\":";
-    streamJSON( os, *egrid );
+    streamJSONHugeDblVect( os, VectD( *egrid ) );
   }
   os << '}';
 }

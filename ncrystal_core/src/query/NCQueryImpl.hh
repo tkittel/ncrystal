@@ -39,7 +39,8 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Kernel as a JSON dict with alpha, beta, sab, suggested_emax (null
     //unless withSuggestedEmax) and teff (the effective temperature used with
-    //the kernel, or null), plus egrid if provided:
+    //the kernel, or null), plus egrid if provided. The arrays are huge arrays
+    //(see streamJSONHugeDblVect):
     //Type name of a DynamicInfo object: "sterile", "freegas", "scatknl",
     //"vdos", "vdosdebye", or "other" (e.g. for classes from plugins):
     const char * dynInfoTypeName( const DynamicInfo& );
