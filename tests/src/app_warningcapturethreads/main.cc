@@ -1,0 +1,108 @@
+////////////////////////////////////////////////////////////////////////////////
+//                                                                            //
+//  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   //
+//                                                                            //
+//  Copyright 2015-2026 NCrystal developers                                   //
+//                                                                            //
+//  Licensed under the Apache License, Version 2.0 (the "License");           //
+//  you may not use this file except in compliance with the License.          //
+//  You may obtain a copy of the License at                                   //
+//                                                                            //
+//      http://www.apache.org/licenses/LICENSE-2.0                            //
+//                                                                            //
+//  Unless required by applicable law or agreed to in writing, software       //
+//  distributed under the License is distributed on an "AS IS" BASIS,         //
+//  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  //
+//  See the License for the specific language governing permissions and       //
+//  limitations under the License.                                            //
+//                                                                            //
+////////////////////////////////////////////////////////////////////////////////
+
+
+// Warning captures (Msg::WarningCapture, used by ["noexcept",...]) in several
+// threads at once: each must get exactly the warnings of its own thread, while
+// warnings of threads without captures are passed on as usual.
+
+#include "NCrystal/internal/query/NCQuery.hh"
+#include "NCrystal/internal/utils/NCMsg.hh"
+#include <iostream>
+#include <sstream>
+#include <thread>
+#include <atomic>
+
+namespace NC = NCrystal;
+
+namespace {
+
+  std::string query( const NC::Query& q )
+  {
+    std::ostringstream os;
+    NC::JSONQuery( os, q );
+    return os.str();
+  }
+
+  std::atomic<unsigned> s_npassedon( 0 );
+  std::atomic<unsigned> s_nbad( 0 );
+
+  void capturingThread( unsigned t, unsigned nloop )
+  {
+    for ( unsigned i = 0; i < nloop; ++i ) {
+      const std::string w = "t" + std::to_string( t ) + "_" + std::to_string( i );
+      auto r = query( { "noexcept", "warnings_collect", "test", "warning", w } );
+      if ( r != "{\"result\":null,\"warnings\":[\"" + w + "\"]}" )
+        ++s_nbad;
+    }
+  }
+
+  void plainThread( unsigned nloop )
+  {
+    for ( unsigned i = 0; i < nloop; ++i )
+      NCRYSTAL_WARN("plain warning");
+  }
+}
+
+int main()
+{
+  NC::Msg::setMsgHandler( []( const char *, NC::MsgType mt )
+                          {
+                            if ( mt == NC::MsgType::Warning )
+                              ++s_npassedon;
+                          } );
+  const unsigned nthreads = 6;
+  const unsigned nloop = 300;
+  const unsigned nplain = 2000;
+  {
+    std::vector<std::thread> threads;
+    for ( unsigned t = 0; t < nthreads; ++t )
+      threads.emplace_back( capturingThread, t, nloop );
+    threads.emplace_back( plainThread, nplain );
+    for ( auto& t : threads )
+      t.join();
+  }
+  std::cout << "threads with captures: " << nthreads << " x " << nloop
+            << ", wrong results: " << s_nbad << std::endl;
+  std::cout << "warnings passed on from the thread without captures: "
+            << s_npassedon << " of " << nplain << std::endl;
+  nc_assert_always( s_nbad == 0 );
+  nc_assert_always( s_npassedon == nplain );
+
+  //Nested captures in one thread (the innermost one gets the warnings):
+  s_npassedon = 0;
+  using WC = NC::Msg::WarningCapture;
+  WC outer( WC::Mode::Collect );
+  NCRYSTAL_WARN("w1");
+  {
+    WC inner( WC::Mode::Spy );
+    NCRYSTAL_WARN("w2");
+    std::cout << "inner (spy) got " << inner.warnings().size()
+              << " warning(s): " << inner.warnings().front() << std::endl;
+  }
+  NCRYSTAL_WARN("w3");
+  std::cout << "outer (collect) got " << outer.warnings().size()
+            << " warnings: " << outer.warnings().front() << ' '
+            << outer.warnings().back() << std::endl;
+  std::cout << "passed on: " << s_npassedon << std::endl;
+  nc_assert_always( outer.warnings().size() == 2 );
+  nc_assert_always( s_npassedon == 1 );
+  return 0;
+}
