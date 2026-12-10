@@ -117,7 +117,7 @@ namespace {
     nc_assert_always( mass < 0.0 && incxs < 0.0 && cohsl < 0.0
                       && absxs < 0.0 );
     nc_assert_always( ncomp == 0 && zval == 0 && aval == 0 );
-    double fraction(17.0);
+    double fraction(17.0);//obsolete function, but still working:
     ncrystal_atomdata_t sub
       = ncrystal_create_atomdata_subcomp( ad, 0, &fraction );
     nc_assert_always( ncrystal_error() );

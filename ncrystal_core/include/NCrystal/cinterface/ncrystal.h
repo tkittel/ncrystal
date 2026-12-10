@@ -921,29 +921,6 @@ extern "C" {
   NCRYSTAL_API double ncrystal_info_braggthreshold( ncrystal_info_t ); /* [Aa], -1 when not available */
   NCRYSTAL_API int ncrystal_info_hklinfotype( ncrystal_info_t ); /* integer casted value of HKLInfoType */
 
-  /*Access AtomInfo:                                                               */
-  NCRYSTAL_API unsigned ncrystal_info_natominfo( ncrystal_info_t );/* 0=unavail    */
-  NCRYSTAL_API int ncrystal_info_hasatommsd( ncrystal_info_t );
-  NCRYSTAL_API int ncrystal_info_hasatomdebyetemp( ncrystal_info_t );
-  NCRYSTAL_API int ncrystal_info_hasdebyetemp( ncrystal_info_t );/* alias of hasatomdebyetemp */
-  NCRYSTAL_API void ncrystal_info_getatominfo( ncrystal_info_t, unsigned iatom,
-                                               unsigned* atomdataindex,
-                                               unsigned* number_per_unit_cell,
-                                               double* debye_temp, double* msd );
-  NCRYSTAL_API void ncrystal_info_getatompos( ncrystal_info_t,
-                                              unsigned iatom, unsigned ipos,
-                                              double* x, double* y, double* z );
-
-  /*Access dynamic info:                                                           */
-  /*ditypeid: 0->nonscat, 1:freegas, 2:scatknl 3:vdos, 4:vdosdebye, 99:unknown     */
-  NCRYSTAL_API unsigned ncrystal_info_ndyninfo( ncrystal_info_t );
-  NCRYSTAL_API void ncrystal_dyninfo_base( ncrystal_info_t,
-                                           unsigned idyninfo,
-                                           double* fraction,
-                                           unsigned* atomdataindex,
-                                           double* temperature,
-                                           unsigned* ditypeid );
-
   /* Extract Sjolander Gn functions directly from VDOS curves. The res_gn_vals     */
   /* array should be freed with ncrystal_dealloc_doubleptr after usage.            */
   NCRYSTAL_API void ncrystal_raw_vdos2gn( const double* vdos_egrid,
@@ -959,49 +936,22 @@ extern "C" {
                                           unsigned* res_gn_npts,
                                           double** res_gn_vals );
 
-  /* Access vdos data for ditype 3.                                                */
-  NCRYSTAL_API void ncrystal_dyninfo_extract_vdos( ncrystal_info_t,
-                                                   unsigned idyninfo,
-                                                   double * egridMin,
-                                                   double * egridMax,
-                                                   unsigned * vdos_ndensity,
-                                                   const double ** vdos_density );
-
-  /* Access vdos debye temperature for ditype 4.                                   */
-  NCRYSTAL_API void ncrystal_dyninfo_extract_vdosdebye( ncrystal_info_t,
-                                                        unsigned idyninfo,
-                                                        double * debye_temp );
-
-  /* Access input curve ditype 3 (returns vdos_negrid=0 if not available).         */
-  NCRYSTAL_API void ncrystal_dyninfo_extract_vdos_input( ncrystal_info_t,
-                                                         unsigned idyninfo,
-                                                         unsigned* vdos_negrid,
-                                                         const double ** vdos_egrid,
-                                                         unsigned* vdos_ndensity,
-                                                         const double ** vdos_density );
-
   /* Convenience:                                                                  */
   NCRYSTAL_API double ncrystal_info_dspacing_from_hkl( ncrystal_info_t, int h, int k, int l );
 
 
-  /* Composition (always >=1 component). Note that for multiphase objects, the     */
-  /* provided atomdataidx will be invalid, so it is important in general to use    */
-  /* ncrystal_create_component_atomdata(..) to access the atomdata object          */
-  /* associated with the i'th component, and NOT ncrystal_create_atomdata(..):     */
+  /* Composition (always >=1 component). Use ncrystal_create_component_atomdata    */
+  /* to access the atomdata object associated with the i'th component (the         */
+  /* atomdataindex is invalid for multiphase objects):                             */
   NCRYSTAL_API unsigned ncrystal_info_ncomponents( ncrystal_info_t );
   NCRYSTAL_API void ncrystal_info_getcomponent( ncrystal_info_t, unsigned icomponent,
                                                 unsigned* atomdataindex,
                                                 double* fraction );
 
 
-  /* Turn returned atomdata_idx's from calls above into actual ncrystal_atomdata_t */
-  /* objects. The returned objects are ref-counted and the calling code should     */
-  /* eventually unref them (with a call to ncrystal_unref) in order to prevent     */
-  /* resource leaks.                                                               */
-  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata( ncrystal_info_t,
-                                                             unsigned atomdataindex );
-
-  /* Same, but via index in composition vector:                                    */
+  /* The atomdata object of the i'th component. The returned objects are           */
+  /* ref-counted and the calling code should eventually unref them (with a call    */
+  /* to ncrystal_unref) in order to prevent resource leaks.                        */
   NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_component_atomdata( ncrystal_info_t,
                                                                        unsigned icomponent );
 
@@ -1017,12 +967,6 @@ extern "C" {
                                                  double* cohsl_fm, double* absxs,
                                                  unsigned* ncomponents,
                                                  unsigned* zval, unsigned* aval );
-
-  /* Get atomdata and fraction of component:                                       */
-  /* NB: Returned object should eventually be unref'ed by calling code.            */
-  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_subcomp( ncrystal_atomdata_t,
-                                                                     unsigned icomponent,
-                                                                     double* fraction );
 
   /* Get flattened breakdown of composition i.e. to set up a structureless base    */
   /* material with same atoms in another application). Set prefernatelem to 1 or   */
@@ -1045,13 +989,6 @@ extern "C" {
   /* It should simply return 0 in case of an element with no nat. abundance data.  */
   NCRYSTAL_API char * ncrystal_get_flatcompos( ncrystal_info_t, int prefernatelem,
                                                unsigned (*natelemprovider)(unsigned,unsigned*,double*) );
-
-  /* Custom data section:                                                         */
-  NCRYSTAL_API unsigned ncrystal_info_ncustomsections( ncrystal_info_t );
-  NCRYSTAL_API const char* ncrystal_info_customsec_name( ncrystal_info_t, unsigned isection );
-  NCRYSTAL_API unsigned ncrystal_info_customsec_nlines( ncrystal_info_t, unsigned isection );
-  NCRYSTAL_API unsigned ncrystal_info_customline_nparts( ncrystal_info_t, unsigned isection, unsigned iline );
-  NCRYSTAL_API const char* ncrystal_info_customline_getpart( ncrystal_info_t, unsigned isection, unsigned iline, unsigned ipart );
 
   /*============================================================================== */
   /*============================================================================== */
@@ -1211,14 +1148,6 @@ extern "C" {
   /*Underlying UID (in case density value or cfgdata  was overridden):             */
   NCRYSTAL_API char * ncrystal_info_underlyinguid(ncrystal_info_t);
 
-
-  /* Access internal DB for isotopes and natural elements.                         */
-  /* NB: Will return invalid handle in case lookup failed. Otherwise, the          */
-  /* returned object should eventually be unref'ed by calling code:                */
-  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_fromdb( unsigned z,
-                                                                    unsigned a );
-  /* Version which accepts strings like "Al", "H2", "D" ...:                       */
-  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_fromdbstr( const char* );
 
   /* Get all (Z,A) values in internal DB (A=0 means natural element). The second   */
   /* fct accepts two preallocated arrays with length given by the first fct:       */
@@ -1431,6 +1360,55 @@ extern "C" {
                                                             unsigned long repeat,
                                                             double* results );
 
+  /*Obsolete functions. Returned ncrystal_atomdata_t objects must be unref'ed:     */
+  /*ditypeid: 0->nonscat, 1:freegas, 2:scatknl 3:vdos, 4:vdosdebye, 99:unknown     */
+  NCRYSTAL_API unsigned ncrystal_info_natominfo( ncrystal_info_t );/* 0=unavail    */
+  NCRYSTAL_API int ncrystal_info_hasatommsd( ncrystal_info_t );
+  NCRYSTAL_API int ncrystal_info_hasatomdebyetemp( ncrystal_info_t );
+  NCRYSTAL_API int ncrystal_info_hasdebyetemp( ncrystal_info_t );/* alias of hasatomdebyetemp */
+  NCRYSTAL_API void ncrystal_info_getatominfo( ncrystal_info_t, unsigned iatom,
+                                               unsigned* atomdataindex,
+                                               unsigned* number_per_unit_cell,
+                                               double* debye_temp, double* msd );
+  NCRYSTAL_API void ncrystal_info_getatompos( ncrystal_info_t,
+                                              unsigned iatom, unsigned ipos,
+                                              double* x, double* y, double* z );
+  NCRYSTAL_API unsigned ncrystal_info_ndyninfo( ncrystal_info_t );
+  NCRYSTAL_API void ncrystal_dyninfo_base( ncrystal_info_t,
+                                           unsigned idyninfo,
+                                           double* fraction,
+                                           unsigned* atomdataindex,
+                                           double* temperature,
+                                           unsigned* ditypeid );
+  NCRYSTAL_API void ncrystal_dyninfo_extract_vdos( ncrystal_info_t,
+                                                   unsigned idyninfo,
+                                                   double * egridMin,
+                                                   double * egridMax,
+                                                   unsigned * vdos_ndensity,
+                                                   const double ** vdos_density );
+  NCRYSTAL_API void ncrystal_dyninfo_extract_vdosdebye( ncrystal_info_t,
+                                                        unsigned idyninfo,
+                                                        double * debye_temp );
+  NCRYSTAL_API void ncrystal_dyninfo_extract_vdos_input( ncrystal_info_t,
+                                                         unsigned idyninfo,
+                                                         unsigned* vdos_negrid,
+                                                         const double ** vdos_egrid,
+                                                         unsigned* vdos_ndensity,
+                                                         const double ** vdos_density );
+  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata( ncrystal_info_t,
+                                                             unsigned atomdataindex );
+  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_subcomp( ncrystal_atomdata_t,
+                                                                     unsigned icomponent,
+                                                                     double* fraction );
+  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_fromdb( unsigned z,
+                                                                    unsigned a );
+  NCRYSTAL_API ncrystal_atomdata_t ncrystal_create_atomdata_fromdbstr( const char* );
+  NCRYSTAL_API unsigned ncrystal_info_ncustomsections( ncrystal_info_t );
+  NCRYSTAL_API const char* ncrystal_info_customsec_name( ncrystal_info_t, unsigned isection );
+  NCRYSTAL_API unsigned ncrystal_info_customsec_nlines( ncrystal_info_t, unsigned isection );
+  NCRYSTAL_API unsigned ncrystal_info_customline_nparts( ncrystal_info_t, unsigned isection, unsigned iline );
+  NCRYSTAL_API const char* ncrystal_info_customline_getpart( ncrystal_info_t, unsigned isection, unsigned iline, unsigned ipart );
+
   /*Obsolete function which now always returns 1.0. Packing factors are now        */
   /*instead absorbed into the material densities:                                  */
   NCRYSTAL_API double ncrystal_decodecfg_packfact( const char * cfgstr );
@@ -1455,8 +1433,7 @@ extern "C" {
                                                double* alpha, double* beta, double* gamma,
                                                double* volume, unsigned* n_positions );
 
-  /*Obsolete function. Atom positions are now always available when                */
-  /*ncrystal_info_natominfo returns a value greater than 0:                        */
+  /*Obsolete function:                                                             */
   NCRYSTAL_API int ncrystal_info_hasatompos( ncrystal_info_t );
 
   /*Obsolete functions. Debye temperatures are now always available via the        */

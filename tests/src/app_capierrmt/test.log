@@ -6,6 +6,7 @@ Error type: std::bad_alloc
 Error message: out of memory (std::bad_alloc)
 Error type: std::exception
 Error message: some std::logic_error
+NCrystal WARNING: The ncrystal_create_atomdata_subcomp function is obsolete and should no longer be used.
 Error message: The ncrystal_raw_vdos2kernel function is obsolete and should no longer be used.
 Error message: The ncrystal_raw_vdos2knl function is obsolete and should no longer be used.
 Output parameters well defined after error

@@ -276,8 +276,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _wrap('ncrystal_debyetemp2msd',_dbl,(_dbl,_dbl,_dbl))
     _wrap('ncrystal_msd2debyetemp',_dbl,(_dbl,_dbl,_dbl))
 
-    _wrap('ncrystal_create_atomdata_fromdb',ncrystal_atomdata_t,(_uint,_uint))
-    _wrap('ncrystal_create_atomdata_fromdbstr',ncrystal_atomdata_t,(_cstr,))
 
     _raw_atomdb_getn = _wrap('ncrystal_atomdatadb_getnentries',_uint,(), hide=True )
     _raw_atomdb_getall = _wrap('ncrystal_atomdatadb_getallentries',_uint,(_uintp,_uintp), hide=True )
@@ -290,20 +288,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         return za
     functions['atomdb_getall_za']=atomdb_getall_za
 
-    _wrap('ncrystal_info_natominfo',_uint,(ncrystal_info_t,))
-    _wrap('ncrystal_info_hasatommsd',_int,(ncrystal_info_t,))
-    _raw_info_getatominfo = _wrap('ncrystal_info_getatominfo',None,(ncrystal_info_t,_uint,_uintp,_uintp,_dblp,_dblp),hide=True)
-    def ncrystal_info_getatominfo(nfo,iatom):
-        atomidx,n,dt,msd=_uint(),_uint(),_dbl(),_dbl()
-        _raw_info_getatominfo(nfo,iatom,atomidx,n,dt,msd)
-        return (atomidx.value,n.value,dt.value,msd.value)
-    functions['ncrystal_info_getatominfo'] = ncrystal_info_getatominfo
-    _raw_info_getatompos = _wrap('ncrystal_info_getatompos',None,(ncrystal_info_t,_uint,_uint,_dblp,_dblp,_dblp),hide=True)
-    def ncrystal_info_getatompos(nfo,iatom,ipos):
-        x,y,z=_dbl(),_dbl(),_dbl()
-        _raw_info_getatompos(nfo,iatom,ipos,x,y,z)
-        return x.value, y.value, z.value
-    functions['ncrystal_info_getatompos'] = ncrystal_info_getatompos
 
     for s in ('temperature','xsectabsorption','xsectfree','density','numberdensity','sld'):
         _wrap(f'ncrystal_info_get{s}',_dbl,(ncrystal_info_t,))
@@ -332,11 +316,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
             _raw_dealloc_dblptr(cptr)
         return a
 
-    _wrap('ncrystal_info_ndyninfo',_uint,(ncrystal_info_t,))
-    _raw_di_base = _wrap('ncrystal_dyninfo_base',None,(ncrystal_info_t,_uint,_dblp,_uintp,_dblp,_uintp),hide=True)
-    _raw_di_vdos = _wrap('ncrystal_dyninfo_extract_vdos',None,(ncrystal_info_t,_uint,_dblp,_dblp,_uintp,_dblpp),hide=True)
-    _raw_di_vdosdebye = _wrap('ncrystal_dyninfo_extract_vdosdebye',None,(ncrystal_info_t,_uint,_dblp),hide=True)
-    _raw_di_vdos_input = _wrap('ncrystal_dyninfo_extract_vdos_input',None,(ncrystal_info_t,_uint,_uintp,_dblpp,_uintp,_dblpp),hide=True)
     _raw_vdos2gn = _wrap('ncrystal_raw_vdos2gn',None,(_dblp,_dblp,_uint,_uint,_dbl,_dbl,_dbl,_uint,_dblp,_dblp,_uintp,_dblpp),hide=True)
 
     def raw_vdos2gn( egrid, density, scatxs, mass_amu, temperature, nvalue ):
@@ -367,30 +346,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
 
 
 
-    def ncrystal_dyninfo_base(key):
-        infoobj,dynidx = key
-        fr,tt,atomindex,ditype=_dbl(),_dbl(),_uint(),_uint()
-        _raw_di_base(infoobj,dynidx,fr,atomindex,tt,ditype)
-        return (fr.value,tt.value,atomindex.value,ditype.value)
-    def ncrystal_dyninfo_extract_vdos(key):
-        infoobj,dynidx = key
-        egrid_min,egrid_max,ndensity,densityptr = _dbl(),_dbl(),_uint(),_dblp()
-        _raw_di_vdos(infoobj,dynidx,egrid_min,egrid_max,ndensity,ctypes.byref(densityptr))
-        return (egrid_min.value,egrid_max.value,ndensity.value,densityptr)
-    def ncrystal_dyninfo_extract_vdosdebye(key):
-        infoobj,dynidx = key
-        td=_dbl()
-        _raw_di_vdosdebye(infoobj,dynidx,td)
-        return td.value
-    def ncrystal_dyninfo_extract_vdos_input(key):
-        infoobj,dynidx = key
-        negrid,egridptr,ndensity,densityptr = _uint(),_dblp(),_uint(),_dblp()
-        _raw_di_vdos_input(infoobj,dynidx,negrid,ctypes.byref(egridptr),ndensity,ctypes.byref(densityptr))
-        return (negrid.value,egridptr,ndensity.value,densityptr)
-    functions['ncrystal_dyninfo_base'] = ncrystal_dyninfo_base
-    functions['ncrystal_dyninfo_extract_vdos'] = ncrystal_dyninfo_extract_vdos
-    functions['ncrystal_dyninfo_extract_vdosdebye'] = ncrystal_dyninfo_extract_vdosdebye
-    functions['ncrystal_dyninfo_extract_vdos_input'] = ncrystal_dyninfo_extract_vdos_input
 
     _raw_vdoseval = _wrap('ncrystal_vdoseval',None,(_dbl,_dbl,_uint,_dblp,_dbl,_dbl,_dblp,_dblp,_dblp,_dblp,_dblp),hide=True)
     def nc_vdoseval(emin,emax,density,temp,mass_amu):
@@ -443,31 +398,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         return res
     functions['nc_info_getflatcompos']=nc_info_getflatcompos
 
-    _wrap('ncrystal_create_atomdata',ncrystal_atomdata_t,(ncrystal_info_t,_uint))
-    _raw_atomdata_subcomp = _wrap('ncrystal_create_atomdata_subcomp',ncrystal_atomdata_t,
-                                  (ncrystal_atomdata_t,_uint,_dblp),hide=True)
-    _raw_atomdata_getfields=_wrap('ncrystal_atomdata_getfields',None,(ncrystal_atomdata_t,_cstrp,_cstrp,
-                                                                      _dblp,_dblp,_dblp,_dblp,
-                                                                      _uintp,_uintp,_uintp),hide=True)
-    _wrap('ncrystal_create_component_atomdata',ncrystal_atomdata_t,(ncrystal_info_t,_uint))
-
-    def ncrystal_atomdata_createsubcomp(ad,icomp):
-        fraction = _dbl()
-        comp_ad = _raw_atomdata_subcomp(ad,icomp,fraction)
-        return (comp_ad,fraction.value)
-    functions['ncrystal_atomdata_createsubcomp']=ncrystal_atomdata_createsubcomp
-    def ncrystal_atomdata_getfields(ad):
-        mass_amu,sigma_inc,scatlen_coh,sigma_abs=_dbl(),_dbl(),_dbl(),_dbl()
-        dl,descr=_cstr(),_cstr()
-        ncomp,zval,aval = _uint(),_uint(),_uint()
-        _raw_atomdata_getfields(ad,ctypes.byref(dl),ctypes.byref(descr),
-                                mass_amu,sigma_inc,scatlen_coh,sigma_abs,
-                                ncomp,zval,aval)
-        return { 'm': mass_amu.value, 'incxs': sigma_inc.value,
-                 'cohsl_fm': scatlen_coh.value, 'absxs': sigma_abs.value,
-                 'dl': _cstr2str(dl.value), 'descr': _cstr2str(descr.value),
-                 'ncomp': ncomp.value, 'z': zval.value, 'a': aval.value }
-    functions['ncrystal_atomdata_getfields'] = ncrystal_atomdata_getfields
 
 
     _raw_reginmemfd = _wrap('ncrystal_register_in_mem_file_data',None,(_cstr,_cstr),hide=True)
