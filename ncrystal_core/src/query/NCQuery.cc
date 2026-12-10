@@ -147,6 +147,7 @@ namespace NCRYSTAL_NAMESPACE {
   void processInfoHandleQuery( std::ostream&, const Query& );
   void processCreateHandleQuery( std::ostream&, const Query& );
   void processProcessHandleQuery( std::ostream&, const Query& );
+  void processRNGHandleQuery( std::ostream&, const Query& );
   void processAtomDBQuery( std::ostream&, const Query& );
 }
 
@@ -189,6 +190,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_createhandle = StrView::make("createhandle");
   constexpr auto sv_textdata = StrView::make("textdata");
   constexpr auto sv_processhandle = StrView::make("processhandle");
+  constexpr auto sv_rnghandle = StrView::make("rnghandle");
   constexpr auto sv_atomdb = StrView::make("atomdb");
 
   if ( key == sv_mmc ) {
@@ -200,7 +202,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
           " \"ncmat\", \"handle\", \"createhandle\", \"infohandle\","
-          " \"processhandle\","
+          " \"processhandle\", \"rnghandle\","
           " \"atomdb\", \"noexcept\", \"textdata\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
@@ -237,6 +239,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     processCreateHandleQuery( os, query );
   } else if ( key == sv_processhandle ) {
     processProcessHandleQuery( os, query );
+  } else if ( key == sv_rnghandle ) {
+    processRNGHandleQuery( os, query );
   } else if ( key == sv_textdata ) {
     queryimpl_textdata( os, query );
   } else if ( key == sv_atomdb ) {

@@ -13,6 +13,6 @@ info without id: NCBadInput: Invalid JSON query (correct usage: ["createhandle",
 multi keys: ['info', 'scatter', 'absorption'] new handles: 3
 multi info: 4.04958 scatter: scatter absorption: absorption
 multi without id: NCBadInput: Invalid JSON query (correct usage: ["createhandle","multi",MATCFGID])
-unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption" or "multi")
-no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption" or "multi")
+unknown type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption", "multi" or "rng")
+no type: NCBadInput: Invalid JSON query (correct usage: ["createhandle",TYPE,...] with TYPE "matcfg", "info", "scatter", "absorption", "multi" or "rng")
 at end: 0

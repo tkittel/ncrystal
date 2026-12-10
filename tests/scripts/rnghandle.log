@@ -1,0 +1,17 @@
+same seed, same results: True
+next samples differ: True
+sample keys: ['ekin', 'mu'] mu in [-1,1]: True ekin > 0: True
+from state, same results: True
+createjumped leaves the stream unchanged: True
+jumped stream differs: True jumped again differs: True same state, same jumped stream: True
+sampleoriented keys: ['ekin', 'dirx', 'diry', 'dirz'] unit directions: True
+sampleoriented reproducible: True
+zero samples: 0
+sample absorption: NCBadInput: Sampling requires a scatter process
+bad seed: NCBadInput: Invalid seed: "x"
+bad state: NCBadInput: NCrystal::stateIsFromBuiltinRNG got too short state.
+process handle as rng: NCBadInput: Query handle "2" is of another type
+sample bad usage: NCBadInput: Invalid JSON query (correct usage: ["processhandle",ID,"sample",RNGID,EKIN,N])
+rnghandle old key: NCBadInput: Invalid JSON query (correct usage: ["rnghandle",ID,"state"] or ["rnghandle",ID,"createjumped"])
+rnghandle bad key: NCBadInput: Invalid JSON query (correct usage: ["rnghandle",ID,"state"] or ["rnghandle",ID,"createjumped"])
+handles left: 0

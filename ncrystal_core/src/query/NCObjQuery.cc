@@ -30,6 +30,7 @@
 #include "NCrystal/factories/NCFact.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
+#include "NCrystal/interfaces/NCRNG.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
 #include "NCrystal/internal/extd_utils/NCPlaneProvider.hh"
 #include "NCrystal/dump/NCDump.hh"
@@ -880,7 +881,18 @@ namespace NCRYSTAL_NAMESPACE {
     {
       return QueryImpl::addHandle( makeSO<ProcessHandle>( std::move( p ) ) );
     }
+    //A random number stream (so a handle must only be used by one thread at
+    //a time):
+    struct RNGHandle final : QueryImpl::HandleBase {
+      RNGHandle( shared_obj<RNGStream> r ) : rng( std::move( r ) ) {}
+      shared_obj<RNGStream> rng;
+    };
+    std::string addRNGHandle( shared_obj<RNGStream> r )
+    {
+      return QueryImpl::addHandle( makeSO<RNGHandle>( std::move( r ) ) );
+    }
   }
+  void processRNGHandleQuery( std::ostream&, const Query& );
   void processInfoHandleQuery( std::ostream&, const Query& );
   void processProcessHandleQuery( std::ostream&, const Query& );
   void processCreateHandleQuery( std::ostream&, const Query& );
@@ -938,6 +950,9 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //    MATCFGID]: scatter or absorption process (see "processhandle").
   //  ["createhandle","multi",MATCFGID]: all three, as {"info":ID,
   //    "scatter":ID,"absorption":ID}.
+  //  ["createhandle","rng",SEED] and ["createhandle","rng","state",STATE]:
+  //    NCrystal's built-in random number stream from a seed (unsigned 64 bit
+  //    integer) or from a state (see "rnghandle").
   const auto n = query.size();
   const StrView type = ( n >= 2 ? query.at(1) : StrView() );
   if ( type == "matcfg" ) {
@@ -995,10 +1010,28 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
                          JSONDictPos::LAST );
     return;
   }
+  if ( type == "rng" ) {
+    if ( n == 3 ) {
+      const auto seed = str2uint64( query.at(2), "Invalid seed" );
+      streamJSON( os, addRNGHandle( createBuiltinRNG( seed ) ) );
+      return;
+    }
+    if ( n == 4 && query.at(2) == "state" ) {
+      RNGStreamState state{ query.at(3).to_string() };
+      if ( !stateIsFromBuiltinRNG( state ) )
+        NCRYSTAL_THROW( BadInput, "Invalid state of NCrystal's built-in random"
+                        " number stream" );
+      streamJSON( os, addRNGHandle( createBuiltinRNG( state ) ) );
+      return;
+    }
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                    " [\"createhandle\",\"rng\",SEED] or"
+                    " [\"createhandle\",\"rng\",\"state\",STATE])" );
+  }
   NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                   " [\"createhandle\",TYPE,...] with TYPE \"matcfg\","
-                  " \"info\", \"scatter\", \"absorption\" or"
-                  " \"multi\")" );
+                  " \"info\", \"scatter\", \"absorption\", \"multi\""
+                  " or \"rng\")" );
 }
 
 void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
@@ -1013,6 +1046,12 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
   //  "xsectoriented",EKIN,DIRX,DIRY,DIRZ: the same for neutron directions
   //    (input arrays of the same length as EKIN, or of length 1 for all).
   //  "clone": id of a new handle for the same process, with its own cache.
+  //  "sample",RNGID,EKIN,N: N scatterings at energy EKIN (eV) with random
+  //    numbers from the rng handle RNGID, as {"ekin":...,"mu":...} (huge
+  //    arrays of final energies and cosines of scattering angles).
+  //  "sampleoriented",RNGID,EKIN,DIRX,DIRY,DIRZ,N: the same for a neutron
+  //    direction, as {"ekin":...,"dirx":...,"diry":...,"dirz":...}.
+  //The same rng state and arguments always give the same results.
   const auto n = query.size();
   if ( n < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
@@ -1082,6 +1121,80 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
     streamJSONHugeDblVect( os, std::move( v ) );
     return;
   }
+  if ( key == "sample" || key == "sampleoriented" ) {
+    const bool oriented = ( key == "sampleoriented" );
+    if ( n != ( oriented ? 9u : 6u ) )
+      usage( oriented ? ",RNGID,EKIN,DIRX,DIRY,DIRZ,N" : ",RNGID,EKIN,N" );
+    if ( proc.processType() != ProcessType::Scatter )
+      NCRYSTAL_THROW( BadInput, "Sampling requires a scatter process" );
+    auto rng = QueryImpl::getHandle<RNGHandle>( query.at(3) )->rng;
+    const NeutronEnergy ekin{ str2dbl( query.at(4), "Invalid energy" ) };
+    const auto nsample = str2uint64( query.at( n - 1 ), "Invalid number of"
+                                     " samples" );
+    VectD res_ekin, res_a, res_b, res_c;
+    res_ekin.reserve( nsample );
+    res_a.reserve( nsample );
+    if ( !oriented ) {
+      for ( std::uint64_t i = 0; i < nsample; ++i ) {
+        auto o = proc.sampleScatterIsotropic( h->cache, rng, ekin );
+        res_ekin.push_back( o.ekin.dbl() );
+        res_a.push_back( o.mu.dbl() );
+      }
+    } else {
+      NeutronDirection dir;
+      for ( auto i : ncrange( 3 ) )
+        dir[i] = str2dbl( query.at( 5 + i ), "Invalid direction" );
+      res_b.reserve( nsample );
+      res_c.reserve( nsample );
+      for ( std::uint64_t i = 0; i < nsample; ++i ) {
+        auto o = proc.sampleScatter( h->cache, rng, ekin, dir );
+        res_ekin.push_back( o.ekin.dbl() );
+        res_a.push_back( o.direction[0] );
+        res_b.push_back( o.direction[1] );
+        res_c.push_back( o.direction[2] );
+      }
+    }
+    os << "{\"ekin\":";
+    streamJSONHugeDblVect( os, std::move( res_ekin ) );
+    os << ( oriented ? ",\"dirx\":" : ",\"mu\":" );
+    streamJSONHugeDblVect( os, std::move( res_a ) );
+    if ( oriented ) {
+      os << ",\"diry\":";
+      streamJSONHugeDblVect( os, std::move( res_b ) );
+      os << ",\"dirz\":";
+      streamJSONHugeDblVect( os, std::move( res_c ) );
+    }
+    os << '}';
+    return;
+  }
   NCRYSTAL_THROW2( BadInput, "Invalid process handle query key: \""
                    << key << '"' );
+}
+
+void NC::processRNGHandleQuery( std::ostream& os, const Query& query )
+{
+  //["rnghandle",ID,KEY,...]: for the random number stream of query handle ID:
+  //
+  //  "state": its state (for ["createhandle","rng","state",STATE]).
+  //  "createjumped": id of a new handle with an independent stream (as
+  //    RNGStream::createJumped).
+  const auto n = query.size();
+  if ( n < 3 )
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                    " [\"rnghandle\",ID,KEY,...])" );
+  auto& rng = QueryImpl::getHandle<RNGHandle>( query.at(1) )->rng;
+  const auto key = query.at(2);
+  if ( key == "state" && n == 3 ) {
+    streamJSON( os, rng->getState().get() );
+    return;
+  }
+  if ( key == "createjumped" && n == 3 ) {
+    if ( !rng->isJumpCapable() )
+      NCRYSTAL_THROW( BadInput, "Random number stream can not jump" );
+    streamJSON( os, addRNGHandle( rng->createJumped() ) );
+    return;
+  }
+  NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                  " [\"rnghandle\",ID,\"state\"] or [\"rnghandle\",ID,"
+                  "\"createjumped\"])" );
 }
