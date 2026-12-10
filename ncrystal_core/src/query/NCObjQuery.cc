@@ -218,41 +218,46 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-void NC::JSONQueryInfo( std::ostream& os, const Info& info,
-                        const Query& query )
-{
-  QueryImpl::validateQuery( query );
-  const auto& key = query.front();
-  constexpr auto sv_list = StrView::make("list");
-  constexpr auto sv_structure = StrView::make("structure");
-  constexpr auto sv_sites = StrView::make("sites");
-  constexpr auto sv_occupancies = StrView::make("occupancies");
-  constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
-  constexpr auto sv_kernel = StrView::make("kernel");
-  constexpr auto sv_cfgdata = StrView::make("cfgdata");
-  if ( key == sv_kernel ) {
-    queryimpl_kernel( os, info, query );
-    return;
-  }
-  if ( query.size() != 1 )
-    NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
-                    " should follow key \""<<key<<"\")");
-  if ( key == sv_list ) {
-    os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
-       << "\"kernel\",\"cfgdata\"]";
-  } else if ( key == sv_structure ) {
-    queryimpl_structure( os, info );
-  } else if ( key == sv_sites ) {
-    queryimpl_sites( os, info );
-  } else if ( key == sv_occupancies ) {
-    queryimpl_occupancies( os, info );
-  } else if ( key == sv_debyeaxes ) {
-    queryimpl_debyeaxes( os, info );
-  } else if ( key == sv_cfgdata ) {
-    //The cfg variables of Info::getCfgData, as [[name,value],...]:
-    Cfg::CfgManip::streamJSON( info.getCfgData(), os );
-  } else {
-    NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query key: \""<<key<<'"');
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //The Info query [KEY,...] for info:
+    void processInfoQuery( std::ostream& os, const Info& info,
+                           const Query& query )
+    {
+      QueryImpl::validateQuery( query );
+      const auto& key = query.front();
+      constexpr auto sv_list = StrView::make("list");
+      constexpr auto sv_structure = StrView::make("structure");
+      constexpr auto sv_sites = StrView::make("sites");
+      constexpr auto sv_occupancies = StrView::make("occupancies");
+      constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
+      constexpr auto sv_kernel = StrView::make("kernel");
+      constexpr auto sv_cfgdata = StrView::make("cfgdata");
+      if ( key == sv_kernel ) {
+        queryimpl_kernel( os, info, query );
+        return;
+      }
+      if ( query.size() != 1 )
+        NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
+                        " should follow key \""<<key<<"\")");
+      if ( key == sv_list ) {
+        os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
+           << "\"kernel\",\"cfgdata\"]";
+      } else if ( key == sv_structure ) {
+        queryimpl_structure( os, info );
+      } else if ( key == sv_sites ) {
+        queryimpl_sites( os, info );
+      } else if ( key == sv_occupancies ) {
+        queryimpl_occupancies( os, info );
+      } else if ( key == sv_debyeaxes ) {
+        queryimpl_debyeaxes( os, info );
+      } else if ( key == sv_cfgdata ) {
+        //The cfg variables of Info::getCfgData, as [[name,value],...]:
+        Cfg::CfgManip::streamJSON( info.getCfgData(), os );
+      } else {
+        NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query key: \""<<key<<'"');
+      }
+    }
   }
 }
 
@@ -273,8 +278,8 @@ std::string NC::createInfoQueryHandle( shared_obj<const Info> info )
 
 void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
 {
-  //["infohandle",ID,KEY,...]: the query [KEY,...] of JSONQueryInfo for the
-  //Info object of query handle ID:
+  //["infohandle",ID,KEY,...]: the Info query [KEY,...] for the Info object of
+  //query handle ID:
   if ( query.size() < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"infohandle\",ID,KEY,...])" );
@@ -282,5 +287,5 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
   Query sub;
   for ( auto i : ncrange( std::size_t(2), query.size() ) )
     sub.push_back( query.at(i) );
-  JSONQueryInfo( os, h->info, sub );
+  processInfoQuery( os, h->info, sub );
 }

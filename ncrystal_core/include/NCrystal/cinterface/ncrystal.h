@@ -686,10 +686,6 @@ extern "C" {
 #  undef ncrystal_jsonquery
 #endif
 #define ncrystal_jsonquery NCRYSTAL_APPLY_C_NAMESPACE(jsonquery)
-#ifdef ncrystal_info_jsonquery
-#  undef ncrystal_info_jsonquery
-#endif
-#define ncrystal_info_jsonquery NCRYSTAL_APPLY_C_NAMESPACE(info_jsonquery)
 #ifdef ncrystal_create_queryhandle
 #  undef ncrystal_create_queryhandle
 #endif
@@ -1300,9 +1296,6 @@ extern "C" {
   /* Must free returned string with call to ncrystal_dealloc_string.         */
   NCRYSTAL_API char* ncrystal_jsonquery( const char * );
 
-  /* Same, but for queries concerning an existing info object.               */
-  NCRYSTAL_API char* ncrystal_info_jsonquery( ncrystal_info_t, const char * );
-
   /* Internal function which creates query handles for supported objects     */
   NCRYSTAL_API void ncrystal_create_queryhandle( void* object, char* out );
 
@@ -1537,7 +1530,7 @@ extern "C" {
                                            double** sab );
 
   /* Obsolete function. Calling it will result in an error. Use the           */
-  /* ["kernel",...] query of ncrystal_info_jsonquery(..) instead.             */
+  /* ["infohandle",ID,"kernel",...] JSON query instead.                       */
   NCRYSTAL_API void ncrystal_dyninfo_extract_scatknl( ncrystal_info_t,
                                                       unsigned idyninfo,
                                                       unsigned vdoslux,
