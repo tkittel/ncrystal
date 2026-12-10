@@ -133,6 +133,7 @@ for cfg in ( 'Al_sg225.ncmat;temp=200K',
            and bt == tryfct( info.getBraggThreshold ) )
     print( '   same as Info methods:', ok )
     hc.release()
+del info
 
 h.release()
 hm.release()

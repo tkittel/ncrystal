@@ -342,19 +342,17 @@ class Info(RCBase):
         self.__atomdatas=[]
         self.__comp=None
         self._som=None
-        self._nphases = int(_rawfct['ncrystal_info_nphases'](rawobj))
+        self.__queries = {}
+        from ._queryhandle import QueryHandle
+        self.__qh = QueryHandle( _rawfct['create_queryhandle'](rawobj) )
+        ph = self._query('basic')['phases']
+        self._nphases = 0 if ph is None else len(ph)
         assert self._nphases == 0 or self._nphases >= 2
         self._phases = () if self._nphases == 0 else None
-        self.__queries = {}
-        self.__qh = None
 
     def _queryhandle_id(self):
-        #Id of the query handle of this object (created when first needed),
-        #for queries ["infohandle",ID,KEY,...]:
-        if self.__qh is None:
-            from ._queryhandle import QueryHandle
-            self.__qh = QueryHandle(
-                _rawfct['create_queryhandle'](self._rawobj) )
+        #Id of the query handle of this object, for queries
+        #["infohandle",ID,KEY,...]:
         return self.__qh.hid()
 
     def _query(self, *query):
@@ -369,13 +367,13 @@ class Info(RCBase):
 
     def getUniqueID(self):
         """Unique identifier of object (UID)."""
-        return _rawfct['infouid'](self._rawobj)
+        return self._query('basic')['uid']
     uid = property(getUniqueID)
 
     def _getUnderlyingUniqueID(self):
         """Unique identifier of underlying object, which does not change on simple
         density or cfg-data overrides (expert usage only!)."""
-        return _rawfct['infouid_underlying'](self._rawobj)
+        return self._query('basic')['uid_underlying']
 
     def isSinglePhase(self):
         """Single phase object."""
@@ -388,11 +386,10 @@ class Info(RCBase):
     def __initPhases(self):
         assert self._phases is None and self._nphases > 1
         ll=[]
-        for i in range(self._nphases):
-            fraction = _ctypes.c_double()
-            ph_info_raw = _rawfct['ncrystal_info_getphase'](self._rawobj,i,fraction)
-            ph_info = Info( ('_rawobj_',ph_info_raw) )
-            ll.append( ( float(fraction.value), ph_info ) )
+        for i,fr in enumerate(self._query('basic')['phases']):
+            dummy = _ctypes.c_double()
+            ph_info_raw = _rawfct['ncrystal_info_getphase'](self._rawobj,i,dummy)
+            ll.append( ( fr, Info( ('_rawobj_',ph_info_raw) ) ) )
         self._phases = tuple(ll)
         return self._phases
 
@@ -432,7 +429,8 @@ class Info(RCBase):
         in case a string value is desired.
         """
         if self._som is None:
-            self._som = StateOfMatter(_rawfct['ncrystal_info_getstateofmatter'](self._rawobj))
+            n = self._query('bulk')['stateofmatter']
+            self._som = StateOfMatter[ n.capitalize() ]
         return self._som
 
     def isCrystalline(self):
@@ -493,12 +491,12 @@ class Info(RCBase):
 
     def hasTemperature(self):
         """Whether or not material has a temperature available"""
-        return _rawfct['ncrystal_info_gettemperature'](self._rawobj)>-1
+        return self._query('bulk')['temperature'] is not None
 
     def getTemperature(self):
         """Material temperature (in kelvin)"""
-        t=_rawfct['ncrystal_info_gettemperature'](self._rawobj)
-        nc_assert(t>-1)
+        t = self._query('bulk')['temperature']
+        nc_assert(t is not None)
         return t
 
     def hasGlobalDebyeTemperature(self):
@@ -552,14 +550,14 @@ class Info(RCBase):
 
     def getDensity(self):
         """Get density in g/cm^3. See also getNumberDensity()."""
-        t=_rawfct['ncrystal_info_getdensity'](self._rawobj)
+        t = self._query('basic')['density']
         nc_assert(t>0.0)
         return t
     density = property(getDensity)
 
     def getNumberDensity(self):
         """Get number density in atoms/angstrom^3. See also getDensity()."""
-        t=_rawfct['ncrystal_info_getnumberdensity'](self._rawobj)
+        t = self._query('basic')['numberdensity']
         nc_assert(t>0.0)
         return t
     numberdensity = property(getNumberDensity)
@@ -574,19 +572,19 @@ class Info(RCBase):
 
     def getXSectAbsorption(self):
         """Absorption cross section in barn (at 2200m/s)"""
-        t=_rawfct['ncrystal_info_getxsectabsorption'](self._rawobj)
+        t = self._query('bulk')['xsect_absorption']
         nc_assert(t>-1)
         return t
 
     def getXSectFree(self):
         """Saturated (free) scattering cross section in barn in the high-E limit"""
-        t=_rawfct['ncrystal_info_getxsectfree'](self._rawobj)
+        t = self._query('bulk')['xsect_free']
         nc_assert(t>-1)
         return t
 
     def getSLD(self):
         """Get scattering length density in 1e-6/Aa^2"""
-        return _rawfct['ncrystal_info_getsld'](self._rawobj)
+        return self._query('bulk')['sld']
     sld = property(getSLD)
 
     def hasStructureInfo(self):
@@ -858,8 +856,8 @@ class Info(RCBase):
         method is meant as a fast way to access the Bragg threshold without
         necessarily triggering a full initialisation of all HKL planes.
         """
-        bt = float(_rawfct['ncrystal_info_braggthreshold'](self._rawobj))
-        return bt if bt > 0.0 else None
+        bt = self._query('braggthreshold')
+        return bt if ( bt is not None and bt > 0.0 ) else None
     braggthreshold = property(getBraggThreshold)
 
     def hklInfoType(self):

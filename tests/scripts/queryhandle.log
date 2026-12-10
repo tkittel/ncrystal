@@ -28,7 +28,7 @@ in raising with-block: 2
 caught: some error
 after raising with-block: 1
 increasing ids: True
-info handle live handles: 2
+info handle live handles: 3
 infohandle structure as Info._query: True
 infohandle occupancies as Info._query: True
 infohandle cfgdata as Info._query: True
@@ -36,8 +36,8 @@ infohandle list: ['structure', 'sites', 'occupancies', 'debyeaxes', 'kernel', 'c
 infohandle bad key: NCBadInput: Invalid Info JSON query key: "foo"
 infohandle without key: NCBadInput: Invalid JSON query (correct usage: ["infohandle",ID,KEY,...])
 infohandle with other handle type: NCBadInput: Query handle "3" is of another type
-get info handle as A: NCBadInput: Query handle "9" is of another type
-infohandle released id: NCBadInput: Invalid query handle "9" (unknown or released)
+get info handle as A: NCBadInput: Query handle "10" is of another type
+infohandle released id: NCBadInput: Invalid query handle "10" (unknown or released)
 create handle for Scatter: NCBadInput: ncrystal_create_queryhandle: only supported for Info objects
 after info handle tests: 2
 after del info: 1
