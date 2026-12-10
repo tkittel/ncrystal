@@ -327,10 +327,10 @@ namespace NCRYSTAL_NAMESPACE {
 
         void tallyRecord_lambda( TallyStdHists_Data& data,
                                  const NeutronBasket& neutrons,
-                                 const DetailedHistsIDVect * dethistid )
+                                 const DetailedHistsIDVect * dethistid,
+                                 BasketValBufDbl& tmp )
         {
           //Calculate to 1/sqrt(ekin) without triggering zero division errors:
-          BasketValBufDbl tmp;
           const std::size_t n = neutrons.size();
           auto& nf = neutrons.fields;
           for ( std::size_t i = 0; i < n; ++i )
@@ -357,9 +357,9 @@ namespace NCRYSTAL_NAMESPACE {
                              const Optional<NeutronEnergy>& fixedE0,
                              const NeutronBasket& b,
                              const DetailedHistsIDVect * dethistid,
-                             const NeutronBasketFields* neutrons0 )
+                             const NeutronBasketFields* neutrons0,
+                             BasketValBufDbl& de )
         {
-          BasketValBufDbl de;
           const std::size_t n = b.size();
           if ( fixedE0.has_value() ) {
             const double Ei = fixedE0.value().get();
@@ -381,9 +381,9 @@ namespace NCRYSTAL_NAMESPACE {
                              const BasketValBufDbl& mu,
                              const NeutronBasket& neutrons,
                              const DetailedHistsIDVect * dethistid,
-                             const NeutronBasketFields* neutrons0 )
+                             const NeutronBasketFields* neutrons0,
+                             BasketValBufDbl& q )
         {
-          BasketValBufDbl q;
           //|qbar|^2 = |kfbar|^2+|kibar|^2-2kfbarDOTkibar
           //         = |kf|^2+|ki|^2-2*mu*|kf||ki|
           //         = ( Ef+Ei-2*mu*sqrt(Ef*Ei) ) * fact_ekin2ksq
@@ -436,7 +436,9 @@ namespace NCRYSTAL_NAMESPACE {
                                      const TallyStdHists_Options& opt,
                                      const NeutronBasket& b,
                                      const DetailedHistsIDVect * dethistid,
-                                     const NeutronBasketFields* neutrons0 )
+                                     const NeutronBasketFields* neutrons0,
+                                     BasketValBufDbl& mu,
+                                     BasketValBufDbl& qbuf )
         {
           using TFlags = TallyFlags::Flags;
           nc_assert( opt.flags.has(TFlags::mu)
@@ -446,7 +448,6 @@ namespace NCRYSTAL_NAMESPACE {
           //////////////////
           //First find mu
           const std::size_t n = b.size();
-          BasketValBufDbl mu;
           auto& bf = b.fields;
           if ( opt.neutronInitialInfo.fixedDir.has_value() ) {
             const double bx = opt.neutronInitialInfo.fixedDir.value()[0];
@@ -498,7 +499,7 @@ namespace NCRYSTAL_NAMESPACE {
           //Tally q
           if ( opt.flags.has(TFlags::q) )
             tallyRecord_q( data, opt.neutronInitialInfo.fixedEnergy,
-                           mu, b, dethistid, neutrons0 );
+                           mu, b, dethistid, neutrons0, qbuf );
 
           ////////////////////////////////////////////////
           //Tally theta (using mu array to hold theta values)
@@ -590,7 +591,8 @@ void NCMMCT::tallyRecord( TallyStdHists_Data& data,
                           const NeutronBasket& neutrons,
                           const BasketValBufInt& nscat,
                           const BasketValBufInt& nscat_inelas,
-                          const NeutronBasketFields* neutrons0 )
+                          const NeutronBasketFields* neutrons0,
+                          TallyStdHists_Scratch& scratch )
 {
   using TFlags = TallyFlags::Flags;
   const std::size_t n = neutrons.size();
@@ -599,7 +601,7 @@ void NCMMCT::tallyRecord( TallyStdHists_Data& data,
     return;
   //////////////////////////////////
   //Find DetailedHistID if required:
-  DetailedHistsIDVect histid_buf;
+  auto& histid_buf = scratch.histid;
   const DetailedHistsIDVect * histid = nullptr;
   if ( !opt.flags.has(TFlags::nobreakdown) ) {
     init_dethistidvect( histid_buf, nscat, nscat_inelas, n );
@@ -610,7 +612,8 @@ void NCMMCT::tallyRecord( TallyStdHists_Data& data,
   //Fill cos(mu), theta, q tallies:
   constexpr auto flag_miscmu = (TFlags::mu|TFlags::theta|TFlags::q );
   if ( opt.flags.hasAny(flag_miscmu) )
-    tallyRecord_mu_theta_q( data, opt, neutrons, histid, neutrons0 );
+    tallyRecord_mu_theta_q( data, opt, neutrons, histid, neutrons0,
+                            scratch.work1, scratch.work2 );
 
   constexpr auto flag_nonmiscmu = ( TFlags::ALLHISTS & (~flag_miscmu) );
   if ( !opt.flags.hasAny(flag_nonmiscmu) )
@@ -629,12 +632,12 @@ void NCMMCT::tallyRecord( TallyStdHists_Data& data,
   //Fill de tally:
   if ( opt.flags.has(TFlags::de) )
     tallyRecord_de( data, opt.neutronInitialInfo.fixedEnergy,
-                    neutrons, histid, neutrons0 );
+                    neutrons, histid, neutrons0, scratch.work1 );
 
   ////////////////////
   //Fill lambda tally:
   if ( opt.flags.has(TFlags::l) )
-    tallyRecord_lambda( data, neutrons, histid );
+    tallyRecord_lambda( data, neutrons, histid, scratch.work1 );
 
   constexpr auto flag_other=(TFlags::nscat|TFlags::nscat_uw|TFlags::w);
   if ( !opt.flags.hasAny(flag_other) )
@@ -691,8 +694,11 @@ void NCMMCT::TallyStdHists::registerResults( const Basket& b)
   nc_assert( !( m_opt.neutronInitialInfo.needsExtendedBaskets
                 && b.neutrons_initial==nullptr) );
 
+  if ( !m_scratch )
+    m_scratch = ncmake_unique<TallyStdHists_Scratch>();
   tallyRecord( m_data, m_opt,
-               *b.neutrons, *b.nscat, *b.nscat_inelas, b.neutrons_initial );
+               *b.neutrons, *b.nscat, *b.nscat_inelas, b.neutrons_initial,
+               *m_scratch );
 }
 
 NCMMCT::TallyStdHists::TallyStdHists( private_constructor_t, Options opt )

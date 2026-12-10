@@ -68,12 +68,13 @@ namespace NCRYSTAL_NAMESPACE {
 
         void distToVolumeEntry( const NeutronBasket& nb,
                                 BasketValBufDbl& tgt,
-                                std::size_t offset ) const override
+                                std::size_t offset,
+                                ScratchBufs& scratch ) const override
         {
           nc_assert( nb.nused <= basket_N );
           nc_assert( offset < nb.nused);
           BasketUtils::basket_validateIfDbg(nb);
-          m_vol.distToVolumeEntry(nb,tgt,offset);
+          m_vol.distToVolumeEntry(nb,tgt,offset,scratch);
           BasketUtils::basket_validateIfDbg(nb);
         }
 
@@ -83,10 +84,11 @@ namespace NCRYSTAL_NAMESPACE {
         }
 
         void distToVolumeExit( const NeutronBasket& nb,
-                               BasketValBufDbl& tgt ) const override
+                               BasketValBufDbl& tgt,
+                               ScratchBufs& scratch ) const override
         {
           BasketUtils::basket_validateIfDbg(nb);
-          m_vol.distToVolumeExit(nb,tgt);
+          m_vol.distToVolumeExit(nb,tgt,scratch);
           BasketUtils::basket_validateIfDbg(nb);
         }
 

@@ -51,6 +51,14 @@ namespace NCRYSTAL_NAMESPACE {
       {
         return t.m_basketbuf;
       }
+      static ScratchBufs& access_token_geomscratch( WorkerToken& t ) noexcept
+      {
+        return t.m_geomscratch;
+      }
+      static ScratchBufs& access_token_distscratch( WorkerToken& t ) noexcept
+      {
+        return t.m_distscratch;
+      }
       static Basket&
       token_basket_buf_refresh( WorkerToken& t,
                                 BasketMgr& bmgr ) ncnoexceptndebug
@@ -442,7 +450,9 @@ namespace NCRYSTAL_NAMESPACE {
                                                rng,
                                                resultfct,
                                                missCount,
-                                               real_basket(tk_buf))) {
+                                               real_basket(tk_buf),
+                                               detail::UBImpl::access_token_geomscratch(token),
+                                               detail::UBImpl::access_token_distscratch(token))) {
                 m_data.src_ran_out = true;
               }
             }
@@ -510,7 +520,9 @@ namespace NCRYSTAL_NAMESPACE {
                                                  rng,
                                                  resultfct,
                                                  missCount,
-                                                 real_basket(tk_buf))) {
+                                                 real_basket(tk_buf),
+                                                 detail::UBImpl::access_token_geomscratch(token),
+                                                 detail::UBImpl::access_token_distscratch(token))) {
                   //source ran out, must lock again to note this down:
                   lock.lock();
                   m_data.src_ran_out = true;
