@@ -629,7 +629,7 @@ namespace NCRYSTAL_NAMESPACE {
     void validateVirtFilename( const std::string& fn )
     {
       if ( fn.empty() )
-        NCRYSTAL_THROW2(BadInput,"Empty file names are not allowed");
+        NCRYSTAL_THROW(BadInput,"Empty file names are not allowed");
       std::string fntrimmed(fn);
       trim(fntrimmed);
       if ( fn != fntrimmed || contains( fn, ' ' ) || contains( fn, '\t' )|| contains( fn, '\r' )|| contains( fn, '\n' ) )

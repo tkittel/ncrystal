@@ -64,7 +64,7 @@ namespace NCRYSTAL_NAMESPACE {
       auto sv_fn = sv.substr(0,i).trimmed();
       auto sv_cfg = sv.substr(i+1).trimmed();
       if ( sv_cfg.startswith( StrView::make("ignorefilecfg") ) )
-        NCRYSTAL_THROW2(BadInput,"Usage of the \"ignorefilecfg\" keyword in cfg strings is obsolete and no longer supported.");
+        NCRYSTAL_THROW(BadInput,"Usage of the \"ignorefilecfg\" keyword in cfg strings is obsolete and no longer supported.");
       return { sv_fn, sv_cfg };
     }
   }//end anon namespace
@@ -653,7 +653,7 @@ NC::MatCfg::MatCfg( from_raw_t, std::string&& data, std::string pars, std::strin
     if ( dataType.empty() )
       dataType = FactImpl::guessDataType(rawdata);
     if ( dataType.empty() )
-      NCRYSTAL_THROW2(BadInput,"Can not determine format of anonymous data (must be specified explicitly in this case):");
+      NCRYSTAL_THROW(BadInput,"Can not determine format of anonymous data (must be specified explicitly in this case):");
     auto td = makeSO<const TextData>( std::move(rawdata), TextData::DataType{std::move(dataType)} );
     constructor_args args;
     args.cfg = constructor_args::SinglePhase{ std::move(td), pars, NullOpt };
@@ -729,7 +729,7 @@ NC::MatCfg::PhaseList NC::MatCfg::Impl::cleanupAndCheckPhases( PhaseList&& phlis
 
   const double fractot = fracsum.sum();
   if ( ! ( ncabs( fractot - 1.0 ) <= 1e-6 ) )
-    NCRYSTAL_THROW2( BadInput, "Multiphase component fractions do not add up to unity!" );
+    NCRYSTAL_THROW( BadInput, "Multiphase component fractions do not add up to unity!" );
   if ( fractot != 1.0 ) {
     //tiny correction, snap to unity:
     for ( auto& ph : out )

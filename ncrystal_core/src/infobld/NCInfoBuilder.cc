@@ -71,7 +71,7 @@ namespace NCRYSTAL_NAMESPACE {
       void validateAndCompleteDynamics( DynamicInfoList& dynamics )
       {
         if ( dynamics.empty() )
-          NCRYSTAL_THROW2(BadInput,"If providing a DynamicInfoList, it must be non-empty");
+          NCRYSTAL_THROW(BadInput,"If providing a DynamicInfoList, it must be non-empty");
 
         //Verify no duplicated entries in dynamics list and no links set up already:
         {
@@ -80,7 +80,7 @@ namespace NCRYSTAL_NAMESPACE {
             if ( !seen.insert(di->atom()).second )
               NCRYSTAL_THROW2(BadInput,"Multiple dynamic info sections for "<<di->atom());
             if ( di->correspondingAtomInfo() )
-              NCRYSTAL_THROW2(BadInput,"Do not setup links on DynamicInfo objects before passing to InfoBuilder");
+              NCRYSTAL_THROW(BadInput,"Do not setup links on DynamicInfo objects before passing to InfoBuilder");
           }
         }
         //Validate+snap fractions:
@@ -119,16 +119,16 @@ namespace NCRYSTAL_NAMESPACE {
                   egrid_ok = false;
               }
               if (!egrid_ok)
-                NCRYSTAL_THROW2(BadInput,"Invalid energy grid returned from DI_ScatKnl.");
+                NCRYSTAL_THROW(BadInput,"Invalid energy grid returned from DI_ScatKnl.");
             }
             //Nothing further for DI_ScatKnlDirect.
             auto di_vdos = dynamic_cast<const DI_VDOS*>(di_sk);
             if ( di_vdos ) {
               if ( di_vdos->vdosOrigEgrid().empty() != di_vdos->vdosOrigDensity().empty() )
-                NCRYSTAL_THROW2(BadInput,"DI_VDOS instance must provide none or both of vdosOrigEgrid and vdosOrigDensity");
+                NCRYSTAL_THROW(BadInput,"DI_VDOS instance must provide none or both of vdosOrigEgrid and vdosOrigDensity");
               if ( ! floateq( di_vdos->atomData().averageMassAMU().dbl(),
                               di_vdos->vdosData().elementMassAMU().dbl() ) )
-                NCRYSTAL_THROW2(BadInput,"DI_VDOS instance provides inconsistent mass values in atomData() and vdosData() fields.");
+                NCRYSTAL_THROW(BadInput,"DI_VDOS instance provides inconsistent mass values in atomData() and vdosData() fields.");
             }
             auto di_vdosdebye = dynamic_cast<const DI_VDOSDebye*>(di_sk);
             if ( di_vdosdebye )
@@ -146,8 +146,8 @@ namespace NCRYSTAL_NAMESPACE {
         nc_assert_always(!atomlist.empty());
         nc_assert_always(!dynamics.empty());
         if ( dynamics.size() != atomlist.size() )
-          NCRYSTAL_THROW2(BadInput,"incompatible unit cell and dynamics info provided"
-                          " (the two lists have a different number of atoms)");
+          NCRYSTAL_THROW(BadInput,"incompatible unit cell and dynamics info provided"
+                         " (the two lists have a different number of atoms)");
         std::vector<std::size_t> res;
         res.reserve( dynamics.size() );
         for ( auto& di : dynamics ) {
@@ -155,8 +155,8 @@ namespace NCRYSTAL_NAMESPACE {
                                   [&di]( const AtomInfo& ai )
                                   { return ai.atom().index == di->atom().index; } );
           if ( it == atomlist.end() )
-            NCRYSTAL_THROW2(BadInput,"incompatible unit cell and dynamics info provided"
-                            " (the two lists do not have the same IndexedAtomData fields present)");
+            NCRYSTAL_THROW(BadInput,"incompatible unit cell and dynamics info provided"
+                           " (the two lists do not have the same IndexedAtomData fields present)");
           res.push_back( static_cast<std::size_t>( it - atomlist.begin() ) );
         }
         return res;
@@ -360,7 +360,7 @@ namespace NCRYSTAL_NAMESPACE {
       void validateDataSourceName( const DataSourceName& dsn )
       {
         if ( StrView(dsn.str().c_str(),dsn.str().size()).contains('\x0') )
-          NCRYSTAL_THROW2(BadInput,"Null character encountered in data source name.");
+          NCRYSTAL_THROW(BadInput,"Null character encountered in data source name.");
       }
 
       void validateAndCompleteSinglePhaseInput( SinglePhaseBuilder& in )
@@ -382,7 +382,7 @@ namespace NCRYSTAL_NAMESPACE {
           auto& hkl = in.hklPlanes.value();
           //Dspacing range:
           if ( !( hkl.dspacingRange.first < hkl.dspacingRange.second ) )
-            NCRYSTAL_THROW2(BadInput,"Do not provide hklPlanes field with a dspacingRange of non-positive length");
+            NCRYSTAL_THROW(BadInput,"Do not provide hklPlanes field with a dspacingRange of non-positive length");
           validateAndCompleteDSpacingRange(hkl.dspacingRange);
 
           //Validate and complete (sort etc.) HKL list if already available

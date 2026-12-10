@@ -144,7 +144,7 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
   };
 
   if (words.size()>10000)//not documented in ncmat_doc.md, but is really just a sanity check.
-    NCRYSTAL_THROW2(BadInput,"Invalid specification. Too many words in line!");
+    NCRYSTAL_THROW(BadInput,"Invalid specification. Too many words in line!");
 
   const unsigned nwords = static_cast<unsigned>(words.size());
 

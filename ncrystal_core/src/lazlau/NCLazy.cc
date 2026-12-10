@@ -309,13 +309,13 @@ namespace NCRYSTAL_NAMESPACE {
             std::string unitF2 = "barn";
             if ( this->hasKey("unit_F2") ) {
               if (!this->hasKey("column_F2"))
-                NCRYSTAL_THROW2(BadInput,"Error in Lazy/Lau data: unit_F2 specified without column_F2 specified");
+                NCRYSTAL_THROW(BadInput,"Error in Lazy/Lau data: unit_F2 specified without column_F2 specified");
               if (this->hasKey("column_F"))
-                NCRYSTAL_THROW2(BadInput,"Error in Lazy/Lau data: unit_F2 specified so column_F should not be specified");
+                NCRYSTAL_THROW(BadInput,"Error in Lazy/Lau data: unit_F2 specified so column_F should not be specified");
               unitF2 = this->getStr("unit_F2");
               if ( !isOneOf(unitF2,"barn","fm^2"))
-                NCRYSTAL_THROW2(BadInput,"Error in Lazy/Lau data: unit_F2 specified with forbidden"
-                                " value. Allowed values are \"barn\" or \"fm^2\"");
+                NCRYSTAL_THROW(BadInput,"Error in Lazy/Lau data: unit_F2 specified with forbidden"
+                               " value. Allowed values are \"barn\" or \"fm^2\"");
               if ( unitF2 == "fm^2" )
                 this->col_structfactsq_scalefactor = 0.01;
             }
@@ -424,7 +424,7 @@ NC::Lazy::ParsedLazyData NC::Lazy::parseLazyTextData( const TextData& td, const 
       if ( hdr.col_j.has_value() )
         maxcol = std::max(maxcol,hdr.col_j.value());
       if ( maxcol >= cdat.ncols )
-        NCRYSTAL_THROW2(BadInput,"Invalid data (column_XX in header overflows actual number of data columns)");
+        NCRYSTAL_THROW(BadInput,"Invalid data (column_XX in header overflows actual number of data columns)");
     } else if ( cdat.ncols != parts.size() ) {
       NCRYSTAL_THROW2(BadInput,"Invalid data line (changed number of columns): "<<line);
     }
@@ -515,7 +515,7 @@ NC::Lazy::ParsedLazyData NC::Lazy::parseLazyTextData( const TextData& td, const 
   }
 
   if ( cdat.ncols == 0 )
-    NCRYSTAL_THROW2(BadInput,"No data lines found in Lazy/Lau file");
+    NCRYSTAL_THROW(BadInput,"No data lines found in Lazy/Lau file");
 
   return res;
 }

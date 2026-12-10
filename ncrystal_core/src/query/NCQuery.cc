@@ -64,8 +64,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     MiniMC::Query::JSONQuery( os, query );
   } else if ( key == sv_list ) {
     if ( query.size() != 1 )
-      NCRYSTAL_THROW2(BadInput, "Invalid JSON query (no arguments"
-                      " should follow key \"list\")");
+      NCRYSTAL_THROW(BadInput, "Invalid JSON query (no arguments"
+                     " should follow key \"list\")");
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
           " \"ncmat\", \"handle\", \"test\"]";
