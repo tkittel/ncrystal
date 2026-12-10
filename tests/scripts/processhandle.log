@@ -1,0 +1,15 @@
+scatter describe: ProcComposition scatter False [0.0, inf] uid same: True details: ['domain', 'isNull', 'isOriented']
+scatter xsect same as Python: True
+scatter clone xsect same: True
+absorption describe: AbsOOV absorption False [0.0, inf] uid same: True details: ['domain', 'isNull', 'isOriented']
+absorption xsect same as Python: True
+absorption clone xsect same: True
+single crystal isoriented: True
+oriented xsect same as Python: True
+oriented xsect with one direction same as Python: True
+oriented xsect bad direction arrays: NCBadInput: Direction arrays must have length 1 or the length of the energy array
+scatter from info handle: NCBadInput: Query handle "8" is of another type
+xsect without energies: NCBadInput: Invalid JSON query (correct usage: ["processhandle",ID,"xsect",EKIN])
+bad key: NCBadInput: Invalid process handle query key: "foo"
+matcfg handle as process handle: NCBadInput: Query handle "1" is of another type
+handles left: 0
