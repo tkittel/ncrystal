@@ -26,8 +26,11 @@
 # NEEDS: numpy
 
 import NCTestUtils.enable_fpe # noqa F401
+import json
 import numpy as np
 import NCrystalDev as NC
+import NCrystalDev.minimc as ncmmc
+from NCrystalDev.hist import Hist1D
 from NCrystalDev.misc import evaluate_query as q
 
 def same( a, b ):
@@ -64,3 +67,24 @@ check( 'vdos kernel',
 check( 'vdos standardise',
        [ 'vdos', 'standardise', 'append', np.asarray( di.vdosOrigEgrid() ),
          np.asarray( di.vdosOrigDensity() ) ] )
+
+#MiniMC histograms, in all unpack modes:
+kw = { 'cfgstr': 'Al_sg225.ncmat',
+       'scenario': '1.8Aa on 1cm sphere 1e4 times',
+       'enginecfg': 'nthreads=1;tally=q;tallybins=q:200:0:10' }
+r_dict = ncmmc.run( **kw, unpack = 'dict' )
+r_compat = ncmmc.run( **kw, unpack = 'dict_jsoncompat' )
+r_json = json.loads( ncmmc.run( **kw, unpack = 'json' ) )
+r_obj = ncmmc.run( **kw, unpack = 'object' )
+h = r_dict['output']['tally']['q']['total']
+hc = r_compat['output']['tally']['q']['total']
+hj = r_json['output']['tally']['q']['total']
+print( 'mmc dict histogram is Hist1D:', isinstance( h, Hist1D ) )
+print( 'mmc contents same in all modes:',
+       list( h.contents ) == hc['bindata']['content'] == hj['bindata']['content'] )
+print( 'mmc errors same in all modes:',
+       list( h.errors ) == list( np.sqrt( hc['bindata']['errorsq'] ) )
+       == list( np.sqrt( hj['bindata']['errorsq'] ) ) )
+print( 'mmc dict_jsoncompat contents are plain lists:',
+       isinstance( hc['bindata']['content'], list ) )
+print( 'mmc object type:', type( r_obj ).__name__ )

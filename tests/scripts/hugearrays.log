@@ -2,3 +2,8 @@ infohandle kernel: same values: True, huge arrays: ['alpha', 'beta', 'egrid', 's
 vdos debyekernel: same values: True, huge arrays: ['alpha', 'beta', 'sab']
 vdos kernel: same values: True, huge arrays: ['alpha', 'beta', 'sab']
 vdos standardise: same values: True, huge arrays: ['density', 'egrid']
+mmc dict histogram is Hist1D: True
+mmc contents same in all modes: True
+mmc errors same in all modes: True
+mmc dict_jsoncompat contents are plain lists: True
+mmc object type: MMCResults

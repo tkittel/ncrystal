@@ -167,11 +167,16 @@ namespace NCRYSTAL_NAMESPACE {
         streamJSONDictEntry(os, "nbins", m_b.nbins);
 
         if ( include_data_arrays ) {
-          streamJSONDictEntry(os, "content", this->getContents());
+          //Huge arrays, as the number of bins is not limited:
+          os << ",\"content\":";
+          streamJSONHugeDblVect( os, VectD( this->getContents().begin(),
+                                       this->getContents().end() ) );
           if ( m_errors.empty() ) {
             streamJSONDictEntry(os, "errorsq", json_null_t{});
           } else {
-            streamJSONDictEntry(os, "errorsq", this->getErrorsSquared());
+            os << ",\"errorsq\":";
+            streamJSONHugeDblVect( os, VectD( this->getErrorsSquared().begin(),
+                                         this->getErrorsSquared().end() ) );
           }
         }
 
