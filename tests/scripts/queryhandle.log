@@ -39,5 +39,6 @@ infohandle with other handle type: NCBadInput: Query handle "3" is of another ty
 get info handle as A: NCBadInput: Query handle "9" is of another type
 infohandle released id: NCBadInput: Invalid query handle "9" (unknown or released)
 create handle for Scatter: NCBadInput: ncrystal_create_queryhandle: only supported for Info objects
-after info handle tests: 1
+after info handle tests: 2
+after del info: 1
 at end: 0

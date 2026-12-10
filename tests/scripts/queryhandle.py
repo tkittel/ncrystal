@@ -118,6 +118,10 @@ show( 'infohandle released id', q, [ 'infohandle', hid_i, 'structure' ] )
 sc = NC.createScatter( 'Al_sg225.ncmat' )
 show( 'create handle for Scatter', create, sc._rawobj )
 print( 'after info handle tests:', ncount() )
+#Info objects keep their own handle (from Info._query) until deleted:
+del info
+gc.collect()
+print( 'after del info:', ncount() )
 
 del hb
 gc.collect()

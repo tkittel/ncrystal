@@ -2718,19 +2718,6 @@ void ncrystal_register_structrefiner( const char* name,
   } NCCATCH;
 }
 
-char* ncrystal_info_jsonquery( ncrystal_info_t ci, const char * raw )
-{
-  char * result = nullptr;
-  try {
-    auto& info = ncc::extract(ci);
-    auto query = ncc::jsonQueryDecode(raw);
-    std::ostringstream os;
-    NC::JSONQueryInfo( os, info, query );
-    result = ncc::createString(std::move(os).str());
-  } NCCATCH;
-  return result;
-}
-
 void ncrystal_create_queryhandle( void* object, char* out )
 {
   //out must have room for 32 chars, which is plenty for the id (a decimal

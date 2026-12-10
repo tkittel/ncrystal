@@ -439,18 +439,6 @@ def _eqnp(f,data):
     else:
         return data
 
-def eval_info_query_huge_arrays( rawinfo, query ):
-    #As evalquery with huge_arrays=True, for a query on an Info object (not
-    #cached, unlike Info._query):
-    import json
-
-    from ._chooks import _get_raw_cfcts
-    _rawfct = _get_raw_cfcts()
-    with _huge_query_arrays_lock:
-        with enable_huge_vect_ctxmgr(_rawfct['enablejsonarr']):
-            res = json.loads( _rawfct['info_jsonquery']( rawinfo, query ) )
-        return _eqnp(_rawfct['getjsonarr'],res)
-
 def evalquery( query, unpack, readonly, huge_arrays ):
     from ._chooks import _get_raw_cfcts
     _rawfct = _get_raw_cfcts()
