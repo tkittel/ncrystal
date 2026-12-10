@@ -82,6 +82,7 @@ GraphiticData:
 
 ClathrateHydrateData:
   github_repo_key: "highness-eu/ncmat-clathrates"
+  depends_on_plugins: [ "MagScat" ]
   description: |
     NCMAT data files of various clathrate hydrates, including paramagnetic
     effects of scattering on enclathrated O2 via the MagScat plugin.
