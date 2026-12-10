@@ -32,7 +32,7 @@ info handle live handles: 3
 infohandle structure as Info._query: True
 infohandle atominfos as Info._query: True
 infohandle cfgdata as Info._query: True
-infohandle list: ['structure', 'sites', 'debyeaxes', 'kernel', 'cfgdata', 'basic', 'bulk', 'braggthreshold', 'atomdatatable', 'composition', 'atominfos', 'atompositions', 'dyninfos', 'vdos']
+infohandle list: ['structure', 'sites', 'debyeaxes', 'kernel', 'cfgdata', 'basic', 'bulk', 'braggthreshold', 'atomdatatable', 'composition', 'atominfos', 'atompositions', 'dyninfos', 'vdos', 'hklinfo', 'hkl', 'hklindices']
 infohandle bad key: NCBadInput: Invalid Info JSON query key: "foo"
 infohandle without key: NCBadInput: Invalid JSON query (correct usage: ["infohandle",ID,KEY,...])
 infohandle with other handle type: NCBadInput: Query handle "3" is of another type

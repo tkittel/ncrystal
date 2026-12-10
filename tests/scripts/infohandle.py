@@ -265,6 +265,69 @@ hw.release()
 show( 'vdos bad mode', iq, h, 'vdos', '0', 'foo' )
 show( 'vdos bad index', iq, h, 'vdos', '9', 'input' )
 
+#Keys "hklinfo", "hkl" and "hklindices", compared with Info.hklList:
+nosg = '''NCMAT v1
+@CELL
+    lengths 4.04958 4.04958 4.04958
+    angles 90. 90. 90.
+@ATOMPOSITIONS
+    Al 0. 0.5 0.5
+    Al 0. 0. 0.
+    Al 0.5 0.5 0.
+    Al 0.5 0. 0.5
+@DEBYETEMPERATURE
+    Al   410.3542
+'''
+def hq( hc, key, *args ):
+    return evalquery( [ 'infohandle', hc.hid(), key, *args ], unpack = True,
+                      readonly = False, huge_arrays = True )
+for title, hc, info in [
+        ( 'Al', create( 'Al_sg225.ncmat;dcutoff=0.5' ),
+          NC.createInfo( 'Al_sg225.ncmat;dcutoff=0.5' ) ),
+        ( 'Al without spacegroup', createdirect( nosg, 'ncmat', 'dcutoff=0.5' ),
+          NC.directMultiCreate( nosg, 'dcutoff=0.5' ).info ) ]:
+    r = dict( hq( hc, 'hklinfo' ), **hq( hc, 'hkl', '0', '1000000' ) )
+    g = r.pop('groups')
+    n = r['ngroups']
+    print( f'{title}: {fmtv(r)}' )
+    ref = list( info.hklList() )
+    refall = list( info.hklList( all_indices = True ) )
+    ok = ( len(g) == 6*n == 6*len(ref)
+           and r['infotype'] == info.hklInfoType().name.lower()
+           and r['dlower'] == info.hklDLower()
+           and r['dupper'] == info.hklDUpper()
+           and all( tuple(g[6*i:6*i+6]) == tuple(e) for i,e in enumerate(ref) ) )
+    hi = hq( hc, 'hklindices', '0', str(n) )
+    offset = 0
+    for hh,kk,ll,mult,_,_ in refall:
+        m = mult // 2
+        v = hi[3*offset:3*(offset+m)]
+        ok = ok and ( list(v[0::3]) == list(hh) and list(v[1::3]) == list(kk)
+                      and list(v[2::3]) == list(ll) )
+        offset += m
+    ok = ok and len(hi) == 3*offset
+    #Slices give the same values:
+    for first,nsl in ( (0,1), (1,3), (n-2,100), (n,5) ):
+        gs = hq( hc, 'hkl', str(first), str(nsl) )['groups']
+        ok = ok and list(gs) == list(g[6*first:6*(first+nsl)])
+        hs = hq( hc, 'hklindices', str(first), str(nsl) )
+        nskip = sum( e[3]//2 for e in ref[:first] )
+        ntake = sum( e[3]//2 for e in ref[first:first+nsl] )
+        ok = ok and list(hs) == list(hi[3*nskip:3*(nskip+ntake)])
+    print( '   same as Info:', ok )
+    show( '   hkl bad first', hq, hc, 'hkl', str(n+1), '1' )
+    show( '   hkl one argument', hq, hc, 'hkl', '0' )
+    show( '   hkl no arguments', hq, hc, 'hkl' )
+    print( '   hkl count only:', fmtv( hq( hc, 'hkl', '0', '0' ) ) )
+    show( '   hklindices no arguments', hq, hc, 'hklindices' )
+    hc.release()
+del info
+hg = create( 'gasmix::air' )
+show( 'hklinfo without HKL info', iq, hg, 'hklinfo' )
+show( 'hkl without HKL info', iq, hg, 'hkl', '0', '1' )
+show( 'hklindices without HKL info', iq, hg, 'hklindices', '0', '1' )
+hg.release()
+
 h.release()
 hm.release()
 gc.collect()
