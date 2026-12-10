@@ -29,6 +29,7 @@
 #include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/factories/NCFact.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
+#include "NCrystal/internal/extd_utils/NCPlaneProvider.hh"
 #include <functional>
 #include <map>
 
@@ -523,6 +524,132 @@ namespace NCRYSTAL_NAMESPACE {
       streamJSONHugeDblVect( os, std::move( density ) );
       os << '}';
     }
+
+    std::pair<std::size_t,std::size_t> hklGroupRange( const Info& info, const Query& query,
+                          StrView keyname )
+    {
+      //Groups [first,end) of the HKL list from query arguments FIRST,COUNT
+      //(COUNT is clipped at the end of the list):
+      const std::size_t n = info.hklList().size();
+      const auto first = str2uint64( query.at(1), "Invalid first HKL group"
+                                     " in Info JSON query" );
+      const auto count = str2uint64( query.at(2), "Invalid HKL group count"
+                                     " in Info JSON query" );
+      if ( first > n )
+        NCRYSTAL_THROW2( BadInput, "Invalid first HKL group in Info JSON query"
+                         " \"" << keyname << "\" (there are " << n
+                         << " groups)" );
+      const auto f = static_cast<std::size_t>( first );
+      const std::uint64_t nleft = n - f;
+      return { f, f + static_cast<std::size_t>( count < nleft ? count
+                                                : nleft ) };
+    }
+
+    const char * hklInfoTypeName( HKLInfoType t )
+    {
+      switch ( t ) {
+      case HKLInfoType::SymEqvGroup: return "symeqvgroup";
+      case HKLInfoType::ExplicitHKLs: return "explicithkls";
+      case HKLInfoType::ExplicitNormals: return "explicitnormals";
+      case HKLInfoType::Minimal: return "minimal";
+      };
+      nc_assert_always(false);
+      return "";
+    }
+
+    void queryimpl_hklinfo( std::ostream& os, const Info& info )
+    {
+      //["hklinfo"]: dlower, dupper (Aa) and infotype ("symeqvgroup",
+      //"explicithkls", "explicitnormals" or "minimal") of the HKL list, or
+      //null if there is no HKL info. Unlike "hkl", this does not generate
+      //the list (except to find the infotype when not already known):
+      if ( !info.hasHKLInfo() ) {
+        os << "null";
+        return;
+      }
+      streamJSONDictEntry( os, "dlower", info.hklDLower(), JSONDictPos::FIRST );
+      streamJSONDictEntry( os, "dupper", info.hklDUpper() );
+      streamJSONDictEntry( os, "infotype",
+                           hklInfoTypeName( info.hklInfoType() ),
+                           JSONDictPos::LAST );
+    }
+
+    void queryimpl_hkl( std::ostream& os, const Info& info,
+                        const Query& query )
+    {
+      //["hkl",FIRST,COUNT]: ngroups (the length of the HKL list) and groups,
+      //a flat (huge) array with h,k,l,multiplicity, dspacing (Aa) and
+      //fsquared (barn) of COUNT HKL groups starting at group FIRST (COUNT=0
+      //for just ngroups). Null if there is no HKL info:
+      if ( query.size() != 3 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"hkl\" needs 2"
+                        " arguments)" );
+      if ( !info.hasHKLInfo() ) {
+        os << "null";
+        return;
+      }
+      const auto& hkllist = info.hklList();
+      const auto range = hklGroupRange( info, query, "hkl" );
+      streamJSONDictEntry( os, "ngroups", hkllist.size(), JSONDictPos::FIRST );
+      VectD v;
+      v.reserve( 6 * ( range.second - range.first ) );
+      for ( auto i = range.first; i < range.second; ++i ) {
+        const auto& e = hkllist[i];
+        v.push_back( e.hkl.h );
+        v.push_back( e.hkl.k );
+        v.push_back( e.hkl.l );
+        v.push_back( e.multiplicity );
+        v.push_back( e.dspacing );
+        v.push_back( e.fsquared );
+      }
+      os << ",\"groups\":";
+      streamJSONHugeDblVect( os, std::move( v ) );
+      os << '}';
+    }
+
+    void queryimpl_hklindices( std::ostream& os, const Info& info,
+                               const Query& query )
+    {
+      //["hklindices",FIRST,COUNT]: for COUNT HKL groups starting at group
+      //FIRST, a flat (huge) array with the h,k,l values of all their planes
+      //(multiplicity/2 per group, one of (h,k,l) and (-h,-k,-l)). For the
+      //"explicitnormals" HKL info type it has the normals instead, and for
+      //"minimal" the query fails:
+      if ( query.size() != 3 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"hklindices\""
+                        " needs 2 arguments)" );
+      if ( !info.hasHKLInfo() )
+        NCRYSTAL_THROW( BadInput, "Info JSON query \"hklindices\" used for"
+                        " material without HKL info" );
+      const auto t = info.hklInfoType();
+      if ( t == HKLInfoType::Minimal )
+        NCRYSTAL_THROW( BadInput, "Info JSON query \"hklindices\" used for"
+                        " material without indices or normals in the HKL"
+                        " info" );
+      const auto& hkllist = info.hklList();
+      const auto range = hklGroupRange( info, query, "hklindices" );
+      VectD v;
+      if ( t == HKLInfoType::ExplicitNormals ) {
+        for ( auto i = range.first; i < range.second; ++i ) {
+          for ( auto& n : hkllist[i].explicitValues->list
+                  .get<std::vector<HKLInfo::Normal>>() ) {
+            v.push_back( n[0] );
+            v.push_back( n[1] );
+            v.push_back( n[2] );
+          }
+        }
+      } else {
+        ExpandHKLHelper expander( info );
+        for ( auto i = range.first; i < range.second; ++i ) {
+          for ( auto& e : expander.expand( hkllist[i] ) ) {
+            v.push_back( e.h );
+            v.push_back( e.k );
+            v.push_back( e.l );
+          }
+        }
+      }
+      streamJSONHugeDblVect( os, std::move( v ) );
+    }
   }
   void processAtomDBQuery( std::ostream&, const Query& );
 }
@@ -576,6 +703,9 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_atompositions = StrView::make("atompositions");
       constexpr auto sv_dyninfos = StrView::make("dyninfos");
       constexpr auto sv_vdos = StrView::make("vdos");
+      constexpr auto sv_hkl = StrView::make("hkl");
+      constexpr auto sv_hklinfo = StrView::make("hklinfo");
+      constexpr auto sv_hklindices = StrView::make("hklindices");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
         return;
@@ -588,6 +718,14 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_vdos( os, info, query );
         return;
       }
+      if ( key == sv_hkl ) {
+        queryimpl_hkl( os, info, query );
+        return;
+      }
+      if ( key == sv_hklindices ) {
+        queryimpl_hklindices( os, info, query );
+        return;
+      }
       if ( query.size() != 1 )
         NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
                         " should follow key \""<<key<<"\")");
@@ -595,7 +733,8 @@ namespace NCRYSTAL_NAMESPACE {
         os << "[\"structure\",\"sites\",\"debyeaxes\","
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
            << "\"braggthreshold\",\"atomdatatable\",\"composition\","
-           << "\"atominfos\",\"atompositions\",\"dyninfos\",\"vdos\"]";
+           << "\"atominfos\",\"atompositions\",\"dyninfos\",\"vdos\","
+           << "\"hklinfo\",\"hkl\",\"hklindices\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -613,6 +752,8 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_atomdatatable( os, info );
       } else if ( key == sv_composition ) {
         queryimpl_composition( os, info );
+      } else if ( key == sv_hklinfo ) {
+        queryimpl_hklinfo( os, info );
       } else if ( key == sv_atominfos ) {
         queryimpl_atominfos( os, info );
       } else if ( key == sv_dyninfos ) {
