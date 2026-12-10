@@ -245,14 +245,10 @@ def _extract_knl_of_dyninfo( di, vdoslux, order_weights, target_emax,
                              without_xsect, plot, plotkwargs ):
     #The kernel of a dynamic info entry as used in the library (see
     #DI_VDOS.extract_custom_knl):
-    from ._miscimpl import evalquery
-    info, ( _rawinfo, idx ) = di._key
-    res = evalquery( [ 'infohandle', info._queryhandle_id(),
-                       'kernel', str(int(idx)),
-                       '' if vdoslux is None else str(int(vdoslux)),
-                       _fmt_emax( target_emax ),
-                       _fmt_order_weights( order_weights ) ],
-                     unpack = True, readonly = False, huge_arrays = True )
+    res = di._infoquery( 'kernel', str(di._listidx),
+                         '' if vdoslux is None else str(int(vdoslux)),
+                         _fmt_emax( target_emax ),
+                         _fmt_order_weights( order_weights ) )
     scatxs = 1.0 if without_xsect else di.atomData.scatteringXS()
     return _knl_result( res, di.atomData.averageMassAMU(), di.temperature,
                         scatxs, plot, plotkwargs )
