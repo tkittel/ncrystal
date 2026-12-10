@@ -133,7 +133,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'numfmt',
  'chemform',
  'linkedgroups',
- 'elements']
+ 'elements',
+ 'fileextensions']
 ===========================================
 ============= CLI >>test list<< ====================
 ['mathval',
@@ -1150,3 +1151,5 @@ Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
 Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
 util elements: 118 ['H', 'He', 'Li'] ['Lv', 'Ts', 'Og']
 Caught expected NCBadInput('Invalid util query: ["util","elements","1"] (no arguments should come after: ["util","elements"])')
+util fileextensions includes ncmat, laz, lau, cif: True
+Caught expected NCBadInput('Invalid util query: ["util","fileextensions","x"] (no arguments should come after: ["util","fileextensions"])')
