@@ -420,7 +420,6 @@ def _plot_tally( minimcresults_dict, tallyname,
         if not logy:
             pctx.axis.set_ylim(0.0)
 
-    from ._mmc_impl import tally_info
     t_info = tally_info()['hists'][tallyname]
     xlbl = t_info['short_descr'].capitalize()
     if t_info['unit']:
