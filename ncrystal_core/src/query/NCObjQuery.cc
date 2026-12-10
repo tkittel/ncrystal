@@ -28,6 +28,9 @@
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
 #include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/factories/NCFact.hh"
+#include "NCrystal/internal/atomdb/NCAtomDB.hh"
+#include <functional>
+#include <map>
 
 namespace NC = NCrystal;
 
@@ -276,6 +279,169 @@ namespace NCRYSTAL_NAMESPACE {
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
+    void streamAtomDataFields( std::ostream& os, const AtomData& ad )
+    {
+      //Opening brace and the fields mass (amu), cohsl_fm (fm), incxs and absxs
+      //(barn), z and a (0 if not well defined) and description:
+      streamJSONDictEntry( os, "mass", ad.averageMassAMU(), JSONDictPos::FIRST );
+      streamJSONDictEntry( os, "cohsl_fm", ad.coherentScatLenFM() );
+      streamJSONDictEntry( os, "incxs", ad.incoherentXS() );
+      streamJSONDictEntry( os, "absxs", ad.captureXS() );
+      streamJSONDictEntry( os, "z", ad.isElement() ? ad.Z() : 0u );
+      streamJSONDictEntry( os, "a", ad.isSingleIsotope() ? ad.A() : 0u );
+      streamJSONDictEntry( os, "description", ad.description(false) );
+    }
+
+    void streamAtomDataNested( std::ostream& os, const AtomData& ad )
+    {
+      //The AtomData fields, with components inline as [[fraction,{...}],...]:
+      streamAtomDataFields( os, ad );
+      os << ",\"components\":[";
+      for ( auto i : ncrange( ad.nComponents() ) ) {
+        const auto& c = ad.getComponent( i );
+        os << ( i ? ",[" : "[" );
+        streamJSON( os, c.fraction );
+        os << ',';
+        streamAtomDataNested( os, c.data );
+        os << ']';
+      }
+      os << "]}";
+    }
+
+    //The distinct AtomData objects of the composition of an Info object and
+    //their components (depth-first, in order of first appearance), with the
+    //entry of each composition entry and each AtomIndex:
+    struct AtomDataTable {
+      std::vector<const AtomData*> entries;
+      std::map<UniqueIDValue,std::size_t> entryidx;
+      std::vector<std::size_t> composition;
+      std::vector<std::size_t> byatomidx;
+    };
+
+    AtomDataTable buildAtomDataTable( const Info& info )
+    {
+      AtomDataTable t;
+      std::function<std::size_t(const AtomData&)> add
+        = [&t,&add]( const AtomData& ad ) -> std::size_t
+      {
+        auto it = t.entryidx.find( ad.getUniqueID() );
+        if ( it != t.entryidx.end() )
+          return it->second;
+        const std::size_t idx = t.entries.size();
+        t.entries.push_back( &ad );
+        t.entryidx[ ad.getUniqueID() ] = idx;
+        for ( auto i : ncrange( ad.nComponents() ) )
+          add( ad.getComponent( i ).data );
+        return idx;
+      };
+      for ( auto& ce : info.getComposition() ) {
+        const auto idx = add( ce.atom.data() );
+        t.composition.push_back( idx );
+        if ( ce.atom.index.isInvalid() )
+          continue;
+        const auto ai = ce.atom.index.get();
+        if ( !( ai < t.byatomidx.size() ) )
+          t.byatomidx.resize( ai + 1, t.entries.size() );
+        t.byatomidx.at( ai ) = idx;
+      }
+      return t;
+    }
+
+    void queryimpl_composition( std::ostream& os, const Info& info )
+    {
+      //["composition"]: per composition entry its fraction, its entry in the
+      //"atomdatatable" and its atomindex (null for multi-phase objects):
+      const auto t = buildAtomDataTable( info );
+      const auto& comp = info.getComposition();
+      os << '[';
+      for ( auto i : ncrange( comp.size() ) ) {
+        if ( i )
+          os << ',';
+        streamJSONDictEntry( os, "fraction", comp.at( i ).fraction,
+                             JSONDictPos::FIRST );
+        streamJSONDictEntry( os, "atomdataidx", t.composition.at( i ) );
+        const auto& ai = comp.at( i ).atom.index;
+        if ( ai.isInvalid() )
+          streamJSONDictEntry( os, "atomindex", json_null_t{},
+                               JSONDictPos::LAST );
+        else
+          streamJSONDictEntry( os, "atomindex", ai.get(), JSONDictPos::LAST );
+      }
+      os << ']';
+    }
+
+    void queryimpl_atomdatatable( std::ostream& os, const Info& info )
+    {
+      //["atomdatatable"]: "entries" are the entries of buildAtomDataTable,
+      //each with the fields of streamAtomDataFields and componentidxs
+      //[[fraction,entryidx],...]. "atomindices" has per AtomIndex its label
+      //and entry (empty for multi-phase objects, whose composition has no
+      //AtomIndex):
+      const auto t = buildAtomDataTable( info );
+      const auto& entries = t.entries;
+      const auto& entryidx = t.entryidx;
+      const auto& byatomidx = t.byatomidx;
+      os << "{\"entries\":[";
+      for ( auto i : ncrange( entries.size() ) ) {
+        const AtomData& ad = *entries.at( i );
+        if ( i )
+          os << ',';
+        streamAtomDataFields( os, ad );
+        os << ",\"componentidxs\":[";
+        for ( auto ic : ncrange( ad.nComponents() ) ) {
+          const auto& c = ad.getComponent( ic );
+          os << ( ic ? ",[" : "[" );
+          streamJSON( os, c.fraction );
+          os << ',' << entryidx.at( c.data->getUniqueID() ) << ']';
+        }
+        os << "]}";
+      }
+      os << "],\"atomindices\":[";
+      for ( auto ai : ncrange( byatomidx.size() ) ) {
+        nc_assert_always( byatomidx.at( ai ) < entries.size() );
+        if ( ai )
+          os << ',';
+        streamJSONDictEntry( os, "label",
+                             info.displayLabel( AtomIndex{
+                               static_cast<unsigned>( ai ) } ),
+                             JSONDictPos::FIRST );
+        streamJSONDictEntry( os, "atomdataidx", byatomidx.at( ai ),
+                             JSONDictPos::LAST );
+      }
+      os << "]}";
+    }
+  }
+  void processAtomDBQuery( std::ostream&, const Query& );
+}
+
+void NC::processAtomDBQuery( std::ostream& os, const Query& query )
+{
+  //["atomdb","atomdata",NAME] or ["atomdb","atomdata",Z,A]: the AtomData of a
+  //natural element (A=0) or isotope in the internal database, with the fields
+  //of streamAtomDataFields and components inline, or null if not found:
+  const auto n = query.size();
+  if ( !( n == 3 || n == 4 ) || query.at(1) != "atomdata" )
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                    " [\"atomdb\",\"atomdata\",NAME] or"
+                    " [\"atomdb\",\"atomdata\",Z,A])" );
+  OptionalAtomDataSP ad;
+  if ( n == 3 ) {
+    ad = AtomDB::getIsotopeOrNatElem( query.at(2).to_string() );
+  } else {
+    const auto z = str2uint64( query.at(2), "Invalid Z value" );
+    const auto a = str2uint64( query.at(3), "Invalid A value" );
+    if ( z < 1000 && a < 1000 )
+      ad = AtomDB::getIsotopeOrNatElem( static_cast<unsigned>( z ),
+                                        static_cast<unsigned>( a ) );
+  }
+  if ( ad == nullptr )
+    os << "null";
+  else
+    streamAtomDataNested( os, *ad );
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
     //The Info query [KEY,...] for info:
     void processInfoQuery( std::ostream& os, const Info& info,
                            const Query& query )
@@ -292,6 +458,8 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_basic = StrView::make("basic");
       constexpr auto sv_bulk = StrView::make("bulk");
       constexpr auto sv_braggthreshold = StrView::make("braggthreshold");
+      constexpr auto sv_atomdatatable = StrView::make("atomdatatable");
+      constexpr auto sv_composition = StrView::make("composition");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
         return;
@@ -302,7 +470,7 @@ namespace NCRYSTAL_NAMESPACE {
       if ( key == sv_list ) {
         os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
-           << "\"braggthreshold\"]";
+           << "\"braggthreshold\",\"atomdatatable\",\"composition\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -318,6 +486,10 @@ namespace NCRYSTAL_NAMESPACE {
       } else if ( key == sv_braggthreshold ) {
         //Bragg threshold (Aa), or null if not crystalline:
         streamJSON( os, info.getBraggThreshold() );
+      } else if ( key == sv_atomdatatable ) {
+        queryimpl_atomdatatable( os, info );
+      } else if ( key == sv_composition ) {
+        queryimpl_composition( os, info );
       } else if ( key == sv_cfgdata ) {
         //The cfg variables of Info::getCfgData, as [[name,value],...]:
         Cfg::CfgManip::streamJSON( info.getCfgData(), os );

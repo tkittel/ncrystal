@@ -135,6 +135,57 @@ for cfg in ( 'Al_sg225.ncmat;temp=200K',
     hc.release()
 del info
 
+#Key "atomdatatable" and the ["atomdb","atomdata",...] query, compared with
+#the AtomData objects of the Info class:
+def adfields( ad ):
+    return { 'mass': ad.averageMassAMU(), 'cohsl_fm': ad.coherentScatLenFM(),
+             'incxs': ad.incoherentXS(), 'absxs': ad.captureXS(),
+             'z': ad.Z(), 'a': ad.A(), 'description': ad.description(False) }
+
+def entry_same( tab, idx, ad ):
+    e = tab['entries'][idx]
+    if { k:v for k,v in e.items() if k != 'componentidxs' } != adfields( ad ):
+        return False
+    if len( e['componentidxs'] ) != ad.nComponents():
+        return False
+    return all( fr == c.fraction and entry_same( tab, ci, c.data )
+                for (fr,ci),c in zip( e['componentidxs'], ad.components ) )
+
+for cfg in ( 'Al2O3_sg167_Corundum.ncmat',
+             'solid::B4C/2.52gcm3/B_is_0.95_B10_0.05_B11',
+             'phases<0.4*Al_sg225.ncmat&0.6*solid::Cu/8.9gcm3>' ):
+    hc = create( cfg )
+    info = NC.createInfo( cfg )
+    tab = iq( hc, 'atomdatatable' )
+    print( f'{cfg}:' )
+    for i,e in enumerate( tab['entries'] ):
+        print( f'   entry {i}:', fmtv( e ) )
+    print( '   atomindices:', fmtv( tab['atomindices'] ) )
+    ok = all( entry_same( tab, e['atomdataidx'], info._provideAtomData( ai ) )
+              and e['label'] == info._provideAtomData( ai ).displayLabel()
+              for ai,e in enumerate( tab['atomindices'] ) )
+    print( '   atomindices same as Info AtomData:', ok )
+    comp = iq( hc, 'composition' )
+    print( '   composition:', fmtv( comp ) )
+    print( '   composition same as Info:',
+           len( comp ) == len( info.composition )
+           and all( c['fraction'] == fr
+                    and entry_same( tab, c['atomdataidx'], ad )
+                    for c,(fr,ad) in zip( comp, info.composition ) ) )
+    hc.release()
+del info
+
+for args in ( [ 'Al' ], [ 'D' ], [ 'B10' ], [ '1', '2' ], [ '13', '0' ] ):
+    r = q( [ 'atomdb', 'atomdata', *args ] )
+    ad = NC.atomDB( *[ ( int(a) if a.isdigit() else a ) for a in args ] )
+    same = ( { k:v for k,v in r.items() if k != 'components' } == adfields( ad )
+             and r['components'] == [] )
+    print( f'atomdb {args}:', fmtv( r ), 'same:', same )
+show( 'atomdb unknown', q, [ 'atomdb', 'atomdata', 'Xx' ] )
+show( 'atomdb unknown Z,A', q, [ 'atomdb', 'atomdata', '200', '0' ] )
+show( 'atomdb bad usage', q, [ 'atomdb', 'foo', 'Al' ] )
+show( 'atomdb bad Z', q, [ 'atomdb', 'atomdata', 'x', '0' ] )
+
 h.release()
 hm.release()
 gc.collect()
