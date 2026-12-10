@@ -53,3 +53,14 @@ show( 'nested', [ 'noexcept', 'noexcept', 'version' ] )
 show( 'empty', [ 'noexcept' ] )
 show( 'invalid query', [ 'noexcept', 'version', '-x' ] )
 show( 'invalid query in noexcept item', [ 'noexcept', '-x' ] )
+
+#Warnings emitted while running the query:
+for opt in ( [], [ 'warnings_spy' ], [ 'warnings_collect' ],
+             [ 'warnings_quiet' ] ):
+    print( f'warnings {opt}:' )
+    show( '   result', [ 'noexcept', *opt, 'test', 'warning', 'w1', 'w2' ] )
+    show( '   error', [ 'noexcept', *opt, 'version', 'foo' ] )
+show( 'only option', [ 'noexcept', 'warnings_spy' ] )
+show( 'option twice', [ 'noexcept', 'warnings_spy', 'warnings_spy', 'version' ] )
+print( 'warning after noexcept is printed again:' )
+q( [ 'test', 'warning', 'w3' ] )

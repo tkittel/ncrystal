@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/internal/utils/NCString.hh"
+#include "NCrystal/internal/utils/NCMsg.hh"
 #include "NCrystal/internal/minimc/NCMMC_Query.hh"
 #include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
 #include "NCSABQuery.hh"
@@ -42,16 +43,38 @@ namespace NCRYSTAL_NAMESPACE {
       //["noexcept",...]: runs the remaining items as a query, giving
       //{"result":<its result>} or, if it fails (also for invalid queries),
       //{"error":{"type":TYPE,"message":MSG}} with the error types of the C
-      //API (e.g. "BadInput"):
+      //API (e.g. "BadInput"). An optional first item "warnings_spy",
+      //"warnings_collect" or "warnings_quiet" selects whether the warnings
+      //emitted (by this thread) while running the query are printed (spy) and
+      //whether they are added to the result as "warnings":[...] (spy and
+      //collect):
+      using WC = Msg::WarningCapture;
+      std::size_t i0 = 1;
+      Optional<WC::Mode> wcmode;
+      if ( query.size() > 1 ) {
+        if ( query.at(1) == "warnings_spy" )
+          wcmode = WC::Mode::Spy;
+        else if ( query.at(1) == "warnings_collect" )
+          wcmode = WC::Mode::Collect;
+        else if ( query.at(1) == "warnings_quiet" )
+          wcmode = WC::Mode::Quiet;
+        if ( wcmode.has_value() )
+          i0 = 2;
+      }
+      std::unique_ptr<WC> wc;
+      if ( wcmode.has_value() )
+        wc = ncmake_unique<WC>( wcmode.value() );
       std::ostringstream res;
       std::string errtype, errmsg;
       try {
-        if ( query.size() < 2 || query.at(1) == "noexcept" )
+        if ( !( query.size() > i0 ) || query.at(i0) == "noexcept" )
           NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
-                          " [\"noexcept\",KEY,...] with KEY not"
-                          " \"noexcept\")" );
+                          " [\"noexcept\",KEY,...] or [\"noexcept\",OPT,"
+                          "KEY,...] with OPT \"warnings_spy\","
+                          " \"warnings_collect\" or \"warnings_quiet\","
+                          " and KEY not \"noexcept\")" );
         Query sub;
-        for ( auto i : ncrange( std::size_t{1}, query.size() ) )
+        for ( auto i : ncrange( i0, query.size() ) )
           sub.push_back( query.at(i) );
         JSONQuery( res, sub );
       } catch ( Error::Exception& e ) {
@@ -68,14 +91,19 @@ namespace NCRYSTAL_NAMESPACE {
         errmsg = e.what();
       }
       if ( errtype.empty() ) {
-        os << "{\"result\":" << res.str() << '}';
+        os << "{\"result\":" << res.str();
       } else {
         os << "{\"error\":{\"type\":";
         streamJSON( os, errtype );
         os << ",\"message\":";
         streamJSON( os, errmsg );
-        os << "}}";
+        os << '}';
       }
+      if ( wcmode.has_value() && wcmode.value() != WC::Mode::Quiet ) {
+        os << ",\"warnings\":";
+        streamJSON( os, wc->warnings() );
+      }
+      os << '}';
     }
   }
   //From NCObjQuery.cc:

@@ -5,7 +5,27 @@ BadInput: {'error': {'type': 'BadInput', 'message': 'Invalid query handle "999" 
 FileNotFound: {'error': {'type': 'FileNotFound', 'message': 'Could not find data: "nonexisting.ncmat"'}}
 unknown key: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query key: "foo"'}}
 LogicError: {'error': {'type': 'LogicError', 'message': 'Info object is multi-phase, but structure info is only available for single-phase objects'}}
-nested: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] with KEY not "noexcept")'}}
-empty: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] with KEY not "noexcept")'}}
+nested: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] or ["noexcept",OPT,KEY,...] with OPT "warnings_spy", "warnings_collect" or "warnings_quiet", and KEY not "noexcept")'}}
+empty: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] or ["noexcept",OPT,KEY,...] with OPT "warnings_spy", "warnings_collect" or "warnings_quiet", and KEY not "noexcept")'}}
 invalid query: {'error': {'type': 'BadInput', 'message': 'Query items can not start with a "-" character. Problem found in: "-x"'}}
 invalid query in noexcept item: {'error': {'type': 'BadInput', 'message': 'Query items can not start with a "-" character. Problem found in: "-x"'}}
+warnings []:
+NCrystal WARNING: w1
+NCrystal WARNING: w2
+   result: {'result': None}
+   error: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (no arguments should follow key "version")'}}
+warnings ['warnings_spy']:
+NCrystal WARNING: w1
+NCrystal WARNING: w2
+   result: {'result': None, 'warnings': ['w1', 'w2']}
+   error: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (no arguments should follow key "version")'}, 'warnings': []}
+warnings ['warnings_collect']:
+   result: {'result': None, 'warnings': ['w1', 'w2']}
+   error: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (no arguments should follow key "version")'}, 'warnings': []}
+warnings ['warnings_quiet']:
+   result: {'result': None}
+   error: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (no arguments should follow key "version")'}}
+only option: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] or ["noexcept",OPT,KEY,...] with OPT "warnings_spy", "warnings_collect" or "warnings_quiet", and KEY not "noexcept")'}, 'warnings': []}
+option twice: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query key: "warnings_spy"'}, 'warnings': []}
+warning after noexcept is printed again:
+NCrystal WARNING: w3
