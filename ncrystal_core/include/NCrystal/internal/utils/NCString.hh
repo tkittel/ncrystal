@@ -493,10 +493,33 @@ namespace NCRYSTAL_NAMESPACE {
   inline void streamJSON( std::ostream& os, const std::string&  s) { streamJSON(os,s.c_str()); }
   inline void streamJSON( std::ostream& os, const char * cstr ) { streamJSON(os,StrView(cstr)); }
   inline void streamJSON( std::ostream& os, float v ) { streamJSON(os,double(v)); }
+  namespace detail {
+    template<class T>
+    constexpr bool isNegativeInt( T v, std::true_type ) { return v < 0; }
+    template<class T>
+    constexpr bool isNegativeInt( T, std::false_type ) { return false; }
+  }
+
   template<class T, typename std::enable_if<std::is_integral<T>::value>::type*>
   inline void streamJSON( std::ostream& os, T val )
   {
-    os << val;
+    //Digits written backwards into a buffer and streamed with one os.write
+    //(much faster than os << val):
+    using UT = typename std::make_unsigned<T>::type;
+    const bool neg = detail::isNegativeInt( val, std::is_signed<T>() );
+    UT u = static_cast<UT>( val );
+    if ( neg )
+      u = static_cast<UT>( UT(0) - u );
+    char buf[24];
+    char * const bufend = buf + sizeof(buf);
+    char * p = bufend;
+    do {
+      *--p = static_cast<char>( '0' + static_cast<int>( u % 10u ) );
+      u = static_cast<UT>( u / 10u );
+    } while ( u );
+    if ( neg )
+      *--p = '-';
+    os.write( p, static_cast<std::streamsize>( bufend - p ) );
   }
   template<class T1, class T2>
   inline void streamJSON( std::ostream& os, const std::pair<T1,T2>& val )
