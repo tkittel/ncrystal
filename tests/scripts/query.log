@@ -132,7 +132,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'atomdb',
  'numfmt',
  'chemform',
- 'linkedgroups']
+ 'linkedgroups',
+ 'elements']
 ===========================================
 ============= CLI >>test list<< ====================
 ['mathval',
@@ -1147,3 +1148,5 @@ Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
 Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
 >>> cfgData of 'phases<0.5*Al_sg225.ncmat;vdoslux=2&0.5*Cu_sg225.ncmat;vdoslux=4>': {}
 Caught expected TypeError('read-only dict (use .copy() for an editable copy)')
+util elements: 118 ['H', 'He', 'Li'] ['Lv', 'Ts', 'Og']
+Caught expected NCBadInput('Invalid util query: ["util","elements","1"] (no arguments should come after: ["util","elements"])')
