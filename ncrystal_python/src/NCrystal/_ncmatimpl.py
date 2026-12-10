@@ -2021,7 +2021,8 @@ def _standardise_vdos( egrid, density ):
     np = _ensure_numpy()
     r = evaluate_query( [ 'vdos', 'standardise', 'append',
                           np.asarray( egrid, dtype=float ),
-                          np.asarray( density, dtype=float ) ] )
+                          np.asarray( density, dtype=float ) ],
+                        huge_arrays = True )
     return r['egrid'], r['density']
 
 def _copyarray_or_None( x ):

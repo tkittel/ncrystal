@@ -353,9 +353,9 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
                                           ? VDOSEval::FinalZero::Require
                                           : VDOSEval::FinalZero::Append ) );
     os << "{\"egrid\":";
-    streamJSON( os, egrid );
+    streamJSONHugeDblVect( os, std::move( egrid ) );
     os << ",\"density\":";
-    streamJSON( os, density );
+    streamJSONHugeDblVect( os, std::move( density ) );
     os << '}';
   } else if ( key == sv_expand ) {
     if ( nargs<1||nargs>3 )
