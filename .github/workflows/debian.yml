@@ -37,7 +37,7 @@ jobs:
           ca-certificates git devscripts lintian autopkgtest
 
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         path: src
 
@@ -86,14 +86,14 @@ jobs:
         done
 
     - name: Upload packages
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: debs-${{ matrix.dist }}-${{ matrix.arch }}
         path: '*.deb'
 
     - name: Upload logs
       if: always()
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ci-logs-${{ matrix.dist }}-${{ matrix.arch }}
         path: ci-logs
@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download all per-leg logs
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ci-logs-*
           path: all-ci-logs
@@ -118,7 +118,7 @@ jobs:
           tar -czf all-ci-logs-debian-${{ github.sha }}.tar.gz all-ci-logs
 
       - name: Upload combined log tarball
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: all-ci-logs-debian-${{ github.sha }}
           path: all-ci-logs-debian-${{ github.sha }}.tar.gz
