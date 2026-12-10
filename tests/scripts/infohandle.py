@@ -31,6 +31,7 @@ import numpy as np
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
 from NCrystalDev._queryhandle import QueryHandle
+import NCrystalDev._hklobjects as hklobj
 from NCrystalDev._miscimpl import evalquery
 
 def count():
@@ -322,6 +323,31 @@ for title, hc, info in [
     show( '   hklindices no arguments', hq, hc, 'hklindices' )
     hc.release()
 del info
+#Info.hklList and .hklObjects with start/stop, and with tiny chunks:
+def hklrows( info, **kw ):
+    return [ ( tuple(hh), tuple(kk), tuple(ll), *e )
+             for hh,kk,ll,*e in info.hklList( all_indices = True, **kw ) ]
+for cfg in ( 'Al_sg225.ncmat;dcutoff=0.5',
+             'Al2O3_sg167_Corundum.ncmat;dcutoff=0.5' ):
+    info = NC.createInfo( cfg )
+    full, fullnoidx = hklrows( info ), list( info.hklList() )
+    n = len( full )
+    ok = n == info.nHKL()
+    for start, stop in ( (None,None), (0,1), (3,None), (None,5), (-4,-1),
+                         (n,None), (5,2) ):
+        ok = ok and hklrows( info, start=start, stop=stop ) == full[start:stop]
+        ok = ok and ( list( info.hklList( start=start, stop=stop ) )
+                      == fullnoidx[start:stop] )
+        ok = ok and ( [ e.mult for e in info.hklObjects( start, stop ) ]
+                      == [ e[3] for e in full[start:stop] ] )
+    orig = hklobj._hkl_chunk_groups, hklobj._hkl_chunk_planes
+    hklobj._hkl_chunk_groups, hklobj._hkl_chunk_planes = 3, 5
+    ok = ok and hklrows( info ) == full and hklrows( info, start=2 ) == full[2:]
+    ok = ok and list( info.hklList() ) == fullnoidx
+    hklobj._hkl_chunk_groups, hklobj._hkl_chunk_planes = orig
+    print( f'hklList slices and chunks for {cfg} ({n} groups):', ok )
+del info
+
 hg = create( 'gasmix::air' )
 show( 'hklinfo without HKL info', iq, hg, 'hklinfo' )
 show( 'hkl without HKL info', iq, hg, 'hkl', '0', '1' )

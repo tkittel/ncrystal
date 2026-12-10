@@ -817,36 +817,48 @@ class Info(RCBase):
 
     def hasHKLInfo(self):
         """Whether or not material has lists of HKL-plane info available"""
-        return bool(_rawfct['ncrystal_info_nhkl'](self._rawobj)>-1)
+        return self._query('hklinfo') is not None
+
+    def _hklinfo(self):
+        #Result of the "hklinfo" query (which requires HKL info):
+        hi = self._query('hklinfo')
+        nc_assert( hi is not None )
+        return hi
 
     def nHKL(self):
         """Number of HKL planes available (grouped into families with similar
         d-spacing and f-squared)"""
-        return int(_rawfct['ncrystal_info_nhkl'](self._rawobj))
+        r = self._query('hkl','0','0')
+        return -1 if r is None else int(r['ngroups'])
 
     def hklDLower(self):
         """Lower d-spacing cutoff (angstrom)."""
-        return float(_rawfct['ncrystal_info_hkl_dlower'](self._rawobj))
+        return float(self._hklinfo()['dlower'])
 
     def hklDUpper(self):
         """Upper d-spacing cutoff (angstrom)."""
-        return float(_rawfct['ncrystal_info_hkl_dupper'](self._rawobj))
+        return float(self._hklinfo()['dupper'])
 
-    def hklList(self,all_indices=False):
+    def hklList(self,all_indices=False,start=None,stop=None):
         """Iterator over HKL info, yielding tuples in the format
         (h,k,l,multiplicity,dspacing,fsquared). Running with all_indices=True to
         get the full list of hkl points in each group - in that case, h, k, and
         l will be numpy arrays of length multiplicity/2 (including just one of
-        (h,k,l) and (-h,-k,-l) in the list).
+        (h,k,l) and (-h,-k,-l) in the list). This requires that .hklInfoType()
+        is SymEqvGroup or ExplicitHKLs.
+
+        Use start and stop to iterate over a part of the list only, with the
+        same meaning as in list slices (e.g. start=0,stop=10 for the first 10
+        entries).
         """
         nc_assert(self.hasHKLInfo())
-        return _rawfct['iter_hkllist']( self._rawobj,
-                                        all_indices = all_indices )
+        from ._hklobjects import _iter_hkllist
+        return _iter_hkllist( self, all_indices, start, stop )
 
-    def hklObjects( self ):
+    def hklObjects( self, start = None, stop = None ):
         """Iterator like .hklList, but with each entry returned as a single
         object, with the information accessible as (hopefully) more userfriendly
-        friendly properties.
+        friendly properties. The start and stop parameters are as in .hklList.
 
         Example usage:
 
@@ -858,7 +870,7 @@ class Info(RCBase):
 
         """
         from ._hklobjects import _iter_hklobjects
-        return _iter_hklobjects(self)
+        return _iter_hklobjects( self, start, stop )
 
     def getBraggThreshold(self):
         """Get Bragg threshold in Aa (returns None if non-crystalline). This
@@ -875,7 +887,7 @@ class Info(RCBase):
         HKLInfo entries, and will return "Minimal" when hklList() is present but
         empty. Like getBraggThreshold(), calling this method will not
         necessarily trigger a full initialisation of the hklList()."""
-        return HKLInfoType(int(_rawfct['ncrystal_info_hklinfotype'](self._rawobj)))
+        return { e.name.lower() : e for e in HKLInfoType }[ self._hklinfo()['infotype'] ]
 
     def hklIsSymEqvGroup(self):
         """Returns True if .hklInfoType() equals HKLInfoType.SymEqvGroup."""

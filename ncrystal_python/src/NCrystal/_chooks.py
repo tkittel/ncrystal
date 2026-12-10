@@ -137,9 +137,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     def ndarray_to_uintp(a):
         _check_ndarray_layout(a, _uint)
         return a.ctypes.data_as(_uintp)
-    def ndarray_to_intp(a):
-        _check_ndarray_layout(a, _int)
-        return a.ctypes.data_as(_intp)
 
     def as_contiguous_double_array(a, what='array'):
         #Users might provide non-contiguous arrays or arrays with e.g. integer
@@ -163,11 +160,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         a=_np.empty(n,dtype=_uint)
         return a,ndarray_to_uintp(a)
 
-    def _create_numpy_int_array(n):
-        _ensure_numpy()
-        a=_np.empty(n,dtype=_int)
-        return a,ndarray_to_intp(a)
-
     class ncrystal_info_t(ctypes.Structure):
         _fields_ = [('internal', _voidp)]
     class ncrystal_process_t(ctypes.Structure):
@@ -188,7 +180,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         NCException,
         NCFileNotFound,
         NCLogicError,
-        nc_assert,
     )
     _errmap = {'FileNotFound':NCFileNotFound,
                'CalcError':NCCalcError,
@@ -331,23 +322,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _wrap('ncrystal_info_dspacing_from_hkl',_dbl,(ncrystal_info_t,_int,_int,_int))
     functions['ncrystal_info_gethkl_setuppars'] = lambda : (_int(),_int(),_int(),_int(),_dbl(),_dbl())
 
-    _raw_gethkl_allindices = _wrap('ncrystal_info_gethkl_allindices',None,(ncrystal_info_t,_int,_intp,_intp,_intp), hide=True )
-    def iter_hkllist(nfo,all_indices=False):
-        h,k,ll,mult,dsp,fsq = _int(),_int(),_int(),_int(),_dbl(),_dbl()
-        nhkl = int(functions['ncrystal_info_nhkl'](nfo))
-        for idx in range(nhkl):
-            functions['ncrystal_info_gethkl'](nfo,idx,h,k,ll,mult,dsp,fsq)
-            if not all_indices:
-                yield h.value,k.value,ll.value,mult.value,dsp.value,fsq.value
-            else:
-                nc_assert( mult.value % 2 == 0 )
-                n = mult.value // 2
-                hvals, hvalsptr = _create_numpy_int_array( n )
-                kvals, kvalsptr = _create_numpy_int_array( n )
-                lvals, lvalsptr = _create_numpy_int_array( n )
-                _raw_gethkl_allindices(nfo,idx,hvalsptr,kvalsptr,lvalsptr)
-                yield hvals,kvals,lvals,mult.value,dsp.value,fsq.value
-    functions['iter_hkllist']=iter_hkllist
 
     _raw_dealloc_dblptr = _wrap('ncrystal_dealloc_doubleptr',None,(_dblp,),hide=True)
 
