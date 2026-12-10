@@ -3,6 +3,7 @@ cfgutils
 cif
 cif_fact
 core
+dump
 dyninfoutils
 extd_utils
 fact_utils
