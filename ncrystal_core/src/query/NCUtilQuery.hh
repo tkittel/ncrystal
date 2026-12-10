@@ -28,6 +28,7 @@
 #include "NCrystal/internal/utils/NCNumFmt.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCLinkedGroups.hh"
+#include "NCrystal/factories/NCDataSources.hh"
 #include "NCUtilQuery_FMA.hh"
 #include "NCQueryImpl.hh"
 #include <chrono>
@@ -177,12 +178,21 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_chemform = StrView::make("chemform");
       constexpr auto sv_linkedgroups = StrView::make("linkedgroups");
       constexpr auto sv_elements = StrView::make("elements");
+      constexpr auto sv_fileexts = StrView::make("fileextensions");
       if ( key == sv_list ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"list\"]");
         os<<"[\"sincosdeg\", \"fmadiagnose\", \"browsedb\","
           " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\","
-          " \"linkedgroups\", \"elements\"]";
+          " \"linkedgroups\", \"elements\", \"fileextensions\"]";
+      } else if ( key == sv_fileexts ) {
+        //["util","fileextensions"]: the file extensions recognised by the
+        //factories and plugins loaded (cf.
+        //DataSources::recognisedFileExtensions), e.g. ["ncmat","cif",...]:
+        if ( nargs != 0 )
+          invalid("no arguments should come after:"
+                  " [\"util\",\"fileextensions\"]");
+        streamJSON( os, DataSources::recognisedFileExtensions() );
       } else if ( key == sv_elements ) {
         //["util","elements"]: names of all elements, in order of Z (from 1):
         if ( nargs != 0 )
