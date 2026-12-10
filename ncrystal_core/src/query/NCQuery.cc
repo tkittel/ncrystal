@@ -114,11 +114,17 @@ namespace NCRYSTAL_NAMESPACE {
 
 void NC::JSONQuery( std::ostream& os, const Query& query )
 {
-  //Input arrays referenced by the query are always discarded afterwards, even
-  //if not used or in case of errors:
+  //Input arrays and texts referenced by the query are always discarded
+  //afterwards, even if not used or in case of errors:
   struct InputArrayGuard {
     const Query& q;
-    ~InputArrayGuard() { for ( auto& e : q ) discardJSONInputDblVect(e); }
+    ~InputArrayGuard()
+    {
+      for ( auto& e : q ) {
+        discardJSONInputDblVect(e);
+        discardJSONInputText(e);
+      }
+    }
   } input_array_guard{query};
 
   if ( !query.empty() && query.front() == "noexcept" ) {

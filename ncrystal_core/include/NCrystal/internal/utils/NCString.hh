@@ -257,6 +257,13 @@ namespace NCRYSTAL_NAMESPACE {
   bool isJSONInputDblVect( StrView );
   void discardJSONInputDblVect( StrView placeholder );
 
+  //The same for (large) input texts, with placeholders
+  //"__ncrystal__txtinput::<key>::<size>":
+  std::string registerJSONInputText( std::string&& );
+  std::string takeJSONInputText( StrView placeholder );
+  bool isJSONInputText( StrView );
+  void discardJSONInputText( StrView placeholder );
+
   //Entries in dictionary "\"key\":<value>":
   enum class JSONDictPos { FIRST, LAST, OTHER };
   template<class T>

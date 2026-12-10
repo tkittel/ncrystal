@@ -144,7 +144,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'cifstructure',
  'handlestore',
  'handleget',
- 'warning']
+ 'warning',
+ 'inputtext']
 ===========================================
 ============= CLI >>sab list<< ====================
 ['analyse',

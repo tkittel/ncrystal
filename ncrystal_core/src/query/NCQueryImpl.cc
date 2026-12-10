@@ -92,6 +92,11 @@ NC::VectD NC::QueryImpl::decodeHexDoubles( StrView s )
   return res;
 }
 
+std::string NC::QueryImpl::textItem( StrView s )
+{
+  return isJSONInputText( s ) ? takeJSONInputText( s ) : s.to_string();
+}
+
 const char * NC::QueryImpl::dynInfoTypeName( const DynamicInfo& di )
 {
   if ( dynamic_cast<const DI_Sterile*>(&di) )

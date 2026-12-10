@@ -916,8 +916,8 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //
   //  ["createhandle","matcfg","RAWDATA",CFGSTR]: MatCfg of a cfg-string.
   //  ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE]:
-  //    MatCfg of text data (DATATYPE empty to detect it) and cfg-string
-  //    parameters.
+  //    MatCfg of text data (DATATYPE empty to detect it, TEXTDATA may be an
+  //    input text placeholder) and cfg-string parameters.
   //  ["createhandle","info",MATCFGID]: Info object of MatCfg handle MATCFGID.
   const auto n = query.size();
   const StrView type = ( n >= 2 ? query.at(1) : StrView() );
@@ -928,7 +928,7 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
       return;
     }
     if ( n == 7 && query.at(2) == "RAWDATA" && query.at(4) == "RAWDATA" ) {
-      auto cfg = MatCfg::createFromRawData( query.at(5).to_string(),
+      auto cfg = MatCfg::createFromRawData( QueryImpl::textItem( query.at(5) ),
                                             query.at(3).to_string(),
                                             query.at(6).to_string() );
       streamJSON( os, QueryImpl::addHandle
