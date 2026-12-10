@@ -44,7 +44,7 @@ jobs:
           ))
 
       - name: Set up conda env
-        uses: conda-incubator/setup-miniconda@v4
+        uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
         with:
           activate-environment: theenv
           environment-file: ./theenv.yml
