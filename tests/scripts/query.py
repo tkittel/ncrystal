@@ -325,6 +325,18 @@ def main():
     test_huge_arrays()
     test_info_queries()
     test_elements()
+    test_fileextensions()
+
+def test_fileextensions():
+    #File extensions recognised by the factories (and plugins) loaded:
+    from NCrystalDev.misc import evaluate_query
+    exts = evaluate_query( ['util','fileextensions'] )
+    print('util fileextensions includes ncmat, laz, lau, cif:',
+          all( e in exts for e in ('ncmat','laz','lau','cif') ))
+    with ensure_error(NCBadInput,
+                      'Invalid util query: ["util","fileextensions","x"] (no'
+                      ' arguments should come after: ["util","fileextensions"])'):
+        evaluate_query( ['util','fileextensions','x'] )
 
 def test_elements():
     #All element names in order of Z, also used by NCrystal.atomdata:
