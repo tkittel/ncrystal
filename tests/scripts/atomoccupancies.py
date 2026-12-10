@@ -121,7 +121,7 @@ def show_exposure( title, info ):
     si = info.structure_info
     print( f'{title}: n_positions={si["n_positions"]}'
            f' n_atoms_average={si["n_atoms_average"]:.12g}'
-           f' occupancies={info._query("occupancies")}' )
+           f' occupancies={tuple( e["occupancy"] for e in info._query("atominfos") )}' )
     for ai in info.atominfos:
         print( f'  {ai} numberOfPositions={ai.numberOfPositions}'
                f' averageNumberOfAtoms={ai.averageNumberOfAtoms:.12g}'

@@ -1098,7 +1098,6 @@ Normal query with huge arrays worked afterwards
 >>> Info query ['list']:
 ('structure',
  'sites',
- 'occupancies',
  'debyeaxes',
  'kernel',
  'cfgdata',
