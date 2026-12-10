@@ -112,20 +112,13 @@ void NCMMCU::propagate( NeutronBasket& b,
   auto& bf = b.fields;
   if ( geom_is_unbounded ) {
     //dists might be inf, so we can't just multiply direction vectors with
-    //dists, or we might end up with 0*inf.
-    double tmp[basket_N];
-    std::copy( &bf.ux[0], &bf.ux[0]+b.size(), &tmp[0] );
-    safe_mult_strongzero( tmp, dists, b.size() );
+    //dists, or we might end up with 0*inf (same as safe_mult_strongzero):
     for ( auto i : ncrange( b.size() ) )
-      bf.x.data[i] += tmp[i];
-    std::copy( &bf.uy[0], &bf.uy[0]+b.size(), &tmp[0] );
-    safe_mult_strongzero( tmp, dists, b.size() );
+      bf.x.data[i] += bf.ux[i] * ( bf.ux[i] ? dists[i] : 0.0 );
     for ( auto i : ncrange( b.size() ) )
-      bf.y.data[i] += tmp[i];
-    std::copy( &bf.uz[0], &bf.uz[0]+b.size(), &tmp[0] );
-    safe_mult_strongzero( tmp, dists, b.size() );
+      bf.y.data[i] += bf.uy[i] * ( bf.uy[i] ? dists[i] : 0.0 );
     for ( auto i : ncrange( b.size() ) )
-      bf.z.data[i] += tmp[i];
+      bf.z.data[i] += bf.uz[i] * ( bf.uz[i] ? dists[i] : 0.0 );
   } else {
     for ( auto i : ncrange( b.size() ) )
       bf.x.data[i] += dists[i] * bf.ux[i];
@@ -139,10 +132,10 @@ void NCMMCU::propagate( NeutronBasket& b,
 void NCMMCU::propagateAndAttenuate( NeutronBasket& b,
                                     bool geom_is_unbounded,
                                     const double* ncrestrict dists,
-                                    const double* ncrestrict xsvals )
+                                    const double* ncrestrict xsvals,
+                                    double* ncrestrict tmp )
 {
   propagate( b, geom_is_unbounded, dists );
-  double tmp[basket_N];
   calcProbTransm( b.size(), geom_is_unbounded, xsvals, dists, tmp );
   for ( auto i : ncrange( b.size() ) )
     b.fields.w.data[i] *= tmp[i];
@@ -543,37 +536,28 @@ void NCMMCU::distToSlabEntry( const double * ncrestrict x,
   check_x_ux_thickness_sane( x, ux, n, dx );
 #endif
 
-  // a = |x|-dx
-  double a[basket_N];
-  for( std::size_t i = 0; i < n; ++i )
-    a[i] = ncabs( x[i] );
-  for( std::size_t i = 0; i < n; ++i )
-    a[i] -= dx;
-
-  double x_ux[basket_N];
-  for( std::size_t i = 0; i < n; ++i )
-    x_ux[i] = x[i] * ux[i];
-
   for( std::size_t i = 0; i < n; ++i ) {
-    if ( a[i] <= 0 ) {
+    const double a = ncabs( x[i] ) - dx;
+    const double x_ux = x[i] * ux[i];
+    if ( a <= 0 ) {
       // |x|<=dx inside or at edge.
-      if ( a[i] ) nclikely {
+      if ( a ) nclikely {
         out_dist[i] = 0.0;//inside
       } else {
         //edge (unlikely)
-        out_dist[i] = ( x_ux[i] > 0.0
+        out_dist[i] = ( x_ux > 0.0
                         ? -1.0 //points out
                         : 0.0//points in or skirts along edge
                         );
       }
     } else {
       //|x|>dx, outside.
-      if ( x_ux[i] >= 0.0 ) {
+      if ( x_ux >= 0.0 ) {
         //outside, misses.
         out_dist[i] = -1.0;
       } else {
         //outside, hits. We know that ux is non-zero and has opposite sign of x.
-        out_dist[i] = a[i] / ncabs(ux[i]);
+        out_dist[i] = a / ncabs(ux[i]);
       }
     }
   }

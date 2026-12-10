@@ -87,11 +87,13 @@ namespace NCRYSTAL_NAMESPACE {
 
       void distToVolumeEntry( const NeutronBasket& nb,
                               BasketValBufDbl& tgt,
-                              std::size_t offset ) const
+                              std::size_t offset,
+                              ScratchBufs& scratch ) const
       {
         nc_assert( offset < nb.nused);
         nc_assert( nb.nused - offset > 0 );
         auto& f = nb.fields;
+        scratch.ensure( 2 );
         distToVolumeEntryImpl( f.x.data + offset,
                                f.y.data + offset,
                                f.z.data + offset,
@@ -99,16 +101,19 @@ namespace NCRYSTAL_NAMESPACE {
                                f.uy.data + offset,
                                f.uz.data + offset,
                                tgt.data + offset,
-                               nb.nused - offset );
+                               nb.nused - offset,
+                               scratch[0], scratch[1] );
       }
 
       void distToVolumeExit( const NeutronBasket& nb,
-                             BasketValBufDbl& tgt ) const
+                             BasketValBufDbl& tgt,
+                             ScratchBufs& scratch ) const
       {
         auto& f = nb.fields;
+        scratch.ensure( 1 );
         distToVolumeExitImpl( f.x.data, f.y.data, f.z.data,
                               f.ux.data, f.uy.data, f.uz.data,
-                              tgt.data, nb.nused );
+                              tgt.data, nb.nused, scratch[0] );
       }
 
     private:
@@ -119,7 +124,9 @@ namespace NCRYSTAL_NAMESPACE {
                                   const double * ncrestrict uy,
                                   const double * ncrestrict uz,
                                   double * ncrestrict tgt,
-                                  std::size_t n ) const ncnoexceptndebug
+                                  std::size_t n,
+                                  double * ncrestrict pdotu,
+                                  double * ncrestrict psq_mr2 ) const ncnoexceptndebug
       {
 #ifndef NDEBUG
         for ( std::size_t i = 0; i < n; ++i ) {
@@ -128,7 +135,7 @@ namespace NCRYSTAL_NAMESPACE {
           nc_assert( ncabs(ncsquare(ux[i])+ncsquare(uy[i])+ncsquare(uz[i]) - 1.0) < 1e-13 );
         }
 #endif
-        double pdotu[basket_N];
+        //pdotu and psq_mr2 are scratch buffers.
         for ( std::size_t i = 0; i < n; ++i )
           pdotu[i] = x[i] * ux[i];
         for ( std::size_t i = 0; i < n; ++i )
@@ -136,7 +143,6 @@ namespace NCRYSTAL_NAMESPACE {
         for ( std::size_t i = 0; i < n; ++i )
           pdotu[i] += z[i] * uz[i];
 
-        double psq_mr2[basket_N];
         for ( std::size_t i = 0; i < n; ++i )
           psq_mr2[i] = x[i] * x[i];
         for ( std::size_t i = 0; i < n; ++i )
@@ -171,7 +177,8 @@ namespace NCRYSTAL_NAMESPACE {
                                  const double * ncrestrict uy,
                                  const double * ncrestrict uz,
                                  double * ncrestrict tgt,
-                                 std::size_t n ) const ncnoexceptndebug
+                                 std::size_t n,
+                                 double * ncrestrict buf_pd ) const ncnoexceptndebug
       {
 #ifndef NDEBUG
         for ( std::size_t i = 0; i < n; ++i ) {
@@ -193,7 +200,7 @@ namespace NCRYSTAL_NAMESPACE {
         for ( std::size_t i = 0; i < n; ++i )
           tgt[i] += m_radiusSq;
 
-        double buf_pd[basket_N];
+        //buf_pd is a scratch buffer.
         //buf_pd[i] = x[i]*ux[i]+y[i]*uy[i]+z[i]*uz[i];
         for ( std::size_t i = 0; i < n; ++i )
           buf_pd[i] = x[i]*ux[i];

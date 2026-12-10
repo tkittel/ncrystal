@@ -51,12 +51,15 @@ namespace NCRYSTAL_NAMESPACE {
       {
       }
 
-      //Main function. returns false if source ran out (or has run out earier):
+      //Main function. returns false if source ran out (or has run out earier).
+      //The scratch buffers must be kept by the calling thread:
       bool fillFromSource( basket_t& b,
                            RNG& rng,
                            const std::function<void(const basket_t&)>& resultFct,
                            ParticleCountSum& missCount,
                            basket_t& extra_basket_buffer,
+                           ScratchBufs& geomscratch,
+                           ScratchBufs& distscratch,
                            unsigned nretry = 20 ) {
 
         b.validateIfDbg();
@@ -80,7 +83,7 @@ namespace NCRYSTAL_NAMESPACE {
         b.validateIfDbg();
         if ( m_srcParticlesMightBeOutside ) {
           propagateToVolume( b, size_orig, resultFct, extra_basket_buffer,
-                             missCount );
+                             missCount, geomscratch, distscratch );
           b.validateIfDbg();
         }
 
@@ -88,7 +91,8 @@ namespace NCRYSTAL_NAMESPACE {
           //Not quite full, lots of misses. We can try again a few times:
           if ( nretry > 0 ) {
             return fillFromSource( b, rng, resultFct, missCount,
-                                   extra_basket_buffer, nretry - 1 );
+                                   extra_basket_buffer, geomscratch,
+                                   distscratch, nretry - 1 );
           } else if ( b.size() == 0 ) {
             NCRYSTAL_THROW(CalcError,"All (or almost all) source particles"
                            " seem to miss the geometry.");
@@ -106,7 +110,9 @@ namespace NCRYSTAL_NAMESPACE {
       void propagateToVolume( basket_t& b, std::size_t offset,
                               const std::function<void(const basket_t&)>& resultFct,
                               basket_t& extra_basket_buffer,
-                              ParticleCountSum& missCount ) {
+                              ParticleCountSum& missCount,
+                              ScratchBufs& geomscratch,
+                              ScratchBufs& distscratch ) {
         //We must edit the basket, propagating all the neutrons to the volume if
         //they can. Those that can NOT do that, should be marked as having
         //missed the volume and served up as a result (unless ignoring misses
@@ -121,8 +127,10 @@ namespace NCRYSTAL_NAMESPACE {
 
         //First do the geometry distance calculations:
         nc_assert(m_srcParticlesMightBeOutside);
-        BasketValBufDbl dist_results;
-        m_geom->distToVolumeEntry( b.get_neutrons(), dist_results, offset );
+        distscratch.ensure( 1 );
+        BasketValBufDbl& dist_results = distscratch.buf( 0 );
+        m_geom->distToVolumeEntry( b.get_neutrons(), dist_results, offset,
+                                   geomscratch );
 
         //Next, prepare a basket for results (those that missed):
         basket_t * bmiss = nullptr;

@@ -87,10 +87,12 @@ namespace NCRYSTAL_NAMESPACE {
 
       void distToVolumeEntry( const NeutronBasket& nb,
                               BasketValBufDbl& tgt,
-                              size_t offset ) const
+                              size_t offset,
+                              ScratchBufs& scratch ) const
       {
         nc_assert( offset < nb.nused);
         auto& f = nb.fields;
+        scratch.ensure( 2 );
         distToVolumeEntryImpl( f.x.data + offset,
                                f.y.data + offset,
                                f.z.data + offset,
@@ -98,16 +100,19 @@ namespace NCRYSTAL_NAMESPACE {
                                f.uy.data + offset,
                                f.uz.data + offset,
                                tgt.data + offset,
-                               nb.nused - offset );
+                               nb.nused - offset,
+                               scratch[0], scratch[1] );
       }
 
       void distToVolumeExit( const NeutronBasket& nb,
-                             BasketValBufDbl& tgt ) const
+                             BasketValBufDbl& tgt,
+                             ScratchBufs& scratch ) const
       {
         auto& f = nb.fields;
+        scratch.ensure( 1 );
         distToVolumeExitImpl( f.x.data, f.y.data, f.z.data,
                               f.ux.data, f.uy.data, f.uz.data,
-                              tgt.data, nb.nused );
+                              tgt.data, nb.nused, scratch[0] );
       }
 
     private:
@@ -119,13 +124,13 @@ namespace NCRYSTAL_NAMESPACE {
                                   const double * ncrestrict uy,
                                   const double * ncrestrict uz,
                                   double * ncrestrict tgt,
-                                  std::size_t n ) const ncnoexceptndebug
+                                  std::size_t n,
+                                  double * ncrestrict t1,
+                                  double * ncrestrict t2 ) const ncnoexceptndebug
       {
         //The box is an intersection between 3 axis-aligned slabs.
 
-        //"slab method".
-        double t1[basket_N];
-        double t2[basket_N];
+        //"slab method", with t1 and t2 as scratch buffers.
 
         //use lowest() (~=-1.8e308) as a magic t-value to indicate box misses:
         constexpr double miss_value = std::numeric_limits<double>::lowest();
@@ -220,10 +225,10 @@ namespace NCRYSTAL_NAMESPACE {
                                  const double * ncrestrict uy,
                                  const double * ncrestrict uz,
                                  double * ncrestrict tgt,
-                                 std::size_t n ) const ncnoexceptndebug
+                                 std::size_t n,
+                                 double * ncrestrict t2 ) const ncnoexceptndebug
       {
         Utils::distToSlabExit( x, ux, tgt, n, m_dx );
-        double t2[basket_N];
         Utils::distToSlabExit( y, uy, t2, n, m_dy );
         for ( std::size_t i = 0; i < n; ++i )
           tgt[i] = ncmin( tgt[i], t2[i] );
