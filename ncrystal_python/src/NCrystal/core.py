@@ -358,6 +358,13 @@ class Info(RCBase):
                 unpack = True, readonly = True, huge_arrays = False )
         return self.__queries[query]
 
+    def _query_nocache(self, *query):
+        #Like _query, but without caching (for queries with many possible
+        #arguments or large results):
+        from ._miscimpl import evalquery
+        return evalquery( [ 'infohandle', self._queryhandle_id(), *query ],
+                          unpack = True, readonly = False, huge_arrays = False )
+
     def getUniqueID(self):
         """Unique identifier of object (UID)."""
         return self._query('basic')['uid']
@@ -464,14 +471,13 @@ class Info(RCBase):
     def dump(self,verbose=0):
         """Dump contained information to standard output. Use verbose argument to set
         verbosity level to 0 (minimal), 1 (middle), 2 (most verbose)."""
-        _flush()
-        _rawfct['ncrystal_dump_verbose'](self._rawobj,min(999,max(0,int(verbose))))
-        _flush()
+        from ._common import print
+        print( self.dump_str( verbose ), end = '' )
 
     def dump_str(self, verbose=0):
         """Return contained information as multi-line string. Use verbose argument to set
         verbosity level to 0 (minimal), 1 (middle), 2 (most verbose)."""
-        return _rawfct['nc_dump_tostr'](self._rawobj,min(999,max(0,int(verbose))))
+        return self._query_nocache( 'dump', str( min( 2, max( 0, int(verbose) ) ) ) )
 
     def hasTemperature(self):
         """Whether or not material has a temperature available"""
@@ -897,7 +903,9 @@ class Info(RCBase):
         """Convenience method, calculating the d-spacing of a given Miller
         index. Calling this incurs the overhead of creating a reciprocal lattice
         matrix from the structure info."""
-        return float(_rawfct['ncrystal_info_dspacing_from_hkl'](self._rawobj,h,k,l))
+        #RAWMODE, as query items can otherwise not start with "-":
+        return float( self._query_nocache( 'dspacing', 'RAWMODE', str(int(h)),
+                                           str(int(k)), str(int(l)) ) )
 
     class DynamicInfo:
         """Class representing dynamic information (related to inelastic scattering)
@@ -1302,7 +1310,10 @@ class Info(RCBase):
         experimental physics models."""
 
         if self.__custom is None:
-            self.__custom = _rawfct['ncrystal_info_getcustomsections'](self._rawobj)
+            self.__custom = tuple(
+                ( name, tuple( tuple(line) for line
+                               in self._query( 'customsection', str(i) ) ) )
+                for i, ( name, _ ) in enumerate( self._query('customsections') ) )
         return self.__custom
     customsections = property(getAllCustomSections)
 

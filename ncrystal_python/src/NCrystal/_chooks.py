@@ -267,7 +267,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _wrap('ncrystal_cast_abs2proc',ncrystal_process_t,(ncrystal_absorption_t,))
 
     _wrap('ncrystal_dump',None,(ncrystal_info_t,))
-    _wrap('ncrystal_dump_verbose',None,(ncrystal_info_t,_uint))
 
     _wrap('ncrystal_ekin2wl',_dbl,(_dbl,))
     _wrap('ncrystal_wl2ekin',_dbl,(_dbl,))
@@ -319,7 +318,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _wrap('ncrystal_info_braggthreshold',_dbl,(ncrystal_info_t,))
     _wrap('ncrystal_info_hklinfotype',_int,(ncrystal_info_t,))
     _wrap('ncrystal_info_gethkl',None,(ncrystal_info_t,_int,_intp,_intp,_intp,_intp,_dblp,_dblp))
-    _wrap('ncrystal_info_dspacing_from_hkl',_dbl,(ncrystal_info_t,_int,_int,_int))
     functions['ncrystal_info_gethkl_setuppars'] = lambda : (_int(),_int(),_int(),_int(),_dbl(),_dbl())
 
 
@@ -471,29 +469,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
                  'ncomp': ncomp.value, 'z': zval.value, 'a': aval.value }
     functions['ncrystal_atomdata_getfields'] = ncrystal_atomdata_getfields
 
-    _raw_ncustom = _wrap('ncrystal_info_ncustomsections',_uint,(ncrystal_info_t,),hide=True)
-    _raw_csec_name = _wrap('ncrystal_info_customsec_name',_cstr,(ncrystal_info_t,_uint),hide=True)
-    _raw_csec_nlines = _wrap('ncrystal_info_customsec_nlines',_uint,(ncrystal_info_t,_uint),hide=True)
-    _raw_csec_nparts = _wrap('ncrystal_info_customline_nparts',_uint,(ncrystal_info_t,_uint,_uint),hide=True)
-    _raw_csec_part = _wrap('ncrystal_info_customline_getpart',_cstr,(ncrystal_info_t,_uint,_uint,_uint),hide=True)
-    def ncrystal_info_getcustomsections(nfo):
-        n=_raw_ncustom(nfo)
-        if n==0:
-            return ()
-        out=[]
-        for isec in range(n):
-            lines=[]
-            secname = _cstr2str(_raw_csec_name(nfo,isec))
-            nlines = _raw_csec_nlines(nfo,isec)
-            for iline in range(nlines):
-                nparts=_raw_csec_nparts(nfo,isec,iline)
-                parts=[]
-                for ipart in range(nparts):
-                    parts.append(_cstr2str(_raw_csec_part(nfo,isec,iline,ipart)))
-                lines.append(tuple(parts))
-            out.append((secname,tuple(lines)))
-        return tuple(out)
-    functions['ncrystal_info_getcustomsections'] = ncrystal_info_getcustomsections
 
     _raw_reginmemfd = _wrap('ncrystal_register_in_mem_file_data',None,(_cstr,_cstr),hide=True)
     def ncrystal_register_in_mem_file_data(virtual_filename,data):
@@ -705,10 +680,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _raw_deallocstr(raw_cstr)
         return res
 
-    _raw_dump_tostr = _wrap('ncrystal_dump_tostr',_charptr,(ncrystal_info_t,_uint),hide=True)
-    def nc_dump_tostr( raw_infoobj, verbosity ):
-        return _decode_and_dealloc_raw_str( _raw_dump_tostr( raw_infoobj, verbosity ) )
-    functions['nc_dump_tostr'] = nc_dump_tostr
 
     _raw_dbg_process = _wrap('ncrystal_dbg_process',_charptr,(ncrystal_process_t,),hide=True)
     def nc_dbg_proc(rawprocobj):
