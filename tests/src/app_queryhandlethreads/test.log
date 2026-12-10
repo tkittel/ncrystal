@@ -1,0 +1,6 @@
+jobs: 6, lookups: 78000, wrong results: 0
+lookup: abc
+released: BadInput: Invalid query handle "6019" (unknown or released)
+unknown: BadInput: Invalid query handle "123456789" (unknown or released)
+other type: BadInput: Query handle "6020" is of another type
+handles in use: 0

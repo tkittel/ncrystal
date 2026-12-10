@@ -200,7 +200,7 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
     //["test","handleget",ID]: the TEXT of the TestHandleA of handle ID:
     if ( nargs != 1 )
       invalid( "correct usage: [\"test\",\"handleget\",ID]" );
-    streamJSON( os, QueryImpl::getHandle<TestHandleA>( arg(0) )->text );
+    streamJSON( os, QueryImpl::getHandle<TestHandleA>( arg(0) ).text );
   } else if ( key == sv_cifstructure ) {
     cifStructureQuery( os, query );
   } else if ( key == sv_tryparse ) {

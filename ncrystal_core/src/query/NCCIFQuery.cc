@@ -513,7 +513,7 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
     const auto id = loadCIF( arg( 15 ), arg( 16 ), std::move( cfg ) );
-    const auto& loaded = *QueryImpl::getHandle<LoadedCIF>( id );
+    const auto& loaded = QueryImpl::getHandle<LoadedCIF>( id );
     os << "{\"handle\":";
     streamJSON( os, id );
     os << ",\"warnings\":";
@@ -535,17 +535,17 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid( "correct usage: [\"cif\",KEY,ID] with KEY \"crystal\","
                " \"composerstate\" or \"ncmatfile\" and ID a query handle of"
                " CIF data loaded with the \"load\" key" );
-    const auto loaded = QueryImpl::getHandle<LoadedCIF>( arg(0) );
+    const auto& loaded = QueryImpl::getHandle<LoadedCIF>( arg(0) );
     if ( key == sv_crystal ) {
-      streamCrystal( os, *loaded );
+      streamCrystal( os, loaded );
     } else if ( key == sv_composerstate ) {
-      streamComposerState( os, *loaded );
+      streamComposerState( os, loaded );
     } else {
       streamJSONDictEntry( os, "text",
-                           NCC::writeNCMAT( loaded->spec, loaded->cfg ),
+                           NCC::writeNCMAT( loaded.spec, loaded.cfg ),
                            JSONDictPos::FIRST );
       streamJSONDictEntry( os, "filename",
-                           NCC::suggestNCMATFileName( loaded->spec ),
+                           NCC::suggestNCMATFileName( loaded.spec ),
                            JSONDictPos::LAST );
     }
   } else {
