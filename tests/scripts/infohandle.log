@@ -96,4 +96,21 @@ void.ncmat:
 vdos of non-vdos entry: NCBadInput: Dynamic info entry has no VDOS
 vdos bad mode: NCBadInput: Invalid Info JSON query ("vdos" needs "input" or "regularised")
 vdos bad index: NCBadInput: Invalid dynamic info index in Info JSON query
+Al: {dlower: 0.5, dupper: inf, infotype: symeqvgroup, ngroups: 26}
+   same as Info: True
+   hkl bad first: NCBadInput: Invalid first HKL group in Info JSON query "hkl" (there are 26 groups)
+   hkl one argument: NCBadInput: Invalid Info JSON query ("hkl" needs 2 arguments)
+   hkl no arguments: NCBadInput: Invalid Info JSON query ("hkl" needs 2 arguments)
+   hkl count only: {ngroups: 26, groups: []}
+   hklindices no arguments: NCBadInput: Invalid Info JSON query ("hklindices" needs 2 arguments)
+Al without spacegroup: {dlower: 0.5, dupper: inf, infotype: explicithkls, ngroups: 22}
+   same as Info: True
+   hkl bad first: NCBadInput: Invalid first HKL group in Info JSON query "hkl" (there are 22 groups)
+   hkl one argument: NCBadInput: Invalid Info JSON query ("hkl" needs 2 arguments)
+   hkl no arguments: NCBadInput: Invalid Info JSON query ("hkl" needs 2 arguments)
+   hkl count only: {ngroups: 22, groups: []}
+   hklindices no arguments: NCBadInput: Invalid Info JSON query ("hklindices" needs 2 arguments)
+hklinfo without HKL info: None
+hkl without HKL info: None
+hklindices without HKL info: NCBadInput: Info JSON query "hklindices" used for material without HKL info
 at end: 0
