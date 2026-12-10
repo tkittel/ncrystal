@@ -63,25 +63,6 @@ namespace NCRYSTAL_NAMESPACE {
                            JSONDictPos::LAST );
     }
 
-    void queryimpl_occupancies( std::ostream& os, const Info& info )
-    {
-      //["occupancies"]: per AtomInfo (in order) the occupancy, or null if
-      //there are no AtomInfo objects:
-      if ( !info.hasAtomInfo() ) {
-        os << "null";
-        return;
-      }
-      os << '[';
-      bool first = true;
-      for ( auto& ai : info.getAtomInfos() ) {
-        if ( !first )
-          os << ',';
-        first = false;
-        streamJSON( os, ai.occupancy() );
-      }
-      os << ']';
-    }
-
     void queryimpl_sites( std::ostream& os, const Info& info )
     {
       //["sites"]: per AtomInfo (in order), the crystallographic sites as a
@@ -505,7 +486,6 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_list = StrView::make("list");
       constexpr auto sv_structure = StrView::make("structure");
       constexpr auto sv_sites = StrView::make("sites");
-      constexpr auto sv_occupancies = StrView::make("occupancies");
       constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
       constexpr auto sv_kernel = StrView::make("kernel");
       constexpr auto sv_cfgdata = StrView::make("cfgdata");
@@ -528,7 +508,7 @@ namespace NCRYSTAL_NAMESPACE {
         NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
                         " should follow key \""<<key<<"\")");
       if ( key == sv_list ) {
-        os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
+        os << "[\"structure\",\"sites\",\"debyeaxes\","
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
            << "\"braggthreshold\",\"atomdatatable\",\"composition\","
            << "\"atominfos\",\"atompositions\"]";
@@ -536,8 +516,6 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
         queryimpl_sites( os, info );
-      } else if ( key == sv_occupancies ) {
-        queryimpl_occupancies( os, info );
       } else if ( key == sv_debyeaxes ) {
         queryimpl_debyeaxes( os, info );
       } else if ( key == sv_basic ) {

@@ -624,13 +624,20 @@ class Info(RCBase):
         composition of atoms, positions, Debye temperature, and mean-squared-displacements.
         """
 
-        def __init__(self,theinfoobj_wr,atomidx,n,dt,msd,pos):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """For internal usage only."""
-            assert dt is None or ( isinstance(dt,float) and dt > 0.0 )
-            assert msd is None or ( isinstance(msd,float) and msd > 0.0 )
+            #entry: dict from the "atominfos" Info query:
             self._info_wr = theinfoobj_wr
-            self._atomidx,self.__n,self.__dt,self.__msd,=atomidx,n,dt,msd
-            self.__pos = tuple(pos)#tuple, since it is immutable
+            self._listidx = listidx
+            self._atomidx = entry['atomindex']
+            self.__n = entry['npositions']
+            self.__nsites = entry['nsites']
+            self.__occ = entry['occupancy']
+            self.__dt = entry['debyetemp']
+            self.__msd = entry['msd']
+            assert self.__dt is None or self.__dt > 0.0
+            assert self.__msd is None or self.__msd > 0.0
+            self.__pos = None
             self.__atomdata = None
             self.__correspDI_wp = None
 
@@ -676,6 +683,12 @@ class Info(RCBase):
             return self.__n
 
         @property
+        def numberOfSites(self):
+            """Number of crystallographic sites of this atom (None if
+            unknown), see .sites."""
+            return self.__nsites
+
+        @property
         def averageNumberOfAtoms(self):
             """Average number of atoms of this type per unit cell, i.e.
             numberOfPositions*occupancy."""
@@ -693,11 +706,7 @@ class Info(RCBase):
         def occupancy(self):
             """The occupancy of the positions of this atom, in (0,1] (it is 1
             unless some of the positions are vacant)."""
-            _info = self._info_wr()
-            nc_assert(_info is not None,
-                      ("AtomInfo.occupancy can not be used after"
-                       " associated Info object is deleted"))
-            return _info._query('occupancies')[self._listidx]
+            return self.__occ
 
         @property
         def debyeTemperature(self):
@@ -718,6 +727,19 @@ class Info(RCBase):
             cell. Each entry is given as a tuple of three values in fractional
             coordinates, (x,y,z)
             """
+            if self.__pos is None:
+                _info = self._info_wr()
+                nc_assert(_info is not None,
+                          ("AtomInfo.positions can not be used after"
+                           " associated Info object is deleted"))
+                from ._miscimpl import evalquery
+                a = evalquery( [ 'infohandle', _info._queryhandle_id(),
+                                 'atompositions', str(self._listidx) ],
+                               unpack = True, readonly = False,
+                               huge_arrays = True )
+                self.__pos = tuple( ( float(a[i]), float(a[i+1]),
+                                      float(a[i+2]) )
+                                    for i in range(0,len(a),3) )
             return self.__pos
 
         @property
@@ -753,7 +775,7 @@ class Info(RCBase):
                 ll.append(f'DebyeT={self.__dt:g}K')
             if self.__msd is not None:
                 ll.append(f'MSD={self.__msd:g}Aa^2')
-            ll.append(f'hasPositions={"yes" if self.__pos else "no"}')
+            ll.append(f'hasPositions={"yes" if self.__n else "no"}')
             return f'AtomInfo({", ".join(ll)})'
 
     def hasAtomInfo(self):
@@ -786,25 +808,12 @@ class Info(RCBase):
 
     def __initAtomInfo(self):
         assert self.__atominfo is None
-        natoms = _rawfct['ncrystal_info_natominfo'](self._rawobj)
-        hasmsd = bool(_rawfct['ncrystal_info_hasatommsd'](self._rawobj))
-        hasperelemdt=False
-        ll=[]
         self_weakref = _weakref.ref(self)
-        for iatom in range(natoms):
-            atomidx,n,dt,msd = _rawfct['ncrystal_info_getatominfo'](self._rawobj,iatom)
-            if dt:
-                hasperelemdt=True
-            assert hasmsd == (msd>0.0)
-            pos=[]
-            for ipos in range(n):
-                pos.append( _rawfct['ncrystal_info_getatompos'](self._rawobj,iatom,ipos) )
-            ll.append( Info.AtomInfo( self_weakref,atomidx, n,
-                                      ( dt if ( dt and  dt>0.0) else None),
-                                      (msd if (msd and msd>0.0) else None),
-                                     pos) )
-            ll[-1]._listidx = iatom
-        self.__atominfo = ( natoms>0, hasmsd, ll, hasperelemdt )
+        ll = [ Info.AtomInfo( self_weakref, i, e )
+               for i,e in enumerate( self._query('atominfos') or [] ) ]
+        hasmsd = any( ai.msd is not None for ai in ll )
+        hasdt = any( ai.debyeTemperature is not None for ai in ll )
+        self.__atominfo = ( bool(ll), hasmsd, ll, hasdt )
 
     def hasHKLInfo(self):
         """Whether or not material has lists of HKL-plane info available"""
