@@ -222,6 +222,60 @@ namespace NCRYSTAL_NAMESPACE {
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
+    void queryimpl_basic( std::ostream& os, const Info& info )
+    {
+      //["basic"]: phases (null for single-phase, else the volume fractions),
+      //density (g/cm^3), numberdensity (atoms/Aa^3), uid, uid_underlying:
+      os << "{\"phases\":";
+      if ( info.isSinglePhase() ) {
+        os << "null";
+      } else {
+        VectD fr;
+        for ( auto& ph : info.getPhases() )
+          fr.push_back( ph.first );
+        streamJSON( os, fr );
+      }
+      streamJSONDictEntry( os, "density", info.getDensity() );
+      streamJSONDictEntry( os, "numberdensity", info.getNumberDensity() );
+      streamJSONDictEntry( os, "uid", info.getUniqueID().value );
+      streamJSONDictEntry( os, "uid_underlying",
+                           info.detail_getUnderlyingUniqueID().value,
+                           JSONDictPos::LAST );
+    }
+
+    const char * stateOfMatterName( Info::StateOfMatter som )
+    {
+      switch ( som ) {
+      case Info::StateOfMatter::Unknown: return "unknown";
+      case Info::StateOfMatter::Solid: return "solid";
+      case Info::StateOfMatter::Gas: return "gas";
+      case Info::StateOfMatter::Liquid: return "liquid";
+      }
+      nc_assert_always(false);
+      return nullptr;
+    }
+
+    void queryimpl_bulk( std::ostream& os, const Info& info )
+    {
+      //["bulk"]: stateofmatter, temperature (K, null if unavailable), sld
+      //(1e-6/Aa^2), xsect_absorption (barn at 2200m/s) and xsect_free (barn):
+      streamJSONDictEntry( os, "stateofmatter",
+                           stateOfMatterName( info.stateOfMatter() ),
+                           JSONDictPos::FIRST );
+      if ( info.hasTemperature() )
+        streamJSONDictEntry( os, "temperature", info.getTemperature() );
+      else
+        streamJSONDictEntry( os, "temperature", json_null_t{} );
+      streamJSONDictEntry( os, "sld", info.getSLD() );
+      streamJSONDictEntry( os, "xsect_absorption", info.getXSectAbsorption() );
+      streamJSONDictEntry( os, "xsect_free", info.getXSectFree(),
+                           JSONDictPos::LAST );
+    }
+  }
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
     //The Info query [KEY,...] for info:
     void processInfoQuery( std::ostream& os, const Info& info,
                            const Query& query )
@@ -235,6 +289,9 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_debyeaxes = StrView::make("debyeaxes");
       constexpr auto sv_kernel = StrView::make("kernel");
       constexpr auto sv_cfgdata = StrView::make("cfgdata");
+      constexpr auto sv_basic = StrView::make("basic");
+      constexpr auto sv_bulk = StrView::make("bulk");
+      constexpr auto sv_braggthreshold = StrView::make("braggthreshold");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
         return;
@@ -244,7 +301,8 @@ namespace NCRYSTAL_NAMESPACE {
                         " should follow key \""<<key<<"\")");
       if ( key == sv_list ) {
         os << "[\"structure\",\"sites\",\"occupancies\",\"debyeaxes\","
-           << "\"kernel\",\"cfgdata\"]";
+           << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
+           << "\"braggthreshold\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -253,6 +311,13 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_occupancies( os, info );
       } else if ( key == sv_debyeaxes ) {
         queryimpl_debyeaxes( os, info );
+      } else if ( key == sv_basic ) {
+        queryimpl_basic( os, info );
+      } else if ( key == sv_bulk ) {
+        queryimpl_bulk( os, info );
+      } else if ( key == sv_braggthreshold ) {
+        //Bragg threshold (Aa), or null if not crystalline:
+        streamJSON( os, info.getBraggThreshold() );
       } else if ( key == sv_cfgdata ) {
         //The cfg variables of Info::getCfgData, as [[name,value],...]:
         Cfg::CfgManip::streamJSON( info.getCfgData(), os );
