@@ -1095,7 +1095,15 @@ Caught expected NCBadInput('Invalid key for JSON Huge Vector: "2"')
 Caught expected NCBadInput('Invalid key for JSON Huge Vector: "5"')
 Normal query with huge arrays worked afterwards
 >>> Info query ['list']:
-('structure', 'sites', 'occupancies', 'debyeaxes', 'kernel', 'cfgdata')
+('structure',
+ 'sites',
+ 'occupancies',
+ 'debyeaxes',
+ 'kernel',
+ 'cfgdata',
+ 'basic',
+ 'bulk',
+ 'braggthreshold')
 >>> Info query ['structure']:
 {'a': 4.04958,
  'alpha': 90.0,
