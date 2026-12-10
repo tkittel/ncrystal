@@ -26,6 +26,7 @@
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/factories/NCMatCfg.hh"
 
 namespace NC = NCrystal;
 
@@ -267,8 +268,13 @@ namespace NCRYSTAL_NAMESPACE {
       InfoHandle( shared_obj<const Info> i ) : info( std::move( i ) ) {}
       shared_obj<const Info> info;
     };
+    struct MatCfgHandle final : QueryImpl::HandleBase {
+      MatCfgHandle( MatCfg c ) : cfg( std::move( c ) ) {}
+      MatCfg cfg;
+    };
   }
   void processInfoHandleQuery( std::ostream&, const Query& );
+  void processCreateHandleQuery( std::ostream&, const Query& );
 }
 
 std::string NC::createInfoQueryHandle( shared_obj<const Info> info )
@@ -288,4 +294,38 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
   for ( auto i : ncrange( std::size_t(2), query.size() ) )
     sub.push_back( query.at(i) );
   processInfoQuery( os, h->info, sub );
+}
+
+void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
+{
+  //["createhandle",TYPE,...]: the id of a new query handle of type TYPE (which
+  //must be released by the caller):
+  //
+  //  ["createhandle","matcfg","RAWDATA",CFGSTR]: MatCfg of a cfg-string.
+  //  ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE]:
+  //    MatCfg of text data (DATATYPE empty to detect it) and cfg-string
+  //    parameters.
+  const auto n = query.size();
+  const StrView type = ( n >= 2 ? query.at(1) : StrView() );
+  if ( type == "matcfg" ) {
+    if ( n == 4 && query.at(2) == "RAWDATA" ) {
+      streamJSON( os, QueryImpl::addHandle
+                  ( makeSO<MatCfgHandle>( MatCfg( query.at(3).to_string() ) ) ) );
+      return;
+    }
+    if ( n == 7 && query.at(2) == "RAWDATA" && query.at(4) == "RAWDATA" ) {
+      auto cfg = MatCfg::createFromRawData( query.at(5).to_string(),
+                                            query.at(3).to_string(),
+                                            query.at(6).to_string() );
+      streamJSON( os, QueryImpl::addHandle
+                  ( makeSO<MatCfgHandle>( std::move( cfg ) ) ) );
+      return;
+    }
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                    " [\"createhandle\",\"matcfg\",\"RAWDATA\",CFGSTR] or"
+                    " [\"createhandle\",\"matcfg\",\"RAWDATA\",CFGSTR,"
+                    "\"RAWDATA\",TEXTDATA,DATATYPE])" );
+  }
+  NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                  " [\"createhandle\",TYPE,...] with TYPE \"matcfg\")" );
 }
