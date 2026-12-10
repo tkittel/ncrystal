@@ -891,20 +891,27 @@ class Info(RCBase):
         """Class representing dynamic information (related to inelastic scattering)
            about a given atom"""
 
-        def __init__(self,theinfoobj_wr,fr,atomidx,tt):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """internal usage only"""
+            #entry: dict from the "dyninfos" Info query:
             self._info_wr,self.__atomdata = theinfoobj_wr, None
-            self.__fraction, self._atomidx, self.__tt = fr,atomidx,tt
+            self._listidx = listidx
+            self._atomidx = entry['atomindex']
+            self.__fraction = entry['fraction']
+            self.__tt = entry['temperature']
             self.__correspAtomInfo_wp = None
 
-        @property
-        def _key( self ):
+        def _infoquery( self, *query ):
+            #Info query [KEY,...] on the Info object, with huge arrays:
             i = self._info_wr()
             if not i:
                 raise NCException('Dynamic info objects can not be used after the associated Info object is'
                                   ' deleted (the solution is normally to keep the Info object around'
                                   ' explicitly while you work on the dynamic info objects)')
-            return i, (i._rawobj,self._atomidx)
+            from ._miscimpl import evalquery
+            return evalquery( [ 'infohandle', i._queryhandle_id(), *query ],
+                              unpack = True, readonly = False,
+                              huge_arrays = True )
 
         def correspondingAtomInfo(self):
             """Get corresponding AtomInfo object from the same Info object. Returns None if Info object does not have AtomInfo available"""
@@ -962,10 +969,6 @@ class Info(RCBase):
             _ensure_numpy()
             return _np
 
-        def _copy_cptr_2_nparray(self,cptr,n):
-            np = self._np()
-            return np.copy(np.ctypeslib.as_array(cptr, shape=(n,)))
-
         def __str__(self):
             n=self.__class__.__name__
             n = n.removeprefix('DI_')
@@ -990,9 +993,9 @@ class Info(RCBase):
            actual access to the kernels.
         """
 
-        def __init__(self,theinfoobj_wr,fr,atomidx,tt):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """internal usage only"""
-            super().__init__(theinfoobj_wr,fr,atomidx,tt)
+            super().__init__(theinfoobj_wr,listidx,entry)
             self.__lastknl = None
 
         def _loadKernel( self, vdoslux = None ):
@@ -1007,14 +1010,9 @@ class Info(RCBase):
                 if 2000<=vdoslux<=2006:
                     vdoslux -= 2000
             if self.__lastknl is None or self.__lastknl[0] != vdoslux:
-                from ._miscimpl import evalquery
-                info, ( _rawinfo, idx ) = self._key
-                r = evalquery( [ 'infohandle', info._queryhandle_id(),
-                                 'kernel', str(int(idx)),
-                                 '' if vdoslux is None else str(vdoslux),
-                                 '0', '' ],
-                               unpack = True, readonly = False,
-                               huge_arrays = True )
+                r = self._infoquery( 'kernel', str(self._listidx),
+                                     '' if vdoslux is None else str(vdoslux),
+                                     '0', '' )
                 np = self._np()
                 res = { 'suggestedEmax': float(r['suggested_emax']),
                         'egrid': np.asarray( r['egrid'], dtype=float ),
@@ -1029,9 +1027,9 @@ class Info(RCBase):
         """Pre-calculated scattering kernel which at most needs a (hidden) conversion to
            S(alpha,beta) format before it is available."""
 
-        def __init__(self,theinfoobj_wr,fr,atomidx,tt):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """internal usage only"""
-            super().__init__(theinfoobj_wr,fr,atomidx,tt)
+            super().__init__(theinfoobj_wr,listidx,entry)
 
         def loadKernel( self ):
             """Prepares and returns the scattering kernel in S(alpha,beta) format.
@@ -1056,9 +1054,9 @@ class Info(RCBase):
         call. Here vdoslux is the same integer that appears in material
         cfg-strings.
         """
-        def __init__(self,theinfoobj_wr,fr,atomidx,tt):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """internal usage only"""
-            super().__init__(theinfoobj_wr,fr,atomidx,tt)
+            super().__init__(theinfoobj_wr,listidx,entry)
             self.__vdosdata = None
             self.__vdosegrid_expanded = None
             self.__vdosorig = None
@@ -1069,19 +1067,18 @@ class Info(RCBase):
         def vdosData(self):
             """Access the VDOS as ([egrid_min,egrid_max],vdos_density)"""
             if self.__vdosdata is None:
-                _keepalive, key = self._key
-                emin,emax,nd,dptr = _rawfct['ncrystal_dyninfo_extract_vdos'](key)
-                vdos_egrid = (emin,emax)
-                vdos_density = self._copy_cptr_2_nparray(dptr,nd)
-                self.__vdosdata = (vdos_egrid,vdos_density)
+                np = self._np()
+                r = self._infoquery( 'vdos', str(self._listidx), 'regularised' )
+                self.__vdosdata = ( tuple( float(e) for e in r['egrid'] ),
+                                    np.asarray( r['density'], dtype=float ) )
             return self.__vdosdata
 
         def __loadVDOSOrig(self):
             if self.__vdosorig is None:
-                _keepalive, key = self._key
-                neg,egptr,nds,dsptr = _rawfct['ncrystal_dyninfo_extract_vdos_input'](key)
-                self.__vdosorig = ( self._copy_cptr_2_nparray(egptr,neg),
-                                    self._copy_cptr_2_nparray(dsptr,nds) )
+                np = self._np()
+                r = self._infoquery( 'vdos', str(self._listidx), 'input' )
+                self.__vdosorig = ( np.asarray( r['egrid'], dtype=float ),
+                                    np.asarray( r['density'], dtype=float ) )
             return self.__vdosorig
 
         def vdosOrigEgrid(self):
@@ -1148,11 +1145,11 @@ class Info(RCBase):
            kT, where T is the Debye temperature
         """
 
-        def __init__(self,theinfoobj_wr,fr,atomidx,tt):
+        def __init__(self,theinfoobj_wr,listidx,entry):
             """internal usage only"""
-            super().__init__(theinfoobj_wr,fr,atomidx,tt)
+            super().__init__(theinfoobj_wr,listidx,entry)
             self.__vdosdata = None
-            self.__debyetemp = None
+            self.__debyetemp = entry['debyetemp']
             self.__vdosegrid_expanded = None
 
         def vdosData(self):
@@ -1175,9 +1172,6 @@ class Info(RCBase):
 
         def debyeTemperature(self):
             """The Debye temperature of the atom"""
-            if self.__debyetemp is None:
-                _keepalive, key = self._key
-                self.__debyetemp = _rawfct['ncrystal_dyninfo_extract_vdosdebye'](key)
             return self.__debyetemp
 
         def _extradescr(self):
@@ -1245,32 +1239,22 @@ class Info(RCBase):
 
     def hasDynamicInfo(self):
         """Whether or not dynamic information for each atom is present"""
-        return int(_rawfct['ncrystal_info_ndyninfo'](self._rawobj))>0 if self.__dyninfo is None else bool(self.__dyninfo)
+        return bool(self.getDynamicInfoList())
 
     def getDynamicInfoList(self):
         """Get list of DynamicInfo objects (if available). One for each atom."""
         if self.__dyninfo is None:
-            ll = []
             self_weakref = _weakref.ref(self)
-            for idx in range(int(_rawfct['ncrystal_info_ndyninfo'](self._rawobj))):
-                fr,tt,atomidx,ditype = _rawfct['ncrystal_dyninfo_base']((self._rawobj,idx))
-                args=(self_weakref,fr,atomidx,tt)
-                if ditype==0:
-                    di = Info.DI_Sterile(*args)
-                elif ditype==1:
-                    di = Info.DI_FreeGas(*args)
-                elif ditype==2:
-                    di = Info.DI_ScatKnlDirect(*args)
-                elif ditype==3:
-                    di = Info.DI_VDOS(*args)
-                elif ditype==4:
-                    di = Info.DI_VDOSDebye(*args)
-                else:
-                    #Type unknown to the C API (e.g. custom class from a
-                    #plugin), so only the generic interface is available:
-                    di = Info.DynamicInfo(*args)
-                ll.append( di )
-            self.__dyninfo = ll
+            types = { 'sterile' : Info.DI_Sterile,
+                      'freegas' : Info.DI_FreeGas,
+                      'scatknl' : Info.DI_ScatKnlDirect,
+                      'vdos' : Info.DI_VDOS,
+                      'vdosdebye' : Info.DI_VDOSDebye }
+            #Type None (e.g. custom class from a plugin) gives only the generic
+            #interface:
+            self.__dyninfo = [ types.get( e['type'], Info.DynamicInfo )
+                               ( self_weakref, i, e )
+                               for i,e in enumerate( self._query('dyninfos') ) ]
         return self.__dyninfo
     dyninfos = property(getDynamicInfoList)
 
