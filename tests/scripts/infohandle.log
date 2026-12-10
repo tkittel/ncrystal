@@ -1,0 +1,14 @@
+after create: 1
+structure a: 4.04958 spacegroup: 225
+second handle, same structure: True
+createdirect (datatype "") structure same: True
+createdirect (datatype "ncmat") structure same: True
+multiphase structure: NCLogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+phase 0 structure a: 4.04958
+phase 1 structure a: 3.61496
+phasehandle out of range: NCBadInput: Phase index 2 out of range (number of phases: 2)
+phasehandle bad index: NCBadInput: Invalid phase index: "x"
+phasehandle single phase: NCBadInput: Info object is not multi-phase
+phasehandle missing index: NCBadInput: Invalid JSON query (correct usage: ["infohandle",ID,"phasehandle",IDX])
+createdirect bad datatype: NCBadInput: Could not find factory to service Info creation request for "<anonymous-foo-data>" (3 factories considered)
+at end: 0

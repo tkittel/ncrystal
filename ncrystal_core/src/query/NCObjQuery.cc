@@ -27,6 +27,7 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
 #include "NCrystal/factories/NCMatCfg.hh"
+#include "NCrystal/factories/NCFact.hh"
 
 namespace NC = NCrystal;
 
@@ -284,12 +285,31 @@ std::string NC::createInfoQueryHandle( shared_obj<const Info> info )
 
 void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
 {
+  //["infohandle",ID,"phasehandle",IDX]: the id of a new query handle for phase
+  //IDX of the Info object of query handle ID (to be released by the caller).
   //["infohandle",ID,KEY,...]: the Info query [KEY,...] for the Info object of
   //query handle ID:
-  if ( query.size() < 3 )
+  const auto n = query.size();
+  if ( n < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"infohandle\",ID,KEY,...])" );
   auto h = QueryImpl::getHandle<InfoHandle>( query.at(1) );
+  if ( query.at(2) == "phasehandle" ) {
+    if ( n != 4 )
+      NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                      " [\"infohandle\",ID,\"phasehandle\",IDX])" );
+    const auto& phases = h->info->getPhases();
+    if ( phases.empty() )
+      NCRYSTAL_THROW( BadInput, "Info object is not multi-phase" );
+    const auto idx = str2uint64( query.at(3), "Invalid phase index" );
+    if ( !( idx < phases.size() ) )
+      NCRYSTAL_THROW2( BadInput, "Phase index " << idx
+                       << " out of range (number of phases: "
+                       << phases.size() << ")" );
+    streamJSON( os, createInfoQueryHandle
+                ( phases.at( static_cast<std::size_t>( idx ) ).second ) );
+    return;
+  }
   Query sub;
   for ( auto i : ncrange( std::size_t(2), query.size() ) )
     sub.push_back( query.at(i) );
@@ -305,6 +325,7 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //  ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE]:
   //    MatCfg of text data (DATATYPE empty to detect it) and cfg-string
   //    parameters.
+  //  ["createhandle","info",MATCFGID]: Info object of MatCfg handle MATCFGID.
   const auto n = query.size();
   const StrView type = ( n >= 2 ? query.at(1) : StrView() );
   if ( type == "matcfg" ) {
@@ -326,6 +347,16 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
                     " [\"createhandle\",\"matcfg\",\"RAWDATA\",CFGSTR,"
                     "\"RAWDATA\",TEXTDATA,DATATYPE])" );
   }
+  if ( type == "info" ) {
+    if ( n != 3 )
+      NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                      " [\"createhandle\",\"info\",MATCFGID])" );
+    streamJSON( os, createInfoQueryHandle
+                ( createInfo( QueryImpl::getHandle<MatCfgHandle>
+                              ( query.at(2) )->cfg ) ) );
+    return;
+  }
   NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
-                  " [\"createhandle\",TYPE,...] with TYPE \"matcfg\")" );
+                  " [\"createhandle\",TYPE,...] with TYPE \"matcfg\" or"
+                  " \"info\")" );
 }
