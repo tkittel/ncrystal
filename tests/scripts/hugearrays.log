@@ -1,3 +1,4 @@
 infohandle kernel: same values: True, huge arrays: ['alpha', 'beta', 'egrid', 'sab']
 vdos debyekernel: same values: True, huge arrays: ['alpha', 'beta', 'sab']
 vdos kernel: same values: True, huge arrays: ['alpha', 'beta', 'sab']
+vdos standardise: same values: True, huge arrays: ['density', 'egrid']

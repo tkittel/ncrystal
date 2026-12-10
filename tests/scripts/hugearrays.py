@@ -59,3 +59,8 @@ check( 'vdos kernel',
        [ 'vdos', 'kernel', np.asarray( di.vdosOrigEgrid() ),
          np.asarray( di.vdosOrigDensity() ), '1.5', '27', '293', '1', '0',
          '', '' ] )
+
+#Standardised VDOS curves:
+check( 'vdos standardise',
+       [ 'vdos', 'standardise', 'append', np.asarray( di.vdosOrigEgrid() ),
+         np.asarray( di.vdosOrigDensity() ) ] )
