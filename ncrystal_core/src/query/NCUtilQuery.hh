@@ -176,12 +176,24 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_numfmt = StrView::make("numfmt");
       constexpr auto sv_chemform = StrView::make("chemform");
       constexpr auto sv_linkedgroups = StrView::make("linkedgroups");
+      constexpr auto sv_elements = StrView::make("elements");
       if ( key == sv_list ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"list\"]");
         os<<"[\"sincosdeg\", \"fmadiagnose\", \"browsedb\","
           " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\","
-          " \"linkedgroups\"]";
+          " \"linkedgroups\", \"elements\"]";
+      } else if ( key == sv_elements ) {
+        //["util","elements"]: names of all elements, in order of Z (from 1):
+        if ( nargs != 0 )
+          invalid("no arguments should come after: [\"util\",\"elements\"]");
+        os << '[';
+        for ( unsigned z = 1; !elementZToName( z ).empty(); ++z ) {
+          if ( z > 1 )
+            os << ',';
+          streamJSON( os, elementZToName( z ) );
+        }
+        os << ']';
       } else if ( key == sv_atomdb ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"atomdb\"]");

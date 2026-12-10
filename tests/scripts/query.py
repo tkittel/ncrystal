@@ -324,6 +324,22 @@ def main():
 
     test_huge_arrays()
     test_info_queries()
+    test_elements()
+
+def test_elements():
+    #All element names in order of Z, also used by NCrystal.atomdata:
+    import NCrystalDev.atomdata as nca
+    from NCrystalDev.misc import evaluate_query
+    names = evaluate_query( ['util','elements'] )
+    print('util elements:',len(names),names[:3],names[-3:])
+    assert nca.allElementNames() == tuple( names )
+    assert nca.elementZToName( 92 ) == 'U' and nca.elementZToName( 119 ) is None
+    assert nca.elementNameToZValue( 'Og' ) == 118
+    assert nca.isElementName( 'Fe' ) and not nca.isElementName( 'D' )
+    with ensure_error(NCBadInput,
+                      'Invalid util query: ["util","elements","1"] (no'
+                      ' arguments should come after: ["util","elements"])'):
+        evaluate_query( ['util','elements','1'] )
 
 def test_info_queries():
     #Object queries on an Info object (cached, shared results):
