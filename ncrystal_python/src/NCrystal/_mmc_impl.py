@@ -88,12 +88,17 @@ def run( *, resclass, unpack,
             raise NCBadInput('Inconsistent parameters. Do not supply'
                              ' callback_options without a callback function.')
         from .misc import evaluate_query
-        res = evaluate_query( query, unpack = False )
+        if unpack in ('json','dict_jsoncompat'):
+            res = evaluate_query( query, unpack = False )
+        else:
+            #Histogram contents as numpy arrays, via the huge-array path:
+            res = evaluate_query( query, unpack = True, huge_arrays = True )
 
     if unpack == 'json':
         return res
-    import json
-    res = json.loads(res)
+    if isinstance( res, str ):
+        import json
+        res = json.loads(res)
     if unpack == 'dict_jsoncompat':
         return res
     from .hist import Hist1D
