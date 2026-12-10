@@ -81,6 +81,8 @@ namespace NCRYSTAL_NAMESPACE {
         BasketValBufDbl m_buf_xs_abs;
         BasketValBufDbl m_buf_ptransm;
         BasketValBufDbl m_buf_disttoscat;
+        BasketValBufDbl m_buf_tmp;
+        ScratchBufs m_geomscratch;
         Basket m_basket_buffer;
 
         Basket allocateBasket() {
@@ -203,7 +205,8 @@ namespace NCRYSTAL_NAMESPACE {
 
           //Get distances out for all the particles (note, if geom_is_unbounded,
           //this might include infinities):
-          m_geom->distToVolumeExit( *inbasket.neutrons, m_buf_disttoexit );
+          m_geom->distToVolumeExit( *inbasket.neutrons, m_buf_disttoexit,
+                                    m_geomscratch );
 
           //Get absorption cross sections:
           const double * values_abs_xs_or_nullptr = nullptr;
@@ -233,7 +236,8 @@ namespace NCRYSTAL_NAMESPACE {
             MiniMC::Utils::propagateAndAttenuate( *inbasket.neutrons,
                                                   geom_is_unbounded,
                                                   m_buf_disttoexit.data,
-                                                  values_abs_xs_or_nullptr );
+                                                  values_abs_xs_or_nullptr,
+                                                  m_buf_tmp.data );
 
 #ifdef NCMMC_PRINTSTEPS
             printsteps("tally",inbasket);
@@ -431,7 +435,8 @@ namespace NCRYSTAL_NAMESPACE {
             MiniMC::Utils::propagateAndAttenuate( *outb.neutrons,
                                                   geom_is_unbounded,
                                                   m_buf_disttoexit.data,
-                                                  values_abs_xs_or_nullptr );
+                                                  values_abs_xs_or_nullptr,
+                                                  m_buf_tmp.data );
             //We also reduce with the transmission probability
             //(i.e. scatter-process attenuation, the above propagateAndAttenuate
             //only took care of the absorption-process attenuation:

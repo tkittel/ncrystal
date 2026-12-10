@@ -68,7 +68,8 @@ namespace NCRYSTAL_NAMESPACE {
 
       void distToVolumeEntry( const NeutronBasket& nb,
                               BasketValBufDbl& tgt,
-                              std::size_t offset ) const
+                              std::size_t offset,
+                              ScratchBufs& ) const
       {
         nc_assert( offset < nb.nused);
         auto& f = nb.fields;
@@ -80,7 +81,8 @@ namespace NCRYSTAL_NAMESPACE {
       }
 
       void distToVolumeExit( const NeutronBasket& nb,
-                             BasketValBufDbl& tgt ) const
+                             BasketValBufDbl& tgt,
+                             ScratchBufs& ) const
       {
         auto& f = nb.fields;
         Utils::distToSlabExit( f.z.data, f.uz.data, tgt.data,

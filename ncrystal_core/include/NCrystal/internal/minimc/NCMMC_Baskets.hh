@@ -124,6 +124,9 @@ namespace NCRYSTAL_NAMESPACE {
       std::shared_ptr<BasketMgr> m_bmgr;
       bool m_active = false;
       Basket m_basketbuf;
+      //For filling baskets from the source in this thread:
+      ScratchBufs m_geomscratch;
+      ScratchBufs m_distscratch;
       friend class detail::UBImpl;
       bool needsDispose() const noexcept
       {

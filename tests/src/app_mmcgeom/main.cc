@@ -121,8 +121,9 @@ namespace {
     const double * ptr_xsval = ( xsval.has_value()
                                  ? (const double*)arr_xsval
                                  : nullptr );
+    NCMMC::BasketValBufDbl tmp;
     NCMMC::Utils::propagateAndAttenuate( b, geom_is_unbounded,
-                                         arr_dist, ptr_xsval );
+                                         arr_dist, ptr_xsval, tmp.data );
     return TestNeutron( b );
   }
 
@@ -134,7 +135,8 @@ namespace {
     initBasket( b, pos, dir );
     NCMMC::BasketValBufDbl res;
     res.data[0] = -123.0;
-    geom.distToVolumeEntry( b, res, 0 );//0 is the offset.
+    NCMMC::ScratchBufs scratch;
+    geom.distToVolumeEntry( b, res, 0, scratch );//0 is the offset.
     REQUIRE(res[0] != -123.0);
     return res[0];
   }
@@ -147,7 +149,8 @@ namespace {
     initBasket( b, pos, dir );
     NCMMC::BasketValBufDbl res;
     res.data[0] = -123.0;
-    geom.distToVolumeExit( b, res );
+    NCMMC::ScratchBufs scratch;
+    geom.distToVolumeExit( b, res, scratch );
     REQUIRE(res[0] != -123.0);
     return res[0];
   }
@@ -1427,7 +1430,8 @@ void testSphereCases2()
     }
     NCMMC::BasketValBufDbl buf;
     auto geom = NCMMC::createGeometry( "sphere;r=10.0" );
-    geom->distToVolumeEntry( b, buf, 0 );
+    NCMMC::ScratchBufs scratch;
+    geom->distToVolumeEntry( b, buf, 0, scratch );
     for ( std::size_t i = 0; i < n; ++i )
       REQUIREFLTEQ( buf[i], dist_to_entry[i]);
   }
@@ -1462,7 +1466,8 @@ void testSphereCases2()
     }
     NCMMC::BasketValBufDbl buf;
     auto geom = NCMMC::createGeometry( "sphere;r=10.0" );
-    geom->distToVolumeExit( b, buf );
+    NCMMC::ScratchBufs scratch;
+    geom->distToVolumeExit( b, buf, scratch );
     for ( std::size_t i = 0; i < n; ++i )
       REQUIREFLTEQ( buf[i], dist_to_exit[i]);
   }

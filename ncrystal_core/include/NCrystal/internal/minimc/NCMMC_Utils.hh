@@ -65,11 +65,13 @@ namespace NCRYSTAL_NAMESPACE {
       //Combines the propagate and calcProbTransm functions in order to move the
       //neutrons forward. Notably if dist=0 this will leave the neutron
       //unchanged and if dist=inf (requires geom_is_unbounded=true) it will be
-      //left with weight=0.
+      //left with weight=0. The tmp argument is a scratch buffer of basket_N
+      //values.
       void propagateAndAttenuate( NeutronBasket& b,
                                   bool geom_is_unbounded,
                                   const double* ncrestrict dists,
-                                  const double* ncrestrict xsvals = nullptr );
+                                  const double* ncrestrict xsvals,
+                                  double* ncrestrict tmp );
 
       void sampleRandDists( RNG& rng,
                             const double * ncrestrict dists,
