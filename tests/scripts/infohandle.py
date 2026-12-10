@@ -348,9 +348,44 @@ for cfg in ( 'Al_sg225.ncmat;dcutoff=0.5',
     print( f'hklList slices and chunks for {cfg} ({n} groups):', ok )
 del info
 
+#Keys "customsections", "customsection", "dump" and "dspacing":
+custom = nosg.replace( 'NCMAT v1', 'NCMAT v3' ) + '''@CUSTOM_HELLO
+  a b   c
+  1 2
+@CUSTOM_EMPTY
+@CUSTOM_HELLO
+  second hello
+'''
+hc = createdirect( custom, 'ncmat', '' )
+info = NC.directMultiCreate( custom ).info
+cs = iq( hc, 'customsections' )
+print( 'customsections:', cs )
+csecs = [ ( name, tuple( tuple(e) for e in iq( hc, 'customsection', str(i) ) ) )
+          for i,(name,_) in enumerate( cs ) ]
+print( 'customsection contents:', csecs )
+print( '   same as Info:', tuple( csecs ) == tuple( info.customsections ) )
+show( 'customsection bad index', iq, hc, 'customsection', '3' )
+print( 'customsections without any:', iq( h, 'customsections' ) )
+print( 'dump same as Info:', all( iq( hc, 'dump', str(v) ) == info.dump_str( v )
+                                  for v in (0,1,2) ) )
+show( 'dump bad verbosity', iq, hc, 'dump', '3' )
+print( 'dspacing:', [ fmtv( iq( hc, 'dspacing', *hkl ) )
+                      for hkl in ( ('1','1','1'), ('2','0','0'),
+                                   ('RAWMODE','-1','3','-5') ) ] )
+print( '   same as Info:', all( iq( hc, 'dspacing', 'RAWMODE',
+                                    str(a), str(b), str(c) )
+                                == info.dspacingFromHKL( a, b, c )
+                                for a,b,c in ( (1,1,1), (2,0,0), (-1,3,-5) ) ) )
+show( 'dspacing negative without RAWMODE', iq, hc, 'dspacing', '-1', '1', '1' )
+show( 'dspacing bad index', iq, hc, 'dspacing', '1', '1', 'x' )
+show( 'dspacing (0,0,0)', iq, hc, 'dspacing', '0', '0', '0' )
+hc.release()
+del info
+
 hg = create( 'gasmix::air' )
 show( 'hklinfo without HKL info', iq, hg, 'hklinfo' )
 show( 'hkl without HKL info', iq, hg, 'hkl', '0', '1' )
+show( 'dspacing without structure', iq, hg, 'dspacing', '1', '1', '1' )
 show( 'hklindices without HKL info', iq, hg, 'hklindices', '0', '1' )
 hg.release()
 

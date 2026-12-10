@@ -30,6 +30,7 @@
 #include "NCrystal/factories/NCFact.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
 #include "NCrystal/internal/extd_utils/NCPlaneProvider.hh"
+#include "NCrystal/dump/NCDump.hh"
 #include <functional>
 #include <map>
 
@@ -650,6 +651,74 @@ namespace NCRYSTAL_NAMESPACE {
       }
       streamJSONHugeDblVect( os, std::move( v ) );
     }
+
+    void queryimpl_customsections( std::ostream& os, const Info& info )
+    {
+      //["customsections"]: name and number of lines of each custom section
+      //(in order), as [[name,nlines],...]:
+      os << '[';
+      bool first = true;
+      for ( auto& sec : info.getAllCustomSections() ) {
+        if ( !first )
+          os << ',';
+        first = false;
+        os << '[';
+        streamJSON( os, sec.first );
+        os << ',' << sec.second.size() << ']';
+      }
+      os << ']';
+    }
+
+    void queryimpl_customsection( std::ostream& os, const Info& info,
+                                  const Query& query )
+    {
+      //["customsection",IDX]: the lines of custom section IDX, each as a list
+      //of its (whitespace separated) parts:
+      if ( query.size() != 2 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query"
+                        " (\"customsection\" needs 1 argument)" );
+      const auto& secs = info.getAllCustomSections();
+      const auto idx = str2uint64( query.at(1), "Invalid custom section index"
+                                   " in Info JSON query" );
+      if ( !( idx < secs.size() ) )
+        NCRYSTAL_THROW( BadInput, "Invalid custom section index in Info JSON"
+                        " query" );
+      streamJSON( os, secs.at( static_cast<std::size_t>( idx ) ).second );
+    }
+
+    void queryimpl_dump( std::ostream& os, const Info& info,
+                         const Query& query )
+    {
+      //["dump",VERBOSITY]: the text of Info dumps at VERBOSITY 0, 1 or 2:
+      if ( query.size() != 2 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"dump\" needs 1"
+                        " argument)" );
+      const auto v = str2int( query.at(1), "Invalid dump verbosity in Info"
+                              " JSON query" );
+      if ( v < 0 || v > 2 )
+        NCRYSTAL_THROW2( BadInput, "Invalid dump verbosity in Info JSON query"
+                         " (must be 0, 1 or 2): " << query.at(1) );
+      streamJSON( os, dump_str( info,
+                                static_cast<DumpVerbosity>( v ) ) );
+    }
+
+    void queryimpl_dspacing( std::ostream& os, const Info& info,
+                             const Query& query )
+    {
+      //["dspacing",H,K,L]: the d-spacing (Aa) of the (H,K,L) plane. Use
+      //["dspacing","RAWMODE",H,K,L] for negative indices (as query items can
+      //otherwise not start with "-"):
+      const std::size_t i0 = ( query.size() > 1 && query.at(1) == "RAWMODE"
+                               ? 2 : 1 );
+      if ( query.size() != i0 + 3 )
+        NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"dspacing\""
+                        " needs 3 arguments)" );
+      int hkl[3];
+      for ( auto i : ncrange( 3 ) )
+        hkl[i] = str2int( query.at( i0 + i ), "Invalid Miller index in Info"
+                          " JSON query" );
+      streamJSON( os, info.dspacingFromHKL( hkl[0], hkl[1], hkl[2] ) );
+    }
   }
   void processAtomDBQuery( std::ostream&, const Query& );
 }
@@ -706,6 +775,10 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_hkl = StrView::make("hkl");
       constexpr auto sv_hklinfo = StrView::make("hklinfo");
       constexpr auto sv_hklindices = StrView::make("hklindices");
+      constexpr auto sv_customsections = StrView::make("customsections");
+      constexpr auto sv_customsection = StrView::make("customsection");
+      constexpr auto sv_dump = StrView::make("dump");
+      constexpr auto sv_dspacing = StrView::make("dspacing");
       if ( key == sv_kernel ) {
         queryimpl_kernel( os, info, query );
         return;
@@ -726,6 +799,18 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_hklindices( os, info, query );
         return;
       }
+      if ( key == sv_customsection ) {
+        queryimpl_customsection( os, info, query );
+        return;
+      }
+      if ( key == sv_dump ) {
+        queryimpl_dump( os, info, query );
+        return;
+      }
+      if ( key == sv_dspacing ) {
+        queryimpl_dspacing( os, info, query );
+        return;
+      }
       if ( query.size() != 1 )
         NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query (no arguments"
                         " should follow key \""<<key<<"\")");
@@ -734,7 +819,8 @@ namespace NCRYSTAL_NAMESPACE {
            << "\"kernel\",\"cfgdata\",\"basic\",\"bulk\","
            << "\"braggthreshold\",\"atomdatatable\",\"composition\","
            << "\"atominfos\",\"atompositions\",\"dyninfos\",\"vdos\","
-           << "\"hklinfo\",\"hkl\",\"hklindices\"]";
+           << "\"hklinfo\",\"hkl\",\"hklindices\",\"customsections\","
+           << "\"customsection\",\"dump\",\"dspacing\"]";
       } else if ( key == sv_structure ) {
         queryimpl_structure( os, info );
       } else if ( key == sv_sites ) {
@@ -758,6 +844,8 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_atominfos( os, info );
       } else if ( key == sv_dyninfos ) {
         queryimpl_dyninfos( os, info );
+      } else if ( key == sv_customsections ) {
+        queryimpl_customsections( os, info );
       } else if ( key == sv_cfgdata ) {
         //The cfg variables of Info::getCfgData, as [[name,value],...]:
         Cfg::CfgManip::streamJSON( info.getCfgData(), os );

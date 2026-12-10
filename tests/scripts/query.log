@@ -1112,7 +1112,11 @@ Normal query with huge arrays worked afterwards
  'vdos',
  'hklinfo',
  'hkl',
- 'hklindices')
+ 'hklindices',
+ 'customsections',
+ 'customsection',
+ 'dump',
+ 'dspacing')
 >>> Info query ['structure']:
 {'a': 4.04958,
  'alpha': 90.0,
