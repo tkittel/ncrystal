@@ -20,9 +20,84 @@
 
 #include "NCrystal/internal/utils/NCString.hh"
 #include <iostream>
+#include <sstream>
+#include <cstdio>
 namespace NC = NCrystal;
 
 namespace {
+
+  //The original char-by-char implementation of streamJSON(StrView), as a
+  //reference for the current one:
+  void refStreamJSON( std::ostream& os, NC::StrView sv )
+  {
+    os << '"';
+    for ( auto ch : sv ) {
+      switch ( ch ) {
+      case '\x00' : os << '"'; return;
+      case '"'    : os << "\\\""; continue;
+      case '\\'   : os << "\\\\"; continue;
+      case '\n'   : os << "\\n"; continue;
+      case '\r'   : os << "\\r"; continue;
+      case '\t'   : os << "\\t"; continue;
+      default:
+        if ( ch < '\x20' && ch >= '\x01' ) {
+          char buf[8];
+          std::snprintf(buf, sizeof(buf)-1, "%04x", (unsigned char)(ch));
+          os << "\\u"<<buf;
+        } else {
+          os << ch;
+        }
+      }
+    }
+    os << '"';
+  }
+
+  std::string jsonStr( const std::string& s )
+  {
+    std::ostringstream os;
+    NC::streamJSON( os, NC::StrView( s ) );
+    return os.str();
+  }
+
+  std::string refJsonStr( const std::string& s )
+  {
+    std::ostringstream os;
+    refStreamJSON( os, NC::StrView( s ) );
+    return os.str();
+  }
+
+  void testStringsVsReference()
+  {
+    //All bytes alone and at the start, middle and end of other text, and all
+    //pairs of bytes:
+    unsigned ntests = 0;
+    auto check = [&ntests]( const std::string& s )
+    {
+      ++ntests;
+      nc_assert_always( jsonStr( s ) == refJsonStr( s ) );
+    };
+    check( std::string() );
+    for ( int i = 0; i < 256; ++i ) {
+      const std::string c( 1, static_cast<char>( i ) );
+      check( c );
+      check( c + "abc" );
+      check( "abc" + c );
+      check( "ab" + c + "cd" );
+      check( "ab" + c + "cd" + c + c + "ef" );
+      for ( int j = 0; j < 256; ++j )
+        check( c + std::string( 1, static_cast<char>( j ) ) );
+    }
+    check( std::string( 100000, 'x' ) + "\"" + std::string( 100000, 'y' ) );
+    std::cout << "streamJSON(StrView) identical to reference for " << ntests
+              << " strings" << std::endl;
+    //A few literal results:
+    for ( auto s : { std::string(""), std::string("abc"),
+                     std::string("a\"b\\c\nd\re\tf"),
+                     std::string("\x01\x1f end"),
+                     std::string("before\0after",12),
+                     std::string("\xc3\x85") } )
+      std::cout << "  " << jsonStr( s ) << std::endl;
+  }
   void printObject( const char * t) { std::cout << t; }
   void printObject( const std::string& t) { std::cout << t; }
   void printObject( double t) { std::cout << t; }
@@ -77,6 +152,7 @@ namespace {
 
 int main()
 {
+  testStringsVsReference();
   test("Hello world");
   test("Hello world\\n");
   test_wopt(std::string("Hello worldopt\\n"));
