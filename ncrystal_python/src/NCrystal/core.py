@@ -346,17 +346,25 @@ class Info(RCBase):
         assert self._nphases == 0 or self._nphases >= 2
         self._phases = () if self._nphases == 0 else None
         self.__queries = {}
+        self.__qh = None
+
+    def _queryhandle_id(self):
+        #Id of the query handle of this object (created when first needed),
+        #for queries ["infohandle",ID,KEY,...]:
+        if self.__qh is None:
+            from ._queryhandle import QueryHandle
+            self.__qh = QueryHandle(
+                _rawfct['create_queryhandle'](self._rawobj) )
+        return self.__qh.hid()
 
     def _query(self, *query):
         #Query the C++ layer about this object. Results are cached as
         #read-only views (safe to share with callers).
         if query not in self.__queries:
-            import json
-
-            from ._common import create_read_only_view
-            self.__queries[query] = create_read_only_view(
-                json.loads(_rawfct['info_jsonquery'](self._rawobj, query))
-            )
+            from ._miscimpl import evalquery
+            self.__queries[query] = evalquery(
+                [ 'infohandle', self._queryhandle_id(), *query ],
+                unpack = True, readonly = True, huge_arrays = False )
         return self.__queries[query]
 
     def getUniqueID(self):
@@ -992,12 +1000,14 @@ class Info(RCBase):
                 if 2000<=vdoslux<=2006:
                     vdoslux -= 2000
             if self.__lastknl is None or self.__lastknl[0] != vdoslux:
-                from ._miscimpl import eval_info_query_huge_arrays
-                _keepalive, ( rawinfo, idx ) = self._key
-                r = eval_info_query_huge_arrays(
-                    rawinfo, [ 'kernel', str(int(idx)),
-                               '' if vdoslux is None else str(vdoslux),
-                               '0', '' ] )
+                from ._miscimpl import evalquery
+                info, ( _rawinfo, idx ) = self._key
+                r = evalquery( [ 'infohandle', info._queryhandle_id(),
+                                 'kernel', str(int(idx)),
+                                 '' if vdoslux is None else str(vdoslux),
+                                 '0', '' ],
+                               unpack = True, readonly = False,
+                               huge_arrays = True )
                 np = self._np()
                 res = { 'suggestedEmax': float(r['suggested_emax']),
                         'egrid': np.asarray( r['egrid'], dtype=float ),

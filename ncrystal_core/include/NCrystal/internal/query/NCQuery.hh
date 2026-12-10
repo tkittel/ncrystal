@@ -42,12 +42,9 @@ namespace NCRYSTAL_NAMESPACE {
   using Query = SmallVector<StrView,8>;
   void JSONQuery( std::ostream&, const Query& query );
 
-  //Same, but for queries concerning an existing info object:
-  class Info;
-  void JSONQueryInfo( std::ostream&, const Info&, const Query& query );
-
   //Creates a query handle for an Info object, for queries like
-  //["infohandle",ID,KEY,...] (the query [KEY,...] of JSONQueryInfo):
+  //["infohandle",ID,KEY,...]:
+  class Info;
   std::string createInfoQueryHandle( shared_obj<const Info> );
 
   // Some JSONQuery might for performance replace huge data arrays with special
