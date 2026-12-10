@@ -102,7 +102,7 @@ create = _get_raw_cfcts()['create_queryhandle']
 info = NC.createInfo( 'Al_sg225.ncmat' )
 hi = QueryHandle( create( info._rawobj ) )
 print( 'info handle live handles:', ncount() )
-for key in ( 'structure', 'occupancies', 'cfgdata' ):
+for key in ( 'structure', 'atominfos', 'cfgdata' ):
     same = ( q( [ 'infohandle', hi.hid(), key ], readonly = True )
              == info._query( key ) )
     print( f'infohandle {key} as Info._query:', same )
