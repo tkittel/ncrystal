@@ -708,10 +708,20 @@ void NC::streamJSON( std::ostream& os, StrView sv )
   //In addition we use the special forms for "\n" "\t" "\r" for more
   //readable/short results.
 
+  //Characters needing no escapes are written in runs (one os.write each),
+  //since streaming them one by one is slow.
   os << '"';
-  for ( auto ch : sv ) {
-    //Code below written to be valid and hopefully non-warning producing for
-    //both signed and unsigned char.
+  const char * run = sv.data_begin();//start of the current run
+  const char * const end = run + sv.size();
+  for ( const char * it = run; it != end; ++it ) {
+    //Compared as unsigned char, so non-ASCII bytes pass through for both
+    //signed and unsigned char:
+    const char ch = *it;
+    if ( static_cast<unsigned char>( ch ) >= 0x20u && ch != '"' && ch != '\\' )
+      continue;
+    if ( it != run )
+      os.write( run, static_cast<std::streamsize>( it - run ) );
+    run = it + 1;
     switch ( ch ) {
     //Special cases first:
     case '\x00' : os << '"'; return;//null-char in data, immediately end!
@@ -721,19 +731,18 @@ void NC::streamJSON( std::ostream& os, StrView sv )
     case '\r'   : os << "\\r"; continue;
     case '\t'   : os << "\\t"; continue;
     default:
-      if ( ch < '\x20' && ch >= '\x01' ) {
+      {
         //Control character. Must encode hex value using \u00XX format. We use
         //snprintf rather than iomanip to avoid altering the state of the
         //stream, and to hopefully keep malloc's low:
         char buf[8];
         std::snprintf(buf, sizeof(buf)-1, "%04x", (unsigned char)(ch));
         os << "\\u"<<buf;
-      } else {
-        //Not control char or special case => simply pass through.
-        os << ch;
       }
     }
   }
+  if ( end != run )
+    os.write( run, static_cast<std::streamsize>( end - run ) );
   os << '"';
 }
 
