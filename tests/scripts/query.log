@@ -1106,7 +1106,9 @@ Normal query with huge arrays worked afterwards
  'bulk',
  'braggthreshold',
  'atomdatatable',
- 'composition')
+ 'composition',
+ 'atominfos',
+ 'atompositions')
 >>> Info query ['structure']:
 {'a': 4.04958,
  'alpha': 90.0,

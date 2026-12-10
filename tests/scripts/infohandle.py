@@ -186,6 +186,36 @@ show( 'atomdb unknown Z,A', q, [ 'atomdb', 'atomdata', '200', '0' ] )
 show( 'atomdb bad usage', q, [ 'atomdb', 'foo', 'Al' ] )
 show( 'atomdb bad Z', q, [ 'atomdb', 'atomdata', 'x', '0' ] )
 
+#Keys "atominfos" and "atompositions", compared with the AtomInfo objects:
+for cfg in ( 'Al2O3_sg167_Corundum.ncmat', 'C_sg194_pyrolytic_graphite.ncmat',
+             'gasmix::air' ):
+    hc = create( cfg )
+    info = NC.createInfo( cfg )
+    ais = iq( hc, 'atominfos' )
+    print( f'{cfg}:' )
+    print( '   atominfos:', fmtv( ais ) )
+    if ais is None:
+        print( '   same as Info:', not info.hasAtomInfo() )
+    else:
+        ok = len( ais ) == len( info.atominfos )
+        for i,(e,ai) in enumerate( zip( ais, info.atominfos ) ):
+            pos = iq( hc, 'atompositions', str(i) )
+            ok = ok and ( e['atomindex'] == ai.atomIndex
+                          and e['npositions'] == ai.numberOfPositions
+                          and e['nsites'] == ( None if ai.sites is None
+                                               else len( ai.sites ) )
+                          and e['occupancy'] == ai.occupancy
+                          and e['debyetemp'] == ai.debyeTemperature
+                          and e['msd'] == ai.msd
+                          and [ tuple(pos[3*j:3*j+3])
+                                for j in range( len(pos)//3 ) ]
+                          == list( ai.positions ) )
+        print( '   same as Info:', ok )
+    hc.release()
+del info
+show( 'atompositions bad index', iq, h, 'atompositions', '9' )
+show( 'atompositions missing index', iq, h, 'atompositions' )
+
 h.release()
 hm.release()
 gc.collect()
