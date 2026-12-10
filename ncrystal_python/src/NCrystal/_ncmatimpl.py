@@ -702,7 +702,6 @@ class NCMATComposerImpl:
 
     def transfer_dyninfo_objects( self, source, mapping, allow_none, strict ):
         lbls = set(mapping.keys()) if mapping else self.get_labels()
-        from ._ncmatimpl import extract_dyninfo_objects
         _keepalive, lbl2dyninfos = extract_dyninfo_objects( lbls,
                                                             self.__params.get('compositions',{}),
                                                             source,
