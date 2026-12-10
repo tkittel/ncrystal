@@ -36,6 +36,48 @@
 namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    void queryimpl_noexcept( std::ostream& os, const Query& query )
+    {
+      //["noexcept",...]: runs the remaining items as a query, giving
+      //{"result":<its result>} or, if it fails (also for invalid queries),
+      //{"error":{"type":TYPE,"message":MSG}} with the error types of the C
+      //API (e.g. "BadInput"):
+      std::ostringstream res;
+      std::string errtype, errmsg;
+      try {
+        if ( query.size() < 2 || query.at(1) == "noexcept" )
+          NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                          " [\"noexcept\",KEY,...] with KEY not"
+                          " \"noexcept\")" );
+        Query sub;
+        for ( auto i : ncrange( std::size_t{1}, query.size() ) )
+          sub.push_back( query.at(i) );
+        JSONQuery( res, sub );
+      } catch ( Error::Exception& e ) {
+        errtype = e.getTypeName();
+        errmsg = e.what();
+      } catch ( std::bad_alloc& ) {
+        errtype = "std::bad_alloc";
+        errmsg = "out of memory (std::bad_alloc)";
+      } catch ( std::runtime_error& e ) {
+        errtype = "std::runtime_error";
+        errmsg = e.what();
+      } catch ( std::exception& e ) {
+        errtype = "std::exception";
+        errmsg = e.what();
+      }
+      if ( errtype.empty() ) {
+        os << "{\"result\":" << res.str() << '}';
+      } else {
+        os << "{\"error\":{\"type\":";
+        streamJSON( os, errtype );
+        os << ",\"message\":";
+        streamJSON( os, errmsg );
+        os << "}}";
+      }
+    }
+  }
   //From NCObjQuery.cc:
   void processInfoHandleQuery( std::ostream&, const Query& );
   void processCreateHandleQuery( std::ostream&, const Query& );
@@ -51,6 +93,11 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     ~InputArrayGuard() { for ( auto& e : q ) discardJSONInputDblVect(e); }
   } input_array_guard{query};
 
+  if ( !query.empty() && query.front() == "noexcept" ) {
+    //Validated inside, to also report invalid queries in the result:
+    queryimpl_noexcept( os, query );
+    return;
+  }
   QueryImpl::validateQuery( query );
   const auto& key = query.front();
   constexpr auto sv_version = StrView::make("version");
@@ -79,8 +126,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
           " \"ncmat\", \"handle\", \"createhandle\", \"infohandle\","
-          " \"atomdb\","
-          " \"test\"]";
+          " \"atomdb\", \"noexcept\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
   } else if ( key == sv_util ) {
