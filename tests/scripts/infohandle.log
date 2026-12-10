@@ -68,4 +68,15 @@ atomdb unknown: None
 atomdb unknown Z,A: None
 atomdb bad usage: NCBadInput: Invalid JSON query (correct usage: ["atomdb","atomdata",NAME] or ["atomdb","atomdata",Z,A])
 atomdb bad Z: NCBadInput: Invalid Z value: "x"
+Al2O3_sg167_Corundum.ncmat:
+   atominfos: [{atomindex: 0, npositions: 18, nsites: 1, occupancy: 1, debyetemp: 994.07430538586, msd: 0.0034769621179511}, {atomindex: 1, npositions: 12, nsites: 1, occupancy: 1, debyetemp: 742.6368186852, msd: 0.0033483511884332}]
+   same as Info: True
+C_sg194_pyrolytic_graphite.ncmat:
+   atominfos: [{atomindex: 0, npositions: 4, nsites: 2, occupancy: 1, debyetemp: 859.8915079053, msd: 0.0058652483932103}]
+   same as Info: True
+gasmix::air:
+   atominfos: None
+   same as Info: True
+atompositions bad index: NCBadInput: Invalid AtomInfo index in Info JSON query
+atompositions missing index: NCBadInput: Invalid Info JSON query ("atompositions" needs 1 argument)
 at end: 0
