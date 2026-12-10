@@ -95,7 +95,7 @@ class RCBase:
         """Access reference count of wrapped C++ object"""
         return _rawfct['ncrystal_refcount'](self._rawobj)
 
-class AtomData(RCBase):
+class AtomData:
     """Class providing physical constants related to a particular mix of
     isotopes. This can be used to represent elements (i.e. all isotopes having
     same Z) in either natural or enriched form, but can also be used to
@@ -103,22 +103,21 @@ class AtomData(RCBase):
     Cr-ions replace some Al-ions in a Al2O3 lattice, the AtomData could
     represent a mix of 0.1% Cr and 99.9% Al.
     """
-    def __init__(self,rawobj):
+    def __init__(self,fields,label='',components=()):
         """internal usage only"""
-        super().__init__(rawobj)
-        f=_rawfct['ncrystal_atomdata_getfields'](rawobj)
-        self.__m = f['m']
-        self.__incxs = f['incxs']
-        self.__cohsl_fm = f['cohsl_fm']
-        self.__absxs = f['absxs']
-        self.__dl = f['dl']
-        self.__descr = f['descr']
-        self.__ncomp = f['ncomp']
-        self.__z = f['z']
-        self.__a = f['a']
+        #fields: dict as from the "atomdatatable" Info query or the atomdb
+        #query, components: list of (fraction,AtomData):
+        self.__m = fields['mass']
+        self.__incxs = fields['incxs']
+        self.__cohsl_fm = fields['cohsl_fm']
+        self.__absxs = fields['absxs']
+        self.__dl = label
+        self.__descr = fields['description']
+        self.__z = fields['z']
+        self.__a = fields['a']
         self.__b2f = (self.__m/(self.__m+_nc_constants.const_neutron_mass_amu))**2
-        self.__comp = [None]*self.__ncomp
-        self.__compalldone = (self.__ncomp==0)
+        self.__comp = [ AtomData.Component(fr,ad) for fr,ad in components ]
+        self.__ncomp = len(self.__comp)
 
     def averageMassAMU(self):
         """Atomic mass in Daltons (averaged appropriately over constituents)"""
@@ -214,22 +213,9 @@ class AtomData(RCBase):
         return self.__ncomp
     def getComponent(self,icomponent):
         """Get component in a mixture"""
-        c=self.__comp[icomponent]
-        if c:
-            return c
-        rawobj_subc,fraction=_rawfct['ncrystal_atomdata_createsubcomp'](self._rawobj,icomponent)
-        ad = AtomData(rawobj_subc)
-        c = AtomData.Component(fraction,ad)
-        self.__comp[icomponent] = c
-        return c
+        return self.__comp[icomponent]
     def getAllComponents(self):
         """Get list of all components"""
-        if self.__compalldone:
-            return self.__comp
-        for i,c in enumerate(self.__comp):
-            if not c:
-                self.getComponent(i)
-        self.__compalldone=True
         return self.__comp
     components = property(getAllComponents)
 
@@ -296,6 +282,12 @@ class AtomData(RCBase):
                                         abs_xs = self.__absxs,
                                         sep = sep )
 
+def _atomdata_from_nested( d ):
+    #AtomData from a dict of the ["atomdb","atomdata",...] query, with
+    #components inline:
+    return AtomData( d, components = [ (fr,_atomdata_from_nested(c))
+                                       for fr,c in d['components'] ] )
+
 class StateOfMatter(_enum.Enum):
     """State of matter. Note that Solid's might be either amorphous or crystalline."""
     #NB: List here must be synchronized with list and values in NCInfo.hh:
@@ -339,7 +331,8 @@ class Info(RCBase):
         self.__dyninfo=None
         self.__atominfo=None
         self.__custom=None
-        self.__atomdatas=[]
+        self.__atomdatas={}
+        self.__adentries=None
         self.__comp=None
         self._som=None
         self.__queries = {}
@@ -402,22 +395,13 @@ class Info(RCBase):
 
     def _initComp(self):
         assert self.__comp is None
-        nc = _rawfct['ncrystal_info_ncomponents'](self._rawobj)
         ll = []
-        for icomp in range(nc):
-            atomidx,fraction = _rawfct['ncrystal_info_getcomp'](self._rawobj,icomp)
-            #NB: atomidx will be invalid in case of multiphase objects!
-            if atomidx < 65535:
-                #Most likely a single-phase object with valid atomidx, we can
-                #use self._provideAtomData and share the AtomData objects also here on the python side:
-                ll += [(fraction,self._provideAtomData(atomidx))]
-            else:
-                #Most likely a multi-phase object with invalid atomidx, we must
-                #create new AtomData objects, based on ncrystal_create_component_atomdata:
-                raw_ad = _rawfct['ncrystal_create_component_atomdata'](self._rawobj,icomp)
-                obj = AtomData(raw_ad)
-                assert not obj.isTopLevel()#does not appear directly on Info object
-                ll += [(fraction,obj)]
+        for c in self._query('composition'):
+            #No atomindex (and no display label) on multi-phase objects:
+            ai = c['atomindex']
+            ad = ( self._provideAtomData(ai) if ai is not None
+                   else self.__atomDataEntry(c['atomdataidx']) )
+            ll.append( (c['fraction'],ad) )
         self.__comp = ll
         return self.__comp
 
@@ -605,16 +589,32 @@ class Info(RCBase):
 
     structure_info = property(getStructureInfo)
 
+    def __atomDataEntry(self,idx):
+        #Unlabelled AtomData object of entry idx of the "atomdatatable" query
+        #(shared by all users of the entry):
+        tab = self._query('atomdatatable')
+        if self.__adentries is None:
+            self.__adentries = [None]*len(tab['entries'])
+        obj = self.__adentries[idx]
+        if obj is None:
+            e = tab['entries'][idx]
+            obj = AtomData( e, components = [ (fr,self.__atomDataEntry(ci))
+                                              for fr,ci in e['componentidxs'] ] )
+            self.__adentries[idx] = obj
+        return obj
+
     def _provideAtomData(self,atomindex):
-        if atomindex >= len(self.__atomdatas):
-            if atomindex >= 65535:
-                raise NCLogicError(f'Invalid atomindex ({atomindex}) provided to Info._provideAtomData')
-            self.__atomdatas.extend([None,]*(atomindex+1-len(self.__atomdatas)))
-        obj = self.__atomdatas[atomindex]
+        obj = self.__atomdatas.get(atomindex)
         if obj:
             return obj
-        raw_ad = _rawfct['ncrystal_create_atomdata'](self._rawobj,atomindex)
-        obj = AtomData(raw_ad)
+        ais = self._query('atomdatatable')['atomindices']
+        if not ( 0 <= atomindex < len(ais) ):
+            raise NCLogicError(f'Invalid atomindex ({atomindex}) provided to Info._provideAtomData')
+        e = ais[atomindex]
+        ent = self.__atomDataEntry(e['atomdataidx'])
+        obj = AtomData( self._query('atomdatatable')['entries'][e['atomdataidx']],
+                        label = e['label'],
+                        components = [ (c.fraction,c.data) for c in ent.components ] )
         assert obj.isTopLevel()
         self.__atomdatas[atomindex] = obj
         return obj

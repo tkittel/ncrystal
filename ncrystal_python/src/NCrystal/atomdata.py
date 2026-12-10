@@ -56,13 +56,10 @@ def atomDB(Z,A=None,throwOnErrors=True):
     obj=__atomdb.get(key,None)
     if obj:
         return obj
-    from ._chooks import _get_raw_cfcts, _str2cstr
-    _rawfct = _get_raw_cfcts()
-    if strkey:
-        rawatomdata=_rawfct['ncrystal_create_atomdata_fromdbstr'](_str2cstr(key))
-    else:
-        rawatomdata=_rawfct['ncrystal_create_atomdata_fromdb'](*key)
-    if not _rawfct['ncrystal_valid'](rawatomdata):
+    from .misc import evaluate_query
+    res = evaluate_query( [ 'atomdb', 'atomdata',
+                            *( [key] if strkey else [ str(k) for k in key ] ) ] )
+    if res is None:
         if not throwOnErrors:
             return None
         if strkey:
@@ -74,8 +71,8 @@ def atomDB(Z,A=None,throwOnErrors=True):
                 s=f'Z={int(key[0])},A={int(key[1])}'
         from .exceptions import NCBadInput
         raise NCBadInput(f'atomDB: Could not find entry for key ({s})')
-    from .core import AtomData
-    ad = AtomData(rawatomdata)
+    from .core import _atomdata_from_nested
+    ad = _atomdata_from_nested(res)
     assert ad.isElement()
     Z,A = ad.Z(), (ad.A() if ad.isSingleIsotope() else 0)
     keys=[ (Z,A)]
