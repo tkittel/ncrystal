@@ -77,6 +77,21 @@ hi.release()
 show( 'info from released handle', q, [ 'createhandle', 'info', hm_id ] )
 show( 'info without id', q, [ 'createhandle', 'info' ] )
 
+#All three from one MatCfg handle:
+hm = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA',
+                       'Al_sg225.ncmat;temp=200K' ] ) )
+before = ncount()
+r = q( [ 'createhandle', 'multi', hm.hid() ] )
+print( 'multi keys:', list( r.keys() ), 'new handles:', ncount() - before )
+print( 'multi info:', q( [ 'infohandle', r['info'], 'structure' ] )['a'],
+       'scatter:', q( [ 'processhandle', r['scatter'], 'describe' ] )['type'],
+       'absorption:',
+       q( [ 'processhandle', r['absorption'], 'describe' ] )['type'] )
+for k in ( 'info', 'scatter', 'absorption' ):
+    q( [ 'handle', 'release', r[k] ] )
+show( 'multi without id', q, [ 'createhandle', 'multi' ] )
+hm.release()
+
 show( 'unknown type', q, [ 'createhandle', 'foo' ] )
 show( 'no type', q, [ 'createhandle' ] )
 
