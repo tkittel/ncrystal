@@ -1,0 +1,11 @@
+success: {'result': {'major': 4, 'minor': 4, 'patch': 7, 'int': 4004007, 'list': [4, 4, 7], 'str': '4.4.7'}}
+same as without noexcept: {'result': {'mass': 26.981538408, 'cohsl_fm': 3.449, 'incxs': 0.0082, 'absxs': 0.231, 'z': 13, 'a': 0, 'description': 'Al', 'components': []}}
+   : True
+BadInput: {'error': {'type': 'BadInput', 'message': 'Invalid query handle "999" (unknown or released)'}}
+FileNotFound: {'error': {'type': 'FileNotFound', 'message': 'Could not find data: "nonexisting.ncmat"'}}
+unknown key: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query key: "foo"'}}
+LogicError: {'error': {'type': 'LogicError', 'message': 'Info object is multi-phase, but structure info is only available for single-phase objects'}}
+nested: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] with KEY not "noexcept")'}}
+empty: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] with KEY not "noexcept")'}}
+invalid query: {'error': {'type': 'BadInput', 'message': 'Query items can not start with a "-" character. Problem found in: "-x"'}}
+invalid query in noexcept item: {'error': {'type': 'BadInput', 'message': 'Query items can not start with a "-" character. Problem found in: "-x"'}}
