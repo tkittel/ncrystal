@@ -937,6 +937,14 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         return decode_query_result( _raw_info_jsonquery( rawinfo, cstr_query ) )
     functions['info_jsonquery'] = info_jsonquery
 
+    _raw_create_queryhandle = _wrap('ncrystal_create_queryhandle',None,
+                                    (_voidp,_cstr),hide=True)
+    def create_queryhandle( rawobj ):
+        buf = ctypes.create_string_buffer(32)
+        _raw_create_queryhandle( ctypes.byref(rawobj), buf )
+        return _cstr2str(buf.value)
+    functions['create_queryhandle'] = create_queryhandle
+
     _raw_filljsonarr = _wrap('ncrystal_fill_jsonarray',
                               None,(_cstr, _dblp),hide=True)
     def getjsonarr( key ):

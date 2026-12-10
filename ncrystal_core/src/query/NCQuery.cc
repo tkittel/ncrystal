@@ -35,6 +35,11 @@
 
 namespace NC = NCrystal;
 
+namespace NCRYSTAL_NAMESPACE {
+  //From NCObjQuery.cc:
+  void processInfoHandleQuery( std::ostream&, const Query& );
+}
+
 void NC::JSONQuery( std::ostream& os, const Query& query )
 {
   //Input arrays referenced by the query are always discarded afterwards, even
@@ -59,6 +64,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_ncmat = StrView::make("ncmat");
   constexpr auto sv_test = StrView::make("test");
   constexpr auto sv_handle = StrView::make("handle");
+  constexpr auto sv_infohandle = StrView::make("infohandle");
 
   if ( key == sv_mmc ) {
     MiniMC::Query::JSONQuery( os, query );
@@ -68,7 +74,7 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
                      " should follow key \"list\")");
     os << "[\"version\", \"util\", \"mmc\", \"sab\", \"vdos\","
           " \"isomacroxstable\", \"matcfg\", \"sgsym\", \"cif\","
-          " \"ncmat\", \"handle\", \"test\"]";
+          " \"ncmat\", \"handle\", \"infohandle\", \"test\"]";
   } else if ( key == sv_version ) {
     queryimpl_version( os, query );
   } else if ( key == sv_util ) {
@@ -98,6 +104,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
     } else {
       streamJSON( os, QueryImpl::handleCount() );
     }
+  } else if ( key == sv_infohandle ) {
+    processInfoHandleQuery( os, query );
   } else if ( key == sv_test ) {
     TestQuery::JSONQuery( os, query );
   } else if ( key == sv_isomacroxstable ) {
