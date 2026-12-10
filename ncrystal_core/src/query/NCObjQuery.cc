@@ -255,3 +255,32 @@ void NC::JSONQueryInfo( std::ostream& os, const Info& info,
     NCRYSTAL_THROW2(BadInput, "Invalid Info JSON query key: \""<<key<<'"');
   }
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    struct InfoHandle final : QueryImpl::HandleBase {
+      InfoHandle( shared_obj<const Info> i ) : info( std::move( i ) ) {}
+      shared_obj<const Info> info;
+    };
+  }
+  void processInfoHandleQuery( std::ostream&, const Query& );
+}
+
+std::string NC::createInfoQueryHandle( shared_obj<const Info> info )
+{
+  return QueryImpl::addHandle( makeSO<InfoHandle>( std::move( info ) ) );
+}
+
+void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
+{
+  //["infohandle",ID,KEY,...]: the query [KEY,...] of JSONQueryInfo for the
+  //Info object of query handle ID:
+  if ( query.size() < 3 )
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                    " [\"infohandle\",ID,KEY,...])" );
+  auto h = QueryImpl::getHandle<InfoHandle>( query.at(1) );
+  Query sub;
+  for ( auto i : ncrange( std::size_t(2), query.size() ) )
+    sub.push_back( query.at(i) );
+  JSONQueryInfo( os, h->info, sub );
+}

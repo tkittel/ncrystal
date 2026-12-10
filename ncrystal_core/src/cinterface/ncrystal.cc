@@ -2731,6 +2731,38 @@ char* ncrystal_info_jsonquery( ncrystal_info_t ci, const char * raw )
   return result;
 }
 
+void ncrystal_create_queryhandle( void* object, char* out )
+{
+  //out must have room for 32 chars, which is plenty for the id (a decimal
+  //counter, so at most 20 digits).
+  try {
+    if ( !out ) {
+      ncc::setError( "ncrystal_create_queryhandle: null out pointer",
+                     "BadInput" );
+      return;
+    }
+    out[0] = '\0';
+    auto o = ncc::internal( object );
+    switch ( ncc::extractObjectTypeID( o ) ) {
+    case ncc::Wrapped_Info::object_typeid():
+      {
+        auto id = NC::createInfoQueryHandle(
+                    ncc::forceCastWrapper<ncc::Wrapped_Info>( o ).obj() );
+        nc_assert_always( id.size() < 32 );
+        std::memcpy( out, id.c_str(), id.size() + 1 );
+      }
+      break;
+    case ncc::Wrapped_Scatter::object_typeid():
+    case ncc::Wrapped_Absorption::object_typeid():
+    case ncc::Wrapped_AtomData::object_typeid():
+      NCRYSTAL_THROW( BadInput, "ncrystal_create_queryhandle: only"
+                      " supported for Info objects" );
+    default:
+      ncc::throwInvalidHandleType( "ncrystal_create_queryhandle" );
+    }
+  } NCCATCH;
+}
+
 void ncrystal_fill_jsonarray( const char* key_raw, double* dst )
 {
   try {

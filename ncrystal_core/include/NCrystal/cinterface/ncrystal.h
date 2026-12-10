@@ -690,6 +690,10 @@ extern "C" {
 #  undef ncrystal_info_jsonquery
 #endif
 #define ncrystal_info_jsonquery NCRYSTAL_APPLY_C_NAMESPACE(info_jsonquery)
+#ifdef ncrystal_create_queryhandle
+#  undef ncrystal_create_queryhandle
+#endif
+#define ncrystal_create_queryhandle NCRYSTAL_APPLY_C_NAMESPACE(create_queryhandle)
 #ifdef ncrystal_fill_jsonarray
 #  undef ncrystal_fill_jsonarray
 #endif
@@ -1298,6 +1302,9 @@ extern "C" {
 
   /* Same, but for queries concerning an existing info object.               */
   NCRYSTAL_API char* ncrystal_info_jsonquery( ncrystal_info_t, const char * );
+
+  /* Internal function which creates query handles for supported objects     */
+  NCRYSTAL_API void ncrystal_create_queryhandle( void* object, char* out );
 
   /* Some jsonquerys might for performance replace huge data arrays with     */
   /* special placeholder strings like "__ncrystal__dblarray::<key>::<size>". */

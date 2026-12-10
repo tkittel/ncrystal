@@ -46,6 +46,10 @@ namespace NCRYSTAL_NAMESPACE {
   class Info;
   void JSONQueryInfo( std::ostream&, const Info&, const Query& query );
 
+  //Creates a query handle for an Info object, for queries like
+  //["infohandle",ID,KEY,...] (the query [KEY,...] of JSONQueryInfo):
+  std::string createInfoQueryHandle( shared_obj<const Info> );
+
   // Some JSONQuery might for performance replace huge data arrays with special
   // placeholder strings like "__ncrystal__dblarray::<key>::<size>". These
   // arrays can then automatically be picked up with the following function (can

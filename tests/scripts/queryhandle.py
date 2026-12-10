@@ -27,6 +27,7 @@ import NCTestUtils.enable_fpe # noqa F401
 import gc
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
+from NCrystalDev._chooks import _get_raw_cfcts
 from NCrystalDev._queryhandle import QueryHandle
 
 def count():
@@ -95,6 +96,28 @@ print( 'after raising with-block:', ncount() )
 ids = [ int( store( 'B' ).hid() ) for i in range( 3 ) ]
 print( 'increasing ids:', ids == sorted( set( ids ) ) )
 gc.collect()
+
+#Query handles of Info objects (["infohandle",ID,KEY,...]):
+create = _get_raw_cfcts()['create_queryhandle']
+info = NC.createInfo( 'Al_sg225.ncmat' )
+hi = QueryHandle( create( info._rawobj ) )
+print( 'info handle live handles:', ncount() )
+for key in ( 'structure', 'occupancies', 'cfgdata' ):
+    same = ( q( [ 'infohandle', hi.hid(), key ], readonly = True )
+             == info._query( key ) )
+    print( f'infohandle {key} as Info._query:', same )
+show( 'infohandle list', q, [ 'infohandle', hi.hid(), 'list' ] )
+show( 'infohandle bad key', q, [ 'infohandle', hi.hid(), 'foo' ] )
+show( 'infohandle without key', q, [ 'infohandle', hi.hid() ] )
+show( 'infohandle with other handle type', q,
+      [ 'infohandle', hb.hid(), 'structure' ] )
+show( 'get info handle as A', get, hi.hid() )
+hid_i = hi.hid()
+hi.release()
+show( 'infohandle released id', q, [ 'infohandle', hid_i, 'structure' ] )
+sc = NC.createScatter( 'Al_sg225.ncmat' )
+show( 'create handle for Scatter', create, sc._rawobj )
+print( 'after info handle tests:', ncount() )
 
 del hb
 gc.collect()
