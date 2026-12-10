@@ -49,9 +49,10 @@ namespace NCRYSTAL_NAMESPACE {
     //the id of the new LoadedCIF query handle:
     std::string loadCIF( StrView name, StrView text, NCC::CIFLoadCfg&& cfg )
     {
+      //text may be an input text placeholder:
       const std::string msgname = ( name.empty() ? std::string("raw CIF data")
                                     : name.to_string() );
-      auto td = makeSO<const TextData>( RawStrData( text.to_string() ),
+      auto td = makeSO<const TextData>( RawStrData( QueryImpl::textItem( text ) ),
                                         TextData::DataType{ "cif" },
                                         DataSourceName( msgname ) );
       const auto doc = NCC::Document::parse( std::move( td ),

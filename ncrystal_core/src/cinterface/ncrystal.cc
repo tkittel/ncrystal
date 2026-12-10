@@ -2835,6 +2835,21 @@ char* ncrystal_jsonquery_inputarray( const double* data, unsigned n )
 }
 
 
+char* ncrystal_jsonquery_inputtext( const char* data, size_t n )
+{
+  char * result = nullptr;
+  try {
+    std::string s;
+    if ( n > 0 ) {
+      if ( !data )
+        NCRYSTAL_THROW(BadInput,"ncrystal_jsonquery_inputtext: data is null");
+      s.assign( data, n );
+    }
+    result = ncc::createString(NC::registerJSONInputText(std::move(s)));
+  } NCCATCH;
+  return result;
+}
+
 void ncrystal_runmmcsim_stdengine( unsigned, unsigned, const char *,
                                    const char *, const char *, char ** a,
                                    unsigned * b, double ** c, double ** d )

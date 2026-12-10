@@ -453,12 +453,13 @@ def evalquery( query, unpack, readonly, huge_arrays ):
                                  huge_arrays=False )
             return _eqnp(_rawfct['getjsonarr'],res)
     if not all( isinstance(a,str) for a in query ):
-        #Non-string entries must be one-dimensional numpy arrays of float64
-        #values, which are passed via placeholder strings:
+        #Non-string entries must be bytes objects (passed as input texts) or
+        #one-dimensional numpy arrays of float64 values, both passed via
+        #placeholder strings:
         from ._numpy import _np
         from .exceptions import NCBadInput
         for a in query:
-            if isinstance(a,str):
+            if isinstance(a,(str,bytes)):
                 continue
             if _np is None or not isinstance(a,_np.ndarray):
                 raise NCBadInput('Invalid query (not all entries are strings):'
@@ -467,11 +468,15 @@ def evalquery( query, unpack, readonly, huge_arrays ):
                 raise NCBadInput('Invalid query (array entries must be'
                                  ' one-dimensional with dtype=float64, got'
                                  f' dtype={a.dtype} and ndim={a.ndim})')
-        idx = [ i for i,a in enumerate(query) if not isinstance(a,str) ]
+        idx = [ i for i,a in enumerate(query)
+                if not isinstance(a,(str,bytes)) ]
         placeholders = _rawfct['jsonquery_inputarrays']( [ query[i]
                                                            for i in idx ] )
+        tidx = [ i for i,a in enumerate(query) if isinstance(a,bytes) ]
+        tplaceholders = _rawfct['jsonquery_inputtexts']( [ query[i]
+                                                           for i in tidx ] )
         query = list(query)
-        for i, p in zip( idx, placeholders ):
+        for i, p in zip( idx + tidx, placeholders + tplaceholders ):
             query[i] = p
     res = _rawfct['jsonquery']( query )
     if unpack:
