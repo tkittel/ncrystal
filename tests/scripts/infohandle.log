@@ -79,4 +79,21 @@ gasmix::air:
    same as Info: True
 atompositions bad index: NCBadInput: Invalid AtomInfo index in Info JSON query
 atompositions missing index: NCBadInput: Invalid Info JSON query ("atompositions" needs 1 argument)
+Al_sg225.ncmat:
+   dyninfos: [{atomindex: 0, fraction: 1, temperature: 293.15, type: vdos, debyetemp: None}]
+   vdos 0: input npts=275, regularised npts=4970
+   same as Info: True
+LiquidWaterH2O_T293.6K.ncmat:
+   dyninfos: [{atomindex: 0, fraction: 0.66666666666667, temperature: 293.6, type: scatknl, debyetemp: None}, {atomindex: 1, fraction: 0.33333333333333, temperature: 293.6, type: freegas, debyetemp: None}]
+   kernel with VDOSLUX: NCBadInput: Info JSON query "kernel" can not use VDOSLUX for a dynamic info entry with a direct kernel
+   same as Info: True
+solid::B4C/2.5gcm3:
+   dyninfos: [{atomindex: 0, fraction: 0.8, temperature: 293.15, type: vdosdebye, debyetemp: 300}, {atomindex: 1, fraction: 0.2, temperature: 293.15, type: vdosdebye, debyetemp: 300}]
+   same as Info: True
+void.ncmat:
+   dyninfos: [{atomindex: 0, fraction: 1, temperature: 293.15, type: sterile, debyetemp: None}]
+   same as Info: True
+vdos of non-vdos entry: NCBadInput: Dynamic info entry has no VDOS
+vdos bad mode: NCBadInput: Invalid Info JSON query ("vdos" needs "input" or "regularised")
+vdos bad index: NCBadInput: Invalid dynamic info index in Info JSON query
 at end: 0

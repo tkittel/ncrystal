@@ -21,6 +21,7 @@
 #include "NCQueryImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/cfgutils/NCCfgTypes.hh"
+#include "NCrystal/interfaces/NCInfoTypes.hh"
 
 namespace NC = NCrystal;
 
@@ -89,6 +90,21 @@ NC::VectD NC::QueryImpl::decodeHexDoubles( StrView s )
     res.push_back( d );
   }
   return res;
+}
+
+const char * NC::QueryImpl::dynInfoTypeName( const DynamicInfo& di )
+{
+  if ( dynamic_cast<const DI_Sterile*>(&di) )
+    return "sterile";
+  if ( dynamic_cast<const DI_FreeGas*>(&di) )
+    return "freegas";
+  if ( dynamic_cast<const DI_ScatKnlDirect*>(&di) )
+    return "scatknl";
+  if ( dynamic_cast<const DI_VDOS*>(&di) )
+    return "vdos";
+  if ( dynamic_cast<const DI_VDOSDebye*>(&di) )
+    return "vdosdebye";
+  return "other";
 }
 
 void NC::QueryImpl::streamKernelJSON( std::ostream& os, const SABData& sab,

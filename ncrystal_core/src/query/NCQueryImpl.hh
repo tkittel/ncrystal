@@ -25,6 +25,7 @@
 #include "NCrystal/interfaces/NCSABData.hh"
 
 namespace NCRYSTAL_NAMESPACE {
+  class DynamicInfo;
   namespace QueryImpl {
     //Checks shared by all query entry points (non-empty, no forbidden
     //characters, no leading dashes). Throws BadInput:
@@ -39,6 +40,10 @@ namespace NCRYSTAL_NAMESPACE {
     //Kernel as a JSON dict with alpha, beta, sab, suggested_emax (null
     //unless withSuggestedEmax) and teff (the effective temperature used with
     //the kernel, or null), plus egrid if provided:
+    //Type name of a DynamicInfo object: "sterile", "freegas", "scatknl",
+    //"vdos", "vdosdebye", or "other" (e.g. for classes from plugins):
+    const char * dynInfoTypeName( const DynamicInfo& );
+
     void streamKernelJSON( std::ostream&, const SABData&,
                            bool withSuggestedEmax, Optional<Temperature> teff,
                            const VectD* egrid = nullptr );
