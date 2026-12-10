@@ -99,21 +99,14 @@ def iterateAtomDB(objects=True):
     for z,a in _rawfct['atomdb_getall_za']():
         yield atomDB(z,a) if objects else (int(z),int(a))
 
-__all_element_names=("H", "He", "Li", "Be", "B", "C",
-                     "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl",
-                     "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co",
-                     "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb",
-                     "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag",
-                     "Cd", "In", "Sn", "Sb", "Te", "I", "Xe", "Cs", "Ba", "La",
-                     "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho",
-                     "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir",
-                     "Pt", "Au", "Hg", "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr",
-                     "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk",
-                     "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh",
-                     "Hs", "Mt", "Ds", "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts",
-                     "Og")
+__elem_cache = [None]#(names,name2z), from NCrystal's list of elements
+def _elements():
+    if __elem_cache[0] is None:
+        from .misc import evaluate_query
+        names = tuple( evaluate_query( ['util','elements'] ) )
+        __elem_cache[0] = ( names, { e: i+1 for i,e in enumerate(names) } )
+    return __elem_cache[0]
 
-__elem2z = [None]
 def elementNameToZValue( element_name, allow_isotopes = False ):
     """Return Z value for element name (e.g. element_name="C" returns
     6). Returns None if argument is not an element name. If
@@ -125,9 +118,7 @@ def elementNameToZValue( element_name, allow_isotopes = False ):
             return 1
         while element_name and element_name[-1].isdigit():
             element_name = element_name[:-1]
-    if __elem2z[0] is None:
-        __elem2z[0] = { e: i+1 for i,e in enumerate(__all_element_names) }
-    return __elem2z[0].get(element_name, None )
+    return _elements()[1].get(element_name, None )
 
 def elementZToName( Z ):
     """
@@ -135,20 +126,20 @@ def elementZToName( Z ):
     """
     import numbers
     i = int(Z)-1 if isinstance(Z,numbers.Integral) else -1
-    return __all_element_names[i] if 0 <= i < len(__all_element_names) else None
+    names = _elements()[0]
+    return names[i] if 0 <= i < len(names) else None
 
 def allElementNames():
     """Like knownElementNames, but also returns names of elements for which
     NCrystal has no data. See also knownElementNames()."""
-    return __all_element_names
+    return _elements()[0]
 
 def isElementName( label ):
     """Determine whether label is a an element name like "H" or "He". See also
     isKnownElement(..).
 
     """
-    return ( ( elementNameToZValue(label) is not None )
-             if __elem2z[0] is None else ( label in __elem2z[0] ) )
+    return label in _elements()[1]
 
 __all_known_element_names=[None,None]#list,set
 def knownElementNames():
