@@ -147,12 +147,34 @@ namespace NCRYSTAL_NAMESPACE {
       //initialised and never destroyed, so it can always be read). Threads
       //still using handles while the program exits are not supported:
       std::atomic<bool> s_handleDBGone( false );
+      //Cache of the objects of recently used handles, so most lookups need
+      //no lock. The slot of handle id is cache[id%kCacheSize]. Slots are
+      //written under the mutex, as a seqlock: seq is odd while a write is in
+      //progress, so a reader which sees the same even seq before and after
+      //reading id and ptr got a consistent pair (seq never repeats, so this
+      //also holds if a slot is rewritten with the same id meanwhile):
+      constexpr std::uint64_t kCacheSize = 8;
+      struct CacheSlot {
+        std::atomic<std::uint64_t> seq{ 0 };
+        std::atomic<std::uint64_t> id{ 0 };//0: empty
+        std::atomic<const HandleBase*> ptr{ nullptr };
+      };
       struct HandleDB {
         std::mutex mtx;
         std::map<std::uint64_t,shared_obj<const HandleBase>> objs;
-        std::uint64_t lastid = 0;
+        std::uint64_t lastid = 0;//last id handed out (0: none yet)
+        CacheSlot cache[kCacheSize];
         ~HandleDB() { s_handleDBGone = true; }
       };
+      //Must be called with the mutex locked:
+      void setCacheSlot( HandleDB& db, std::uint64_t id, const HandleBase* p )
+      {
+        auto& s = db.cache[id % kCacheSize];
+        s.seq.fetch_add( 1 );
+        s.id.store( p ? id : 0 );
+        s.ptr.store( p );
+        s.seq.fetch_add( 1 );
+      }
       //The handle table. Must not be called once s_handleDBGone is set (all
       //handles are then released already):
       HandleDB& getHandleDB()
@@ -184,22 +206,34 @@ std::string NC::QueryImpl::addHandle( shared_obj<const HandleBase> obj )
   auto& db = getHandleDB();
   NCRYSTAL_LOCK_GUARD(db.mtx);
   const auto id = ++db.lastid;
+  setCacheSlot( db, id, &*obj );
   db.objs.emplace( id, std::move( obj ) );
   return std::to_string( id );
 }
 
-NC::shared_obj<const NC::QueryImpl::HandleBase>
-NC::QueryImpl::getHandleBase( StrView id )
+const NC::QueryImpl::HandleBase& NC::QueryImpl::getHandleBase( StrView id )
 {
   const auto i = decodeHandleId( id );
   if ( s_handleDBGone )
     unknownHandle( id );
   auto& db = getHandleDB();
+  {
+    auto& s = db.cache[i % kCacheSize];
+    const auto seq = s.seq.load();
+    if ( !( seq & 1 ) && s.id.load() == i ) {
+      auto p = s.ptr.load();
+      if ( s.seq.load() == seq ) {
+        nc_assert( p != nullptr );
+        return *p;
+      }
+    }
+  }
   NCRYSTAL_LOCK_GUARD(db.mtx);
   auto it = db.objs.find( i );
   if ( it == db.objs.end() )
     unknownHandle( id );
-  return it->second;
+  setCacheSlot( db, i, &*it->second );
+  return *it->second;
 }
 
 void NC::QueryImpl::releaseHandle( StrView id )
@@ -217,6 +251,8 @@ void NC::QueryImpl::releaseHandle( StrView id )
       unknownHandle( id );
     obj = it->second.optional();
     db.objs.erase( it );
+    if ( db.cache[i % kCacheSize].id.load() == i )
+      setCacheSlot( db, i, nullptr );
   }
 }
 

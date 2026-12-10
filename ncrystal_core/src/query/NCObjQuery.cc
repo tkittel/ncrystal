@@ -913,12 +913,12 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
   if ( n < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"infohandle\",ID,KEY,...])" );
-  auto h = QueryImpl::getHandle<InfoHandle>( query.at(1) );
+  const auto& h = QueryImpl::getHandle<InfoHandle>( query.at(1) );
   if ( query.at(2) == "phasehandle" ) {
     if ( n != 4 )
       NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                       " [\"infohandle\",ID,\"phasehandle\",IDX])" );
-    const auto& phases = h->info->getPhases();
+    const auto& phases = h.info->getPhases();
     if ( phases.empty() )
       NCRYSTAL_THROW( BadInput, "Info object is not multi-phase" );
     const auto idx = str2uint64( query.at(3), "Invalid phase index" );
@@ -933,7 +933,7 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
   Query sub;
   for ( auto i : ncrange( std::size_t(2), query.size() ) )
     sub.push_back( query.at(i) );
-  processInfoQuery( os, h->info, sub );
+  processInfoQuery( os, h.info, sub );
 }
 
 void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
@@ -980,14 +980,14 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
                       " [\"createhandle\",\"info\",MATCFGID])" );
     streamJSON( os, createInfoQueryHandle
                 ( createInfo( QueryImpl::getHandle<MatCfgHandle>
-                              ( query.at(2) )->cfg ) ) );
+                              ( query.at(2) ).cfg ) ) );
     return;
   }
   if ( type == "scatter" || type == "absorption" ) {
     if ( n != 3 )
       NCRYSTAL_THROW2( BadInput, "Invalid JSON query (correct usage:"
                        " [\"createhandle\",\"" << type << "\",MATCFGID])" );
-    const auto& cfg = QueryImpl::getHandle<MatCfgHandle>( query.at(2) )->cfg;
+    const auto& cfg = QueryImpl::getHandle<MatCfgHandle>( query.at(2) ).cfg;
     streamJSON( os, addProcessHandle( type == "scatter"
                                       ? FactImpl::createScatter( cfg )
                                       : FactImpl::createAbsorption( cfg ) ) );
@@ -998,7 +998,7 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
       NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                       " [\"createhandle\",\"multi\",MATCFGID])" );
     //Creating all objects before any handles, so nothing is left on errors:
-    const auto& cfg = QueryImpl::getHandle<MatCfgHandle>( query.at(2) )->cfg;
+    const auto& cfg = QueryImpl::getHandle<MatCfgHandle>( query.at(2) ).cfg;
     auto info = createInfo( cfg );
     auto scat = FactImpl::createScatter( cfg );
     auto abs = FactImpl::createAbsorption( cfg );
@@ -1056,8 +1056,8 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
   if ( n < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"processhandle\",ID,KEY,...])" );
-  auto h = QueryImpl::getHandle<ProcessHandle>( query.at(1) );
-  const auto& proc = *h->proc;
+  const auto& h = QueryImpl::getHandle<ProcessHandle>( query.at(1) );
+  const auto& proc = *h.proc;
   const auto key = query.at(2);
   auto usage = [&key]( const char * args )
   {
@@ -1085,7 +1085,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
   if ( key == "clone" ) {
     if ( n != 3 )
       usage("");
-    streamJSON( os, addProcessHandle( h->proc ) );
+    streamJSON( os, addProcessHandle( h.proc ) );
     return;
   }
   if ( key == "xsect" ) {
@@ -1093,7 +1093,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
       usage(",EKIN");
     VectD v = takeJSONInputDblVect( query.at(3) );
     for ( auto& e : v )
-      e = proc.crossSectionIsotropic( h->cache, NeutronEnergy{ e } ).dbl();
+      e = proc.crossSectionIsotropic( h.cache, NeutronEnergy{ e } ).dbl();
     streamJSONHugeDblVect( os, std::move( v ) );
     return;
   }
@@ -1113,7 +1113,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
       {
         return dir[i].size() == 1 ? dir[i].front() : vectAt( dir[i], j );
       };
-      vectAt( v, j ) = proc.crossSection( h->cache,
+      vectAt( v, j ) = proc.crossSection( h.cache,
                                           NeutronEnergy{ vectAt( v, j ) },
                                           NeutronDirection{ d(0), d(1), d(2) }
                                           ).dbl();
@@ -1127,7 +1127,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
       usage( oriented ? ",RNGID,EKIN,DIRX,DIRY,DIRZ,N" : ",RNGID,EKIN,N" );
     if ( proc.processType() != ProcessType::Scatter )
       NCRYSTAL_THROW( BadInput, "Sampling requires a scatter process" );
-    auto rng = QueryImpl::getHandle<RNGHandle>( query.at(3) )->rng;
+    auto rng = QueryImpl::getHandle<RNGHandle>( query.at(3) ).rng;
     const NeutronEnergy ekin{ str2dbl( query.at(4), "Invalid energy" ) };
     const auto nsample = str2uint64( query.at( n - 1 ), "Invalid number of"
                                      " samples" );
@@ -1136,7 +1136,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
     res_a.reserve( nsample );
     if ( !oriented ) {
       for ( std::uint64_t i = 0; i < nsample; ++i ) {
-        auto o = proc.sampleScatterIsotropic( h->cache, rng, ekin );
+        auto o = proc.sampleScatterIsotropic( h.cache, rng, ekin );
         res_ekin.push_back( o.ekin.dbl() );
         res_a.push_back( o.mu.dbl() );
       }
@@ -1147,7 +1147,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
       res_b.reserve( nsample );
       res_c.reserve( nsample );
       for ( std::uint64_t i = 0; i < nsample; ++i ) {
-        auto o = proc.sampleScatter( h->cache, rng, ekin, dir );
+        auto o = proc.sampleScatter( h.cache, rng, ekin, dir );
         res_ekin.push_back( o.ekin.dbl() );
         res_a.push_back( o.direction[0] );
         res_b.push_back( o.direction[1] );
@@ -1182,7 +1182,7 @@ void NC::processRNGHandleQuery( std::ostream& os, const Query& query )
   if ( n < 3 )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"rnghandle\",ID,KEY,...])" );
-  auto& rng = QueryImpl::getHandle<RNGHandle>( query.at(1) )->rng;
+  auto& rng = QueryImpl::getHandle<RNGHandle>( query.at(1) ).rng;
   const auto key = query.at(2);
   if ( key == "state" && n == 3 ) {
     streamJSON( os, rng->getState().get() );
