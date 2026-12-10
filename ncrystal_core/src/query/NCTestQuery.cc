@@ -132,13 +132,28 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_handlestore = StrView::make("handlestore");
   constexpr auto sv_handleget = StrView::make("handleget");
   constexpr auto sv_warning = StrView::make("warning");
+  constexpr auto sv_inputtext = StrView::make("inputtext");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
       " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
       " \"inputarray\", \"cifstructure\", \"handlestore\", \"handleget\","
-      " \"warning\"]";
+      " \"warning\", \"inputtext\"]";
+  } else if ( key == sv_inputtext ) {
+    //["test","inputtext",TXT1,TXT2,...]: the length and text of the items,
+    //each of which may be an input text placeholder (see
+    //registerJSONInputText), as [[length,text],...]:
+    if ( nargs == 0 )
+      invalid( "correct usage: [\"test\",\"inputtext\",TXT1,TXT2,...]" );
+    os << '[';
+    for ( auto i : ncrange( nargs ) ) {
+      const std::string t = QueryImpl::textItem( arg(i) );
+      os << ( i ? ",[" : "[" ) << t.size() << ',';
+      streamJSON( os, t );
+      os << ']';
+    }
+    os << ']';
   } else if ( key == sv_warning ) {
     //["test","warning",MSG,...]: emits each MSG as a warning, result null:
     if ( nargs == 0 )

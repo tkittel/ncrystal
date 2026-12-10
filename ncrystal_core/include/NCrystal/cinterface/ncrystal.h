@@ -698,6 +698,10 @@ extern "C" {
 #  undef ncrystal_jsonquery_inputarray
 #endif
 #define ncrystal_jsonquery_inputarray NCRYSTAL_APPLY_C_NAMESPACE(jsonquery_inputarray)
+#ifdef ncrystal_jsonquery_inputtext
+#  undef ncrystal_jsonquery_inputtext
+#endif
+#define ncrystal_jsonquery_inputtext NCRYSTAL_APPLY_C_NAMESPACE(jsonquery_inputtext)
 #ifdef ncrystal_isomacroxstable
 #  undef ncrystal_isomacroxstable
 #endif
@@ -1243,6 +1247,12 @@ extern "C" {
   /* Must free returned string with call to ncrystal_dealloc_string.         */
   NCRYSTAL_API char* ncrystal_jsonquery_inputarray( const double* data,
                                                     unsigned n );
+
+  /* The same for (large) texts given as n bytes, which some jsonquerys accept     */
+  /* in place of their text entries, avoiding the 0x07 restriction and a copy      */
+  /* into the query string:                                                        */
+  NCRYSTAL_API char* ncrystal_jsonquery_inputtext( const char* data,
+                                                   size_t n );
 
   /* The MiniMC is usually invoked via the ncrystal_jsonquery function, but  */
   /* in case it is needed to have access to all tallied neutrons via a       */

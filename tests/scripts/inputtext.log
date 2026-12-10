@@ -1,0 +1,13 @@
+round trip lengths: True
+round trip texts: ['plain', 'with\x07bell', '-leading dash', 'nul', 'utf8 å', '']
+mixed with plain items: [[1, 'a'], [1, 'b'], [1, 'c']]
+large text length: 10000000
+placeholder: __ncrystal__txtinput
+first use: [[4, 'once']]
+second use: 'NCBadInput: Unknown or already used input text: "__ncrystal__txtinput::9::4"'
+in a failing query: 'NCBadInput: Invalid JSON query (no arguments should follow key "version")'
+used after that: 'NCBadInput: Unknown or already used input text: "__ncrystal__txtinput::10::6"'
+unknown placeholder: 'NCBadInput: Unknown or already used input text: "__ncrystal__txtinput::999999::3"'
+size mismatch: 'NCBadInput: Size mismatch for input text: "__ncrystal__txtinput::11::7"'
+matcfg from str text data, structure: 4.04958
+matcfg from bytes text data, structure: 4.04958
