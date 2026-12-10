@@ -112,7 +112,22 @@ Al without spacegroup: {dlower: 0.5, dupper: inf, infotype: explicithkls, ngroup
    hklindices no arguments: NCBadInput: Invalid Info JSON query ("hklindices" needs 2 arguments)
 hklList slices and chunks for Al_sg225.ncmat;dcutoff=0.5 (26 groups): True
 hklList slices and chunks for Al2O3_sg167_Corundum.ncmat;dcutoff=0.5 (241 groups): True
+NCrystal WARNING: Loading NCMAT data which has @CUSTOM_ section(s). This is OK if intended.
+NCrystal WARNING: Loading NCMAT data which has @CUSTOM_ section(s). This is OK if intended.
+customsections: [['HELLO', 2], ['EMPTY', 0], ['HELLO', 1]]
+customsection contents: [('HELLO', (('a', 'b', 'c'), ('1', '2'))), ('EMPTY', ()), ('HELLO', (('second', 'hello'),))]
+   same as Info: True
+customsection bad index: NCBadInput: Invalid custom section index in Info JSON query
+customsections without any: []
+dump same as Info: True
+dump bad verbosity: NCBadInput: Invalid dump verbosity in Info JSON query (must be 0, 1 or 2): 3
+dspacing: ['2.3380261031049', '2.02479', '0.6845039533727']
+   same as Info: True
+dspacing negative without RAWMODE: NCBadInput: Query items can not start with a "-" character. Problem found in: "-1"
+dspacing bad index: NCBadInput: Invalid Miller index in Info JSON query: "x"
+dspacing (0,0,0): NCBadInput: Can not calculate d-spacing for hkl=000
 hklinfo without HKL info: None
 hkl without HKL info: None
+dspacing without structure: NCBadInput: Info object lacks Structure information.
 hklindices without HKL info: NCBadInput: Info JSON query "hklindices" used for material without HKL info
 at end: 0
