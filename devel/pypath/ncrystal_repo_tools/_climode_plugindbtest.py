@@ -208,6 +208,12 @@ def _test_plugin( name, info, workdir, wheeldir, python, skip_pypi ):
         srcdir = _get_plugin_src( name, info, workdir, fh )
         if not step( 'get plugin source', srcdir is not None ):
             return _done( res )
+        from ._climode_plugindb import check_pyproject_deps
+        errmsg = check_pyproject_deps( name, info, srcdir / 'pyproject.toml' )
+        if errmsg:
+            fh.write(f'\nERROR: {errmsg}\n')
+        if not step( 'check plugin dependencies', not errmsg ):
+            return _done( res )
         venvdir = workdir / 'venvs' / name
         py = _new_venv( venvdir, python, fh )
         if not step( 'create venv', py is not None ):
