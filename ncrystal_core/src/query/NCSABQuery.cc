@@ -771,14 +771,12 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
                                       opt_nsample.value() );
   } else if ( key == sv_surveyor ) {
     const char * usage = ( "correct usage: [\"sab\",\"surveyor\",ALPHAGRID,"
-                           "BETAGRID], with grids encoded as '@val1@..@valn'" );
+                           "BETAGRID], with grids encoded as 'val1@..@valn'" );
     if ( nargs != 2 )
       invalid(usage);
     auto decodeGrid = [](StrView v) -> VectD
     {
-      if (!v.startswith('@'))
-        return {};
-      auto vs = v.substr(1).splitTrimmed('@');
+      auto vs = v.splitTrimmed('@');
       VectD res;
       res.reserve(vs.size());
       for ( auto& e : vs ) {
@@ -797,8 +795,7 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
   } else if ( key == sv_sglcell ) {
     const char * usage = ( "correct usage: [\"sab\",\"sglcell\",EDIVKT,ALPHA1,"
                            "ALPHA2,BETA1,BETA2,SA1B1,SA2B1,SA1B2,SA2B2,"
-                           "NSAMPLE,SEED], with negative beta values prefixed"
-                           " with '@' and NSAMPLE+SEED being optional." );
+                           "NSAMPLE,SEED], with NSAMPLE+SEED being optional." );
     std::uint64_t nsample = 0;
     std::uint64_t seed = 123456;
     if ( nargs>=10 ) {
@@ -813,14 +810,9 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
         invalid(usage);
       seed = optsd.value();
     }
-    if (!arg(3).startswith('@')||!arg(4).startswith('@'))
-      invalid(usage);
     SmallVector<Optional<double>,9> v;
-    for ( auto i : ncrange(9)) {
-      v.push_back( arg(i).startswith('@')
-                   ? arg(i).substr(1).toDbl()
-                   : arg(i).toDbl() );
-    }
+    for ( auto i : ncrange(9))
+      v.push_back( arg(i).toDbl() );
     for ( auto e : v ) {
       if (!e.has_value()||ncisnan(e.value())||!std::isfinite(e.value()))
         invalid(usage);

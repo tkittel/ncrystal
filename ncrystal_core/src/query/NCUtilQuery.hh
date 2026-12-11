@@ -234,14 +234,12 @@ namespace NCRYSTAL_NAMESPACE {
         queryimpl_fmadiagnose( os );
       } else if ( key == sv_sincosdeg ) {
         //["util","sincosdeg",x1,x2,...]: [[sin,cos],...] of the angles in
-        //degrees, from stable_sincos_deg (cross platform reproducible). Angles
-        //can be prefixed with '@' (needed for negative values):
+        //degrees, from stable_sincos_deg (cross platform reproducible):
         if ( nargs == 0 )
           invalid("correct usage: [\"util\",\"sincosdeg\",x1,x2,...]");
         os << '[';
         for ( auto i : ncrange( nargs ) ) {
-          auto x = ( arg(i).startswith('@') ? arg(i).substr(1)
-                                            : arg(i) ).toDbl();
+          auto x = arg(i).toDbl();
           if ( !x.has_value() || !std::isfinite( x.value() ) )
             invalid("angles must be finite numbers");
           const auto sc = stable_sincos_deg( x.value() );

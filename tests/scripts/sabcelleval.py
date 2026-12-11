@@ -38,7 +38,7 @@ def evalcell(*,E_div_kT, alpha, beta, svals = None, do_plot=False ):
         svals=[1.0,1.0,1.0,1.0]
     assert len(svals)==4
     vals = [E_div_kT,a1,a2,b1,b2,*svals]
-    res = ncquery( [ 'sab','sglcell']+[f'@{e}' for e in vals])
+    res = ncquery( [ 'sab','sglcell']+[str(e) for e in vals])
     refcell = RefCell( a1=a1, a2=a2, b1=b1, b2=b2,
                        s11=svals[0], s12=svals[1],
                        s21=svals[2], s22=svals[3] )
