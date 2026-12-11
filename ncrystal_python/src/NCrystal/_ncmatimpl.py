@@ -1812,8 +1812,8 @@ def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet ):
                           f'tol_occu={tols["occu"]!r}', 'permissive=1',
                           f'quiet={int(bool(quiet))}' ] )
     res = evaluate_query( [ 'sgsym', 'refine', f'spglib:{options}',
-                            'RAWDATA', '@'.join( labels ),
-                            _ensure_numpy().asarray( v, dtype=float ) ] )
+                            'RAWDATA', '@'.join( labels ) ],
+                          query_arrays = [ _ensure_numpy().asarray( v, dtype=float ) ] )
     res['cellsg'] = dict( zip( keys, res['cell'] ) )
     res['cellsg']['spacegroup'] = int( res['setting'].split( ':' )[0] )
     res['site_labels'] = [ labels[ s['source_atoms'][0] ]
@@ -2018,9 +2018,9 @@ def _standardise_vdos( egrid, density ):
     from ._numpy import _ensure_numpy
     from .misc import evaluate_query
     np = _ensure_numpy()
-    r = evaluate_query( [ 'vdos', 'standardise', 'append',
-                          np.asarray( egrid, dtype=float ),
-                          np.asarray( density, dtype=float ) ],
+    r = evaluate_query( [ 'vdos', 'standardise', 'append' ],
+                        query_arrays = [ np.asarray( egrid, dtype=float ),
+                                         np.asarray( density, dtype=float ) ],
                         huge_arrays = True )
     return r['egrid'], r['density']
 

@@ -26,6 +26,7 @@
 // NCRYSTAL_DISABLE_THREADS is respected).
 
 #include "NCrystal/internal/query/NCQuery.hh"
+#include "NCrystal/ncrystal.h"
 #include "NCrystal/internal/utils/NCMsg.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryJobs.hh"
 #include "NCrystal/threads/NCFactThreads.hh"
@@ -39,9 +40,19 @@ namespace {
 
   std::string query( const NC::Query& q )
   {
-    std::ostringstream os;
-    NC::JSONQuery( os, q );
-    return os.str();
+    //Via the C API, since only ncrystal_query supports "noexcept":
+    std::vector<const char*> items;
+    std::vector<std::size_t> sizes;
+    for ( auto& e : q ) {
+      items.push_back( e.data_begin() );
+      sizes.push_back( e.size() );
+    }
+    char * raw = ncrystal_query( items.data(), sizes.data(), items.size(),
+                                 nullptr, nullptr, 0, 0 );
+    nc_assert_always( raw != nullptr );
+    std::string res( raw );
+    ncrystal_dealloc_string( raw );
+    return res;
   }
 
   constexpr unsigned k_nthreads = 6;

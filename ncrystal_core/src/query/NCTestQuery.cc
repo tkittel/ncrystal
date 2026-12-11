@@ -101,7 +101,8 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
+void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query,
+                               const QueryArrays& arrays )
 {
   auto invalid = [&query](const char * reason){
     std::ostringstream ss;
@@ -133,22 +134,35 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_handleget = StrView::make("handleget");
   constexpr auto sv_warning = StrView::make("warning");
   constexpr auto sv_inputtext = StrView::make("inputtext");
+  constexpr auto sv_hugearrayerror = StrView::make("hugearrayerror");
   if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"test\",\"list\"]");
     os<<"[\"mathval\", \"kinutils\", \"browsefactories\", \"eqrefl\","
       " \"jsontest\", \"wl2ekin\", \"ekin2wl\", \"tryparse\","
       " \"inputarray\", \"cifstructure\", \"handlestore\", \"handleget\","
-      " \"warning\", \"inputtext\"]";
+      " \"warning\", \"inputtext\", \"hugearrayerror\"]";
+  } else if ( key == sv_hugearrayerror ) {
+    //["test","hugearrayerror",N]: writes N arrays with streamJSONHugeDblVect,
+    //then fails (BadInput):
+    auto n = ( nargs == 1 ? arg(0).toUInt64() : NullOpt );
+    if ( !n.has_value() || n.value() > 100 )
+      invalid( "correct usage: [\"test\",\"hugearrayerror\",N] with N"
+               " at most 100" );
+    os << '[';
+    for ( std::uint64_t i = 0; i < n.value(); ++i ) {
+      os << ( i ? "," : "" );
+      streamJSONHugeDblVect( os, VectD{ 1.0, 2.0 } );
+    }
+    NCRYSTAL_THROW( BadInput, "Failure after writing huge arrays" );
   } else if ( key == sv_inputtext ) {
     //["test","inputtext",TXT1,TXT2,...]: the length and text of the items,
-    //each of which may be an input text placeholder (see
-    //registerJSONInputText), as [[length,text],...]:
+    //as [[length,text],...]:
     if ( nargs == 0 )
       invalid( "correct usage: [\"test\",\"inputtext\",TXT1,TXT2,...]" );
     os << '[';
     for ( auto i : ncrange( nargs ) ) {
-      const std::string t = QueryImpl::textItem( arg(i) );
+      const std::string t = arg(i).to_string();
       os << ( i ? ",[" : "[" ) << t.size() << ',';
       streamJSON( os, t );
       os << ']';
@@ -162,13 +176,14 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query )
       NCRYSTAL_WARN( arg(i) );
     os << "null";
   } else if ( key == sv_inputarray ) {
-    //["test","inputarray",ARR1,ARR2,...]: size and sum of each input array
-    //(placeholders from registerJSONInputDblVect), as [[n1,sum1],...]:
-    if ( nargs == 0 )
-      invalid( "correct usage: [\"test\",\"inputarray\",ARR1,ARR2,...]" );
+    //["test","inputarray"] with the arrays ARR1,ARR2,...: size and sum of
+    //each array, as [[n1,sum1],...]:
+    if ( nargs != 0 || arrays.empty() )
+      invalid( "correct usage: [\"test\",\"inputarray\"] with the arrays"
+               " ARR1,ARR2,..." );
     os << '[';
-    for ( auto i : ncrange( nargs ) ) {
-      const VectD v = takeJSONInputDblVect( arg(i) );
+    for ( auto i : ncrange( arrays.size() ) ) {
+      const auto& v = arrays[i];
       StableSum sum;
       for ( auto x : v )
         sum.add( x );

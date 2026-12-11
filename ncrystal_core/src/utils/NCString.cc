@@ -855,6 +855,13 @@ namespace NCRYSTAL_NAMESPACE {
       static const int idx = std::ios_base::xalloc();
       return idx;
     }
+    //Slot with the keys list of a JSONHugeArrayScope (or nullptr):
+    using HugeKeys = SmallVector<std::string,4>;
+    int hugeArrayKeysSlot()
+    {
+      static const int idx = std::ios_base::xalloc();
+      return idx;
+    }
     bool hasJSONHugeArrayState( std::ostream& os )
     {
       return os.iword( hugeArrayStateSlot() ) != 0;
@@ -870,6 +877,25 @@ void NC::setJSONHugeArrayState( std::ostream& os, bool enable )
 void NC::transferJSONHugeArrayState( std::ostream& from, std::ostream& to )
 {
   setJSONHugeArrayState( to, hasJSONHugeArrayState( from ) );
+  to.pword( hugeArrayKeysSlot() ) = from.pword( hugeArrayKeysSlot() );
+}
+
+NC::JSONHugeArrayScope::JSONHugeArrayScope( std::ostream& os )
+  : m_os( os )
+{
+  setJSONHugeArrayState( os );
+  os.pword( hugeArrayKeysSlot() ) = &m_keys;
+}
+
+NC::JSONHugeArrayScope::~JSONHugeArrayScope()
+{
+  m_os.pword( hugeArrayKeysSlot() ) = nullptr;
+  if ( m_keys.empty() )
+    return;
+  auto& db = HugeVectDB::getDB();
+  NCRYSTAL_LOCK_GUARD(db.mtx);
+  for ( auto& k : m_keys )
+    db.data.erase( k );
 }
 
 void NC::streamJSONHugeDblVect( std::ostream& os, VectD&& v )
@@ -882,6 +908,8 @@ void NC::streamJSONHugeDblVect( std::ostream& os, VectD&& v )
       NCRYSTAL_LOCK_GUARD(db.mtx);
       key = db.registerData( std::move(v) );
     }
+    if ( auto keys = static_cast<HugeKeys*>( os.pword( hugeArrayKeysSlot() ) ) )
+      keys->push_back( key );
     os << "\"__ncrystal__dblarray::"<<key<<"::"<<n<<"\"";
     return;
   }
@@ -895,135 +923,4 @@ void NC::streamJSONHugeDblVect( std::ostream& os, VectD&& v )
     streamJSONFastNotPretty( os, val );
   }
   os<<']';
-}
-
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    //Registry of query inputs of type T (VectD or std::string), with
-    //placeholders "<prefix><key>::<size>":
-    template<class T>
-    struct InputDB {
-      std::mutex mtx;
-      std::map<std::uint64_t,T> data;
-      std::uint64_t count = 0;
-      InputDB()
-      {
-        registerCacheCleanupFunction([this]()
-        {
-          NCRYSTAL_LOCK_GUARD(mtx);
-          data.clear();
-        });
-      }
-      //Key and size from placeholder, or NullOpt if invalid syntax:
-      static Optional<std::pair<std::uint64_t,std::uint64_t>>
-      decode( StrView prefix, StrView s )
-      {
-        if ( !s.startswith(prefix) )
-          return NullOpt;
-        auto r = s.substr(prefix.size());
-        auto i = r.find(StrView::make("::"));
-        if ( i == StrView::npos )
-          return NullOpt;
-        std::int64_t k, n;
-        if ( !safe_str2int(r.substr(0,i),k) || !safe_str2int(r.substr(i+2),n)
-             || k < 1 || n < 0 )
-          return NullOpt;
-        return std::make_pair( static_cast<std::uint64_t>(k),
-                               static_cast<std::uint64_t>(n) );
-      }
-      std::string add( StrView prefix, T&& t )
-      {
-        const std::size_t n = t.size();
-        std::uint64_t key;
-        {
-          NCRYSTAL_LOCK_GUARD(mtx);
-          key = ++count;
-          data.emplace(key,std::move(t));
-        }
-        std::ostringstream ss;
-        ss << prefix << key << "::" << n;
-        return ss.str();
-      }
-      T take( StrView prefix, StrView s, const char * what )
-      {
-        auto kn = decode(prefix,s);
-        if ( !kn.has_value() )
-          NCRYSTAL_THROW2(BadInput,"Invalid "<<what<<" placeholder: \""
-                          <<s<<'"');
-        T res;
-        {
-          NCRYSTAL_LOCK_GUARD(mtx);
-          auto it = data.find(kn.value().first);
-          if ( it == data.end() )
-            NCRYSTAL_THROW2(BadInput,"Unknown or already used "<<what<<": \""
-                            <<s<<'"');
-          res = std::move(it->second);
-          data.erase(it);
-        }
-        if ( res.size() != kn.value().second )
-          NCRYSTAL_THROW2(BadInput,"Size mismatch for "<<what<<": \""<<s<<'"');
-        return res;
-      }
-      void discard( StrView prefix, StrView s )
-      {
-        auto kn = decode(prefix,s);
-        if ( !kn.has_value() )
-          return;
-        NCRYSTAL_LOCK_GUARD(mtx);
-        data.erase(kn.value().first);
-      }
-    };
-    constexpr auto dblprefix = StrView::make("__ncrystal__dblinarray::");
-    constexpr auto txtprefix = StrView::make("__ncrystal__txtinput::");
-    InputDB<VectD>& getDblDB()
-    {
-      static InputDB<VectD> db;
-      return db;
-    }
-    InputDB<std::string>& getTxtDB()
-    {
-      static InputDB<std::string> db;
-      return db;
-    }
-  }
-}
-
-std::string NC::registerJSONInputDblVect( VectD&& v )
-{
-  return getDblDB().add( dblprefix, std::move(v) );
-}
-
-bool NC::isJSONInputDblVect( StrView s )
-{
-  return InputDB<VectD>::decode(dblprefix,s).has_value();
-}
-
-NC::VectD NC::takeJSONInputDblVect( StrView s )
-{
-  return getDblDB().take( dblprefix, s, "input array" );
-}
-
-void NC::discardJSONInputDblVect( StrView s )
-{
-  getDblDB().discard( dblprefix, s );
-}
-
-std::string NC::registerJSONInputText( std::string&& t )
-{
-  return getTxtDB().add( txtprefix, std::move(t) );
-}
-
-bool NC::isJSONInputText( StrView s )
-{
-  return InputDB<std::string>::decode(txtprefix,s).has_value();
-}
-
-std::string NC::takeJSONInputText( StrView s )
-{
-  return getTxtDB().take( txtprefix, s, "input text" );
-}
-
-void NC::discardJSONInputText( StrView s )
-{
-  getTxtDB().discard( txtprefix, s );
 }

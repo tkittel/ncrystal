@@ -236,14 +236,16 @@ namespace NCRYSTAL_NAMESPACE {
         return shapes;
       }
 
-      void query_impl_kernel( std::ostream& os, StrView s_egrid,
-                              StrView s_density, StrView s_xs, StrView s_mass,
+      void query_impl_kernel( std::ostream& os, Span<const double> egrid,
+                              Span<const double> density, StrView s_xs,
+                              StrView s_mass,
                               StrView s_temp, StrView s_lux, StrView s_emax,
                               StrView s_orders, StrView s_shapes )
       {
         const char * errmsg = "Invalid number in VDOS JSON query";
-        auto vdosdata = createVDOSDataFromRaw( takeJSONInputDblVect( s_egrid ),
-                                               takeJSONInputDblVect( s_density ),
+        auto vdosdata = createVDOSDataFromRaw( VectD( egrid.begin(), egrid.end() ),
+                                               VectD( density.begin(),
+                                                      density.end() ),
                                                Temperature{ str2dbl( s_temp, errmsg ) },
                                                SigmaBound{ str2dbl( s_xs, errmsg ) },
                                                AtomMass{ str2dbl( s_mass, errmsg ) } );
@@ -309,7 +311,8 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
+void NC::VDOS::JSONQuery( std::ostream& os, const Query& query,
+                          const QueryArrays& arrays )
 {
   auto invalid = [&query](const char * reason){
     std::ostringstream ss;
@@ -341,13 +344,13 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
     //VDOSEval::checkAndStandardiseInput:
     constexpr auto sv_require = StrView::make("require");
     constexpr auto sv_append = StrView::make("append");
-    const auto mode = ( nargs == 3 ? arg(0).trimmed() : StrView() );
-    if ( mode != sv_require && mode != sv_append )
-      invalid("correct usage: [\"vdos\",\"standardise\",FINALZERO,EGRID,"
-              "DENSITY] (FINALZERO is \"require\" or \"append\", EGRID and"
-              " DENSITY input arrays)");
-    VectD egrid = takeJSONInputDblVect( arg(1) );
-    VectD density = takeJSONInputDblVect( arg(2) );
+    const auto mode = ( nargs == 1 ? arg(0).trimmed() : StrView() );
+    if ( arrays.size() != 2 || ( mode != sv_require && mode != sv_append ) )
+      invalid("correct usage: [\"vdos\",\"standardise\",FINALZERO] with"
+              " FINALZERO \"require\" or \"append\", and the arrays EGRID"
+              " and DENSITY");
+    VectD egrid( arrays[0].begin(), arrays[0].end() );
+    VectD density( arrays[1].begin(), arrays[1].end() );
     VDOSEval::checkAndStandardiseInput( egrid, density,
                                         ( mode == sv_require
                                           ? VDOSEval::FinalZero::Require
@@ -370,14 +373,14 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query )
 
   } else if ( key == sv_kernel ) {
     //Scattering kernel from a raw VDOS curve:
-    if ( nargs != 9 )
-      invalid("correct usage: [\"vdos\",\"kernel\",EGRID,DENSITY,SCATXS,"
-              "MASS,TEMP,VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] (EGRID and"
-              " DENSITY input arrays, TARGETEMAX 0 for the default,"
-              " ORDERSCALING like \"2-5:0.5;7-:0\" and SHAPES like"
-              " \"2:1,1,3;1:0.7,1,1.3\", both possibly empty)");
-    query_impl_kernel( os, arg(0), arg(1), arg(2), arg(3), arg(4), arg(5),
-                       arg(6), arg(7), arg(8) );
+    if ( nargs != 7 || arrays.size() != 2 )
+      invalid("correct usage: [\"vdos\",\"kernel\",SCATXS,MASS,TEMP,"
+              "VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] with the arrays EGRID"
+              " and DENSITY (TARGETEMAX 0 for the default, ORDERSCALING like"
+              " \"2-5:0.5;7-:0\" and SHAPES like \"2:1,1,3;1:0.7,1,1.3\","
+              " both possibly empty)");
+    query_impl_kernel( os, arrays[0], arrays[1], arg(0), arg(1), arg(2),
+                       arg(3), arg(4), arg(5), arg(6) );
   } else if ( key == sv_debyekernel ) {
     //Scattering kernel of the Debye model (as for VDOSDebye entries):
     if ( nargs != 8 )

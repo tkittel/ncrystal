@@ -21,15 +21,14 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "NCrystal/internal/utils/NCStrView.hh"
+#include "NCrystal/internal/query/NCQuery.hh"
 
 namespace NCRYSTAL_NAMESPACE {
   namespace SGSymQuery {
 
     //JSON queries about space group settings and their symmetries
     //(["sgsym",...]):
-    using Query = SmallVector<StrView,8>;
-    void JSONQuery( std::ostream&, const Query& );
+    void JSONQuery( std::ostream&, const Query&, const QueryArrays& );
 
   }
 }

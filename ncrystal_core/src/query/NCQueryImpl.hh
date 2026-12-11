@@ -31,10 +31,6 @@ namespace NCRYSTAL_NAMESPACE {
     //characters, no leading dashes). Throws BadInput:
     void validateQuery( const Query& );
 
-    //Text of a query item which may also be an input text placeholder (see
-    //registerJSONInputText), which is then taken:
-    std::string textItem( StrView );
-
     //Doubles from 16 hex digits each: the 8 bytes of the IEEE 754 value in
     //little-endian order (as from Python's struct.pack('<d',x).hex()). For
     //passing many numbers to queries exactly and without slow text

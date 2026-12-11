@@ -317,7 +317,7 @@ def cfgstr_detect_components( cfgstr ):
              for ct in detect_scatcomps( standard_comp_types,
                                          MaterialSource( cfgstr ) ) ]
 
-def evaluate_query( query, unpack=True, readonly = False,
+def evaluate_query( query, query_arrays = None, unpack=True, readonly = False,
                     huge_arrays = False ):
     """
     Send a query (a list of strings) to the NCrystal C++ layer and get a JSON
@@ -331,10 +331,10 @@ def evaluate_query( query, unpack=True, readonly = False,
     to be transferred via a more efficient code path directly into numpy arrays.
     This is only supported with unpack=True and readonly=False.
 
-    Entries in the query which are not strings must be one-dimensional numpy
-    arrays with dtype=float64 (non-contiguous ones are copied), or bytes objects
-    with texts, which are then passed efficiently to the C++ layer (for queries
-    accepting such input arrays or texts).
+    Query entries can also be bytes objects (e.g. for large texts). For the
+    queries taking arrays of floating point numbers as input, these are given
+    as query_arrays (a list of one-dimensional arrays, passed efficiently to
+    the C++ layer).
 
     The actual queries and the data returned is unless otherwise noted
     considered an implementation detail of NCrystal, and the format is NOT
@@ -342,5 +342,5 @@ def evaluate_query( query, unpack=True, readonly = False,
 
     """
     from ._miscimpl import evalquery
-    return evalquery( query, unpack=unpack, readonly=readonly,
-                      huge_arrays = huge_arrays)
+    return evalquery( query, query_arrays = query_arrays, unpack=unpack,
+                      readonly=readonly, huge_arrays = huge_arrays)

@@ -2680,22 +2680,124 @@ double * ncrystal_isomacroxstable( const char * cfgstr, const char * options )
   return nullptr;
 }
 
+char* ncrystal_jsonquery( const char * )
+{
+  try {
+    NCRYSTAL_THROW(LogicError,"The ncrystal_jsonquery function is"
+                   " obsolete and should no longer be used.");
+  } NCCATCH;
+  return nullptr;
+}
+
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    //Whether ncrystal_jsonquery returns huge arrays as placeholders:
-    std::atomic<bool> s_jsonquery_hugearrays{ false };
+    //Runs a query for ncrystal_query, which unlike JSONQuery also handles a
+    //leading "noexcept" item:
+    std::string runQuery( const Query& query, const QueryArrays& arrays,
+                          bool hugeArrays )
+    {
+      std::ostringstream os;
+      Optional<JSONHugeArrayScope> hugescope;
+      if ( hugeArrays )
+        hugescope.emplace( os );
+      if ( query.empty() || query.front() != "noexcept" ) {
+        JSONQuery( os, query, arrays );
+        if ( hugescope.has_value() )
+          hugescope.value().keep();
+        return std::move( os ).str();
+      }
+
+      //["noexcept",...]: runs the remaining items as a query, giving
+      //{"result":<its result>} or, if it fails (also for invalid queries),
+      //{"error":{"type":TYPE,"message":MSG}}. An optional first item
+      //"warnings_spy", "warnings_collect" or "warnings_quiet" selects whether
+      //warnings emitted while running it are printed (spy) and added to the
+      //result as "warnings":[...] (spy and collect):
+      using WC = Msg::WarningCapture;
+      std::size_t i0 = 1;
+      Optional<WC::Mode> wcmode;
+      if ( query.size() > 1 ) {
+        if ( query.at(1) == "warnings_spy" )
+          wcmode = WC::Mode::Spy;
+        else if ( query.at(1) == "warnings_collect" )
+          wcmode = WC::Mode::Collect;
+        else if ( query.at(1) == "warnings_quiet" )
+          wcmode = WC::Mode::Quiet;
+        if ( wcmode.has_value() )
+          i0 = 2;
+      }
+      Optional<WC> wc;
+      if ( wcmode.has_value() )
+        wc.emplace( wcmode.value() );
+      std::string errtype, errmsg;
+      os << "{\"result\":";
+      try {
+        if ( !( query.size() > i0 ) || query.at(i0) == "noexcept" )
+          NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                          " [\"noexcept\",KEY,...] or [\"noexcept\",OPT,"
+                          "KEY,...] with OPT \"warnings_spy\","
+                          " \"warnings_collect\" or \"warnings_quiet\","
+                          " and KEY not \"noexcept\")" );
+        Query sub;
+        for ( std::size_t i = i0; i < query.size(); ++i )
+          sub.push_back( query.at(i) );
+        JSONQuery( os, sub, arrays );
+        if ( hugescope.has_value() )
+          hugescope.value().keep();
+      } catch ( Error::Exception& e ) {
+        errtype = e.getTypeName();
+        errmsg = e.what();
+      } catch ( std::bad_alloc& ) {
+        errtype = "std::bad_alloc";
+        errmsg = "memory error";
+      } catch ( std::exception& e ) {
+        errtype = "std::exception";
+        errmsg = e.what();
+      }
+      if ( !errtype.empty() ) {
+        //Discard any partial result:
+        os.str( std::string() );
+        os << "{\"error\":{\"type\":";
+        streamJSON( os, errtype );
+        os << ",\"message\":";
+        streamJSON( os, errmsg );
+        os << '}';
+      }
+      if ( wcmode.has_value() && wcmode.value() != WC::Mode::Quiet ) {
+        os << ",\"warnings\":";
+        streamJSON( os, wc.value().warnings() );
+      }
+      os << '}';
+      return std::move( os ).str();
+    }
   }
 }
 
-char* ncrystal_jsonquery( const char * raw )
+char* ncrystal_query( const char* const* items, const size_t* itemsizes,
+                      size_t nitems, const double* const* arrays,
+                      const size_t* arraysizes, size_t narrays,
+                      unsigned flags )
 {
   char * result = nullptr;
   try {
-    auto query = ncc::jsonQueryDecode(raw);
-    std::ostringstream os;
-    NC::setJSONHugeArrayState( os, NC::s_jsonquery_hugearrays.load() );
-    NC::JSONQuery( os, query );
-    result = ncc::createString(std::move(os).str());
+    if ( nitems && !( items && itemsizes ) )
+      NCRYSTAL_THROW(BadInput,"ncrystal_query: items or itemsizes is null");
+    if ( narrays && !( arrays && arraysizes ) )
+      NCRYSTAL_THROW(BadInput,"ncrystal_query: arrays or arraysizes is null");
+    NC::Query query;
+    for ( size_t i = 0; i < nitems; ++i ) {
+      if ( itemsizes[i] && !items[i] )
+        NCRYSTAL_THROW(BadInput,"ncrystal_query: item data is null");
+      query.emplace_back( items[i], itemsizes[i] );
+    }
+    NC::QueryArrays qarrays;
+    for ( size_t i = 0; i < narrays; ++i ) {
+      if ( arraysizes[i] && !arrays[i] )
+        NCRYSTAL_THROW(BadInput,"ncrystal_query: array data is null");
+      qarrays.emplace_back( arrays[i], arrays[i] + arraysizes[i] );
+    }
+    result = ncc::createString( NC::runQuery( query, qarrays,
+                                              ( flags & 0x1u ) != 0 ) );
   } NCCATCH;
   return result;
 }
@@ -2817,45 +2919,10 @@ void ncrystal_fill_jsonarray( const char* key_raw, double* dst )
 {
   try {
     NC::StrView key(key_raw);
-    if ( key=="on" || key=="off" ) {
-      NC::s_jsonquery_hugearrays = ( key=="on" );
-      return;
-    }
     NC::VectD data = NC::getJSONQueryHugeArray(key.to_string());
     if ( !data.empty() )
       std::memcpy(dst,data.data(),sizeof(double)*data.size());
   } NCCATCH;
-}
-
-char* ncrystal_jsonquery_inputarray( const double* data, unsigned n )
-{
-  char * result = nullptr;
-  try {
-    NC::VectD v;
-    if ( n > 0 ) {
-      if ( !data )
-        NCRYSTAL_THROW(BadInput,"ncrystal_jsonquery_inputarray: data is null");
-      v.assign( data, data + n );
-    }
-    result = ncc::createString(NC::registerJSONInputDblVect(std::move(v)));
-  } NCCATCH;
-  return result;
-}
-
-
-char* ncrystal_jsonquery_inputtext( const char* data, size_t n )
-{
-  char * result = nullptr;
-  try {
-    std::string s;
-    if ( n > 0 ) {
-      if ( !data )
-        NCRYSTAL_THROW(BadInput,"ncrystal_jsonquery_inputtext: data is null");
-      s.assign( data, n );
-    }
-    result = ncc::createString(NC::registerJSONInputText(std::move(s)));
-  } NCCATCH;
-  return result;
 }
 
 void ncrystal_runmmcsim_stdengine( unsigned, unsigned, const char *,
@@ -2867,11 +2934,8 @@ void ncrystal_runmmcsim_stdengine( unsigned, unsigned, const char *,
   *c = nullptr;
   *d = nullptr;
   try {
-    NCRYSTAL_WARN("The ncrystal_runmmcsim_stdengine(..) function "
-                 "is obsoleted. Please migrate to use the "
-                 "ncrystal_jsonquery(..) function instead.");
-    NCRYSTAL_THROW(LogicError,"The ncrystal_runmmcsim_stdengine function"
-                   " should no longer be used.");
+    NCRYSTAL_THROW(LogicError,"The ncrystal_runmmcsim_stdengine function is"
+                   " obsolete and should no longer be used.");
   } NCCATCH;
 
 }
@@ -2918,7 +2982,9 @@ char* ncrystal_flexmmcrun( const char * jsonquery,
       return static_cast<NCMCB::CallBackFctRV>(rv);
     };
     std::ostringstream os;
+    NC::JSONHugeArrayScope hugescope( os );
     NC::MiniMC::Query::JSONQuery_flexmmcrun( os, query, cbinput );
+    hugescope.keep();
     result = ncc::createString(std::move(os).str());
   } NCCATCH;
   return result;

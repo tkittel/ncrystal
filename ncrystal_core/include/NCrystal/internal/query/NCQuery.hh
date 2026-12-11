@@ -23,6 +23,7 @@
 
 #include "NCrystal/core/NCSmallVector.hh"
 #include "NCrystal/internal/utils/NCStrView.hh"
+#include "NCrystal/internal/utils/NCSpan.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -30,9 +31,9 @@ namespace NCRYSTAL_NAMESPACE {
   //
   // Generic query to NCrystal, the result of which will be a JSON encoded
   // string (or an exception in case of issues such as a malformed query). The
-  // query takes the form of a string list, neither of which can contain the
-  // ASCII BEL char (x07), or start with a dash (or whitespace followed by a
-  // dash).
+  // query takes the form of a string list (none of which can start with a
+  // dash, or whitespace followed by a dash), plus a list of double arrays for
+  // the few queries taking such input.
   //
   // This query system is primarily intended as a convenient way to get
   // information from the C++ layer to the Python layer, and the actual
@@ -40,7 +41,8 @@ namespace NCRYSTAL_NAMESPACE {
   // implementational detail which is bound to change between NCrystal versions.
   //
   using Query = SmallVector<StrView,8>;
-  void JSONQuery( std::ostream&, const Query& query );
+  using QueryArrays = SmallVector<Span<const double>,4>;
+  void JSONQuery( std::ostream&, const Query&, const QueryArrays& = {} );
 
   //Creates a query handle for an Info object, for queries like
   //["infohandle",ID,KEY,...]:

@@ -37,8 +37,8 @@ def show( title, fct, *args ):
         res = f'{e.__class__.__name__}: {e}'
     print( f'{title}: {res}' )
 
-def hq( *query ):
-    return q( list( query ), huge_arrays = True )
+def hq( query, arrays ):
+    return q( query, arrays, huge_arrays = True )
 
 def matcfg( cfg ):
     return q( [ 'createhandle', 'matcfg', 'RAWDATA', cfg ] )
@@ -59,12 +59,13 @@ for title, h, p in [ ( 'scatter', hs, NC.createScatter( cfg ) ),
     print( f'{title} describe:', d['name'], d['type'], d['isoriented'],
            d['domain'], 'uid same:', d['uid'] == p.getUniqueID(),
            'details:', sorted( d['details'].keys() )[0:3] )
-    xs = hq( 'processhandle', h, 'xsect', ekin )
+    xs = hq( [ 'processhandle', h, 'xsect' ], [ ekin ] )
     print( f'{title} xsect same as Python:',
            list( xs ) == list( p.xsect( ekin ) ) )
     hc = q( [ 'processhandle', h, 'clone' ] )
     print( f'{title} clone xsect same:',
-           list( hq( 'processhandle', hc, 'xsect', ekin ) ) == list( xs ) )
+           list( hq( [ 'processhandle', hc, 'xsect' ], [ ekin ] ) )
+           == list( xs ) )
     release( hc )
 
 cfgsc = ( 'C_sg194_pyrolytic_graphite.ncmat;mos=0.5deg;'
@@ -78,19 +79,21 @@ wl = np.linspace( 1.0, 6.0, 40 )
 e = NC.wl2ekin( wl )
 dirs = np.asarray( [ ( np.sin( 0.1*i ), 0.0, np.cos( 0.1*i ) )
                      for i in range( len( e ) ) ] )
-xs = hq( 'processhandle', hsc, 'xsectoriented', e, dirs[:,0].copy(),
-         dirs[:,1].copy(), dirs[:,2].copy() )
+xs = hq( [ 'processhandle', hsc, 'xsectoriented' ],
+         [ e, dirs[:,0], dirs[:,1], dirs[:,2] ] )
 ref = [ psc.xsect( ekin = ee, direction = tuple( dd ) )
         for ee, dd in zip( e, dirs ) ]
 print( 'oriented xsect same as Python:', list( xs ) == ref )
-xs1 = hq( 'processhandle', hsc, 'xsectoriented', e, np.asarray( [ 0.0 ] ),
-          np.asarray( [ 0.0 ] ), np.asarray( [ 1.0 ] ) )
+xs1 = hq( [ 'processhandle', hsc, 'xsectoriented' ],
+          [ e, [ 0.0 ], [ 0.0 ], [ 1.0 ] ] )
 print( 'oriented xsect with one direction same as Python:',
        list( xs1 ) == [ psc.xsect( ekin = ee, direction = ( 0, 0, 1 ) )
                         for ee in e ] )
-show( 'oriented xsect bad direction arrays', hq, 'processhandle', hsc,
-      'xsectoriented', e, np.asarray( [ 0.0, 1.0 ] ), np.asarray( [ 0.0 ] ),
-      np.asarray( [ 1.0 ] ) )
+show( 'oriented xsect bad direction arrays', hq,
+      [ 'processhandle', hsc, 'xsectoriented' ],
+      [ e, [ 0.0, 1.0 ], [ 0.0 ], [ 1.0 ] ] )
+show( 'oriented xsect with three arrays', hq,
+      [ 'processhandle', hsc, 'xsectoriented' ], [ e, [ 0.0 ], [ 0.0 ] ] )
 
 hi = q( [ 'createhandle', 'info', m ] )
 show( 'scatter from info handle', q, [ 'createhandle', 'scatter', hi ] )

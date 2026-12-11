@@ -45,9 +45,9 @@ def same( a, b ):
                  and all( same( x, y ) for x, y in zip( a, b ) ) )
     return a == b
 
-def check( title, query ):
-    r0 = q( query, huge_arrays = False )
-    r1 = q( query, huge_arrays = True )
+def check( title, query, query_arrays = None ):
+    r0 = q( query, query_arrays, huge_arrays = False )
+    r1 = q( query, query_arrays, huge_arrays = True )
     arrays = sorted( k for k, v in r1.items() if isinstance( v, np.ndarray ) )
     print( f'{title}: same values: {same( r0, r1 )}, huge arrays: {arrays}' )
 
@@ -59,14 +59,13 @@ check( 'vdos debyekernel',
        [ 'vdos', 'debyekernel', '300', '1', '24', '293', '1', '0', '', '' ] )
 di = info.dyninfos[0]
 check( 'vdos kernel',
-       [ 'vdos', 'kernel', np.asarray( di.vdosOrigEgrid() ),
-         np.asarray( di.vdosOrigDensity() ), '1.5', '27', '293', '1', '0',
-         '', '' ] )
+       [ 'vdos', 'kernel', '1.5', '27', '293', '1', '0', '', '' ],
+       [ np.asarray( di.vdosOrigEgrid() ), np.asarray( di.vdosOrigDensity() ) ] )
 
 #Standardised VDOS curves:
 check( 'vdos standardise',
-       [ 'vdos', 'standardise', 'append', np.asarray( di.vdosOrigEgrid() ),
-         np.asarray( di.vdosOrigDensity() ) ] )
+       [ 'vdos', 'standardise', 'append' ],
+       [ np.asarray( di.vdosOrigEgrid() ), np.asarray( di.vdosOrigDensity() ) ] )
 
 #MiniMC histograms, in all unpack modes:
 kw = { 'cfgstr': 'Al_sg225.ncmat',

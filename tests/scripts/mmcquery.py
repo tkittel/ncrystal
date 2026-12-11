@@ -82,15 +82,10 @@ def main():
         test('mmc','bla-bla')
 
     with ensure_error(NCBadInput,
-                      "Invalid query (not all entries are strings):"
+                      "Invalid query (entries must be str or bytes):"
                       " ('foo', 117)"):
         test('foo',117)
 
-    for a in ('bar'+'\x07','\x07','\x07\x07','\x07'+'bar'):
-        with ensure_error(NCBadInput,
-                          'Can not use character 0x07 (ASCII BEL) in JSON'
-                          ' query strings'):
-            test('foo',a)
     with ensure_error(NCBadInput,
                       'Invalid MiniMC JSON query: ["mmc","bla"]'):
         test('mmc','bla')

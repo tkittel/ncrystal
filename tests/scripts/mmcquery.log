@@ -24,19 +24,7 @@ Caught expected NCBadInput('Query items can not start with a "-" character. Prob
 Caught expected NCBadInput('Invalid MiniMC JSON query: ["mmc","bla-bla"]')
 
 >>> Sending query: ['foo', 117]
-Caught expected NCBadInput("Invalid query (not all entries are strings): ('foo', 117)")
-
->>> Sending query: ['foo', 'bar\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\x07\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\x07bar']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
+Caught expected NCBadInput("Invalid query (entries must be str or bytes): ('foo', 117)")
 
 >>> Sending query: ['mmc', 'bla']
 Caught expected NCBadInput('Invalid MiniMC JSON query: ["mmc","bla"]')

@@ -27,8 +27,6 @@ Internal implementation details for utilities in ncmat.py
 
 __all__ = []
 
-import _thread
-
 
 def matsrc_detect_fmt( class_MaterialSource, data ):
     if isinstance(data,class_MaterialSource):
@@ -412,20 +410,6 @@ def detect_scatcomps( standard_comp_types, matsrc ):
             res.append(ct)
     return res
 
-#The mode in which huge arrays are transferred separately is enabled globally
-#in the NCrystal library, which also discards any old arrays not collected
-#when the mode is enabled. So only one thread at a time must be in the process
-#of performing a query and collecting the arrays:
-_huge_query_arrays_lock = _thread.allocate_lock()
-
-class enable_huge_vect_ctxmgr:
-    def __init__(self, fct_enablejsonarr):
-        self.__f = fct_enablejsonarr
-    def __enter__(self):
-        self.__f(True)
-    def __exit__(self,*args,**kwargs):
-        self.__f(False)
-
 #def lookup_numpy_arrays( f, data ):
 def _eqnp(f,data):
     #Create read-only view of data, assuming only dict/list/tuple + basic
@@ -439,49 +423,27 @@ def _eqnp(f,data):
     else:
         return data
 
-def evalquery( query, unpack, readonly, huge_arrays ):
+def resolve_huge_arrays( data ):
+    #Replaces huge-array placeholders in decoded JSON data with numpy arrays:
     from ._chooks import _get_raw_cfcts
-    _rawfct = _get_raw_cfcts()
-    if huge_arrays:
-        if readonly or not unpack:
-            from .exceptions import NCBadInput
-            raise NCBadInput('huge_arrays=True requires %s'%
-                             ('readonly=False' if readonly else 'unpack=True'))
-        with _huge_query_arrays_lock:
-            with enable_huge_vect_ctxmgr(_rawfct['enablejsonarr']):
-                res = evalquery( query, unpack=True, readonly=False,
-                                 huge_arrays=False )
-            return _eqnp(_rawfct['getjsonarr'],res)
-    if not all( isinstance(a,str) for a in query ):
-        #Non-string entries must be bytes objects (passed as input texts) or
-        #one-dimensional numpy arrays of float64 values, both passed via
-        #placeholder strings:
-        from ._numpy import _np
-        from .exceptions import NCBadInput
-        for a in query:
-            if isinstance(a,(str,bytes)):
-                continue
-            if _np is None or not isinstance(a,_np.ndarray):
-                raise NCBadInput('Invalid query (not all entries are strings):'
-                                 f' {query!r}')
-            if a.dtype != _np.float64 or a.ndim != 1:
-                raise NCBadInput('Invalid query (array entries must be'
-                                 ' one-dimensional with dtype=float64, got'
-                                 f' dtype={a.dtype} and ndim={a.ndim})')
-        idx = [ i for i,a in enumerate(query)
-                if not isinstance(a,(str,bytes)) ]
-        placeholders = _rawfct['jsonquery_inputarrays']( [ query[i]
-                                                           for i in idx ] )
-        tidx = [ i for i,a in enumerate(query) if isinstance(a,bytes) ]
-        tplaceholders = _rawfct['jsonquery_inputtexts']( [ query[i]
-                                                           for i in tidx ] )
-        query = list(query)
-        for i, p in zip( idx + tidx, placeholders + tplaceholders ):
-            query[i] = p
-    res = _rawfct['jsonquery']( query )
+    return _eqnp( _get_raw_cfcts()['getjsonarr'], data )
+
+def evalquery( query, query_arrays = None, unpack = True, readonly = False,
+               huge_arrays = False ):
+    from ._chooks import _get_raw_cfcts
+    from .exceptions import NCBadInput
+    if huge_arrays and ( readonly or not unpack ):
+        raise NCBadInput('huge_arrays=True requires %s'%
+                         ('readonly=False' if readonly else 'unpack=True'))
+    if not all( isinstance(a,(str,bytes)) for a in query ):
+        raise NCBadInput('Invalid query (entries must be str or bytes):'
+                         f' {query!r}')
+    res = _get_raw_cfcts()['query']( query, query_arrays, huge_arrays )
     if unpack:
         import json
         res = json.loads(res)
+        if huge_arrays:
+            return resolve_huge_arrays( res )
         if readonly:
             from ._common import create_read_only_view
             res = create_read_only_view(res)

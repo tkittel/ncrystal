@@ -894,7 +894,8 @@ namespace NCRYSTAL_NAMESPACE {
   }
   void processRNGHandleQuery( std::ostream&, const Query& );
   void processInfoHandleQuery( std::ostream&, const Query& );
-  void processProcessHandleQuery( std::ostream&, const Query& );
+  void processProcessHandleQuery( std::ostream&, const Query&,
+                                  const QueryArrays& );
   void processCreateHandleQuery( std::ostream&, const Query& );
 }
 
@@ -943,8 +944,8 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //
   //  ["createhandle","matcfg","RAWDATA",CFGSTR]: MatCfg of a cfg-string.
   //  ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE]:
-  //    MatCfg of text data (DATATYPE empty to detect it, TEXTDATA may be an
-  //    input text placeholder) and cfg-string parameters.
+  //    MatCfg of text data (DATATYPE empty to detect it) and cfg-string
+  //    parameters.
   //  ["createhandle","info",MATCFGID]: Info object of MatCfg handle MATCFGID.
   //  ["createhandle","scatter",MATCFGID] and ["createhandle","absorption",
   //    MATCFGID]: scatter or absorption process (see "processhandle").
@@ -962,7 +963,7 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
       return;
     }
     if ( n == 7 && query.at(2) == "RAWDATA" && query.at(4) == "RAWDATA" ) {
-      auto cfg = MatCfg::createFromRawData( QueryImpl::textItem( query.at(5) ),
+      auto cfg = MatCfg::createFromRawData( query.at(5).to_string(),
                                             query.at(3).to_string(),
                                             query.at(6).to_string() );
       streamJSON( os, QueryImpl::addHandle
@@ -1034,17 +1035,19 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
                   " or \"rng\")" );
 }
 
-void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
+void NC::processProcessHandleQuery( std::ostream& os, const Query& query,
+                                    const QueryArrays& arrays )
 {
   //["processhandle",ID,KEY,...]: for the process of query handle ID:
   //
   //  "describe": {"name":...,"type":"scatter"|"absorption","uid":...,
   //    "isoriented":...,"domain":[EMIN,EMAX],"details":{...}} (domain in eV,
   //    details as from ProcImpl::Process::jsonDescription).
-  //  "xsect",EKIN: cross sections (barn per atom, huge array) at the energies
-  //    EKIN (eV, input array).
-  //  "xsectoriented",EKIN,DIRX,DIRY,DIRZ: the same for neutron directions
-  //    (input arrays of the same length as EKIN, or of length 1 for all).
+  //  "xsect" with the array EKIN: cross sections (barn per atom, huge array)
+  //    at the energies EKIN (eV).
+  //  "xsectoriented" with the arrays EKIN,DIRX,DIRY,DIRZ: the same for
+  //    neutron directions (arrays of the same length as EKIN, or of length 1
+  //    for all).
   //  "clone": id of a new handle for the same process, with its own cache.
   //  "sample",RNGID,EKIN,N: N scatterings at energy EKIN (eV) with random
   //    numbers from the rng handle RNGID, as {"ekin":...,"mu":...} (huge
@@ -1059,11 +1062,11 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
   const auto& h = QueryImpl::getHandle<ProcessHandle>( query.at(1) );
   const auto& proc = *h.proc;
   const auto key = query.at(2);
-  auto usage = [&key]( const char * args )
+  auto usage = [&key]( const char * args, const char * after = "" )
   {
     NCRYSTAL_THROW2( BadInput, "Invalid JSON query (correct usage:"
                      " [\"processhandle\",ID,\"" << key << '"'
-                     << args << "])" );
+                     << args << "]" << after << ")" );
   };
   if ( key == "describe" ) {
     if ( n != 3 )
@@ -1089,21 +1092,21 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
     return;
   }
   if ( key == "xsect" ) {
-    if ( n != 4 )
-      usage(",EKIN");
-    VectD v = takeJSONInputDblVect( query.at(3) );
+    if ( n != 3 || arrays.size() != 1 )
+      usage( "", " with the array EKIN" );
+    VectD v( arrays[0].begin(), arrays[0].end() );
     for ( auto& e : v )
       e = proc.crossSectionIsotropic( h.cache, NeutronEnergy{ e } ).dbl();
     streamJSONHugeDblVect( os, std::move( v ) );
     return;
   }
   if ( key == "xsectoriented" ) {
-    if ( n != 7 )
-      usage(",EKIN,DIRX,DIRY,DIRZ");
-    VectD v = takeJSONInputDblVect( query.at(3) );
-    VectD dir[3];
+    if ( n != 3 || arrays.size() != 4 )
+      usage( "", " with the arrays EKIN,DIRX,DIRY,DIRZ" );
+    VectD v( arrays[0].begin(), arrays[0].end() );
+    Span<const double> dir[3];
     for ( auto i : ncrange( 3 ) ) {
-      dir[i] = takeJSONInputDblVect( query.at( 4 + i ) );
+      dir[i] = arrays[ 1 + i ];
       if ( dir[i].size() != 1 && dir[i].size() != v.size() )
         NCRYSTAL_THROW( BadInput, "Direction arrays must have length 1 or the"
                         " length of the energy array" );
@@ -1111,7 +1114,7 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query )
     for ( auto j : ncrange( v.size() ) ) {
       auto d = [&dir,j]( int i )
       {
-        return dir[i].size() == 1 ? dir[i].front() : vectAt( dir[i], j );
+        return dir[i].size() == 1 ? dir[i][0] : dir[i][j];
       };
       vectAt( v, j ) = proc.crossSection( h.cache,
                                           NeutronEnergy{ vectAt( v, j ) },

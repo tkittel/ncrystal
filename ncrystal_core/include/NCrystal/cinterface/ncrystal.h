@@ -694,14 +694,10 @@ extern "C" {
 #  undef ncrystal_fill_jsonarray
 #endif
 #define ncrystal_fill_jsonarray NCRYSTAL_APPLY_C_NAMESPACE(fill_jsonarray)
-#ifdef ncrystal_jsonquery_inputarray
-#  undef ncrystal_jsonquery_inputarray
+#ifdef ncrystal_query
+#  undef ncrystal_query
 #endif
-#define ncrystal_jsonquery_inputarray NCRYSTAL_APPLY_C_NAMESPACE(jsonquery_inputarray)
-#ifdef ncrystal_jsonquery_inputtext
-#  undef ncrystal_jsonquery_inputtext
-#endif
-#define ncrystal_jsonquery_inputtext NCRYSTAL_APPLY_C_NAMESPACE(jsonquery_inputtext)
+#define ncrystal_query NCRYSTAL_APPLY_C_NAMESPACE(query)
 #ifdef ncrystal_isomacroxstable
 #  undef ncrystal_isomacroxstable
 #endif
@@ -1218,48 +1214,35 @@ extern "C" {
   NCRYSTAL_API double * ncrystal_isomacroxstable( const char * cfgstr,
                                                   const char * options );
 
-  /* Generic query for information which will be returned as a JSON encoded  */
-  /* string. The query is essentially a string list, encoded into a single   */
-  /* string by separating entries with a char having the value x07 (the      */
-  /* ASCII BEL char) which is therefore forbidden in such entries.           */
-  /* This is primarily intended as a convenient way to get information from  */
-  /* the C++ layer to the Python layer, and the actual arguments and return  */
-  /* values are to some degree considered an implementational detail which   */
-  /* is bound to change between NCrystal versions.                           */
-  /* Must free returned string with call to ncrystal_dealloc_string.         */
-  NCRYSTAL_API char* ncrystal_jsonquery( const char * );
+  /* Generic query, returning a JSON encoded string (to be freed with        */
+  /* ncrystal_dealloc_string). The query is a list of nitems strings (given  */
+  /* as data and size, so they may contain any bytes), followed by narrays   */
+  /* arrays of doubles for queries taking such input. With flags = 0x1,      */
+  /* huge arrays of doubles in the result are replaced by placeholders       */
+  /* "__ncrystal__dblarray::<key>::<n>", to be retrieved (once!) with        */
+  /* ncrystal_fill_jsonarray. Queries are mainly meant for NCrystal's own    */
+  /* Python layer, and their details may change between NCrystal versions.   */
+  NCRYSTAL_API char* ncrystal_query( const char* const* items,
+                                     const size_t* itemsizes, size_t nitems,
+                                     const double* const* arrays,
+                                     const size_t* arraysizes, size_t narrays,
+                                     unsigned flags );
+
+  /* Copies the huge array with the given placeholder key to dst (which must */
+  /* have room for the <n> values stated in the placeholder). It is an error */
+  /* if the key is unknown or already retrieved.                             */
+  NCRYSTAL_API void ncrystal_fill_jsonarray( const char* key, double* dst );
 
   /* Internal function which creates query handles for supported objects     */
   NCRYSTAL_API void ncrystal_create_queryhandle( void* object, char* out );
 
-  /* Some jsonquerys might for performance replace huge data arrays with     */
-  /* special placeholder strings like "__ncrystal__dblarray::<key>::<size>". */
-  /* These arrays can then automatically be picked up (once!) with this      */
-  /* fct (call with keys "on" or "off" to enable/disable):                   */
-  NCRYSTAL_API void ncrystal_fill_jsonarray( const char* key, double* );
-
-  /* Some jsonquerys accept large arrays of input data. These must first be  */
-  /* registered with this fct, which copies the n values and returns a       */
-  /* placeholder string to be used as an entry in the query. Each such       */
-  /* placeholder can only be used in a single query, after which the data is */
-  /* discarded (even if not used by the query). The same caveats about       */
-  /* stability apply as for ncrystal_jsonquery.                              */
-  /* Must free returned string with call to ncrystal_dealloc_string.         */
-  NCRYSTAL_API char* ncrystal_jsonquery_inputarray( const double* data,
-                                                    unsigned n );
-
-  /* The same for (large) texts given as n bytes, which some jsonquerys accept     */
-  /* in place of their text entries, avoiding the 0x07 restriction and a copy      */
-  /* into the query string:                                                        */
-  NCRYSTAL_API char* ncrystal_jsonquery_inputtext( const char* data,
-                                                   size_t n );
-
-  /* The MiniMC is usually invoked via the ncrystal_jsonquery function, but  */
-  /* in case it is needed to have access to all tallied neutrons via a       */
-  /* callback function, one must use the following function. The first       */
-  /* argument and the return value are the same as when calling the          */
-  /* ncrystal_jsonquery function with an ["mmc","run",...] query. The extra  */
-  /* parameters are related to the callback function.                        */
+  /* The MiniMC is usually invoked via the ncrystal_query function, but in   */
+  /* case it is needed to have access to all tallied neutrons via a          */
+  /* callback function, one must use the following function. The first      */
+  /* argument (the query items separated by the char 0x07) and the return    */
+  /* value are the same as for an ["mmc","run",...] query with               */
+  /* ncrystal_query (with huge arrays enabled). The extra parameters are     */
+  /* related to the callback function.                                       */
   /*                                                                         */
   /* First a string for call-back options, then the callback function        */
   /* itself, which will most likely be invoked multiple times                */
@@ -1423,8 +1406,7 @@ extern "C" {
   /*instead absorbed into the material densities:                                  */
   NCRYSTAL_API double ncrystal_decodecfg_packfact( const char * cfgstr );
 
-  /*Obsolete cfg-string functions. Use the ["matcfg",...] JSON queries via        */
-  /*ncrystal_jsonquery instead. Returned strings must be cleaned up with           */
+  /*Obsolete cfg-string functions. Returned strings must be cleaned up with        */
   /*ncrystal_dealloc_string. Doc modes are 0 (full), 1 (short), 2 (json):          */
   NCRYSTAL_API unsigned ncrystal_decodecfg_vdoslux( const char * cfgstr );
   NCRYSTAL_API char* ncrystal_decodecfg_json( const char * cfgstr );
@@ -1530,8 +1512,8 @@ extern "C" {
                                                       const double** betagrid,
                                                       const double** sab );
 
-  /* Obsolete function. Calling it will result in an error. Use the           */
-  /* ncrystal_jsonquery(..) function instead.                                 */
+  /* Obsolete functions. Calling them will result in an error.               */
+  NCRYSTAL_API char* ncrystal_jsonquery( const char * );
   NCRYSTAL_API void ncrystal_runmmcsim_stdengine( unsigned, unsigned,
                                                   const char *, const char *,
                                                   const char *, char **,
