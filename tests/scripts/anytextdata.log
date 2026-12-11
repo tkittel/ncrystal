@@ -4,4 +4,6 @@ in-memory str: OK (name=None)
 in-memory bytes: OK (name=None)
 non-existing path: NCBadInput: Path not found: no_such_file.ncmat
 int: NCBadInput: Invalid text data / text file data (got type <class 'int'>)
+file without file extension: NCBadInput: Can not determine format of "noext" (no file extension)
+file with unsupported file extension: NCBadInput: Can not determine format of "data.n-cmat" (unsupported file extension "n-cmat")
 directLoad with cfg-string: NCBadInput: Path not found: stdlib::Al_sg225.ncmat;dcutoff=1
