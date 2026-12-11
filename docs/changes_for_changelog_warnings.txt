@@ -1,0 +1,23 @@
+Input for the CHANGELOG from WP111 (warnings of factory results), in the same
+spirit as changes_for_changelog.txt (to be curated into the real CHANGELOG at
+release time, after which this file is dropped).
+
+     * Info, scatter and absorption objects from the factories come with the
+       warnings emitted while they were made (including those of the objects
+       they were made from), available from FactImpl::warnings(..) and the
+       ["infohandle",ID,"warnings"] and ["processhandle",ID,"warnings"]
+       queries. The warnings are kept with the returned shared pointers, so
+       they are the same for cached objects and independent of the number of
+       threads. Printing of warnings is unchanged.
+     * Warnings emitted in factory thread-pool jobs now reach the warning
+       captures of the thread queueing the jobs (warnings_collect no longer
+       misses them), and a warnings_spy inside another capture passes the
+       warnings on to it.
+     * The phases of multiphase scatter and absorption processes are ordered
+       by content rather than by the unique IDs of their Info objects, so the
+       component order no longer depends on thread timing.
+     * Python: query handles are released without touching the error state
+       of the C API, so a handle released by garbage collection while another
+       call failed no longer hides that failure (seen as a rare "NoneType has
+       no attribute decode" error). ncrystal_query with flags=0x2 releases a
+       query handle in this way.
