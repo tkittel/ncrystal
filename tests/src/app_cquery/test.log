@@ -1,0 +1,16 @@
+texts: [[3,"a\u0007z"],[5,"-dash"],[6," -dash"],[5,"#;&<>"],[0,""]]
+arrays: [[3,6.5],[0,0.0],[1,-1e300]]
+no arrays: ERROR: Invalid test query: ["test","inputarray"] (correct usage: ["test","inputarray"] with the arrays ARR1,ARR2,...)
+arrays to non-array query: ERROR: JSON query "version" does not take arrays as input
+wrong array count: ERROR: Invalid VDOS JSON query: ["vdos","standardise","append"] (correct usage: ["vdos","standardise",FINALZERO] with FINALZERO "require" or "append", and the arrays EGRID and DENSITY)
+noexcept with array error: {"error":{"type":"BadInput","message":"JSON query \"version\" does not take arrays as input"}}
+plain result is a list: 1, huge result has placeholder of size 20
+retrieved values same as plain result: 1
+retrieved twice: ERROR: Invalid key for JSON Huge Vector: KEY
+unknown key: ERROR: Invalid key for JSON Huge Vector: "nosuchkey"
+noexcept result with placeholder: 1, retrieved values same as plain result: 1
+failing query with 1 huge arrays: ERROR: Failure after writing huge arrays, arrays left: 0
+failing query with 1 huge arrays (noexcept): {"error":{"type":"BadInput","message":"Failure after writing huge arrays"}}, arrays left: 0
+failing query with 6 huge arrays: ERROR: Failure after writing huge arrays, arrays left: 0
+failing query with 6 huge arrays (noexcept): {"error":{"type":"BadInput","message":"Failure after writing huge arrays"}}, arrays left: 0
+concurrent jobs: 8 x 50 x 2 queries, wrong results: 0
