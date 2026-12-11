@@ -31,10 +31,72 @@
 #include "NCTDProd.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryJobs.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
+#include "NCrystal/internal/utils/NCWarnRecord.hh"
 #include <list>
 
 namespace NC = NCrystal;
 namespace NCF = NCrystal::FactImpl;
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace FactImpl {
+    namespace {
+      //The warnings of a factory result are kept in its shared_ptr control
+      //block, as the deleter of the shared_ptr handed out (which also keeps
+      //the object alive). The object itself is untouched, so other results
+      //sharing it can have other warnings:
+      struct WarningKeeper {
+        std::shared_ptr<const void> obj;
+        Msg::WarningRecordPtr rec;
+        void operator()( const void* ) const noexcept {}
+      };
+
+      template<class T>
+      Msg::WarningRecordPtr warningRecordOf( const std::shared_ptr<T>& p )
+      {
+        auto k = std::get_deleter<WarningKeeper>( p );
+        return k ? k->rec : nullptr;
+      }
+
+      template<class T>
+      Msg::WarningRecordPtr warningRecordOf( const shared_obj<T>& p )
+      {
+        return warningRecordOf( p.getsp() );
+      }
+
+      //Result with warnings (as is if there are none):
+      template<class T>
+      std::shared_ptr<T> withWarnings( std::shared_ptr<T> obj,
+                                       Msg::WarningRecordPtr rec )
+      {
+        if ( !rec )
+          return obj;
+        T * raw = obj.get();
+        return std::shared_ptr<T>( raw, WarningKeeper{ std::move(obj),
+                                                       std::move(rec) } );
+      }
+
+      template<class T>
+      shared_obj<T> withWarnings( shared_obj<T> obj,
+                                  Msg::WarningRecordPtr rec )
+      {
+        if ( !rec )
+          return obj;
+        return shared_obj<T>( withWarnings( std::move(obj).detail_consume_shptr(),
+                                            std::move(rec) ) );
+      }
+
+      //Results handed back by the factories while another object is being
+      //made: their warnings are also that object's (warnings of cached
+      //results are not emitted again):
+      template<class TPtr>
+      void noteHandedBack( const TPtr& p )
+      {
+        if ( Msg::detail::anyCaptures() )
+          Msg::addRecordSilently( warningRecordOf( p ) );
+      }
+    }
+  }
+}
 
 namespace NCRYSTAL_NAMESPACE {
   namespace FactCfg {
@@ -219,7 +281,7 @@ namespace NCRYSTAL_NAMESPACE {
                 if ( verbose )
                   NCRYSTAL_MSG("FactImpl selected factory [specific request] \""<<f->name()
                                <<"\" to create "<<FactDef::name()<<" based on key "<<key.toString());
-                auto prod = f->produce(key.getUserFactoryKey());
+                auto prod = produceWithWarnings( *f, key );
                 stampProduced( *f, key, prod );
                 return SearchResult{ std::move(prod), f->name(), {} };
               }
@@ -268,10 +330,22 @@ namespace NCRYSTAL_NAMESPACE {
           VectS shadowed;
           for ( auto i : ncrange( std::size_t(1), able.size() ) )
             shadowed.emplace_back( able[i].second->name() );
-          auto prod = best->produce(key.getUserFactoryKey());
+          auto prod = produceWithWarnings( *best, key );
           stampProduced( *best, key, prod );
           return SearchResult{ std::move(prod), best->name(),
                                std::move(shadowed) };
+        }
+
+        //Warnings emitted while producing (and those of the objects it is
+        //made from) are kept with the result:
+        static typename FactDef::TProdRV
+        produceWithWarnings( const FactoryClass& f,
+                             const typename FactDef::key_type& key )
+        {
+          Msg::WarningCapture wc( Msg::WarningCapture::Mode::Build );
+          FactDef::addInputWarnings( key );
+          auto prod = f.produce( key.getUserFactoryKey() );
+          return FactDef::withWarnings( std::move(prod), wc.record() );
         }
 
         static void stampProduced( const FactoryClass& f,
@@ -441,6 +515,8 @@ namespace NCRYSTAL_NAMESPACE {
         static constexpr bool has_cfgvars = false;
         static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
         static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
+        static void addInputWarnings( const key_type& ) {}
+        static TProdRV withWarnings( TProdRV o, Msg::WarningRecordPtr ) { return o; }
       };
 
       struct FactDefInfo {
@@ -470,6 +546,11 @@ namespace NCRYSTAL_NAMESPACE {
         static const Cfg::CfgData* stampCfgData( const key_type& key )
         {
           return &key.getUserFactoryKey().rawCfgData();
+        }
+        static void addInputWarnings( const key_type& ) {}
+        static TProdRV withWarnings( TProdRV o, Msg::WarningRecordPtr r )
+        {
+          return FactImpl::withWarnings( std::move(o), std::move(r) );
         }
       };
 
@@ -510,6 +591,15 @@ namespace NCRYSTAL_NAMESPACE {
         //merged or shared, so they can not be reliably traced to factories):
         static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
         static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
+        //The process also gets the warnings of the Info it is made from:
+        static void addInputWarnings( const key_type& key )
+        {
+          Msg::addRecordSilently( warningRecordOf( key.getUserFactoryKey().infoPtr() ) );
+        }
+        static TProdRV withWarnings( TProdRV o, Msg::WarningRecordPtr r )
+        {
+          return FactImpl::withWarnings( std::move(o), std::move(r) );
+        }
       };
 
       struct FactDefAbsorption {
@@ -539,6 +629,15 @@ namespace NCRYSTAL_NAMESPACE {
         //merged or shared, so they can not be reliably traced to factories):
         static Optional<std::uint64_t> stampUID( const TProdRV& ) { return NullOpt; }
         static const Cfg::CfgData* stampCfgData( const key_type& ) { return nullptr; }
+        //The process also gets the warnings of the Info it is made from:
+        static void addInputWarnings( const key_type& key )
+        {
+          Msg::addRecordSilently( warningRecordOf( key.getUserFactoryKey().infoPtr() ) );
+        }
+        static TProdRV withWarnings( TProdRV o, Msg::WarningRecordPtr r )
+        {
+          return FactImpl::withWarnings( std::move(o), std::move(r) );
+        }
       };
 
       //The actual global DB instances (avoid global statics and encapsulate in
@@ -779,6 +878,9 @@ namespace NCRYSTAL_NAMESPACE {
                                                 : ProcessType::Absorption );
           if ( key.empty() )
             return ProcImpl::getGlobalNullProcess(processType);
+          //Warnings emitted while making it (and those of the phase
+          //processes) are kept with the result:
+          Msg::WarningCapture wc( Msg::WarningCapture::Mode::Build );
 #if 0
           ProcImpl::ProcComposition::ComponentList proclist;
           for ( auto& e : key )
@@ -795,7 +897,9 @@ namespace NCRYSTAL_NAMESPACE {
               return cl;
             });
           }
-          return ProcImpl::ProcComposition::consumeAndCombine( proclist.finalise(), processType );
+          auto res = ProcImpl::ProcComposition::consumeAndCombine( proclist.finalise(),
+                                                                   processType );
+          return withWarnings( std::move(res), wc.record() );
 #endif
         }
       };
@@ -892,6 +996,7 @@ namespace NCRYSTAL_NAMESPACE {
           NCRYSTAL_MSG("FactImpl (thread_"<<thread_details::currentThreadIDForPrint()
                        <<") creating (from scratch) MatCfg-level multiphase Info object from key "<<cfg);
 
+        Msg::WarningCapture wc( Msg::WarningCapture::Mode::Build );
         InfoBuilder::MultiPhaseBuilder mp_builder;
         const auto& cfg_phases = cfg.phases();
         mp_builder.phases.reserve(cfg_phases.size());
@@ -920,6 +1025,7 @@ namespace NCRYSTAL_NAMESPACE {
         }
 #endif
         auto res = InfoBuilder::buildInfoPtr( std::move(mp_builder) );
+        res = withWarnings( std::move(res), wc.record() );
 
         {
           //Acquire lock again and check cache again:
@@ -953,30 +1059,58 @@ namespace NCRYSTAL_NAMESPACE {
 
 NC::shared_obj<const NC::Info> NCF::createInfo( const InfoRequest& cfg )
 {
-  return infoDB().loadPluginsAndCreate( { cfg } );
+  auto res = infoDB().loadPluginsAndCreate( { cfg } );
+  noteHandedBack( res );
+  return res;
 }
 
 NC::ProcImpl::ProcPtr NCF::createScatter( const ScatterRequest& cfg )
 {
   auto p = scatterDB().loadPluginsAndCreate( { cfg } );
   nc_assert( p!=nullptr );
+  noteHandedBack( p );
   if ( p->processType() != ProcessType::Scatter )
     NCRYSTAL_THROW2(BadInput,"Scatter factory created "<<p->processType()<<" process!");
   //All null processes use same global instances:
-  return p->isNull() ? ProcImpl::getGlobalNullProcess(p->processType()) : ProcImpl::ProcPtr{p};
+  return ( p->isNull()
+           ? withWarnings( ProcImpl::getGlobalNullProcess(p->processType()),
+                           warningRecordOf( p ) )
+           : ProcImpl::ProcPtr{p} );
 }
 
 NC::ProcImpl::ProcPtr NCF::createAbsorption( const AbsorptionRequest& cfg )
 {
   auto p = absorptionDB().loadPluginsAndCreate( { cfg } );
   nc_assert( p!=nullptr );
+  noteHandedBack( p );
   if ( p->processType() != ProcessType::Absorption )
     NCRYSTAL_THROW2(BadInput,"Absorption factory created "<<p->processType()<<" process!");
   //All null processes use same global instances:
-  return p->isNull() ? ProcImpl::getGlobalNullProcess(p->processType()) : ProcImpl::ProcPtr{p};
+  return ( p->isNull()
+           ? withWarnings( ProcImpl::getGlobalNullProcess(p->processType()),
+                           warningRecordOf( p ) )
+           : ProcImpl::ProcPtr{p} );
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace FactImpl {
+    namespace {
+      InfoPtr createInfoNoNote( const MatCfg& );
+    }
+  }
 }
 
 NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg, NoUnusedCheck_t )
+{
+  auto res = createInfoNoNote( cfg );
+  noteHandedBack( res );
+  return res;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace FactImpl {
+    namespace {
+      InfoPtr createInfoNoNote( const MatCfg& cfg )
 {
   ///////////////////////////////////////////////////////////////////////////////////////////////
   // First deal with phase-choices (before all other things, which is in line
@@ -1003,15 +1137,23 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg, NoUnusedCheck
   if ( cfg.hasDensityOverride() ) {
     using DType = DensityState::Type;
     auto info_underlying = createInfo( cfg.cloneWithoutDensityState(), NoUnusedCheck );
+    //Warnings while making the override layer are kept with it (and those of
+    //the underlying object):
+    Msg::WarningCapture wc( Msg::WarningCapture::Mode::Build );
+    Msg::addRecordSilently( warningRecordOf( info_underlying ) );
+    auto withOwnWarnings = [&wc]( InfoPtr info )
+    {
+      return withWarnings( std::move(info), wc.record() );
+    };
     auto ds = cfg.get_density();
     if ( info_underlying->isSinglePhase() ) {
       //Single phase => Simply override or scale the density:
       if ( ds.type == DType::SCALEFACTOR )
-        return InfoBuilder::buildInfoPtrWithScaledDensity( info_underlying,ds.value );
+        return withOwnWarnings( InfoBuilder::buildInfoPtrWithScaledDensity( info_underlying,ds.value ) );
       if ( ds.type == DType::NUMBERDENSITY )
-        return InfoBuilder::buildInfoPtr(info_underlying,NumberDensity{ ds.value });
+        return withOwnWarnings( InfoBuilder::buildInfoPtr(info_underlying,NumberDensity{ ds.value }) );
       nc_assert( ds.type == DType::DENSITY );
-      return InfoBuilder::buildInfoPtr(info_underlying,Density{ ds.value });
+      return withOwnWarnings( InfoBuilder::buildInfoPtr(info_underlying,Density{ ds.value }) );
     } else {
       //Multi-phase => figure out density scale, apply it to all phases, and put together in a new object.
       nc_assert( info_underlying->getNumberDensity().dbl() > 0.0 );
@@ -1028,7 +1170,7 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg, NoUnusedCheck
                                    InfoBuilder::buildInfoPtrWithScaledDensity(ph.second,scale_factor));
 
       }
-      return InfoBuilder::buildInfoPtr( std::move(mpbldr) );
+      return withOwnWarnings( InfoBuilder::buildInfoPtr( std::move(mpbldr) ) );
     }
   }
   nc_assert( !cfg.hasDensityOverride() );
@@ -1051,8 +1193,14 @@ NC::shared_obj<const NC::Info> NCF::createInfo( const MatCfg& cfg, NoUnusedCheck
 
   nc_assert(cfg.isTrivial());
   auto info = createInfo( InfoRequest(cfg) );
-
-  return InfoBuilder::recordCfgDataOnInfoObject( std::move(info), cfg.rawCfgData() );
+  auto res = InfoBuilder::recordCfgDataOnInfoObject( info, cfg.rawCfgData() );
+  //A new object with the cfg data recorded has the warnings of the original:
+  return ( res.get() == info.get()
+           ? info
+           : withWarnings( std::move(res), warningRecordOf( info ) ) );
+}
+    }
+  }
 }
 
 NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg, NoUnusedCheck_t )
@@ -1068,9 +1216,11 @@ NC::ProcImpl::ProcPtr NCF::createScatter( const MatCfg& cfg, NoUnusedCheck_t )
   nc_assert_always( !cfg.hasDensityOverride() );
   auto cfg_phases = cfg.phases();
   nc_assert_always( cfg_phases.size() != 1 );
-  return ( cfg_phases.empty()
-           ? create( ScatterRequest(cfg) )
-           : createProcFromMPCfg<ProcessType::Scatter,ScatterRequest>(cfg_phases) );
+  if ( cfg_phases.empty() )
+    return create( ScatterRequest(cfg) );
+  auto res = createProcFromMPCfg<ProcessType::Scatter,ScatterRequest>(cfg_phases);
+  noteHandedBack( res );
+  return res;
 }
 
 NC::ProcImpl::ProcPtr NCF::createAbsorption( const MatCfg& cfg, NoUnusedCheck_t )
@@ -1085,9 +1235,11 @@ NC::ProcImpl::ProcPtr NCF::createAbsorption( const MatCfg& cfg, NoUnusedCheck_t 
   }
   auto cfg_phases = cfg.phases();
   nc_assert_always( cfg_phases.size() != 1 );
-  return ( cfg_phases.empty()
-           ? create( AbsorptionRequest(cfg) )
-           : createProcFromMPCfg<ProcessType::Absorption,AbsorptionRequest>(cfg_phases) );
+  if ( cfg_phases.empty() )
+    return create( AbsorptionRequest(cfg) );
+  auto res = createProcFromMPCfg<ProcessType::Absorption,AbsorptionRequest>(cfg_phases);
+  noteHandedBack( res );
+  return res;
 }
 
 namespace NCRYSTAL_NAMESPACE {
@@ -1192,4 +1344,16 @@ std::string NCF::guessDataType( const RawStrData& data,
   if ( !ext.empty() && isAlphaNumeric(ext) )
     return lowerCase(ext);
   return {};
+}
+
+NC::VectS NCF::warnings( const std::shared_ptr<const Info>& p )
+{
+  auto r = warningRecordOf( p );
+  return r ? r->flatten() : VectS();
+}
+
+NC::VectS NCF::warnings( const std::shared_ptr<const ProcImpl::Process>& p )
+{
+  auto r = warningRecordOf( p );
+  return r ? r->flatten() : VectS();
 }

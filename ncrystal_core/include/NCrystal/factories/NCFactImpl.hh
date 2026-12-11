@@ -71,6 +71,16 @@ namespace NCRYSTAL_NAMESPACE {
     NCRYSTAL_API shared_obj<const ProcImpl::Process> createScatter( const MatCfg&, NoUnusedCheck_t );
     NCRYSTAL_API shared_obj<const ProcImpl::Process> createAbsorption( const MatCfg&, NoUnusedCheck_t );
 
+    //Warnings emitted while the objects returned by the functions above were
+    //made, including those of the objects they were made from (none for
+    //objects not from these functions). They are kept with the returned
+    //shared pointer (and its copies), not with the object, so an object
+    //reused by a factory which emitted warnings has those only there:
+    NCRYSTAL_API VectS warnings( const std::shared_ptr<const Info>& );
+    NCRYSTAL_API VectS warnings( const std::shared_ptr<const ProcImpl::Process>& );
+    inline VectS warnings( const shared_obj<const Info>& o ) { return warnings( o.getsp() ); }
+    inline VectS warnings( const shared_obj<const ProcImpl::Process>& o ) { return warnings( o.getsp() ); }
+
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////
