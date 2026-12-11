@@ -48,6 +48,11 @@ namespace NCRYSTAL_NAMESPACE {
   class Info;
   std::string createInfoQueryHandle( shared_obj<const Info> );
 
+  //Releases the query handle with the given id (one handed out by NCrystal),
+  //unless already released. For cleanup code: never throws, allocates
+  //nothing:
+  void releaseQueryHandleNoThrow( StrView id ) noexcept;
+
   // On streams marked with setJSONHugeArrayState (cf. NCString.hh), huge data
   // arrays are written as placeholders "__ncrystal__dblarray::<key>::<size>",
   // with the arrays retrieved (once) by this function:

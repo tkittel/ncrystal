@@ -41,4 +41,6 @@ infohandle released id: NCBadInput: Invalid query handle "10" (unknown or releas
 create handle for Scatter: NCBadInput: ncrystal_create_queryhandle: only supported for Info objects
 after info handle tests: 2
 after del info: 1
+pending error kept by release in finalizer: True
+handle released by finalizer: True
 at end: 0

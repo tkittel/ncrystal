@@ -24,11 +24,13 @@
 # (QueryImpl::addHandle), owned by QueryHandle objects in Python.
 
 import NCTestUtils.enable_fpe # noqa F401
+import ctypes
 import gc
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
 from NCrystalDev._chooks import _get_raw_cfcts
 from NCrystalDev._queryhandle import QueryHandle
+from NCrystalDev._locatelib import get_libpath_and_namespace
 
 def count():
     return q( [ 'handle', 'count' ] )
@@ -125,4 +127,33 @@ print( 'after del info:', ncount() )
 
 del hb
 gc.collect()
+
+#Releasing a handle (here by the finalizer of a QueryHandle) while a C error
+#is pending must leave that error untouched (garbage collection can run the
+#finalizer between any C call and its error check):
+_libpath, _ns = get_libpath_and_namespace()
+_lib = ctypes.CDLL( str( _libpath ) )
+def rawfct( name, restype ):
+    f = getattr( _lib, f'ncrystal{_ns}_{name}' if _ns else f'ncrystal_{name}' )
+    f.restype = restype
+    return f
+raw_query = rawfct( 'query', ctypes.c_void_p )
+raw_error = rawfct( 'error', ctypes.c_int )
+raw_lasterror = rawfct( 'lasterror', ctypes.c_char_p )
+raw_clearerror = rawfct( 'clearerror', None )
+hp = store( 'B' )
+nbefore = ncount()
+bad = b'nosuchquery'
+r = raw_query( ( ctypes.c_char_p * 1 )( bad ),
+               ( ctypes.c_size_t * 1 )( len( bad ) ), ctypes.c_size_t( 1 ),
+               None, None, ctypes.c_size_t( 0 ), ctypes.c_uint( 0 ) )
+assert not r and raw_error()
+errmsg = raw_lasterror()
+del hp
+gc.collect()
+print( 'pending error kept by release in finalizer:',
+       raw_error() == 1 and raw_lasterror() == errmsg )
+raw_clearerror()
+print( 'handle released by finalizer:', ncount() == nbefore - 1 )
+
 print( 'at end:', ncount() )
