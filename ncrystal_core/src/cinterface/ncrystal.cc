@@ -2680,12 +2680,20 @@ double * ncrystal_isomacroxstable( const char * cfgstr, const char * options )
   return nullptr;
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //Whether ncrystal_jsonquery returns huge arrays as placeholders:
+    std::atomic<bool> s_jsonquery_hugearrays{ false };
+  }
+}
+
 char* ncrystal_jsonquery( const char * raw )
 {
   char * result = nullptr;
   try {
     auto query = ncc::jsonQueryDecode(raw);
     std::ostringstream os;
+    NC::setJSONHugeArrayState( os, NC::s_jsonquery_hugearrays.load() );
     NC::JSONQuery( os, query );
     result = ncc::createString(std::move(os).str());
   } NCCATCH;
@@ -2810,7 +2818,7 @@ void ncrystal_fill_jsonarray( const char* key_raw, double* dst )
   try {
     NC::StrView key(key_raw);
     if ( key=="on" || key=="off" ) {
-      NC::enableJSONQueryHugeArray(key=="on");
+      NC::s_jsonquery_hugearrays = ( key=="on" );
       return;
     }
     NC::VectD data = NC::getJSONQueryHugeArray(key.to_string());

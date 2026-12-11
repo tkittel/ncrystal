@@ -47,12 +47,9 @@ namespace NCRYSTAL_NAMESPACE {
   class Info;
   std::string createInfoQueryHandle( shared_obj<const Info> );
 
-  // Some JSONQuery might for performance replace huge data arrays with special
-  // placeholder strings like "__ncrystal__dblarray::<key>::<size>". These
-  // arrays can then automatically be picked up with the following function (can
-  // only be acquired once for each key).
-
-  void enableJSONQueryHugeArray(bool=true);//call to enable
+  // On streams marked with setJSONHugeArrayState (cf. NCString.hh), huge data
+  // arrays are written as placeholders "__ncrystal__dblarray::<key>::<size>",
+  // with the arrays retrieved (once) by this function:
   VectD getJSONQueryHugeArray( const std::string& key );
 }
 
