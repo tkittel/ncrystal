@@ -21,6 +21,7 @@
 #include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
+#include "NCrystal/internal/cfgutils/NCCfgSplit.hh"
 #include "NCMatCfgQuery.hh"
 namespace NC = NCrystal;
 
@@ -44,6 +45,66 @@ namespace NCRYSTAL_NAMESPACE {
                     : makeSO<const TextData>( std::move(rawdata), std::move(dt),
                                               DataSourceName( std::move(name) ) ) );
         return MatCfg( std::move(td), std::move(pars) ).toJSONCfg();
+      }
+
+      //Parameters as [[NAME,VALUE],...], all as written, or only the last
+      //value of a repeated name, at its position (override):
+      void streamParams( std::ostream& os, StrView params, bool override )
+      {
+        const auto v = Cfg::splitCfgParams( params );
+        os << '[';
+        bool first = true;
+        for ( std::size_t i = 0; i < v.size(); ++i ) {
+          auto overridden = [&v,i]()
+          {
+            for ( std::size_t j = i + 1; j < v.size(); ++j )
+              if ( v[j].name == v[i].name )
+                return true;
+            return false;
+          };
+          if ( override && overridden() )
+            continue;
+          os << ( first ? "[" : ",[" );
+          streamJSON( os, v[i].name );
+          os << ',';
+          streamJSON( os, v[i].value );
+          os << ']';
+          first = false;
+        }
+        os << ']';
+      }
+
+      //Pure splitting of a cfg-string (cf. NCCfgSplit.hh), as
+      //{"dataname":..,"params":[..]} or {"phases":[{"fraction":..,
+      //"dataname":..,"params":[..]},..],"params":[..]}:
+      void tokenise( std::ostream& os, StrView cfgstr, bool override )
+      {
+        const auto split = Cfg::splitCfgStr( cfgstr );
+        if ( split.phases.empty() ) {
+          os << "{\"dataname\":";
+          streamJSON( os, split.dataname );
+          os << ",\"params\":";
+          streamParams( os, split.params, override );
+          os << '}';
+          return;
+        }
+        os << "{\"phases\":[";
+        bool first = true;
+        for ( auto& ph : split.phases ) {
+          const auto ps = Cfg::splitCfgStr( ph.cfgstr );
+          nc_assert_always( ps.phases.empty() );
+          os << ( first ? "{\"fraction\":" : ",{\"fraction\":" );
+          streamJSON( os, ph.fraction );
+          os << ",\"dataname\":";
+          streamJSON( os, ps.dataname );
+          os << ",\"params\":";
+          streamParams( os, ps.params, override );
+          os << '}';
+          first = false;
+        }
+        os << "],\"params\":";
+        streamParams( os, split.params, override );
+        os << '}';
       }
     }
   }
@@ -73,8 +134,17 @@ void NC::MatCfgQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_decodedata = StrView::make("decodedata");
   constexpr auto sv_normalise = StrView::make("normalise");
   constexpr auto sv_doc = StrView::make("doc");
+  constexpr auto sv_tokenise = StrView::make("tokenise");
 
-  if ( key == sv_decode ) {
+  if ( key == sv_tokenise ) {
+    //["matcfg","tokenise",CFGSTR,MODE]: the parts of a cfg-string, without
+    //interpreting them, with MODE "raw" (all parameters as written) or
+    //"override" (only the last value of a repeated parameter):
+    if ( nargs != 2 || ( query.at(3) != "raw" && query.at(3) != "override" ) )
+      invalid("correct usage: [\"matcfg\",\"tokenise\",CFGSTR,MODE] with"
+              " MODE \"raw\" or \"override\"");
+    tokenise( os, query.at(2), query.at(3) == "override" );
+  } else if ( key == sv_decode ) {
     if ( nargs != 1 )
       invalid("correct usage: [\"matcfg\",\"decode\",CFGSTR]");
     os << MatCfg( argstr(0) ).toJSONCfg();
@@ -112,8 +182,9 @@ void NC::MatCfgQuery::JSONQuery( std::ostream& os, const Query& query )
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"matcfg\",\"list\"]");
-    streamJSON( os, std::array<StrView,4>{ sv_decode, sv_decodedata,
-                                           sv_normalise, sv_doc } );
+    streamJSON( os, std::array<StrView,5>{ sv_decode, sv_decodedata,
+                                           sv_normalise, sv_doc,
+                                           sv_tokenise } );
   } else {
     invalid(nullptr);
   }

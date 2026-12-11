@@ -140,7 +140,7 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
 ['expand', 'kernel', 'debyekernel', 'standardise']
 ===========================================
 ============= CLI >>matcfg list<< ====================
-['decode', 'decodedata', 'normalise', 'doc']
+['decode', 'decodedata', 'normalise', 'doc', 'tokenise']
 ===========================================
 ============= CLI >>matcfg normalise 'stdlib::Al_sg225.ncmat ; temp = 20C'<< ====================
 'stdlib::Al_sg225.ncmat;temp=293.15'
@@ -149,6 +149,31 @@ decodedata: <anonymous-ncmat-data> (anonymous TextData, 221bytes, type=ncmat) [[
 decodedata: <anonymous-ncmat-data> my #data.ncmat [['temp', 20.0], ['vdoslux', 1]]
 Caught expected NCBadInput('Invalid matcfg JSON query: ["matcfg","decode"] (correct usage: ["matcfg","decode",CFGSTR])')
 Caught expected NCBadInput('Invalid matcfg JSON query: ["matcfg","doc","x"] (correct usage: ["matcfg","doc",MODE] with MODE "full", "short" or "json")')
+tokenise 'Al_sg225.ncmat;temp=200K;vdoslux=3;temp=300K' raw: {"dataname": "Al_sg225.ncmat", "params": [["temp", "200K"], ["vdoslux", "3"], ["temp", "300K"]]}
+tokenise 'Al_sg225.ncmat;temp=200K;vdoslux=3;temp=300K' override: {"dataname": "Al_sg225.ncmat", "params": [["vdoslux", "3"], ["temp", "300K"]]}
+tokenise '  Al_sg225.ncmat ; ; temp = 200K ;;dcutoff=0.5;' raw: {"dataname": "Al_sg225.ncmat", "params": [["temp", "200K"], ["dcutoff", "0.5"]]}
+tokenise '  Al_sg225.ncmat ; ; temp = 200K ;;dcutoff=0.5;' override: {"dataname": "Al_sg225.ncmat", "params": [["temp", "200K"], ["dcutoff", "0.5"]]}
+tokenise 'Al_sg225.ncmat' raw: {"dataname": "Al_sg225.ncmat", "params": []}
+tokenise 'Al_sg225.ncmat' override: {"dataname": "Al_sg225.ncmat", "params": []}
+tokenise 'nosuchfile.ncmat;nosuchpar=20C;temp=' raw: {"dataname": "nosuchfile.ncmat", "params": [["nosuchpar", "20C"], ["temp", ""]]}
+tokenise 'nosuchfile.ncmat;nosuchpar=20C;temp=' override: {"dataname": "nosuchfile.ncmat", "params": [["nosuchpar", "20C"], ["temp", ""]]}
+tokenise 'phases.ncmat;temp=10K' raw: {"dataname": "phases.ncmat", "params": [["temp", "10K"]]}
+tokenise 'phases.ncmat;temp=10K' override: {"dataname": "phases.ncmat", "params": [["temp", "10K"]]}
+tokenise 'phases<0.9*Al_sg225.ncmat;temp=200K;temp=250K&0.1*Be_sg194.ncmat>;dcutoff=0.5;dcutoff=0.6' raw: {"phases": [{"fraction": "0.9", "dataname": "Al_sg225.ncmat", "params": [["temp", "200K"], ["temp", "250K"]]}, {"fraction": "0.1", "dataname": "Be_sg194.ncmat", "params": []}], "params": [["dcutoff", "0.5"], ["dcutoff", "0.6"]]}
+tokenise 'phases<0.9*Al_sg225.ncmat;temp=200K;temp=250K&0.1*Be_sg194.ncmat>;dcutoff=0.5;dcutoff=0.6' override: {"phases": [{"fraction": "0.9", "dataname": "Al_sg225.ncmat", "params": [["temp", "250K"]]}, {"fraction": "0.1", "dataname": "Be_sg194.ncmat", "params": []}], "params": [["dcutoff", "0.6"]]}
+tokenise 'phases<0.5*Al_sg225.ncmat&0.6*Be_sg194.ncmat>' raw: {"phases": [{"fraction": "0.5", "dataname": "Al_sg225.ncmat", "params": []}, {"fraction": "0.6", "dataname": "Be_sg194.ncmat", "params": []}], "params": []}
+tokenise 'phases<0.5*Al_sg225.ncmat&0.6*Be_sg194.ncmat>' override: {"phases": [{"fraction": "0.5", "dataname": "Al_sg225.ncmat", "params": []}, {"fraction": "0.6", "dataname": "Be_sg194.ncmat", "params": []}], "params": []}
+Caught expected NCBadInput('Syntax error in parameter string: missing "=" character.')
+Caught expected NCBadInput('Missing data name in ";temp=20K"')
+Caught expected NCBadInput('Syntax error in parameter string: unexpected "=" character.')
+Caught expected NCBadInput('Forbidden character "#" in configuration string! Problem found in string: Al_sg225.ncmat;temp=20K#')
+Caught expected NCBadInput('Invalid syntax in cfg-string ("&" char only allowed in multi-phase cfgs): "Al&sg225.ncmat"')
+Caught expected NCBadInput('Invalid syntax in multiphase configuration string: "phases<0.5*Al_sg225.ncmat"')
+Caught expected NCBadInput('Invalid syntax in multiphase configuration string: "phases<0.5Al_sg225.ncmat>"')
+Caught expected NCBadInput('Invalid delimiter ("&&" instead of the correct "&") in multiphase configuration string: "phases<0.5*Al_sg225.ncmat&&0.5*Be_sg194.ncmat>"')
+Caught expected NCBadInput('Invalid syntax in multiphase configuration string: "phases<1*Al_sg225.ncmat>dcutoff=0.5" (the part after the ">" character must begin with a ";" character).')
+Caught expected NCBadInput('Invalid syntax in multiphase configuration string: "phases<>"')
+Caught expected NCBadInput('Invalid matcfg JSON query: ["matcfg","tokenise","Al_sg225.ncmat","x"] (correct usage: ["matcfg","tokenise",CFGSTR,MODE] with MODE "raw" or "override")')
 
 >>> Sending query: ['sab', 'list', 'x']
 Caught expected NCBadInput('Invalid SAB JSON query: ["sab","list","x"] (no arguments should come after: ["sab","list"])')
