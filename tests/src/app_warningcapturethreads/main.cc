@@ -28,6 +28,7 @@
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/ncrystal.h"
 #include "NCrystal/internal/utils/NCMsg.hh"
+#include "NCrystal/internal/utils/NCWarnRecord.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryJobs.hh"
 #include "NCrystal/threads/NCFactThreads.hh"
 #include <iostream>
@@ -52,6 +53,14 @@ namespace {
     nc_assert_always( raw != nullptr );
     std::string res( raw );
     ncrystal_dealloc_string( raw );
+    return res;
+  }
+
+  std::string joinWarnings( const NC::Msg::WarningCapture& wc )
+  {
+    std::string res;
+    for ( auto& w : wc.warnings() )
+      res += ( res.empty() ? "" : " " ) + w;
     return res;
   }
 
@@ -101,23 +110,109 @@ int main()
   nc_assert_always( s_nbad == 0 );
   nc_assert_always( s_npassedon == k_nplain );
 
-  //Nested captures in one thread (the innermost one gets the warnings):
+  //Nested captures in one thread (a spy passes the warnings on to the outer
+  //capture, which does not print them):
   s_npassedon = 0;
   using WC = NC::Msg::WarningCapture;
-  WC outer( WC::Mode::Collect );
-  NCRYSTAL_WARN("w1");
   {
-    WC inner( WC::Mode::Spy );
-    NCRYSTAL_WARN("w2");
-    std::cout << "inner (spy) got " << inner.warnings().size()
-              << " warning(s): " << inner.warnings().front() << std::endl;
+    WC outer( WC::Mode::Collect );
+    NCRYSTAL_WARN("w1");
+    {
+      WC inner( WC::Mode::Spy );
+      NCRYSTAL_WARN("w2");
+      std::cout << "inner (spy) got: " << joinWarnings( inner ) << std::endl;
+    }
+    NCRYSTAL_WARN("w3");
+    std::cout << "outer (collect) got: " << joinWarnings( outer )
+              << ", passed on: " << s_npassedon << std::endl;
+    nc_assert_always( outer.warnings().size() == 3 );
+    nc_assert_always( s_npassedon == 0 );
   }
-  NCRYSTAL_WARN("w3");
-  std::cout << "outer (collect) got " << outer.warnings().size()
-            << " warnings: " << outer.warnings().front() << ' '
-            << outer.warnings().back() << std::endl;
-  std::cout << "passed on: " << s_npassedon << std::endl;
-  nc_assert_always( outer.warnings().size() == 2 );
-  nc_assert_always( s_npassedon == 1 );
+
+  //Records added silently (only to an innermost Build capture, not printed,
+  //and not repeated in that capture), giving a record with warnings in
+  //order and without repeats:
+  {
+    using NC::Msg::WarningRecord;
+    auto mkrec = []( WarningRecord::Entries e )
+    {
+      return std::make_shared<const WarningRecord>( std::move( e ) );
+    };
+    WarningRecord::Entries ea;
+    ea.emplace_back( std::string("s1") );
+    ea.emplace_back( std::string("s2") );
+    auto reca = mkrec( std::move( ea ) );
+    WarningRecord::Entries eb;
+    eb.emplace_back( std::string("s3") );
+    eb.emplace_back( reca );
+    auto recb = mkrec( std::move( eb ) );
+    WarningRecord::Entries en;
+    en.emplace_back( std::string("notbuild") );
+    auto recn = mkrec( std::move( en ) );
+    WC collect( WC::Mode::Collect );
+    WC build( WC::Mode::Build );
+    NCRYSTAL_WARN("s1");
+    NC::Msg::addRecordSilently( reca );
+    NC::Msg::addRecordSilently( recb );
+    NC::Msg::addRecordSilently( reca );
+    NC::Msg::addRecordSilently( nullptr );
+    {
+      WC spy( WC::Mode::Spy );
+      NC::Msg::addRecordSilently( recn );
+    }
+    auto rec = build.record();
+    nc_assert_always( rec != nullptr );
+    std::cout << "record with silently added: ";
+    for ( auto& w : rec->flatten() )
+      std::cout << w << ' ';
+    std::cout << "(" << rec->entries().size() << " entries)"
+              << ", outer collect: " << joinWarnings( collect )
+              << ", passed on: " << s_npassedon << std::endl;
+    nc_assert_always( s_npassedon == 0 );
+    WC empty( WC::Mode::Build );
+    nc_assert_always( empty.record() == nullptr );
+  }
+  {
+    using NC::Msg::WarningRecord;
+    WarningRecord::Entries e;
+    e.emplace_back( std::string("nobody") );
+    //(no capture: nothing)
+    NC::Msg::addRecordSilently( std::make_shared<const WarningRecord>( std::move( e ) ) );
+  }
+  nc_assert_always( s_npassedon == 0 );
+
+  //Warnings of FactoryJobs jobs go to the captures of the queueing thread,
+  //in queue order, independently of the number of threads:
+  for ( unsigned nthreads : { 0u, 1u, 4u, 8u } ) {
+    s_npassedon = 0;
+    NC::FactoryThreadPool::enable( NC::ThreadCount{ nthreads } );
+    WC outer( WC::Mode::Collect );
+    {
+      WC spy( WC::Mode::Spy );
+      NCRYSTAL_WARN("before");
+      NC::FactoryJobs jobs;
+      for ( unsigned j = 0; j < 6; ++j ) {
+        jobs.queue( [j]()
+        {
+          NCRYSTAL_WARN("job" << j << "a");
+          if ( j == 3 ) {
+            //Nested jobs:
+            NC::FactoryJobs subjobs;
+            for ( unsigned k = 0; k < 3; ++k )
+              subjobs.queue( [k](){ NCRYSTAL_WARN("sub" << k); } );
+            subjobs.waitAll();
+          }
+          NCRYSTAL_WARN("job" << j << "b");
+        } );
+        NCRYSTAL_WARN("queued" << j);
+      }
+      jobs.waitAll();
+      NCRYSTAL_WARN("after");
+      std::cout << "nthreads=" << nthreads << ": " << joinWarnings( spy )
+                << std::endl;
+    }
+    nc_assert_always( s_npassedon == 0 );
+  }
+  NC::FactoryThreadPool::enable( NC::ThreadCount{ 0 } );
   return 0;
 }

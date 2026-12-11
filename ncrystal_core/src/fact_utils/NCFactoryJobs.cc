@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/fact_utils/NCFactoryJobs.hh"
+#include "NCrystal/internal/utils/NCMsg.hh"
 #ifndef NCRYSTAL_DISABLE_THREADS
 #  include "NCrystal/threads/NCFactThreads.hh"
 #  include <condition_variable>
@@ -84,14 +85,26 @@ void NC::FactoryJobs::queueMT( voidfct_t job )
     ++m_mt->m_unfinishedjobs;
   }
   MTImpl * mt = m_mt;
+  //Warnings of the job go to the captures of this thread (in queue order):
+  std::shared_ptr<const Msg::detail::JobCaptures> jc;
+  {
+    auto snapshot = Msg::detail::JobCaptures::snapshot();
+    if ( !snapshot.empty() )
+      jc = std::make_shared<const Msg::detail::JobCaptures>( std::move(snapshot) );
+  }
   try {
-    m_mt->m_job_queuefct( [mt,job]()
+    m_mt->m_job_queuefct( [mt,job,jc]()
     {
       //Exceptions must not escape (the job might run in a worker thread),
       //so the first is kept and rethrown by waitAll() in the calling thread:
       std::exception_ptr err;
       try {
-        job();
+        if ( jc ) {
+          Msg::detail::JobCaptures::Scope scope( *jc );
+          job();
+        } else {
+          job();
+        }
       } catch (...) {
         err = std::current_exception();
       }

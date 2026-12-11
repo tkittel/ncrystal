@@ -1,5 +1,9 @@
 jobs with captures: 6 x 300, wrong results: 0
 warnings passed on from the job without captures: 2000 of 2000
-inner (spy) got 1 warning(s): w2
-outer (collect) got 2 warnings: w1 w3
-passed on: 1
+inner (spy) got: w2
+outer (collect) got: w1 w2 w3, passed on: 0
+record with silently added: s1 s2 s3 (3 entries), outer collect: s1, passed on: 0
+nthreads=0: before job0a job0b queued0 job1a job1b queued1 job2a job2b queued2 job3a sub0 sub1 sub2 job3b queued3 job4a job4b queued4 job5a job5b queued5 after
+nthreads=1: before job0a job0b queued0 job1a job1b queued1 job2a job2b queued2 job3a sub0 sub1 sub2 job3b queued3 job4a job4b queued4 job5a job5b queued5 after
+nthreads=4: before job0a job0b queued0 job1a job1b queued1 job2a job2b queued2 job3a sub0 sub1 sub2 job3b queued3 job4a job4b queued4 job5a job5b queued5 after
+nthreads=8: before job0a job0b queued0 job1a job1b queued1 job2a job2b queued2 job3a sub0 sub1 sub2 job3b queued3 job4a job4b queued4 job5a job5b queued5 after
