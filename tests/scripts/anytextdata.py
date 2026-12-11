@@ -52,6 +52,12 @@ with work_in_tmpdir():
     expect_badinput( lambda : AnyTextData( 'no_such_file.ncmat' ),
                      'non-existing path' )
     expect_badinput( lambda : AnyTextData( 12345 ), 'int' )
+    pathlib.Path( 'noext' ).write_text( 'some data' )
+    expect_badinput( lambda : NC.createTextData( 'noext' ),
+                     'file without file extension' )
+    pathlib.Path( 'data.n-cmat' ).write_text( 'some data' )
+    expect_badinput( lambda : NC.createTextData( 'data.n-cmat' ),
+                     'file with unsupported file extension' )
     #A cfg-string is not text data (it is interpreted as a file path):
     expect_badinput( lambda : NC.directLoad( 'stdlib::Al_sg225.ncmat;'
                                              'dcutoff=1' ),
