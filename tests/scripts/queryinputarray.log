@@ -1,10 +1,7 @@
 sizes and sums: [(100001, 50000.5), (3, -2.4), (0, 0.0), (50001, 25000.5)]
-BadInput: Invalid query (array entries must be one-dimensional with dtype=float64, got dtype=float32 and ndim=1)
-BadInput: Invalid query (array entries must be one-dimensional with dtype=float64, got dtype=float64 and ndim=2)
-BadInput: Invalid query (not all entries are strings): ['test', 'inputarray', [1.0, 2.0]]
-placeholder: __ncrystal__dblinarray::<key>::3
-first use: [[3, -2.4]]
-BadInput: Unknown or already used input array: "<p1>"
-BadInput: Invalid test query: ["test","nosuchtest","<p2>"]
-BadInput: Unknown or already used input array: "<p2>"
-BadInput: Size mismatch for input array: "<p3 with size 4>"
+converted: [(2, 3.0), (3, -2.4)]
+BadInput: query array must be a scalar or a one-dimensional array (got 2 dimensions)
+BadInput: Invalid test query
+BadInput: Invalid test query
+BadInput: JSON query "version" does not take arrays as input
+BadInput: Invalid query (entries must be str or bytes)

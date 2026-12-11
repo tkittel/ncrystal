@@ -31,7 +31,8 @@
 
 namespace NC = NCrystal;
 
-void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
+void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
+                                const QueryArrays& arrays )
 {
   auto invalid = [&query](const char * reason){
     std::ostringstream ss;
@@ -588,20 +589,20 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query )
       os << "]}";
     }
   } else if ( key == sv_refine ) {
-    //["sgsym","refine",REFINER,"RAWDATA",LABELS,VALUES]: the structure
-    //(encoded as for encodeRefinableStructure, with the values as an input
-    //array, cf. registerJSONInputDblVect, and the atom labels joined by "@")
+    //["sgsym","refine",REFINER,"RAWDATA",LABELS] with the array VALUES: the
+    //structure (encoded as for encodeRefinableStructure, with the atom labels
+    //joined by "@")
     //refined with REFINER ("<name>" or "<name>:<options>", cf.
     //invokeStructureRefiner), as {"setting":..,"cell":[..],"sites":[{
     //"position":[..],"multiplicity":..,"uij":null|[..],"source_atoms":[..]},
     //..],"warnings":[..]}:
-    if ( nargs != 4 || !isRaw(1) )
+    if ( nargs != 3 || !isRaw(1) || arrays.size() != 1 )
       invalid( "correct usage: [\"sgsym\",\"refine\",REFINER,\"RAWDATA\","
-               "LABELS,VALUES]" );
+               "LABELS] with the array VALUES" );
     VectS labels;
     for ( auto& e : arg(2).split( '@' ) )
       labels.push_back( e.to_string() );
-    const VectD values = takeJSONInputDblVect( arg(3) );
+    const VectD values( arrays[0].begin(), arrays[0].end() );
     const auto input = decodeRefinableStructure( values, labels );
     const auto res = invokeStructureRefiner( arg(0), input );
     auto streamVals = [&os]( const double* v, std::size_t n ) {

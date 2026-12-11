@@ -21,15 +21,14 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "NCrystal/internal/utils/NCStrView.hh"
+#include "NCrystal/internal/query/NCQuery.hh"
 
 namespace NCRYSTAL_NAMESPACE {
   namespace TestQuery {
 
     //JSON queries only used by tests, to check internal code
     //(["test",...]):
-    using Query = SmallVector<StrView,8>;
-    void JSONQuery( std::ostream&, const Query& );
+    void JSONQuery( std::ostream&, const Query&, const QueryArrays& );
 
   }
 }

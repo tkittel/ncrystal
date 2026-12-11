@@ -781,9 +781,8 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _raw_register_structrefiner( _str2cstr( name ), keepalive )
     functions['register_structrefiner'] = ncrystal_register_structrefiner
 
-    _raw_jsonquery = _wrap('ncrystal_jsonquery',_charptr,(_cstr,), hide=True)
-
     def prepare_query_cstr( query ):
+        #Query items joined by 0x07 (only for ncrystal_flexmmcrun):
         if not query:
             raise NCBadInput("Missing or empty query")
         sc = '\x07'
@@ -799,11 +798,30 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _raw_deallocstr(raw_str)
         return res
 
-    def jsonquery( query ):
-        cstr_query = prepare_query_cstr(query)
-        raw_str = _raw_jsonquery( cstr_query )
+    _raw_query = _wrap('ncrystal_query',_charptr,
+                       ( ctypes.POINTER(ctypes.c_char_p), ctypes.POINTER(_size_t),
+                         _size_t, ctypes.POINTER(_dblp),
+                         ctypes.POINTER(_size_t), _size_t, _uint ),
+                       hide=True)
+    def query( items, arrays, huge_arrays ):
+        #Items (str or bytes) and arrays are passed without copying (except
+        #for str items, and arrays not already contiguous float64):
+        if not items:
+            raise NCBadInput("Missing or empty query")
+        bitems = [ ( i if isinstance(i,bytes) else _str2cstr(i) )
+                   for i in items ]
+        c_items = ( ctypes.c_char_p * len(bitems) )( *bitems )
+        c_isizes = ( _size_t * len(bitems) )( *[ len(b) for b in bitems ] )
+        arrays = [ as_contiguous_double_array( a, 'query array' )
+                   for a in ( arrays or [] ) ]
+        c_arrays = ( _dblp * len(arrays) )( *[ ndarray_to_dblp(a)
+                                               for a in arrays ] )
+        c_asizes = ( _size_t * len(arrays) )( *[ a.size for a in arrays ] )
+        raw_str = _raw_query( c_items, c_isizes, len(bitems), c_arrays,
+                              c_asizes, len(arrays),
+                              ( 1 if huge_arrays else 0 ) )
         return decode_query_result(raw_str)
-    functions['jsonquery'] = jsonquery
+    functions['query'] = query
 
     _raw_create_queryhandle = _wrap('ncrystal_create_queryhandle',None,
                                     (_voidp,_cstr),hide=True)
@@ -823,31 +841,7 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         _raw_filljsonarr( ckey, a_dblp )
         return a
 
-    def enablejsonarr( f ):
-        ckey = _str2cstr("on" if f else "off")
-        _raw_filljsonarr( ckey, None )
-
-    _raw_jsonqueryinarr = _wrap('ncrystal_jsonquery_inputarray',_charptr,
-                                (_dblp,_uint),hide=True)
-    def jsonquery_inputarrays( arrays ):
-        #Validate all before registering any (since registered arrays are
-        #only discarded when used in a query):
-        arrays = [ as_contiguous_double_array(a,'query input array')
-                   for a in arrays ]
-        return [ decode_query_result( _raw_jsonqueryinarr( ndarray_to_dblp(a),
-                                                           a.size ) )
-                 for a in arrays ]
-    functions['jsonquery_inputarrays'] = jsonquery_inputarrays
-
-    _raw_jsonqueryintxt = _wrap('ncrystal_jsonquery_inputtext',_charptr,
-                                (ctypes.c_char_p,ctypes.c_size_t),hide=True)
-    def jsonquery_inputtexts( texts ):
-        return [ decode_query_result( _raw_jsonqueryintxt( t, len(t) ) )
-                 for t in texts ]
-    functions['jsonquery_inputtexts'] = jsonquery_inputtexts
-
     functions['getjsonarr'] = getjsonarr
-    functions['enablejsonarr'] = enablejsonarr
 
     _FLEXMMCRUNCBTYPE = ctypes.CFUNCTYPE( _uint, _dblpp, _ulong, _ulong )
     _raw_flexmmcrun = _wrap( 'ncrystal_flexmmcrun',_charptr,

@@ -204,12 +204,13 @@ def extractKnl( vdos, mass_amu, temperature, vdoslux = 3, scatxs = 1.0,
     from ._numpy import _ensure_numpy
     np = _ensure_numpy()
     res = evaluate_query( [ 'vdos', 'kernel',
-                            np.asarray( v.egrid(expand=False), dtype=float ),
-                            np.asarray( v.dos(norm=False), dtype=float ),
                             repr(float(scatxs)), repr(float(mass_amu)),
                             repr(float(temperature)), str(int(vdoslux)),
                             _fmt_emax( target_emax ),
                             _fmt_order_weights( order_weights ), s_shapes ],
+                          query_arrays = [
+                              np.asarray( v.egrid(expand=False), dtype=float ),
+                              np.asarray( v.dos(norm=False), dtype=float ) ],
                           huge_arrays = True )
     return _knl_result( res, mass_amu, temperature, scatxs, plot, plotkwargs )
 

@@ -246,24 +246,18 @@ namespace NCRYSTAL_NAMESPACE {
   void streamJSONHugeDblVect( std::ostream&, VectD&& );
   void setJSONHugeArrayState( std::ostream&, bool enable = true );
   void transferJSONHugeArrayState( std::ostream& from, std::ostream& to );
-
-  //Input arrays for JSON queries: registerJSONInputDblVect stores the data and
-  //returns a placeholder "__ncrystal__dblinarray::<key>::<size>" for use as a
-  //query entry. Query implementations retrieve the data (once only) with
-  //takeJSONInputDblVect, which throws BadInput for invalid or already taken
-  //placeholders. isJSONInputDblVect only checks the placeholder syntax, and
-  //discardJSONInputDblVect removes any data (no-op if already taken).
-  std::string registerJSONInputDblVect( VectD&& );
-  VectD takeJSONInputDblVect( StrView placeholder );
-  bool isJSONInputDblVect( StrView );
-  void discardJSONInputDblVect( StrView placeholder );
-
-  //The same for (large) input texts, with placeholders
-  //"__ncrystal__txtinput::<key>::<size>":
-  std::string registerJSONInputText( std::string&& );
-  std::string takeJSONInputText( StrView placeholder );
-  bool isJSONInputText( StrView );
-  void discardJSONInputText( StrView placeholder );
+  class JSONHugeArrayScope final : private NoCopyMove {
+  public:
+    //Enables huge arrays on the stream (which must outlive this object). The
+    //arrays written to it are discarded at destruction, unless keep() was
+    //called (e.g. after a successful query):
+    JSONHugeArrayScope( std::ostream& );
+    ~JSONHugeArrayScope();
+    void keep() { m_keys.clear(); }
+  private:
+    std::ostream& m_os;
+    SmallVector<std::string,4> m_keys;
+  };
 
   //Entries in dictionary "\"key\":<value>":
   enum class JSONDictPos { FIRST, LAST, OTHER };

@@ -121,7 +121,7 @@ def main():
         test('mmc','bla-bla')
 
     with ensure_error(NCBadInput,
-                      "Invalid query (not all entries are strings):"
+                      "Invalid query (entries must be str or bytes):"
                       " ('foo', 117)"):
         test('foo',117)
 
@@ -150,11 +150,6 @@ def main():
                       ' "#"'):
         test('test','wl2ekin','RAWDATA','RAWMODE','#')
 
-    for a in ('bar'+'\x07','\x07','\x07\x07','\x07'+'bar'):
-        with ensure_error(NCBadInput,
-                          'Can not use character 0x07 (ASCII BEL) in JSON'
-                          ' query strings'):
-            test('foo',a)
 
     test_cli('--help')
     test_cli('version')
@@ -316,11 +311,6 @@ def main():
                       'Invalid MiniMC JSON query: ["mmc","bla-bla"]'):
         test_cli('mmc','bla-bla')
 
-    for a in ('bar'+'\x07','\x07','\x07\x07','\x07'+'bar'):
-        with ensure_error(NCBadInput,
-                          'Can not use character 0x07 (ASCII BEL) in JSON'
-                          ' query strings'):
-            test_cli('foo',a)
 
     test_huge_arrays()
     test_info_queries()
@@ -413,7 +403,7 @@ def test_info_queries():
 def test_huge_arrays():
     #In the mode where huge arrays are transferred separately from the JSON
     #data, arrays which are never collected must be discarded when caches are
-    #cleared, and when the mode is enabled the next time.
+    #cleared.
     import json
 
     from NCrystalDev._chooks import _get_raw_cfcts
@@ -433,9 +423,7 @@ def test_huge_arrays():
                    and data.startswith('__ncrystal__dblarray::') )
         return [ data ] if is_key else []
     def query_without_collecting():
-        rawfct['enablejsonarr'](True)
-        res = rawfct['jsonquery'](query)
-        rawfct['enablejsonarr'](False)
+        res = rawfct['query']( query, None, True )
         keys = find_keys( json.loads( res ) )
         assert len(keys) >= 2
         return keys
