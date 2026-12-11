@@ -32,9 +32,10 @@ import weakref as _weakref
 
 
 def _release( hid ):
-    #Releases the C++ query handle hid:
-    from .misc import evaluate_query
-    evaluate_query( [ 'handle', 'release', hid ] )
+    #Releases the C++ query handle hid (never fails and never touches the C
+    #error state, since it may run in a finalizer at any time):
+    from ._chooks import _get_raw_cfcts
+    _get_raw_cfcts()['release_queryhandle']( hid )
 
 class QueryHandle:
     #Owns the C++ query handle with id hid (a string like '17'), released by

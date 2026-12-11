@@ -1222,6 +1222,10 @@ extern "C" {
   /* "__ncrystal__dblarray::<key>::<n>", to be retrieved (once!) with        */
   /* ncrystal_fill_jsonarray. Queries are mainly meant for NCrystal's own    */
   /* Python layer, and their details may change between NCrystal versions.   */
+  /* With flags = 0x2, the query handle whose id is the single item is       */
+  /* released instead and NULL is returned. With valid arguments this never  */
+  /* fails and never sets the error state (unknown ids are ignored), so it   */
+  /* is safe in cleanup code such as finalizers.                             */
   NCRYSTAL_API char* ncrystal_query( const char* const* items,
                                      const size_t* itemsizes, size_t nitems,
                                      const double* const* arrays,

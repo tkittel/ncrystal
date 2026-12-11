@@ -202,17 +202,40 @@ void NC::QueryImpl::releaseHandle( StrView id )
   if ( s_handleDBGone )
     return;//(e.g. objects of an application released after the table)
   //(any destruction of the object happens after unlocking):
-  optional_shared_obj<const HandleBase> obj;
+  Optional<shared_obj<const HandleBase>> obj;
   {
     auto& db = getHandleDB();
     NCRYSTAL_LOCK_GUARD(db.mtx);
     auto it = db.objs.find( i );
     if ( it == db.objs.end() )
       unknownHandle( id );
-    obj = it->second.optional();
+    obj.emplace( std::move( it->second ) );
     db.objs.erase( it );
     if ( db.cache[i % kCacheSize].id.load() == i )
       setCacheSlot( db, i, nullptr );
+  }
+}
+
+void NC::releaseQueryHandleNoThrow( StrView id ) noexcept
+{
+  assert( id.toUInt64().has_value() && id.toUInt64().value() > 0 );
+  std::uint64_t i = 0;
+  for ( char c : id )
+    i = 10 * i + static_cast<std::uint64_t>( c - '0' );
+  if ( QueryImpl::s_handleDBGone )
+    return;//(e.g. objects of an application released after the table)
+  //(any destruction of the object happens after unlocking):
+  Optional<shared_obj<const QueryImpl::HandleBase>> obj;
+  {
+    auto& db = QueryImpl::getHandleDB();
+    NCRYSTAL_LOCK_GUARD(db.mtx);
+    auto it = db.objs.find( i );
+    if ( it == db.objs.end() )
+      return;//already released
+    obj.emplace( std::move( it->second ) );
+    db.objs.erase( it );
+    if ( db.cache[i % QueryImpl::kCacheSize].id.load() == i )
+      QueryImpl::setCacheSlot( db, i, nullptr );
   }
 }
 

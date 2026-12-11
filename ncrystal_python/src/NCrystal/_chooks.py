@@ -793,7 +793,8 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         return _str2cstr(str_query)
 
     def decode_query_result( raw_str ):
-        assert raw_str is not None
+        if not raw_str:
+            raise NCLogicError('Query gave no result without an error')
         res=_cstr2str(ctypes.cast(raw_str,_cstr).value)
         _raw_deallocstr(raw_str)
         return res
@@ -822,6 +823,21 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
                               ( 1 if huge_arrays else 0 ) )
         return decode_query_result(raw_str)
     functions['query'] = query
+
+    #Releases a query handle with flags=0x2, which never fails and never
+    #touches the error state (so safe in finalizers, unlike other calls):
+    _raw_query_noerrcheck = _wrap('ncrystal_query',_charptr,
+                                  ( ctypes.POINTER(ctypes.c_char_p),
+                                    ctypes.POINTER(_size_t), _size_t,
+                                    ctypes.POINTER(_dblp),
+                                    ctypes.POINTER(_size_t), _size_t, _uint ),
+                                  hide=True, error_check=False)
+    def release_queryhandle( hid ):
+        b = _str2cstr( hid )
+        _raw_query_noerrcheck( ( ctypes.c_char_p * 1 )( b ),
+                               ( _size_t * 1 )( len( b ) ), 1,
+                               None, None, 0, 2 )
+    functions['release_queryhandle'] = release_queryhandle
 
     _raw_create_queryhandle = _wrap('ncrystal_create_queryhandle',None,
                                     (_voidp,_cstr),hide=True)
