@@ -270,14 +270,26 @@ namespace NCRYSTAL_NAMESPACE {
       {
         //init with unit factors in case of forceunitdebyewallerfactor:
         m_whkl.resize(m_pc.msd.size(),1.0);
-        //Prepare position-array view for detail_fillhkl_fsq, with one entry
-        //per species, except for species with anisotropic displacements
-        //which get one entry per position (their factors depend on hkl):
+        //Prepare the arrays for detail_fillhkl_fsq: entries with one factor
+        //each, which are one per species, except for species with
+        //anisotropic displacements which get one per position (their factors
+        //depend on hkl). The coordinates of the positions of all entries are
+        //kept in one array, with the factors exp(2pi*i*z) of a step along l:
+        auto addPos = [this]( const Vector& p )
+        {
+          m_xyz.push_back( p.x() );
+          m_xyz.push_back( p.y() );
+          m_xyz.push_back( p.z() );
+          const auto spcp = sincos_2pix( p.z() );
+          m_stepc.push_back( spcp.cos );
+          m_steps.push_back( spcp.sin );
+        };
         for ( auto i : ncrange( m_pc.atomic_pos.size() ) ) {
           auto& pv = m_pc.atomic_pos[i];
           auto& uf = m_pc.ufrac[i];
           if ( uf.empty() ) {
-            m_posptrs.push_back( &pv[0] );
+            for ( auto& p : pv )
+              addPos( p );
             m_npos.push_back( pv.size() );
             m_species.push_back( static_cast<unsigned>( i ) );
             m_uptrs.push_back( nullptr );
@@ -285,14 +297,16 @@ namespace NCRYSTAL_NAMESPACE {
           }
           nc_assert_always( uf.size() == pv.size() );
           for ( auto j : ncrange( pv.size() ) ) {
-            m_posptrs.push_back( &pv[j] );
+            addPos( pv[j] );
             m_npos.push_back( 1 );
             m_species.push_back( static_cast<unsigned>( i ) );
             m_uptrs.push_back( &uf[j] );
             m_anyaniso = true;
           }
         }
-        m_cache_factors.resize(m_posptrs.size(),0.0);
+        m_cache_factors.resize(m_npos.size(),0.0);
+        m_phre.resize(m_stepc.size(),0.0);
+        m_phim.resize(m_stepc.size(),0.0);
       }
 
       bool empty() const { return m_whkl.empty(); }//all elements have bcoh=0?
@@ -306,7 +320,7 @@ namespace NCRYSTAL_NAMESPACE {
         //NB: All species are always included (skipping heavily damped ones
         //would bias |F|^2 at first order, for no measurable speedup).
         double real_or_imag_upper_limit(0.0);
-        for( unsigned i=0; i < m_posptrs.size(); ++i ) {
+        for( unsigned i=0; i < m_npos.size(); ++i ) {
           const double csl = m_pc.csl[m_species[i]];
           if ( m_uptrs[i] ) {
             //Factor set in calc(..), bounded by |csl|:
@@ -327,30 +341,41 @@ namespace NCRYSTAL_NAMESPACE {
         return !(real_or_imag_upper_limit*real_or_imag_upper_limit*2.0<m_fsquarecut);
       }
 
-      double calc( const Vector& hkl )
+      //|F|^2 at (h,k,l). Successive calls along l with the same h and k (as
+      //in loops over hkl points) are much faster than others:
+      double calc( int h, int k, int l )
       {
         //Debye-Waller factors exp(-2pi^2 h^T Ustar h) of positions with
         //anisotropic displacements:
         if ( m_anyaniso ) {
-          const double h = hkl[0], k = hkl[1], l = hkl[2];
-          for( unsigned i=0; i < m_posptrs.size(); ++i ) {
+          const double dh = h, dk = k, dl = l;
+          for( unsigned i=0; i < m_npos.size(); ++i ) {
             const UijUtils::Uij* u = m_uptrs[i];
             if ( !u )
               continue;
             const auto& U = *u;
             const double w
               = ( m_use_dw
-                  ? 2.0 * kPiSq * ( U[0]*h*h + U[1]*k*k + U[2]*l*l
-                                    + 2.0 * ( U[3]*h*k + U[4]*h*l
-                                              + U[5]*k*l ) )
+                  ? 2.0 * kPiSq * ( U[0]*dh*dh + U[1]*dk*dk + U[2]*dl*dl
+                                    + 2.0 * ( U[3]*dh*dk + U[4]*dh*dl
+                                              + U[5]*dk*dl ) )
                   : 1.0 );
             m_cache_factors[i] = m_pc.csl[m_species[i]] * stable_exp( -w );
           }
         }
-        //The actual phase calculations.
+        //The actual phase calculations, continuing the row along l of the
+        //previous call if possible:
+        const bool restart = !( m_rowvalid && h == m_rowh && k == m_rowk
+                                && l >= m_rowl );
+        const unsigned nsteps = restart ? 0 : static_cast<unsigned>( l - m_rowl );
+        m_rowvalid = true;
+        m_rowh = h;
+        m_rowk = k;
+        m_rowl = l;
         return NCRYSTAL_APPLY_C_NAMESPACE(detail_fillhkl_fsq)(
-          &hkl, &m_cache_factors[0], &m_posptrs[0], &m_npos[0],
-          m_posptrs.size() );
+          &m_phre[0], &m_phim[0], &m_xyz[0], &m_stepc[0], &m_steps[0],
+          &m_cache_factors[0], &m_npos[0], m_npos.size(), h, k, l, nsteps,
+          restart ? 1 : 0 );
       }
 
       //Upper limit on |F|^2 (all contributions in phase, no Debye-Waller
@@ -369,11 +394,13 @@ namespace NCRYSTAL_NAMESPACE {
       bool m_use_dw;
       SmallVectD m_cache_factors;
       SmallVectD m_whkl;
-      SmallVector<const Vector*,4> m_posptrs;//fixme: keep Vector values instead?
+      VectD m_xyz, m_stepc, m_steps, m_phre, m_phim;
       SmallVector<std::size_t,4> m_npos;
       SmallVector<unsigned,4> m_species;
       SmallVector<const UijUtils::Uij*,4> m_uptrs;
       bool m_anyaniso = false;
+      bool m_rowvalid = false;
+      int m_rowh = 0, m_rowk = 0, m_rowl = 0;
     };
 
     //Estimated number of hkl points (in the half-space) with dspacing in
@@ -540,8 +567,6 @@ namespace NCRYSTAL_NAMESPACE {
             if ( loop_h==0 && loop_k==0 && loop_l<=0)
               continue;
 
-            const Vector hkl(loop_h,loop_k,loop_l);
-
             //calculate squared wave number:
             const double ksq = detail_ksqFillHKLKernel( rec_lat, loop_h,
                                                         loop_k, loop_l );
@@ -551,7 +576,7 @@ namespace NCRYSTAL_NAMESPACE {
             if ( !fsqcalc.setKSq( ksq ) )
               continue;
 
-            const double FSquared = fsqcalc.calc( hkl );
+            const double FSquared = fsqcalc.calc( loop_h, loop_k, loop_l );
 
             //skip weak or impossible reflections:
             if(FSquared<cfg.fsquarecut)
@@ -690,7 +715,6 @@ namespace NCRYSTAL_NAMESPACE {
 
             //calculate squared wave number at the cost of a matrix
             //multiplication, and preselect on it:
-            const Vector hkl(sym_key.h,sym_key.k,sym_key.l);
             const double ksq = detail_ksqFillHKLKernel( rec_lat, sym_key.h,
                                                         sym_key.k, sym_key.l );
             if ( ! valueInInterval( precalc.ksq_preselect_interval , ksq ) )
@@ -699,7 +723,8 @@ namespace NCRYSTAL_NAMESPACE {
             if ( !fsqcalc.setKSq( ksq ) )
               continue;
 
-            const double FSquared = fsqcalc.calc( hkl );
+            const double FSquared = fsqcalc.calc( sym_key.h, sym_key.k,
+                                                  sym_key.l );
 
             //skip weak or impossible reflections:
             if(FSquared<cfg.fsquarecut)
@@ -728,7 +753,7 @@ namespace NCRYSTAL_NAMESPACE {
                  && std::abs(sym_key.k) <= symcheck_maxhkl
                  && std::abs(sym_key.l) <= symcheck_maxhkl ) {
               for ( auto& e : sym_list ) {
-                const double f2 = fsqcalc.calc( Vector( e.h, e.k, e.l ) );
+                const double f2 = fsqcalc.calc( e.h, e.k, e.l );
                 if ( ncabs( f2 - FSquared ) > 0.01*ncmax( FSquared, 1e-4*f2max ) )
                   NCRYSTAL_THROW2(BadInput,"Crystal structure is not consistent"
                                   " with space group "<<structureInfo.spacegroup

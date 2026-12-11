@@ -21,6 +21,7 @@
 // Tests related to the generation of lists of HKL planes.
 
 #include "NCrystal/factories/NCFactImpl.hh"
+#include "NCrystal/factories/NCDataSources.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/extd_utils/NCFillHKL.hh"
@@ -31,6 +32,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include <sstream>
 
 namespace NC = NCrystal;
 
@@ -550,6 +552,89 @@ void run()
 
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Structure factors
+////////////////////////////////////////////////////////////////////////////////
+
+// Tests the |F|^2 values of HKL lists against a direct calculation from the
+// atoms of the Info object (sum over all positions with std::sin/std::cos),
+// for a large P1 cell (where |F|^2 is calculated for all hkl points, mostly
+// by stepping along rows of l) and for a few materials with symmetry.
+
+namespace test_fsq {
+
+namespace {
+  //Direct |F|^2 calculation for an HKL plane:
+  double directFSq( const NC::Info& info, const NC::HKLInfo& e )
+  {
+    const double ksq = NC::ncsquare( NC::k2Pi / e.dspacing );
+    double re = 0.0, im = 0.0;
+    for ( auto& ai : info.getAtomInfos() ) {
+      const double b = ( ai.atomData().coherentScatLen() * ai.occupancy()
+                         * std::exp( -0.5 * ksq * ai.msd().value() ) );
+      for ( auto& p : ai.unitCellPositions() ) {
+        const double phase = NC::k2Pi * ( e.hkl.h * p[0] + e.hkl.k * p[1]
+                                          + e.hkl.l * p[2] );
+        re += b * std::cos( phase );
+        im += b * std::sin( phase );
+      }
+    }
+    return re*re + im*im;
+  }
+
+  void test( const char * cfgstr )
+  {
+    auto info = NC::FactImpl::createInfo( cfgstr );
+    const auto& hkllist = info->hklList();
+    nc_assert_always( !hkllist.empty() );
+    double f2max = 0.0;
+    for ( auto& e : hkllist )
+      f2max = NC::ncmax( f2max, e.fsquared );
+    double maxdiff = 0.0;
+    for ( auto& e : hkllist )
+      maxdiff = NC::ncmax( maxdiff, NC::ncabs( e.fsquared - directFSq( *info, e ) ) );
+    std::cout << cfgstr << ": " << hkllist.size() << " planes, |F|^2 as"
+              << " calculated directly: "
+              << ( maxdiff <= 1e-12 * f2max ? "yes" : "NO" ) << std::endl;
+    nc_assert_always( maxdiff <= 1e-12 * f2max );
+  }
+
+  //NCMAT data with a P1 cell of n atoms at pseudo-random positions:
+  std::string p1Data( unsigned n )
+  {
+    std::ostringstream ss;
+    ss << "NCMAT v7\n@CELL\n  lengths 9.1 10.3 11.7\n  angles 85 95 100\n"
+       << "@SPACEGROUP\n  1\n@ATOMPOSITIONS\n";
+    std::uint64_t state = 12345;
+    auto rand01 = [&state]()
+    {
+      state = state * 6364136223846793005ULL + 1442695040888963407ULL;
+      return double( state >> 11 ) * ( 1.0 / 9007199254740992.0 );
+    };
+    for ( unsigned i = 0; i < n; ++i ) {
+      const char * el = ( i % 3 ? "O" : "Al" );
+      const double x = rand01(), y = rand01(), z = rand01();
+      ss << "  " << el << " " << NC::fmt( x ) << " " << NC::fmt( y ) << " "
+         << NC::fmt( z ) << "\n";
+    }
+    ss << "@DEBYETEMPERATURE\n  Al 410\n  O 600\n";
+    return ss.str();
+  }
+
+  void run()
+  {
+    NC::DataSources::registerInMemoryFileData( "fillhkl_p1.ncmat",
+                                               p1Data( 60 ) );
+    test( "fillhkl_p1.ncmat;dcutoff=0.8" );
+    test( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.4" );
+    test( "stdlib::SiO2-alpha_sg154_AlphaQuartz.ncmat;dcutoff=0.4" );
+    test( "stdlib::UO2_sg225_UraniumDioxide.ncmat;dcutoff=0.3" );
+    test( "stdlib::C_sg194_pyrolytic_graphite.ncmat;dcutoff=0.3" );
+  }
+}
+
+}
+
 int main()
 {
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
@@ -562,5 +647,7 @@ int main()
   test_ksqcalc::run();
   std::cout << "==== Symmetry self-check ====" << std::endl;
   test_symselfcheck::run();
+  std::cout << "==== Structure factors ====" << std::endl;
+  test_fsq::run();
   return 0;
 }
