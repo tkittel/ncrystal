@@ -1,0 +1,11 @@
+# A made-up monoclinic crystal of space group 12, whose cell (gamma not 90)
+# selects a setting with unique axis c for the bare space group number.
+space_group = 12
+lattice_a = 5.0
+lattice_b = 6.0
+lattice_c = 7.0
+lattice_alpha = 90
+lattice_beta = 90
+lattice_gamma = 100
+debye_temp = 400
+add_atom = Al 3.449 0.0082 0.231 26.9815 0 0 0

@@ -1,0 +1,9 @@
+# Rock salt. Tests comments, a section header, values ending in comments,
+# lattice_b/lattice_c and the angles left out, and per-atom Debye temperatures.
+space_group = 225   # Fm-3m
+lattice_a = 5.6402 ! Angstrom
+debye_temp = 300.0 ; not used, both atoms have their own
+
+[atoms]
+add_atom = Na 3.63 1.62 0.53 22.98977 270 0 0 0
+add_atom = Cl 9.5770 5.3 33.5 35.453 320 0.5 0.5 0.5
