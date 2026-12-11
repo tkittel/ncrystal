@@ -81,23 +81,67 @@ namespace NCRYSTAL_NAMESPACE {
                  ::NCRYSTAL_NAMESPACE::MsgType::Warning );
 #endif
 
-    //Captures the warnings emitted by the current thread while alive (the
-    //innermost one if nested; not those of other threads, even if started by
-    //this one). With Mode::Spy they are still passed on as usual, with
-    //Mode::Collect and Mode::Quiet they are not. Spy and Collect keep them,
-    //available from warnings():
+    namespace detail {
+      struct WarningSegment;
+      struct CaptureAccess;
+    }
+
+    //Warnings recorded while making an object (see NCWarnRecord.hh):
+    class WarningRecord;
+    using WarningRecordPtr = std::shared_ptr<const WarningRecord>;
+
+    //Captures the warnings emitted by the current thread while alive, and by
+    //FactoryJobs jobs it queues (in queue order, whichever threads run
+    //them). Spy, Build and Collect keep them, available from warnings(). With
+    //Mode::Spy and Mode::Build they are passed on to the next outer capture
+    //(or printed if there is none), with Mode::Collect and Mode::Quiet they
+    //are not. Mode::Build is for the making of objects, and also gets the
+    //records added with addRecordSilently:
     class WarningCapture final : private NoCopyMove {
     public:
-      enum class Mode { Spy, Collect, Quiet };
+      enum class Mode { Spy, Build, Collect, Quiet };
       explicit WarningCapture( Mode );
       ~WarningCapture();
-      const VectS& warnings() const noexcept { return m_warnings; }
-      //Implementation detail (true if the warning must not be passed on):
-      bool detail_capture( const char * msg );
+      VectS warnings() const;
+      //What was kept, as a record (null if nothing):
+      WarningRecordPtr record() const;
     private:
       Mode m_mode;
-      VectS m_warnings;
+      std::shared_ptr<detail::WarningSegment> m_seg;
+      friend struct detail::CaptureAccess;
     };
+
+    //Adds the record of warnings emitted and printed earlier (e.g. by the
+    //making of a cached object now used to make another) to the innermost
+    //capture of the current thread if it has Mode::Build, without printing
+    //them again (null records and records already added are ignored):
+    void addRecordSilently( WarningRecordPtr );
+
+    namespace detail {
+      //Quick check, true if any thread has an active capture:
+      bool anyCaptures();
+    }
+
+    namespace detail {
+      //Captures carried into FactoryJobs jobs: a snapshot taken where a job is
+      //queued, which reserves a part for the job in each capture which would
+      //get its warnings, and a scope using it in the thread running the job:
+      class JobCaptures final {
+      public:
+        static JobCaptures snapshot();
+        bool empty() const noexcept { return m_slots.empty(); }
+        class Scope final : private NoCopyMove {
+        public:
+          explicit Scope( const JobCaptures& );
+          ~Scope();
+        };
+      private:
+        using Slot = std::pair<std::shared_ptr<WarningSegment>,
+                               WarningCapture::Mode>;
+        SmallVector<Slot,4> m_slots;
+        friend struct CaptureAccess;
+      };
+    }
 
     class WarnFirstTime : private NoCopyMove {
       std::mutex m_mtx;
