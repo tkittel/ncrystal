@@ -75,6 +75,35 @@ def test_matcfg():
                       ' "full", "short" or "json")'):
         evaluate_query(['matcfg','doc','x'])
 
+def test_tokenise():
+    #["matcfg","tokenise",CFGSTR,MODE]: pure splitting of cfg-strings:
+    import json
+
+    from NCrystalDev.misc import evaluate_query
+    for c in ( 'Al_sg225.ncmat;temp=200K;vdoslux=3;temp=300K',
+               '  Al_sg225.ncmat ; ; temp = 200K ;;dcutoff=0.5;',
+               'Al_sg225.ncmat',
+               'nosuchfile.ncmat;nosuchpar=20C;temp=',
+               'phases.ncmat;temp=10K',
+               ( 'phases<0.9*Al_sg225.ncmat;temp=200K;temp=250K&'
+                 '0.1*Be_sg194.ncmat>;dcutoff=0.5;dcutoff=0.6' ),
+               'phases<0.5*Al_sg225.ncmat&0.6*Be_sg194.ncmat>' ):
+        for mode in ( 'raw', 'override' ):
+            r = evaluate_query( [ 'matcfg', 'tokenise', c, mode ] )
+            print( f'tokenise {c!r} {mode}:', json.dumps( r ) )
+    for c in ( 'Al_sg225.ncmat;temp', ';temp=20K', 'Al_sg225.ncmat;a=b=c',
+               'Al_sg225.ncmat;temp=20K#', 'Al&sg225.ncmat',
+               'phases<0.5*Al_sg225.ncmat', 'phases<0.5Al_sg225.ncmat>',
+               'phases<0.5*Al_sg225.ncmat&&0.5*Be_sg194.ncmat>',
+               'phases<1*Al_sg225.ncmat>dcutoff=0.5', 'phases<>' ):
+        with ensure_error( NCBadInput ):
+            evaluate_query( [ 'matcfg', 'tokenise', c, 'raw' ] )
+    with ensure_error( NCBadInput, 'Invalid matcfg JSON query: ["matcfg",'
+                       '"tokenise","Al_sg225.ncmat","x"] (correct usage:'
+                       ' ["matcfg","tokenise",CFGSTR,MODE] with MODE "raw"'
+                       ' or "override")' ):
+        evaluate_query( [ 'matcfg', 'tokenise', 'Al_sg225.ncmat', 'x' ] )
+
 def main():
     from NCrystalDev._common import print
     ncsetenv('FIX_QUERY_VERSION_FOR_TESTS','1')
@@ -141,6 +170,7 @@ def main():
     test_cli('matcfg','list')
     test_cli('matcfg','normalise','stdlib::Al_sg225.ncmat ; temp = 20C')
     test_matcfg()
+    test_tokenise()
     for k in ('sab','vdos'):
         with ensure_error(NCBadInput,
                           f'Invalid {k.upper()} JSON query: ["{k}","list","x"]'
