@@ -43,7 +43,7 @@ class Cfg:
             e = {'extd_utils':'NCExtdUtils',
                  'misc':'NCPubUtils',
                  'ncmat':'NCFactoryNCMAT',
-                 'lazlau':'NCFactoryLaz',
+                 'lazlaunxs':'NCFactoryLaz',
                  'sanshardsphere':'NCExperimental',
                  'stdscatfactory':'NCScatFact',
                  'elasincoh':'NCElIncScatter'
