@@ -1,0 +1,10 @@
+Input for the CHANGELOG from the tk_nxs branch (builtin .nxs support), in the
+same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * .nxs files are loaded by a new builtin factory, stdnxs, which
+       translates them into NCMAT data (Debye-model dynamics from the Debye
+       temperatures of the file). The NXSData plugin provides a collection
+       of .nxs files. A bare space group number selects the first setting
+       compatible with the cell (e.g. 166:r for rhombohedral axes). The cfg-string variable nxs.ignore_atomdata=1
+       uses NCrystal's atom data instead of that in the file.
