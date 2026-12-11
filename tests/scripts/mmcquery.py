@@ -66,17 +66,8 @@ def main():
         test('mmc','')
 
     with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: "-bla"'):
+                      'Invalid MiniMC JSON query: ["mmc","-bla"]'):
         test('mmc','-bla')
-    with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: "-bla"'):
-        test('mmc','-bla')
-    with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: " -bla"'):
-        test('mmc',' -bla')
     with ensure_error(NCBadInput,
                       'Invalid MiniMC JSON query: ["mmc","bla-bla"]'):
         test('mmc','bla-bla')

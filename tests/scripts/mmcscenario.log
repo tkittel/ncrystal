@@ -99,7 +99,7 @@ Caught expected NCBadInput('Invalid energy unit on "1.0ergs". Possible units inc
 >>> Testing
   scenario = "["
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
-Caught expected NCBadInput('Forbidden character "[" in query! Problem found in: "["')
+Caught expected NCBadInput('Forbidden character "[" in MiniMC scenario string: "["')
 
 >>> Testing
   scenario = "4.0⌀ on 1mm"

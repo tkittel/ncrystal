@@ -321,8 +321,8 @@ namespace NCRYSTAL_NAMESPACE {
 
 void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
 {
-  //["test","cifstructure",MISFIT,PERMISSIVE,"RAWMODE",SPACEGROUP,TOL_UIJ,
-  //TOL_SYMPREC,NAME,TEXT]: the CIF data TEXT as read by
+  //["test","cifstructure",MISFIT,PERMISSIVE,SPACEGROUP,TOL_UIJ,TOL_SYMPREC,
+  //NAME,TEXT]: the CIF data TEXT as read by
   //findUniqueStructProvItems, chooseSetting, snapCell and getAtoms (i.e.
   //before grouping and refinement), for tests. MISFIT is "1" to allow a unit
   //cell not fitting the space group (or "0"), PERMISSIVE is "0" or "1", the
@@ -345,12 +345,11 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
   auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
   const auto usage = "correct usage: [\"test\",\"cifstructure\",MISFIT,"
-    "PERMISSIVE,\"RAWMODE\",SPACEGROUP,TOL_UIJ,TOL_SYMPREC,NAME,TEXT], with"
+    "PERMISSIVE,SPACEGROUP,TOL_UIJ,TOL_SYMPREC,NAME,TEXT], with"
     " MISFIT and PERMISSIVE \"0\" or \"1\" and the options \"_\"+VALUE, or"
     " empty for the default";
-  if ( nargs != 8 || ( arg(0) != "0" && arg(0) != "1" )
-       || ( arg(1) != "0" && arg(1) != "1" )
-       || arg(2) != StrView::make("RAWMODE") )
+  if ( nargs != 7 || ( arg(0) != "0" && arg(0) != "1" )
+       || ( arg(1) != "0" && arg(1) != "1" ) )
     invalid( usage );
   const bool allowMisfit = ( arg(0) == "1" );
   //Option argument i: "_"+VALUE, or empty for no value (the default of the
@@ -367,17 +366,17 @@ void NC::TestQuery::cifStructureQuery( std::ostream& os, const Query& query )
   };
   CIF::CIFFactVars::RawValues rv;
   rv.permissive = arg( 1 );
-  rv.spacegroup = optArg( 3 );
-  rv.tol_uij = optArg( 4 );
-  rv.tol_symprec = optArg( 5 );
+  rv.spacegroup = optArg( 2 );
+  rv.tol_uij = optArg( 3 );
+  rv.tol_symprec = optArg( 4 );
   const auto cfg = CIF::cifFactVars().loadCfg( rv );
   const auto perm = cfg.permissive;
   const StrView overrideSG = ( cfg.spacegroup.empty()
                                ? StrView( NullOpt )
                                : StrView( cfg.spacegroup ) );
-  const std::string name = ( arg(6).empty() ? std::string( "raw CIF data" )
-                             : arg(6).to_string() );
-  auto td = makeSO<const TextData>( RawStrData( arg(7).to_string() ),
+  const std::string name = ( arg(5).empty() ? std::string( "raw CIF data" )
+                             : arg(5).to_string() );
+  auto td = makeSO<const TextData>( RawStrData( arg(6).to_string() ),
                                     TextData::DataType{ "cif" },
                                     DataSourceName( name ) );
   const auto doc = NCC::Document::parse( std::move( td ),

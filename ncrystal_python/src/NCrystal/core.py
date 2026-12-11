@@ -903,8 +903,7 @@ class Info(RCBase):
         """Convenience method, calculating the d-spacing of a given Miller
         index. Calling this incurs the overhead of creating a reciprocal lattice
         matrix from the structure info."""
-        #RAWMODE, as query items can otherwise not start with "-":
-        return float( self._query_nocache( 'dspacing', 'RAWMODE', str(int(h)),
+        return float( self._query_nocache( 'dspacing', str(int(h)),
                                            str(int(k)), str(int(l)) ) )
 
     class DynamicInfo:

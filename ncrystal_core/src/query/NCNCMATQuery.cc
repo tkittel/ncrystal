@@ -45,12 +45,6 @@ void NC::NCMATQuery::JSONQuery( std::ostream& os, const Query& query )
   const auto& key = query.at(1).trimmed();
   auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
-  //Whether the argument at position i is "RAWDATA" (followed by the raw
-  //argument, cf. QueryImpl::validateQuery):
-  constexpr auto sv_rawdata = StrView::make("RAWDATA");
-  auto isRaw = [&arg,nargs,sv_rawdata]( std::size_t i ) {
-    return i + 1 < nargs && arg(i) == sv_rawdata;
-  };
   //Relative tolerance of the number formatting:
   auto rtolArg = [&arg,&invalid]( std::size_t i ) {
     auto r = arg(i).toDbl();
@@ -71,13 +65,12 @@ void NC::NCMATQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid("no arguments should come after: [\"ncmat\",\"list\"]");
     os<<"[\"atomcomposition\", \"labels\", \"elementfractions\"]";
   } else if ( key == sv_atomcomposition ) {
-    //["ncmat","atomcomposition","RAWDATA",TEXT]: the atom composition from
+    //["ncmat","atomcomposition",TEXT]: the atom composition from
     //NCMATUtils::parseAtomComposition, as {"name":..(or null),
     //"names":[..],"fractions":[..]}:
-    if ( nargs != 2 || !isRaw(0) )
-      invalid("correct usage: [\"ncmat\",\"atomcomposition\",\"RAWDATA\","
-              "TEXT]");
-    const auto r = NCMATUtils::parseAtomComposition( arg(1) );
+    if ( nargs != 1 )
+      invalid("correct usage: [\"ncmat\",\"atomcomposition\",TEXT]");
+    const auto r = NCMATUtils::parseAtomComposition( arg(0) );
     streamJSONDictEntry( os, "name", r.name, JSONDictPos::FIRST );
     streamJSONDictEntry( os, "names", r.composition.names );
     streamJSONDictEntry( os, "fractions", r.composition.fractions,

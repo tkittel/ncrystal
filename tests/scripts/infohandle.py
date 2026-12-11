@@ -69,10 +69,10 @@ def tryfct( fct, *args ):
         return f'{e.__class__.__name__}: {e}'
 
 def create( cfgstr ):
-    return info_from_matcfg( [ 'RAWDATA', cfgstr ] )
+    return info_from_matcfg( [ cfgstr ] )
 
 def createdirect( data, datatype, cfgstr ):
-    return info_from_matcfg( [ 'RAWDATA', cfgstr, 'RAWDATA', data, datatype ] )
+    return info_from_matcfg( [ cfgstr, data, datatype ] )
 
 def iq( h, *query ):
     return q( [ 'infohandle', h.hid(), *query ] )
@@ -371,12 +371,11 @@ print( 'dump same as Info:', all( iq( hc, 'dump', str(v) ) == info.dump_str( v )
 show( 'dump bad verbosity', iq, hc, 'dump', '3' )
 print( 'dspacing:', [ fmtv( iq( hc, 'dspacing', *hkl ) )
                       for hkl in ( ('1','1','1'), ('2','0','0'),
-                                   ('RAWMODE','-1','3','-5') ) ] )
-print( '   same as Info:', all( iq( hc, 'dspacing', 'RAWMODE',
+                                   ('-1','3','-5') ) ] )
+print( '   same as Info:', all( iq( hc, 'dspacing',
                                     str(a), str(b), str(c) )
                                 == info.dspacingFromHKL( a, b, c )
                                 for a,b,c in ( (1,1,1), (2,0,0), (-1,3,-5) ) ) )
-show( 'dspacing negative without RAWMODE', iq, hc, 'dspacing', '-1', '1', '1' )
 show( 'dspacing bad index', iq, hc, 'dspacing', '1', '1', 'x' )
 show( 'dspacing (0,0,0)', iq, hc, 'dspacing', '0', '0', '0' )
 hc.release()
