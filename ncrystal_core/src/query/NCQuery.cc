@@ -102,6 +102,7 @@ namespace NCRYSTAL_NAMESPACE {
       if ( wcmode.has_value() )
         wc = ncmake_unique<WC>( wcmode.value() );
       std::ostringstream res;
+      transferJSONHugeArrayState( os, res );
       std::string errtype, errmsg;
       try {
         if ( !( query.size() > i0 ) || query.at(i0) == "noexcept" )
@@ -257,16 +258,10 @@ void NC::JSONQuery( std::ostream& os, const Query& query )
 }
 
 namespace NCRYSTAL_NAMESPACE {
-  //fwd declare functions from NCString.cc:
+  //fwd declare function from NCString.cc:
   namespace HugeVectDB {
-    void enable( bool );
     VectD retrieveData( const std::string& );
   }
-}
-
-void NC::enableJSONQueryHugeArray( bool f )
-{
-  HugeVectDB::enable(f);
 }
 
 NC::VectD NC::getJSONQueryHugeArray( const std::string& key )

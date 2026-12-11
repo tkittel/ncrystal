@@ -242,9 +242,10 @@ namespace NCRYSTAL_NAMESPACE {
   //"0.10000000000000001". Output is independent of the locale:
   void streamJSONFastNotPretty( std::ostream&, double );
 
-  //For very long arrays of double data (values via streamJSONFastNotPretty,
-  //unless huge array transfer is enabled):
+  //For very long arrays of double data:
   void streamJSONHugeDblVect( std::ostream&, VectD&& );
+  void setJSONHugeArrayState( std::ostream&, bool enable = true );
+  void transferJSONHugeArrayState( std::ostream& from, std::ostream& to );
 
   //Input arrays for JSON queries: registerJSONInputDblVect stores the data and
   //returns a placeholder "__ncrystal__dblinarray::<key>::<size>" for use as a

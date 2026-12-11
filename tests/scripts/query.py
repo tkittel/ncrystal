@@ -449,11 +449,6 @@ def test_huge_arrays():
             key.split('::')[1] )
     with ensure_error(NCBadInput,errmsg(keys[1])):
         rawfct['getjsonarr']( keys[1] )
-    keys = query_without_collecting()
-    rawfct['enablejsonarr'](True)
-    rawfct['enablejsonarr'](False)
-    with ensure_error(NCBadInput,errmsg(keys[0])):
-        rawfct['getjsonarr']( keys[0] )
     res = ncquery( query, huge_arrays = True )
     assert not find_keys( res )
     print("Normal query with huge arrays worked afterwards")
