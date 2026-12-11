@@ -1,0 +1,14 @@
+# A made-up triclinic crystal of space group 2 (P-1), with all six lattice
+# parameters, two sites of Fe in general positions, and O on an inversion
+# centre.
+space_group = 2
+lattice_a = 5.1
+lattice_b = 6.2
+lattice_c = 7.3
+lattice_alpha = 81
+lattice_beta = 97
+lattice_gamma = 103
+debye_temp = 350
+add_atom = Fe 9.45 0.4 2.56 55.845 0.1 0.2 0.3
+add_atom = Fe 9.45 0.4 2.56 55.845 0.6 0.7 0.15
+add_atom = O 5.803 0.0008 0.00019 15.999 0 0 0

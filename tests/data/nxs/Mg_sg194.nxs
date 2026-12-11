@@ -1,0 +1,8 @@
+# Magnesium (hcp), with coordinates given as decimals, the angles left out,
+# and an unused key from the old format (mph_c2).
+space_group = 194
+lattice_a = 3.2094
+lattice_c = 5.2108
+debye_temp = 400
+mph_c2 = 4.3
+add_atom = Mg 5.375 0.08 0.063 24.305 0.333333333333 0.666666666667 0.25

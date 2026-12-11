@@ -1,0 +1,7 @@
+# White tin with origin choice 2 of space group 141, given explicitly, and
+# lattice_b left out.
+space_group = 141:2
+lattice_a = 5.8197
+lattice_c = 3.17488
+debye_temp = 200
+add_atom = Sn 6.225 0.022 0.626 118.71 0 0.75 0.125

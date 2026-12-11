@@ -1,7 +1,10 @@
 atomdb
+cfgutils
+core
 extd_utils
 factories
 infobld
+ncmat
 phys_utils
 sgsym
 text

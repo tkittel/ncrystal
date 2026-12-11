@@ -246,6 +246,8 @@ Parameters with prefix "cif." (provided by Info factory "stdcif"):
   cif.tol_symprec
   cif.tol_uij
   cif.uisotemp
+Parameters with prefix "nxs." (provided by Info factory "stdnxs"):
+  nxs.ignore_atomdata
 NCrystal: NOTE: Condensed output generated. Specify --doc twice for more details.
 ===========================================
 ============= CLI >>--doc --doc<< ====================
@@ -665,6 +667,15 @@ Parameters with prefix "cif." (provided by Info factory "stdcif"):
     No default value.
     Description: Temperature at which the Uiso values were measured (if not set:
                  from the CIF data).
+
+Parameters with prefix "nxs." (provided by Info factory "stdnxs"):
+
+  nxs.ignore_atomdata:
+    Type: boolean
+    Default value: 0
+    Description: Ignore the atom data (scattering lengths, cross sections, and
+                 masses) of the .nxs data, and use NCrystal's own values
+                 instead.
 ===========================================
 ============= CLI >>--extract dummyAl.ncmat<< ====================
 NCMAT v5

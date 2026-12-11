@@ -37,12 +37,6 @@ CrysExtn:
     A plugin providing extinction models for polycrystalline matherials. Both
     Sabine's and Becker and Coppens' (BC) extinction models are implemented.
 
-nxslib:
-  github_repo_key: "mctools/ncplugin_nxslib"
-  description: |
-    NCrystal plugin for loading .nxs files. Also includes a small database of
-    .nxs files.
-
 WaterData:
   is_on_pypi: true
   github_repo_key: "mctools/ncrystal-extra"
@@ -64,6 +58,14 @@ UraniumOxideData:
 
     Phonon density curves in the files are taken from: G. Noguere, et al., 2020
     (https://doi.org/10.1103/PhysRevB.102.134312).
+
+NXSData:
+  is_on_pypi: true
+  github_repo_key: "mctools/ncrystal-extra"
+  repo_subdir: "pypkgs/ncrystal-plugin-NXSData"
+  description: |
+    A collection of .nxs data files. NCrystal loads .nxs files itself from
+    release 5.0.0.
 
 BzScope:
   github_repo_key: "mctools/ncrystal-plugin-BzScope"
