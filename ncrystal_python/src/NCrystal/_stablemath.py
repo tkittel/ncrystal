@@ -47,7 +47,7 @@ def sincos_deg( x ):
 @_functools.lru_cache( maxsize = 256 )
 def _sincos_deg_impl( x ):
     from .misc import evaluate_query
-    ( s, c ), = evaluate_query( [ 'util', 'sincosdeg', '@'+repr( x ) ] )
+    ( s, c ), = evaluate_query( [ 'util', 'sincosdeg', repr( x ) ] )
     return float( s ), float( c )
 
 def cos_deg( x ):

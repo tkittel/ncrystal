@@ -147,10 +147,10 @@ def main():
                           f' (no arguments should come after: ["{k}","list"])'):
             test(k,'list','x')
     with ensure_error(NCBadInput,
-                      'Invalid SAB JSON query: ["sab","surveyor","@1@2@x","@1@2"]'
+                      'Invalid SAB JSON query: ["sab","surveyor","1@2@x","-1@2"]'
                       ' (correct usage: ["sab","surveyor",ALPHAGRID,BETAGRID],'
-                      " with grids encoded as '@val1@..@valn')"):
-        test('sab','surveyor','@1@2@x','@1@2')
+                      " with grids encoded as 'val1@..@valn')"):
+        test('sab','surveyor','1@2@x','-1@2')
     test_atomsites()
     test_chemform()
     test_hexnonfinite()
@@ -363,11 +363,11 @@ def test_huge_arrays():
     from NCrystalDev._chooks import _get_raw_cfcts
     from NCrystalDev.core import clearCaches
     rawfct = _get_raw_cfcts()
-    query = [ 'sab', 'sglcell', '@40.0', '@158.28456094789',
-              '@160.60010716438572', '@-2.2701714000978403e-14',
-              '@-2.120250108329995e-17', '@0.02833179339754119',
-              '@0.027532855700519738', '@0.027532855700519426',
-              '@0.026748257342144074', '3', '12462' ]
+    query = [ 'sab', 'sglcell', '40.0', '158.28456094789',
+              '160.60010716438572', '-2.2701714000978403e-14',
+              '-2.120250108329995e-17', '0.02833179339754119',
+              '0.027532855700519738', '0.027532855700519426',
+              '0.026748257342144074', '3', '12462' ]
     def find_keys( data ):
         if isinstance( data, dict ):
             data = list( data.values() )
