@@ -140,6 +140,15 @@ namespace NCRYSTAL_NAMESPACE {
 
         if ( dataType.empty() )
           dataType = FactImpl::guessDataType( rawdata.value(), textdatapath.path() );
+        if ( dataType.empty() ) {
+          const auto ext = getfileext( textdatapath.path() );
+          if ( ext.empty() )
+            NCRYSTAL_THROW2(BadInput,"Can not determine format of \""
+                            <<textdatapath.path()<<"\" (no file extension)");
+          NCRYSTAL_THROW2(BadInput,"Can not determine format of \""
+                          <<textdatapath.path()<<"\" (unsupported file"
+                          " extension \""<<ext<<"\")");
+        }
 
         return TextData( TextData::internal_with_unset_textdatauid_t{},//no need to consume uid before we actually return to consumer
                          std::move(rawdata.value()),
