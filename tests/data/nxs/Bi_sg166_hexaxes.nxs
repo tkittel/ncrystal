@@ -1,0 +1,7 @@
+# Bismuth in hexagonal axes (the default setting of space group 166).
+space_group = 166
+lattice_a = 4.546
+lattice_c = 11.862
+lattice_gamma = 120
+debye_temp = 119
+add_atom = Bi 8.532 0.0084 0.0338 208.9804 0 0 0.23389

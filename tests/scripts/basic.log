@@ -737,7 +737,17 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                                  'measured (if not set: from the CIF data).',
                   'name': 'cif.uisotemp',
                   'type': 'floating point number',
-                  'unit': 'K'}]}]
+                  'unit': 'K'}]},
+ {'group_description': 'Parameters with prefix "nxs." (provided by Info '
+                       'factory "stdnxs")',
+  'parameters': [{'allowed_input_units': None,
+                  'default_value': False,
+                  'default_value_str': '0',
+                  'description': 'Ignore the atom data (scattering lengths, '
+                                 'cross sections, and masses) of the .nxs '
+                                 "data, and use NCrystal's own values instead.",
+                  'name': 'nxs.ignore_atomdata',
+                  'type': 'boolean'}]}]
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; temp = 30 K')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  \\t\\t   \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='Al_sg225.ncmat;temp=30'

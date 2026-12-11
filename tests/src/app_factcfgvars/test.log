@@ -114,6 +114,15 @@ Parameters with prefix "cif." (provided by Info factory "stdcif"):
     Description: Temperature at which the Uiso values were measured (if not set:
                  from the CIF data).
 
+Parameters with prefix "nxs." (provided by Info factory "stdnxs"):
+
+  nxs.ignore_atomdata:
+    Type: boolean
+    Default value: 0
+    Description: Ignore the atom data (scattering lengths, cross sections, and
+                 masses) of the .nxs data, and use NCrystal's own values
+                 instead.
+
 Parameters with prefix "tabs." (provided by Absorption factory "testabsfact"):
 
   tabs.factor:
@@ -203,6 +212,7 @@ JSON: {"group_description":"Parameters with prefix \"tinfo.\" (provided by Info 
 "cif.tol_occu=0.001" -> "cif.tol_occu=0.001"
 "cif.tol_symprec=0.01" -> "cif.tol_symprec=0.01"
 "cif.tol_uij=0.001" -> "cif.tol_uij=0.001"
+"nxs.ignore_atomdata=0" -> "nxs.ignore_atomdata=0"
 "tabs.factor=3" -> "tabs.factor=3"
 "tinfo.dir=0,0,1" -> "tinfo.dir=0,0,1"
 "tinfo.ekin=0.025" -> "tinfo.ekin=0.025"
@@ -322,7 +332,7 @@ createInfo("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=0
   -> OK (density 2.69865g/cm3)
 other phase chosen ("phases<0.5*dummy.tinfo&0.5*Al_sg225.ncmat>;tinfo.num=4;phasechoice=1") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 other factory ("Al_sg225.ncmat;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
-factory excluded (no other can load the data) ("dummy.tinfo;tinfo.num=4;infofactory=!testinfofact") -> BadInput: Could not find factory to service Info creation request for "dummy.tinfo;infofactory=!testinfofact;tinfo.num=4" (6 factories considered)
+factory excluded (no other can load the data) ("dummy.tinfo;tinfo.num=4;infofactory=!testinfofact") -> BadInput: Could not find factory to service Info creation request for "dummy.tinfo;infofactory=!testinfofact;tinfo.num=4" (7 factories considered)
 multiphase without user ("phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;tinfo.num=4") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 createInfo("phases<0.5*dummy.tinfo;tinfo.num=4&0.5*dummy.tinfo;tinfo.num=7>")
     [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=7 label=unset ekin=0.025 dir={ 0, 0, 1 } pres=101325]

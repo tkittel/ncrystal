@@ -117,8 +117,8 @@ the data when present, else the Debye model for solids with Debye
 temperatures, else nothing for crystals and the free gas otherwise;
 `vdosdebye` and `freegas` force that model for every element (so
 `inelas=freegas;elas=0` turns any material into a pure free gas);
-`external` selects an externally provided cross-section curve (only `.nxs`
-files through the nxslib plugin); `none`/`0` disables inelastic scattering.
+`external` selects an externally provided cross-section curve (from a
+plugin providing one); `none`/`0` disables inelastic scattering.
 The pseudo-parameter `comp=` selects which components (`elas`, `coh_elas`,
 `incoh_elas`, `inelas`, `sans`) to keep, and `elas=0` removes all elastic
 components.

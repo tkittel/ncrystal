@@ -1,0 +1,11 @@
+# Bismuth in rhombohedral axes, with a bare space group number: the setting
+# 166:r is selected from the cell.
+space_group = 166
+lattice_a = 4.7458
+lattice_b = 4.7458
+lattice_c = 4.7458
+lattice_alpha = 57.234
+lattice_beta = 57.234
+lattice_gamma = 57.234
+debye_temp = 119
+add_atom = Bi 8.532 0.0084 0.0338 208.9804 0.23389 0.23389 0.23389

@@ -65,6 +65,14 @@ UraniumOxideData:
     Phonon density curves in the files are taken from: G. Noguere, et al., 2020
     (https://doi.org/10.1103/PhysRevB.102.134312).
 
+NXSData:
+  is_on_pypi: true
+  github_repo_key: "mctools/ncrystal-extra"
+  repo_subdir: "pypkgs/ncrystal-plugin-NXSData"
+  description: |
+    The .nxs data files of the former nxslib plugin. NCrystal loads .nxs
+    files itself from release 5.0.0.
+
 BzScope:
   github_repo_key: "mctools/ncrystal-plugin-BzScope"
   description: |

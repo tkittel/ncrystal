@@ -1,15 +1,15 @@
-# Other inputs: data sources, .laz/.lau files, quick materials, in-memory data
+# Other inputs: data sources, .laz/.lau/.nxs files, quick materials, in-memory data
 
 ## Summary
 
 Besides NCMAT files from the standard library, NCrystal materials can come
 from files on disk, from in-memory text registered by the application, from
 on-the-fly generators (`freegas::`, `solid::`, `gasmix::`), from McStas
-`.laz`/`.lau` reflection lists, from plugin-provided data and factories
-(chapter 53), and from `Info` objects built directly in C++. All go through
-the same factory infrastructure: text-data factories resolve a name to text,
-info factories turn text into an `Info`, and scatter/absorption factories
-turn `Info` objects into processes. The cfg-string names the data
+`.laz`/`.lau` reflection lists, from `.nxs` files, from plugin-provided data
+and factories (chapter 53), and from `Info` objects built directly in C++.
+All go through the same factory infrastructure: text-data factories resolve
+a name to text, info factories turn text into an `Info`, and
+scatter/absorption factories turn `Info` objects into processes. The cfg-string names the data
 (`name::file` to pin a source) and carries the parameters.
 
 Code: `ncrystal_core/src/factories/`, `ncrystal_core/src/lazlaunxs/`,
@@ -46,6 +46,18 @@ a setting are assumed in the default setting; rhombohedral axes are not
 supported. The reverse direction, `ncrystal_ncmat2hkl`, writes such files
 from any NCrystal material for McStas users (chapter 61).
 
+## .nxs files
+
+The `stdnxs` factory loads `.nxs` files (the format of the former nxslib
+plugin) by translating them into NCMAT data: the cell, the space group, one
+position per site, the atom data, and Debye-model dynamics from the Debye
+temperatures of the file (default 300 K). All physics is then that of a
+simple NCMAT file. A bare space group number selects the first setting
+compatible with the cell (e.g. `166:r` for a rhombohedral cell); settings
+like `227:2` and Hall symbols are also accepted. With
+`nxs.ignore_atomdata=1`, NCrystal's own atom data is used instead of that
+of the file.
+
 ## Quick materials
 
 - `freegas::<formula>/<density>[/<atomdb>]`: free-gas dynamics for each
@@ -73,7 +85,7 @@ OpenMC) is an ABI-stable facade over the same factories.
 - `tests/scripts/ncmat2hkl.py`, `ncmat2hkl2.py` (laz/lau round trips incl.
   settings), `tests/src/app_inmemfiles`, `app_textdata`, `app_mtfileread`
   and `tests/scripts/removedatasrc.py` (registration, search paths,
-  multithreaded reading), `quickfact.py`, `mcstasunion.py`, and
+  multithreaded reading), `quickfact.py`, `nxsload.py`, `mcstasunion.py`, and
   `app_vapit1v1` for the virtual API.
 
 ## Approximations and limitations
@@ -82,14 +94,16 @@ OpenMC) is an ABI-stable facade over the same factories.
   reader is not a full McStas-format parser.
 - Quick materials use idealised dynamics (free gas, Debye model) and
   literature-free densities given by the user.
-- `.nxs` files need the nxslib plugin (chapter 53). CIF files are read by
+- `.nxs` files only use the Debye model, without the empirical non-Bragg
+  cross-section curves of the former nxslib plugin. CIF files are read by
   the `stdcif` factory with the `cif.*` variables (chapter 60).
 
 ## New or changed in 5.0.0
 
 The space-group setting in `.laz`/`.lau` headers (export and import),
 exact d-spacings and cell checks when reading them, and `ncrystal browse`
-listing all sources; otherwise the data-source machinery is as in 4.x.
+listing all sources, and the builtin `stdnxs` factory for `.nxs` files;
+otherwise the data-source machinery is as in 4.x.
 
 ## References
 

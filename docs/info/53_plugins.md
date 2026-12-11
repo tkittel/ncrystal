@@ -12,7 +12,7 @@ core exist as plugins maintained by the NCrystal developers and
 collaborators: extinction in polycrystals (CrysExtn), texture (CrysText),
 coherent one-phonon kernels beyond the incoherent approximation (BzScope),
 liquid dynamics with diffusion and $S(Q)$ (Liquids), paramagnetic scattering
-(MagScat), nanodiamond SANS (SANSND), legacy `.nxs` input (nxslib), and
+(MagScat), nanodiamond SANS (SANSND), and
 data-only plugins with extra materials. This chapter records what each
 provides and how it attaches to the core, so that the capabilities of the
 ecosystem can be stated separately from those of the library itself.
@@ -64,12 +64,11 @@ repository is the reference for its status and usage.
 - **SANSND**: small-angle scattering of nanodiamond powders from a measured
   structure factor combined with a bulk diamond kernel, through the $I(Q)$
   helper of chapter 41 (Rizzi et al., 2023).
-- **nxslib**: loading of `.nxs` files with their empirical non-Bragg
-  cross-section curves (`inelas=external`); separate from the core since
-  3.0.0 for licence reasons.
 - **Data plugins**: LiquidHeliumData (liquid helium near 1 K, Granada et
   al. 2023), WaterData (light and heavy water kernels at many
   temperatures), UraniumOxideData (temperature-optimised UO$_2$ VDOS),
+  NXSData (the `.nxs` files of the former nxslib plugin, loaded by the core
+  since 5.0.0, chapter 52),
   GraphiticData (graphite oxides, fullerite, intercalation compounds),
   ClathrateHydrateData (clathrate hydrates).
 
@@ -83,7 +82,7 @@ data (e.g. the ENDF/B-VIII.0 kernels converted to NCMAT) and utilities.
   kernels, free gas, $1/v$ absorption, hard-sphere SANS, multiphase.
 - With plugins: extinction, texture, coherent one-phonon inelastic, liquid
   diffusion models with $S(Q)$, paramagnetic scattering, nanodiamond SANS,
-  `.nxs` input, and more materials.
+  and more materials.
 - Plugins depend on the core's extension points, which the 5.0.0 work
   touched: the resolution of displacements and effective temperatures for
   plugin-built kernels (estimation allowed), the null extender, the
