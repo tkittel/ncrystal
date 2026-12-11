@@ -325,6 +325,59 @@ jobs:
       if: steps.pluginfo.outputs.is_on_pypi != '' && steps.pluginfo.outputs.disable_tests == ''
       run: ncrystal-pluginmanager --test "${{ matrix.plugin }}"
 
+  website:
+    #All plugins must build and pass close checks for the website of
+    #ncrystal-datalib (licence, tests within 30s, no JavaScript, semgrep rules,
+    #components adding up, ...). Done by devel/bin/ncrystal-ci there, which
+    #names each plugin and problem.
+    #FIXME: Disabled for now. Re-enable once the data-only plugins (notably
+    #ClathrateHydrateData) load fast enough to be checked, and the setup and
+    #WebAssembly build shared with website.yml are no longer duplicated.
+    if: false
+    needs: [ preparations ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: src
+
+    - name: Checkout ncrystal-datalib
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: tkittel/ncrystal-datalib
+        path: src_datalib
+        persist-credentials: false
+
+    - name: Setup python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+
+    - name: Setup node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: src_datalib/web/.nvmrc
+
+    - name: Install dependencies
+      run: |
+        pip install -r ./src_datalib/devel/reqs/requirements_ci.txt
+        npm ci --prefix ./src_datalib/web
+
+    - name: Install Emscripten
+      run: |
+        v=$(./src_datalib/devel/bin/ncrystal-ci --emscripten-version)
+        git clone --depth 1 --branch "${v}" https://github.com/emscripten-core/emsdk "${RUNNER_TEMP}/emsdk"
+        "${RUNNER_TEMP}/emsdk/emsdk" install "${v}"
+        "${RUNNER_TEMP}/emsdk/emsdk" activate "${v}"
+
+    - name: Check the plugins for the website
+      run: |
+        source "${RUNNER_TEMP}/emsdk/emsdk_env.sh"
+        ./src_datalib/devel/bin/ncrystal-ci --plugins ./src
+
   build_virtapi_app:
     needs: [ preparations ]
     strategy:

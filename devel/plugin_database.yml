@@ -3,6 +3,7 @@
 
 DummyPlugin:
   github_repo_key: "mctools/ncrystal"
+  spdx_license: "Apache-2.0"
   repo_subdir: "examples/plugin"
   description: |
     A (silly) example from the NCrystal source repository, serving as a template
@@ -11,6 +12,7 @@ DummyPlugin:
 
 DummyDataPlugin:
   github_repo_key: "mctools/ncrystal"
+  spdx_license: "Apache-2.0"
   repo_subdir: "examples/plugin_dataonly"
   description: |
     A (silly) example from the NCrystal source repository, serving as a template
@@ -19,12 +21,14 @@ DummyDataPlugin:
 
 CrysText:
   github_repo_key: "highness-eu/ncplugin-CrysText"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin providing texture models. Note that this plugin is slow for shorter
     wavelengths.
 
 SANSND:
   github_repo_key: "highness-eu/ncplugin-SANSND"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin to provide small angle neutron scattering for nanodiamonds.
 
@@ -33,6 +37,7 @@ SANSND:
 
 CrysExtn:
   github_repo_key: "XuShuqi7/ncplugin-CrysExtn"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin providing extinction models for polycrystalline matherials. Both
     Sabine's and Becker and Coppens' (BC) extinction models are implemented.
@@ -40,6 +45,7 @@ CrysExtn:
 WaterData:
   is_on_pypi: true
   github_repo_key: "mctools/ncrystal-extra"
+  spdx_license: "Apache-2.0"
   repo_subdir: "pypkgs/ncrystal-plugin-WaterData"
   description: |
     Extra NCMAT data files for light and heavy water, covering a wider range of
@@ -51,6 +57,7 @@ WaterData:
 UraniumOxideData:
   is_on_pypi: true
   github_repo_key: "mctools/ncrystal-extra"
+  spdx_license: "Apache-2.0"
   repo_subdir: "pypkgs/ncrystal-plugin-UraniumOxideData"
   description: |
     Extra NCMAT data files for Uranium Oxide (UO2), with phonon densities
@@ -62,6 +69,7 @@ UraniumOxideData:
 NXSData:
   is_on_pypi: true
   github_repo_key: "mctools/ncrystal-extra"
+  spdx_license: "Apache-2.0"
   repo_subdir: "pypkgs/ncrystal-plugin-NXSData"
   description: |
     A collection of .nxs data files. NCrystal loads .nxs files itself from
@@ -69,6 +77,7 @@ NXSData:
 
 BzScope:
   github_repo_key: "mctools/ncrystal-plugin-BzScope"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin allowing coherent inelastic kernels for isotropic materials, thus
     foregoing the incoherent approximation. The actual upstream location of this
@@ -79,11 +88,13 @@ BzScope:
 GraphiticData:
   is_on_pypi: true
   github_repo_key: "highness-eu/ncmat-graphitic"
+  spdx_license: "Apache-2.0"
   description: |
     NCMAT data files for graphite oxides and fullerite (C60).
 
 ClathrateHydrateData:
   github_repo_key: "highness-eu/ncmat-clathrates"
+  spdx_license: "Apache-2.0"
   depends_on_plugins: [ "MagScat" ]
   description: |
     NCMAT data files of various clathrate hydrates, including paramagnetic
@@ -91,12 +102,14 @@ ClathrateHydrateData:
 
 MagScat:
   github_repo_key: "highness-eu/ncplugin-MagScat"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin providing paramagnetic scattering in O2-clathrates, based on
     formulas by O. Zimmer (https://doi.org/10.1103/PhysRevC.93.035503).
 
 LiquidHeliumData:
   github_repo_key: "dddijulio/ncrystal-plugin-LiquidHelium"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin providing super critical helium near 1K, based on
     https://doi.org/10.1016/j.nima.2023.168284 (for details refer to comments on
@@ -105,6 +118,7 @@ LiquidHeliumData:
 
 Liquids:
   github_repo_key: "dddijulio/ncrystal-plugin-Liquids"
+  spdx_license: "Apache-2.0"
   description: |
     A preliminary plugin providing on-the-fly modelling of liquids. This was
     presented at ICANS XXV (13-17 April 2026)
@@ -113,6 +127,7 @@ Liquids:
 
 SuperfluidHe:
   github_repo_key: "dddijulio/ncrystal-plugin-SuperfluidHe"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin providing scattering in superfluid helium-4 at 0.1-1.3K, based on
     https://doi.org/10.1016/j.nima.2023.168284 (a single-phonon line on the
@@ -120,6 +135,7 @@ SuperfluidHe:
 
 DirectGA:
   github_repo_key: "dddijulio/ncrystal-plugin-DirectGA"
+  spdx_license: "Apache-2.0"
   description: |
     A plugin constructing the self-scattering kernel directly from a frequency
     spectrum, using the Gaussian approximation in the time domain (for liquids

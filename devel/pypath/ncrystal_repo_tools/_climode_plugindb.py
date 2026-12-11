@@ -77,13 +77,15 @@ def _prepare_data_and_check_errors( data ):
     if not isinstance(data,dict):
         return "top-level info must be a dictionary"
     known_keys = {'github_repo_key','gitref','repo_subdir','description',
-                   'disable_tests', 'is_on_pypi', 'depends_on_plugins' }
-    required_keys = {'github_repo_key','description'}
+                   'disable_tests', 'is_on_pypi', 'depends_on_plugins',
+                   'spdx_license' }
+    required_keys = {'github_repo_key','description','spdx_license'}
     boolean_keys = {'disable_tests', 'is_on_pypi'}
     list_keys = {'depends_on_plugins'}
     assert not ( boolean_keys - known_keys )
     assert not ( list_keys - known_keys )
     assert not (required_keys-known_keys)
+    import re
     import textwrap
     for k0, v0 in data.items():
         if not isinstance(k0,str):
@@ -116,6 +118,9 @@ def _prepare_data_and_check_errors( data ):
         v0['description'] = textwrap.fill(v0['description'],9999999)
         if v0['github_repo_key'].count('/')!=1:
             return f'invalid value for {k0}.github_repo_key'
+        if not re.fullmatch(r'[A-Za-z0-9.+-]+',v0['spdx_license']):
+            return ( f'invalid value for {k0}.spdx_license (must be the SPDX'
+                     ' id of the licence of the plugin)' )
         assert 'repourl' not in v0
         v0['repourl'] = 'https://github.com/{}'.format(v0['github_repo_key'])
         #Add some defaults:

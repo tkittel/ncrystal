@@ -1,0 +1,59 @@
+name: website
+
+# Builds the website of ncrystal-datalib (NCrystal as WebAssembly in the
+# browser) with these sources, and runs its tests. All of it is done by
+# devel/bin/ncrystal-ci of ncrystal-datalib, so that nothing here needs to
+# change when the website does.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '40 5 * * 2'  # 05:40 every Tuesday
+
+jobs:
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: src
+
+    - name: Checkout ncrystal-datalib
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: tkittel/ncrystal-datalib
+        path: src_datalib
+        persist-credentials: false
+
+    - name: Setup python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+
+    - name: Setup node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: src_datalib/web/.nvmrc
+
+    - name: Install dependencies
+      run: |
+        pip install -r ./src_datalib/devel/reqs/requirements_ci.txt
+        npm ci --prefix ./src_datalib/web
+        cd ./src_datalib/web && npx playwright install --with-deps --only-shell chromium
+
+    - name: Install Emscripten
+      run: |
+        v=$(./src_datalib/devel/bin/ncrystal-ci --emscripten-version)
+        git clone --depth 1 --branch "${v}" https://github.com/emscripten-core/emsdk "${RUNNER_TEMP}/emsdk"
+        "${RUNNER_TEMP}/emsdk/emsdk" install "${v}"
+        "${RUNNER_TEMP}/emsdk/emsdk" activate "${v}"
+
+    - name: Build and test the website
+      run: |
+        source "${RUNNER_TEMP}/emsdk/emsdk_env.sh"
+        ./src_datalib/devel/bin/ncrystal-ci ./src
