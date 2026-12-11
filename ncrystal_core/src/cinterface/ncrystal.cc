@@ -2778,6 +2778,13 @@ char* ncrystal_query( const char* const* items, const size_t* itemsizes,
                       const size_t* arraysizes, size_t narrays,
                       unsigned flags )
 {
+  if ( flags & 0x2u ) {
+    //Release of a query handle, for cleanup code (never fails, never sets
+    //the error state, allocates nothing):
+    assert( nitems == 1 && items && itemsizes && items[0] );
+    NC::releaseQueryHandleNoThrow( NC::StrView( items[0], itemsizes[0] ) );
+    return nullptr;
+  }
   char * result = nullptr;
   try {
     if ( nitems && !( items && itemsizes ) )
