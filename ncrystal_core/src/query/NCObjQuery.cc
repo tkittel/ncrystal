@@ -708,17 +708,13 @@ namespace NCRYSTAL_NAMESPACE {
     void queryimpl_dspacing( std::ostream& os, const Info& info,
                              const Query& query )
     {
-      //["dspacing",H,K,L]: the d-spacing (Aa) of the (H,K,L) plane. Use
-      //["dspacing","RAWMODE",H,K,L] for negative indices (as query items can
-      //otherwise not start with "-"):
-      const std::size_t i0 = ( query.size() > 1 && query.at(1) == "RAWMODE"
-                               ? 2 : 1 );
-      if ( query.size() != i0 + 3 )
+      //["dspacing",H,K,L]: the d-spacing (Aa) of the (H,K,L) plane:
+      if ( query.size() != 4 )
         NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"dspacing\""
                         " needs 3 arguments)" );
       int hkl[3];
       for ( auto i : ncrange( 3 ) )
-        hkl[i] = str2int( query.at( i0 + i ), "Invalid Miller index in Info"
+        hkl[i] = str2int( query.at( i + 1 ), "Invalid Miller index in Info"
                           " JSON query" );
       streamJSON( os, info.dspacingFromHKL( hkl[0], hkl[1], hkl[2] ) );
     }
@@ -758,7 +754,8 @@ namespace NCRYSTAL_NAMESPACE {
     void processInfoQuery( std::ostream& os, const Info& info,
                            const Query& query )
     {
-      QueryImpl::validateQuery( query );
+      if ( query.empty() )
+        NCRYSTAL_THROW( BadInput, "Invalid JSON query (query is empty)" );
       const auto& key = query.front();
       constexpr auto sv_list = StrView::make("list");
       constexpr auto sv_structure = StrView::make("structure");
@@ -942,8 +939,8 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   //["createhandle",TYPE,...]: the id of a new query handle of type TYPE (which
   //must be released by the caller):
   //
-  //  ["createhandle","matcfg","RAWDATA",CFGSTR]: MatCfg of a cfg-string.
-  //  ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE]:
+  //  ["createhandle","matcfg",CFGSTR]: MatCfg of a cfg-string.
+  //  ["createhandle","matcfg",CFGSTR,TEXTDATA,DATATYPE]:
   //    MatCfg of text data (DATATYPE empty to detect it) and cfg-string
   //    parameters.
   //  ["createhandle","info",MATCFGID]: Info object of MatCfg handle MATCFGID.
@@ -957,23 +954,23 @@ void NC::processCreateHandleQuery( std::ostream& os, const Query& query )
   const auto n = query.size();
   const StrView type = ( n >= 2 ? query.at(1) : StrView() );
   if ( type == "matcfg" ) {
-    if ( n == 4 && query.at(2) == "RAWDATA" ) {
+    if ( n == 3 ) {
       streamJSON( os, QueryImpl::addHandle
-                  ( makeSO<MatCfgHandle>( MatCfg( query.at(3).to_string() ) ) ) );
+                  ( makeSO<MatCfgHandle>( MatCfg( query.at(2).to_string() ) ) ) );
       return;
     }
-    if ( n == 7 && query.at(2) == "RAWDATA" && query.at(4) == "RAWDATA" ) {
-      auto cfg = MatCfg::createFromRawData( query.at(5).to_string(),
-                                            query.at(3).to_string(),
-                                            query.at(6).to_string() );
+    if ( n == 5 ) {
+      auto cfg = MatCfg::createFromRawData( query.at(3).to_string(),
+                                            query.at(2).to_string(),
+                                            query.at(4).to_string() );
       streamJSON( os, QueryImpl::addHandle
                   ( makeSO<MatCfgHandle>( std::move( cfg ) ) ) );
       return;
     }
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
-                    " [\"createhandle\",\"matcfg\",\"RAWDATA\",CFGSTR] or"
-                    " [\"createhandle\",\"matcfg\",\"RAWDATA\",CFGSTR,"
-                    "\"RAWDATA\",TEXTDATA,DATATYPE])" );
+                    " [\"createhandle\",\"matcfg\",CFGSTR] or"
+                    " [\"createhandle\",\"matcfg\",CFGSTR,TEXTDATA,"
+                    "DATATYPE])" );
   }
   if ( type == "info" ) {
     if ( n != 3 )

@@ -48,7 +48,10 @@ def parseArgs( progname, args, return_parser=False ):
     parser = create_ArgumentParser(prog = progname,
                                    description=descr)
     parser.add_argument('query', type=str, nargs='+',metavar='STR',
-                        help='The actual strings which make up the query.')
+                        help=hwrap("""The actual strings which make up the
+                        query. Put "--" before query items starting with
+                        "-". Quote special characters as needed by the
+                        shell."""))
     parser.add_argument("-j","--json",action='store_true',
                         help=hwrap("""Output JSON rather than decoded Python
                         dictionary if destination is stdout."""))

@@ -50,7 +50,7 @@ def refine( name, options, cell, atoms, positions, setting = 0 ):
     v, labels = encode( cell, atoms, positions, setting )
     return evaluate_query( [ 'sgsym', 'refine',
                              f'{name}:{options}' if options else name,
-                             'RAWDATA', labels ],
+                             labels ],
                            query_arrays = [ np.asarray( v, dtype=float ) ] )
 
 def show( r ):
@@ -229,13 +229,13 @@ def test_infrastructure():
                                    [ ( 0, 0, 0, 0, None ) ] ) )
     expect_error( 'bad input structure',
                   lambda : evaluate_query( [ 'sgsym', 'refine',
-                                             'test_identity', 'RAWDATA', 'A' ],
+                                             'test_identity', 'A' ],
                                            [ np.asarray( [ 0.0, 1.0 ] ) ] ) )
     v, _ = encode( cubic, [ ( 'A', 0, 1.0, None ), ( 'B', 1, 1.0, None ) ],
                    [ ( 0, 0, 0, 0, None ), ( 1, 0.5, 0.5, 0.5, None ) ] )
     expect_error( 'label count mismatch',
                   lambda : evaluate_query( [ 'sgsym', 'refine',
-                                             'test_identity', 'RAWDATA', 'A' ],
+                                             'test_identity', 'A' ],
                                            [ np.asarray( v, dtype=float ) ] ) )
     for descr, atoms, positions in (
             ( 'label with whitespace', [ ( 'A B', 0, 1.0, None ) ],

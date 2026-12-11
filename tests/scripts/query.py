@@ -33,9 +33,8 @@ import pathlib
 from NCrystalDev.misc import evaluate_query as ncquery
 
 def rawlist( *items ):
-    #The items joined by "@" in one raw argument (cf. the sgsym and cif
-    #queries):
-    return [ 'RAWDATA', '@'.join( items ) ]
+    #The items joined by "@" in one argument (cf. the sgsym and cif queries):
+    return [ '@'.join( items ) ]
 
 def safefmt(s):
     return str(s).encode('unicode_escape').decode('utf-8')
@@ -55,8 +54,7 @@ def test_cli( *args ):
     print("===========================================")
 
 def test_matcfg():
-    #Raw data can follow a "RAWDATA" argument, exempting it from the
-    #character restrictions on query strings:
+    #Query items can contain any characters:
     from NCrystalDev.misc import evaluate_query
     data = ( 'NCMAT v7\n# Comment with forbidden chars "#<>&;" and a NCRYSTALMATCFG[temp=20K]\n'
              '@CELL\n  cubic 4.04958\n@SPACEGROUP\n  225\n'
@@ -65,17 +63,8 @@ def test_matcfg():
              '@DEBYETEMPERATURE\n  Al   410.4\n' )
     for name in ('','my #data.ncmat'):
         d = evaluate_query(['matcfg','decodedata','ncmat','vdoslux=1',
-                            'RAWDATA',name,'RAWDATA',data])
+                            name,data])
         print('decodedata:',d['data_name'],d['textdata_name'],d['pars'])
-    with ensure_error(NCBadInput,
-                      'Forbidden character "#" in query! Problem found in:'
-                      ' "#x"'):
-        evaluate_query(['matcfg','decodedata','ncmat','','RAWDATA','',
-                        'NOTRAWDATA','#x'])
-    with ensure_error(NCBadInput,
-                      'Forbidden character "#" in query! Problem found in:'
-                      ' "#"'):
-        evaluate_query(['matcfg','decode','RAWDATA','x','#'])
     with ensure_error(NCBadInput,
                       'Invalid matcfg JSON query: ["matcfg","decode"]'
                       ' (correct usage: ["matcfg","decode",CFGSTR])'):
@@ -105,17 +94,8 @@ def main():
         test('mmc','')
 
     with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: "-bla"'):
+                      'Invalid MiniMC JSON query: ["mmc","-bla"]'):
         test('mmc','-bla')
-    with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: "-bla"'):
-        test('mmc','-bla')
-    with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: " -bla"'):
-        test('mmc',' -bla')
     with ensure_error(NCBadInput,
                       'Invalid MiniMC JSON query: ["mmc","bla-bla"]'):
         test('mmc','bla-bla')
@@ -125,31 +105,10 @@ def main():
                       " ('foo', 117)"):
         test('foo',117)
 
-    #An argument following "RAWDATA" is exempt from the character checks (so
-    #here the query fails later, on the argument count):
-    with ensure_error(NCBadInput,
-                      'Forbidden character "#" in query! Problem found in:'
-                      ' "#"'):
-        test('test','wl2ekin','#')
     with ensure_error(NCBadInput,'Invalid test query: ["test","wl2ekin",'
-                      '"RAWDATA","#"] (correct usage: ["test","wl2ekin",'
+                      '"#","x"] (correct usage: ["test","wl2ekin",'
                       'VALUE_ANGSTROM])'):
-        test('test','wl2ekin','RAWDATA','#')
-    #All arguments following "RAWMODE" are exempt (but not those before it, and
-    #not a "RAWMODE" following "RAWDATA"):
-    with ensure_error(NCBadInput,'Invalid test query: ["test","wl2ekin",'
-                      '"RAWMODE","#","-1","RAWDATA"] (correct usage:'
-                      ' ["test","wl2ekin",VALUE_ANGSTROM])'):
-        test('test','wl2ekin','RAWMODE','#','-1','RAWDATA')
-    with ensure_error(NCBadInput,
-                      'Forbidden character "#" in query! Problem found in:'
-                      ' "#"'):
-        test('test','wl2ekin','#','RAWMODE','x')
-    with ensure_error(NCBadInput,
-                      'Forbidden character "#" in query! Problem found in:'
-                      ' "#"'):
-        test('test','wl2ekin','RAWDATA','RAWMODE','#')
-
+        test('test','wl2ekin','#','x')
 
     test_cli('--help')
     test_cli('version')
@@ -221,11 +180,11 @@ def main():
     with ensure_error(NCBadInput,'Invalid symmetry operation "x,y,q":'
                       ' unexpected character'):
         test_cli('sgsym','fromops',*rawlist('x,y,z','x,y,q'))
-    test_cli('sgsym','fromhall','RAWDATA','-P 2ybc')
-    test_cli('sgsym','fromhm','RAWDATA','P 21/c')
-    test_cli('sgsym','fromhm','RAWDATA','R -3 m')
-    test_cli('sgsym','fromhm','RAWDATA','C m c e')
-    test_cli('sgsym','fromhm','RAWDATA','C -1')#(no tabulated setting)
+    test_cli('sgsym','fromhall','-P 2ybc')
+    test_cli('sgsym','fromhm','P 21/c')
+    test_cli('sgsym','fromhm','R -3 m')
+    test_cli('sgsym','fromhm','C m c e')
+    test_cli('sgsym','fromhm','C -1')#(no tabulated setting)
     test_cli('sgsym','fromnumber','227')
     test_cli('sgsym','fromnumber','14')
     #Space group settings and symmetry operations parsed without exceptions
@@ -234,51 +193,47 @@ def main():
                         ( 'symop', ( 'y,-x,z+1/2', 'x+1/5,y,z', 'x,y,q',
                                      'x+y,y,z' ) ) ):
         for e in strs:
-            test_cli('test','tryparse',kind,'RAWDATA',e)
+            test_cli('test','tryparse',kind,e)
     with ensure_error(NCBadInput,'Invalid test query: ["test","tryparse",'
-                      '"bla","RAWDATA","70:1"] (correct usage: ["test",'
-                      '"tryparse","setting|symop","RAWDATA",STR])'):
-        test_cli('test','tryparse','bla','RAWDATA','70:1')
+                      '"bla","70:1"] (correct usage: ["test",'
+                      '"tryparse","setting|symop",STR])'):
+        test_cli('test','tryparse','bla','70:1')
     test_cli('sgsym','fromnumber','225')
     for bad in ( '0', '231', 'x', '1.0' ):
         with ensure_error( NCBadInput, 'Invalid sgsym query: ["sgsym",'
                            f'"fromnumber","{bad}"] (correct usage: ["sgsym",'
                            '"fromnumber",N], with N in 1..230)' ):
             ncquery( [ 'sgsym', 'fromnumber', bad ] )
-    test( 'sgsym','fromops','RAWDATA','x,y,z@-x,-y,-z@x+1/2,y,z' )
-    for bad in ( [ 'x,y,z' ], [ 'RAWDATA' ], [ 'RAWDATA', '' ],
-                 [ 'RAWDATA', 'x,y,z', 'RAWDATA', '-x,-y,-z' ] ):
+    test( 'sgsym','fromops','x,y,z@-x,-y,-z@x+1/2,y,z' )
+    for bad in ( [], [ '' ], [ 'x,y,z', '-x,-y,-z' ] ):
         with ensure_error(NCBadInput,'Invalid sgsym query: '
                           + json.dumps( [ 'sgsym', 'fromops' ] + bad,
                                         separators = ( ',', ':' ) )
-                          + ' (correct usage: ["sgsym","fromops","RAWDATA",'
+                          + ' (correct usage: ["sgsym","fromops",'
                           'OPS])'):
             ncquery( [ 'sgsym', 'fromops', *bad ] )
     #Cell parameters snapped to the constraints of a setting (printed values
     #with rounding errors with lenient tolerances):
     def cellargs( *v ):
-        return [ 'RAWDATA', ','.join( v ) ]
+        return [ ','.join( v ) ]
     test_cli('sgsym','cell','lenient','225',*cellargs('4.123(2)','4.124','4.1234','90','90.0','90'))
     test_cli('sgsym','cell','strict','194',*cellargs('3','3','5','90','90','120'))
     with ensure_error(NCBadInput,'Lattice parameters a and b must be equal for'
                       ' this space group (got a=4.123 and b=4.124)'):
         test_cli('sgsym','cell','strict','225',*cellargs('4.123','4.124','4.123','90','90','90'))
     cellusage = ( ' (correct usage: ["sgsym","cell","strict|lenient",SG,'
-                  '"RAWDATA","a,b,c,alpha,beta,gamma"])' )
+                  '"a,b,c,alpha,beta,gamma"])' )
     with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","cell","lenient",'
-                      '"225","4.1,4.1,4.1,90,90,90"]' + cellusage):
-        test_cli('sgsym','cell','lenient','225','4.1,4.1,4.1,90,90,90')
-    with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","cell","lenient",'
-                      '"225","RAWDATA","4.1,4.1,4.1,90,90"]' + cellusage):
+                      '"225","4.1,4.1,4.1,90,90"]' + cellusage):
         test_cli('sgsym','cell','lenient','225',*cellargs('4.1','4.1','4.1','90','90'))
     with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","cell","lenient",'
-                      '"225","RAWDATA","4.1,4.1,4.1,90,90,x"]' + cellusage):
+                      '"225","4.1,4.1,4.1,90,90,x"]' + cellusage):
         test_cli('sgsym','cell','lenient','225',*cellargs('4.1','4.1','4.1','90','90','x'))
-    for bad in ( [], [ 'P 21/c' ] ):
+    for bad in ( [], [ 'P 21/c', 'x' ] ):
         with ensure_error(NCBadInput,'Invalid sgsym query: '
                           + json.dumps( [ 'sgsym', 'fromhm' ] + bad,
                                         separators = ( ',', ':' ) )
-                          + ' (correct usage: ["sgsym","fromhm","RAWDATA",'
+                          + ' (correct usage: ["sgsym","fromhm",'
                           'SYMBOL])'):
             ncquery( [ 'sgsym', 'fromhm', *bad ] )
     with ensure_error(NCBadInput,'Invalid sgsym query: ["sgsym","foo"]'
@@ -303,9 +258,8 @@ def main():
         test_cli('mmc','')
 
     with ensure_error(NCBadInput,
-                      'Query items can not start with a "-" character.'
-                      ' Problem found in: " -bla"'):
-        test_cli('mmc',' -bla')
+                      'Invalid MiniMC JSON query: ["mmc","-bla"]'):
+        test_cli('--','mmc','-bla')
 
     with ensure_error(NCBadInput,
                       'Invalid MiniMC JSON query: ["mmc","bla-bla"]'):
@@ -446,7 +400,7 @@ def test_atomsites():
     #["sgsym","positions",...] expands sites, ["sgsym","sites",...]
     #groups positions into sites (diamond in origin choice 2):
     site = 'Si,0.125,0.125,0.125'
-    cell = [ 'RAWDATA', '5.43,5.43,5.43,90,90,90' ]
+    cell = [ '5.43,5.43,5.43,90,90,90' ]
     r = ncquery( [ 'sgsym', 'positions','strict','227:2','strict',*cell,
                    *rawlist(site)] )
     s, = r['sites']
@@ -469,21 +423,21 @@ def test_atomsites():
     with ensure_error( NCBadInput, 'Invalid sgsym query: ["sgsym","sites",'
                        '"227:2","Si,0.125,0.125,0.125"] (correct usage:'
                        ' ["sgsym","sites","strict|relaxed",SG,"strict|lenient",'
-                       '"RAWDATA","a,b,c,alpha,beta,gamma","RAWDATA",'
+                       '"a,b,c,alpha,beta,gamma",'
                        '"lbl,x,y,z[,occupancy][,u11,u22,u33,u12,u13,u23]@..."])' ):
         ncquery( [ 'sgsym', 'sites','227:2',site] )
     with ensure_error( NCBadInput, 'Invalid sgsym query: ["sgsym","positions",'
-                       '"strict","227:2","strict","RAWDATA",'
-                       '"5.43,5.43,5.43,90,90,90","RAWDATA",'
+                       '"strict","227:2","strict",'
+                       '"5.43,5.43,5.43,90,90,90",'
                        '"Si,0.125,0.125,0.125,1,2"] (correct usage:'
                        ' ["sgsym","positions","strict|relaxed",SG,'
-                       '"strict|lenient","RAWDATA","a,b,c,alpha,beta,gamma",'
-                       '"RAWDATA",'
+                       '"strict|lenient","a,b,c,alpha,beta,gamma",'
+                       ''
                        '"lbl,x,y,z[,occupancy][,u11,u22,u33,u12,u13,u23]@..."])' ):#(6 fields)
         ncquery( [ 'sgsym', 'positions','strict','227:2','strict',*cell,
                    *rawlist('Si,0.125,0.125,0.125,1,2')] )
     #A split site (two positions 0.054 Aa apart, about a mirror plane of Pm):
-    pm = [ 'strict','6:b','lenient','RAWDATA','5,5.4,6,90,90,90' ]
+    pm = [ 'strict','6:b','lenient','5,5.4,6,90,90,90' ]
     r = ncquery( [ 'sgsym', 'positions', *pm, *rawlist('O,0.1,0.005,0.2,0.5') ] )
     print( 'split site:', rnd( r['sites'] ) )
     with ensure_error( NCBadInput, 'At most one of the 2 symmetry-equivalent'
@@ -553,29 +507,28 @@ def test_cif():
                                                  'O-2', 'D+1', 'Ag+1', '?',
                                                  'Xx', 'O2+-', 'O+-2',
                                                  'O-2-' ) )
-    test( 'cif', 'elements', 'label', 'RAWDATA', 'Ca Co0.5 O3 C2 H Cl',
+    test( 'cif', 'elements', 'label', 'Ca Co0.5 O3 C2 H Cl',
           *rawlist( 'CaM1', 'OA1', 'Fe12', 'D1', 'Ow1', 'X1',
                                             'C', 'Co1', 'CO1', 'Cl(1)', 'Cs1',
                                             'H01a', 'CL1', 'CA1' ) )
-    test( 'cif', 'elements', 'label', 'RAWDATA', 'Al2O3' )
-    test( 'cif', 'elements', 'label', 'RAWDATA', 'not a formula',
+    test( 'cif', 'elements', 'label', 'Al2O3' )
+    test( 'cif', 'elements', 'label', 'not a formula',
           *rawlist( 'Al1' ) )
     test( 'cif', 'numbers' )
-    for bad in ( [], [ 'label' ], [ 'label', 'Al2O3' ], [ 'bla', 'X' ],
-                 [ 'typesymbol', 'Al' ], [ 'typesymbol', 'RAWDATA', '' ],
+    for bad in ( [], [ 'label' ], [ 'bla', 'X' ], [ 'typesymbol', '' ],
                  [ 'typesymbol', *rawlist( 'Al' ), 'Fe' ] ):
         with ensure_error( NCBadInput, 'Invalid cif query: '
                            + json.dumps( [ 'cif', 'elements' ] + bad,
                                          separators = ( ',', ':' ) )
                            + ' (correct usage: ["cif","elements","typesymbol",'
-                           '"RAWDATA",LIST] or ["cif","elements","label",'
-                           '"RAWDATA",FORMULA,"RAWDATA",LIST])' ):
+                           'LIST] or ["cif","elements","label",'
+                           'FORMULA,LIST])' ):
             ncquery( [ 'cif', 'elements', *bad ] )
-    for bad in ( [ '1.0' ], [ 'RAWDATA', '' ] ):
+    for bad in ( [ '' ], [ '1.0', '2.0' ] ):
         with ensure_error( NCBadInput, 'Invalid cif query: '
                            + json.dumps( [ 'cif', 'numbers' ] + bad,
                                          separators = ( ',', ':' ) )
-                           + ' (correct usage: ["cif","numbers","RAWDATA",'
+                           + ' (correct usage: ["cif","numbers",'
                            'LIST])' ):
             ncquery( [ 'cif', 'numbers', *bad ] )
     with ensure_error( NCBadInput,
@@ -619,14 +572,14 @@ _publ_section_title 'A title'
 loop_ _publ_author_name 'Doe, J.' 'Roe, R.'
 _cod_database_code 1234567
 """
-    #The ["test","cifstructure",MISFIT,PERMISSIVE,"RAWMODE",SPACEGROUP,TOL_UIJ,
+    #The ["test","cifstructure",MISFIT,PERMISSIVE,SPACEGROUP,TOL_UIJ,
     #TOL_SYMPREC,NAME,TEXT] query (permissive mode unless perm='0'), with
     #option values passed as "_"+VALUE (None for the default):
     def cs( name, text, *, misfit = '0', perm = '1', sg = None,
             tol_uij = None, tol_symprec = None ):
         def o( v ):
             return '' if v is None else '_' + v
-        return [ 'test', 'cifstructure', misfit, perm, 'RAWMODE', o( sg ),
+        return [ 'test', 'cifstructure', misfit, perm, o( sg ),
                  o( tol_uij ), o( tol_symprec ), name, text ]
     def csfile( f, **kw ):
         return cs( f.name, f.read_text(), **kw )
@@ -690,7 +643,7 @@ _atom_site_fract_z 0
     #used, with a warning if they differ from the embedded ones):
     def cr( name, text, *, dbid = '' ):
         from NCrystalDev._queryhandle import QueryHandle
-        r = ncquery( [ 'cif', 'load', '0', dbid, '1', '0', 'RAWMODE',
+        r = ncquery( [ 'cif', 'load', '0', dbid, '1', '0',
                        *( [ '' ] * 10 ), name, text ] )
         with QueryHandle( r['handle'] ) as h:
             return ncquery( [ 'cif', 'crystal', h.hid() ] )
@@ -710,22 +663,21 @@ _atom_site_fract_z 0
            r['provenance_block'] )
     import pprint
     pprint.pprint( r['provenance'] )
-    ok = [ '0', '0', 'RAWMODE', '', '', '', 'x.cif', 'data_x' ]
+    ok = [ '0', '0', '', '', '', 'x.cif', 'data_x' ]
     for bad in ( [], [ '0' ], [ '2', *ok[1:] ], ok[:-1], [ *ok, 'x' ],
-                 [ ok[0], 'RAWDATA', *ok[1:] ], [ *ok[:2], *ok[3:] ],
-                 [ *ok[:2], 'RAWDATA', *ok[3:] ], [ ok[0], '', *ok[2:] ],
+                 [ ok[0], 'x', *ok[1:] ], [ ok[0], '', *ok[2:] ],
                  [ ok[0], 'yes', *ok[2:] ], [ ok[0], '_1', *ok[2:] ] ):
         with ensure_error( NCBadInput, 'Invalid test query: '
                            + json.dumps( [ 'test', 'cifstructure' ] + bad,
                                          separators = ( ',', ':' ) )
                            + ' (correct usage: ["test","cifstructure",MISFIT,'
-                           'PERMISSIVE,"RAWMODE",SPACEGROUP,TOL_UIJ,'
+                           'PERMISSIVE,SPACEGROUP,TOL_UIJ,'
                            'TOL_SYMPREC,NAME,TEXT], with MISFIT and'
                            ' PERMISSIVE "0" or "1" and the options "_"+VALUE,'
                            ' or empty for the default)' ):
             ncquery( [ 'test', 'cifstructure', *bad ] )
     #Option values without the "_" prefix:
-    for i in ( 3, 4, 5 ):
+    for i in ( 2, 3, 4 ):
         bad = list( ok )
         bad[i] = '1'
         with ensure_error( NCBadInput, 'Invalid test query: '
@@ -748,7 +700,7 @@ def test_uisotemperature():
     a, c = '_diffrn_ambient_temperature', '_cell_measurement_temperature'
     m = '_diffrn.ambient_temp'
     def f( tag, *values ):
-        return [ tag, 'RAWDATA', '\n'.join( values ) ]
+        return [ tag, '\n'.join( values ) ]
     for args in ( [ 'strict', 'none' ],
                   [ 'strict', '100', *f( a, '120(2)' ) ],
                   [ 'strict', 'none', *f( a, '120(2)' ), *f( c, '121' ) ],
@@ -788,7 +740,7 @@ def rnd( o ):
 def test_uij():
     #Anisotropic displacements (uij, as Ustd): on the mirror plane of Pm
     #(y=0), U12 and U23 must vanish:
-    pm = [ 'strict','6:b','strict','RAWDATA','5,5.4,6,90,95,90' ]
+    pm = [ 'strict','6:b','strict','5,5.4,6,90,95,90' ]
     sym = 'O,0.1,0,0.2,0.012,0.009,0.015,0,0.003,0'
     r = ncquery( [ 'sgsym', 'positions', *pm, *rawlist( sym ) ] )
     s, = r['sites']
@@ -805,7 +757,7 @@ def test_uij():
                    *rawlist( 'O,0.1,0,0.2,0.012,0.009,0.015,0.0012,0.003,0' ) ] )
     #With lenient tolerances, the rounding errors of printed numbers are also
     #accepted (here U12=0.0012 printed with rounding error 0.0005 each):
-    pml = [ 'strict','6:b','lenient','RAWDATA','5,5.4,6,90,95,90' ]
+    pml = [ 'strict','6:b','lenient','5,5.4,6,90,95,90' ]
     r = ncquery( [ 'sgsym', 'positions', *pml,
                    *rawlist( 'O,0.1,0,0.2,0.012,0.009,0.015,0.001,0.003,0' ) ] )
     print( 'lenient, printed U12=0.001 snapped to:', rnd( r['sites'][0]['uij'] ) )
@@ -850,13 +802,13 @@ def test_uij():
     for c in ( '5,5.4,6,90,95,90', '5.0(1),5.4(2),6.0(1),90,95.0(3),90',
                '5.0(1),5.4(2),6.0(1),90.0(1),95.0(3),90' ):
         r = ncquery( [ 'sgsym', 'positions', 'strict', '6:b', 'lenient',
-                       'RAWDATA', c,
+                       c,
                        *rawlist( 'O,0.1,0.3,0.2,0.0120(4),0.0090(3),0.0150(5),'
                                  '0.0020(2),0.0030(2),0.0010(1)' ) ] )
         print( 'ueq in cell', c, ':', [ float( f'{v:.6g}' )
                                          for v in r['sites'][0]['ueq'] ] )
     r = ncquery( [ 'sgsym', 'positions', 'strict', '6:b', 'strict',
-                   'RAWDATA', '5,5.4,6,90,95,90', *rawlist( 'O,0.1,0.3,0.2' ) ] )
+                   '5,5.4,6,90,95,90', *rawlist( 'O,0.1,0.3,0.2' ) ] )
     assert r['sites'][0]['ueq'] is None
 
 if __name__ == '__main__':

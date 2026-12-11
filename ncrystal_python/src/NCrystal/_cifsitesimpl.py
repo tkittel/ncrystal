@@ -44,8 +44,8 @@ def _query_sites( c, labelled_positions ):
     #in the cell c (cellsg dict), from the sgsym sites query:
     q = [ 'sgsym', 'sites', 'relaxed',
           _nc_sgsymimpl._sgspec( c['spacegroup']['number'], c['alpha'] ),
-          'lenient', 'RAWDATA', _nc_sgsymimpl._cellarg( c ) ]
-    q += [ 'RAWDATA', '@'.join( f'{lbl},{float(x)!r},{float(y)!r},'
+          'lenient', _nc_sgsymimpl._cellarg( c ) ]
+    q += [ '@'.join( f'{lbl},{float(x)!r},{float(y)!r},'
                                 f'{float(z)!r},{float(o)!r}'
                                 for lbl,(x,y,z),o in labelled_positions ) ]
     return _query( *q )
@@ -54,8 +54,8 @@ def _orbit_positions( cellsg, setting, pos, occupancy ):
     #All positions of the orbit of pos, in the space group setting:
     x, y, z = ( float(v) for v in pos )
     site, = _query( 'sgsym', 'positions', 'strict', setting, 'lenient',
-                    'RAWDATA', _nc_sgsymimpl._cellarg( cellsg ),
-                    'RAWDATA', ( f'X,{x!r},{y!r},{z!r},'
+                    _nc_sgsymimpl._cellarg( cellsg ),
+                    ( f'X,{x!r},{y!r},{z!r},'
                                  f'{float(occupancy)!r}' ) )['sites']
     return [ tuple( _nc_sgsymimpl._remap_fract_pos(v) for v in p )
              for p in site['positions'] ]

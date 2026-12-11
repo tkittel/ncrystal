@@ -8,5 +8,4 @@ register (bytes): None
    registered content same: True True
    loads: 225
 missing: NCFileNotFound: Could not find data: "nonexisting.ncmat"
-no RAWDATA: NCBadInput: Invalid JSON query (correct usage: ["textdata","RAWDATA",NAME] or ["textdata","register","RAWDATA",NAME,"RAWDATA",DATA])
-register bad usage: NCBadInput: Invalid JSON query (correct usage: ["textdata","RAWDATA",NAME] or ["textdata","register","RAWDATA",NAME,"RAWDATA",DATA])
+register bad usage: NCBadInput: Invalid JSON query (correct usage: ["textdata",NAME] or ["textdata","register",NAME,DATA])

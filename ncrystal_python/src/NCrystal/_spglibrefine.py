@@ -641,7 +641,7 @@ def _query_sites( setting, cell, entries ):
         return ','.join( [ lbl ] + [ repr( float( v ) )
                                      for v in tuple( xyz ) + ( occu, ) ] )
     return evaluate_query( [ 'sgsym', 'sites', 'relaxed', setting, 'lenient',
-                             'RAWDATA', _cellarg( cell ), 'RAWDATA',
+                             _cellarg( cell ),
                              '@'.join( fmt( *e ) for e in entries ) ] )
 
 def refine_structure( structure, options ):

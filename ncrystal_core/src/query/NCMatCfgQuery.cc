@@ -79,13 +79,11 @@ void NC::MatCfgQuery::JSONQuery( std::ostream& os, const Query& query )
       invalid("correct usage: [\"matcfg\",\"decode\",CFGSTR]");
     os << MatCfg( argstr(0) ).toJSONCfg();
   } else if ( key == sv_decodedata ) {
-    constexpr auto sv_rawdata = StrView::make("RAWDATA");
-    if ( nargs != 6 || query.at(4) != sv_rawdata || query.at(6) != sv_rawdata )
+    if ( nargs != 4 )
       invalid("correct usage: [\"matcfg\",\"decodedata\",DATATYPE,"
-              "CFGPARAMS,\"RAWDATA\",NAME,\"RAWDATA\",DATA] (DATATYPE,"
-              " CFGPARAMS and NAME can be empty strings, and NAME and DATA"
-              " can not contain the character 0x07)");
-    os << decodeRawData( argstr(5), argstr(1), argstr(3), argstr(0) );
+              "CFGPARAMS,NAME,DATA] (DATATYPE, CFGPARAMS and NAME can be"
+              " empty strings)");
+    os << decodeRawData( argstr(3), argstr(1), argstr(2), argstr(0) );
   } else if ( key == sv_normalise ) {
     if ( nargs != 1 )
       invalid("correct usage: [\"matcfg\",\"normalise\",CFGSTR]");

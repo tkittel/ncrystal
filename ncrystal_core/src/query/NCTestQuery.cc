@@ -219,23 +219,22 @@ void NC::TestQuery::JSONQuery( std::ostream& os, const Query& query,
   } else if ( key == sv_cifstructure ) {
     cifStructureQuery( os, query );
   } else if ( key == sv_tryparse ) {
-    //["test","tryparse","setting"|"symop","RAWDATA",STR]: the outcome of
+    //["test","tryparse","setting"|"symop",STR]: the outcome of
     //SpaceGroup::tryParse (in strict mode) or SymOp::tryParse for STR, as
     //{"result":"70:1","error_msg":null} or {"result":null,"error_msg":".."}:
-    if ( nargs != 3 || ( arg(0) != "setting" && arg(0) != "symop" )
-         || arg(1) != "RAWDATA" )
+    if ( nargs != 2 || ( arg(0) != "setting" && arg(0) != "symop" ) )
       invalid( "correct usage: [\"test\",\"tryparse\",\"setting|symop\","
-               "\"RAWDATA\",STR]" );
+               "STR]" );
     Optional<std::string> result;
     std::string msg;
     if ( arg(0) == "setting" ) {
-      const auto r = SpaceGroup::tryParse( arg(2),
+      const auto r = SpaceGroup::tryParse( arg(1),
                                            SpaceGroupParseMode::Strict );
       if ( r.setting.has_value() )
         result = r.setting.value().toString();
       msg = r.errorMsg;
     } else {
-      const auto r = SymOp::tryParse( arg(2) );
+      const auto r = SymOp::tryParse( arg(1) );
       if ( r.op.has_value() ) {
         std::ostringstream ss;
         ss << r.op.value();

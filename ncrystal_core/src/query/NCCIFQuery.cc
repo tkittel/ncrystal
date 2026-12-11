@@ -312,10 +312,6 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
   const auto& key = query.at(1).trimmed();
   auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
-  //Items of the last argument LIST, given as "RAWDATA",LIST from position i,
-  //with LIST the items joined by "@" (e.g. "0.1(2)@-3"). Empty if absent:
-  constexpr auto sv_rawdata = StrView::make("RAWDATA");
-  constexpr auto sv_rawmode = StrView::make("RAWMODE");
   //Option argument i: "_"+VALUE, or empty for no value (the default of the
   //variable):
   auto optArg = [&arg,&invalid]( std::size_t i )
@@ -328,14 +324,15 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
                " default" );
     return a.substr( 1 );
   };
-  auto rawList = [&arg,&invalid,nargs,sv_rawdata]( std::size_t i,
-                                                    const char * usage )
+  //Items of the last argument LIST at position i, with LIST the items joined
+  //by "@" (e.g. "0.1(2)@-3"). Empty if absent:
+  auto listArg = [&arg,&invalid,nargs]( std::size_t i, const char * usage )
   {
     if ( nargs == i )
       return StrView::SplitVect();
-    if ( nargs != i + 2 || arg(i) != sv_rawdata || arg(i+1).empty() )
+    if ( nargs != i + 1 || arg(i).empty() )
       invalid( usage );
-    return arg(i+1).split( '@' );
+    return arg(i).split( '@' );
   };
 
   constexpr auto sv_list = StrView::make("list");
@@ -366,28 +363,27 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     streamJSONDictEntry( os, "text", r.text, JSONDictPos::FIRST );
     streamJSONDictEntry( os, "warnings", r.warnings, JSONDictPos::LAST );
   } else if ( key == sv_tolerances ) {
-    //["cif","tolerances","RAWMODE",TOL_SYMPREC,TOL_UIJ,TOL_OCCU]: values of
-    //the cfg variables cif.tol_symprec etc. ("_"+VALUE, or empty for the
-    //default), as {"tol_symprec":X,"tol_uij":X,"tol_occu":X}:
-    if ( nargs != 4 || arg(0) != sv_rawmode )
-      invalid( "correct usage: [\"cif\",\"tolerances\",\"RAWMODE\","
-               "TOL_SYMPREC,TOL_UIJ,TOL_OCCU] (\"_\"+VALUE, or empty for"
-               " the default)" );
+    //["cif","tolerances",TOL_SYMPREC,TOL_UIJ,TOL_OCCU]: values of the cfg
+    //variables cif.tol_symprec etc. ("_"+VALUE, or empty for the default), as
+    //{"tol_symprec":X,"tol_uij":X,"tol_occu":X}:
+    if ( nargs != 3 )
+      invalid( "correct usage: [\"cif\",\"tolerances\",TOL_SYMPREC,TOL_UIJ,"
+               "TOL_OCCU] (\"_\"+VALUE, or empty for the default)" );
     CIF::CIFFactVars::RawValues rv;
-    rv.tol_symprec = optArg( 1 );
-    rv.tol_uij = optArg( 2 );
-    rv.tol_occu = optArg( 3 );
+    rv.tol_symprec = optArg( 0 );
+    rv.tol_uij = optArg( 1 );
+    rv.tol_occu = optArg( 2 );
     const auto cfg = vars.loadCfg( rv );
     streamJSONDictEntry( os, "tol_symprec", cfg.tol_symprec,
                          JSONDictPos::FIRST );
     streamJSONDictEntry( os, "tol_uij", cfg.tol_uij );
     streamJSONDictEntry( os, "tol_occu", cfg.tol_occu, JSONDictPos::LAST );
   } else if ( key == sv_numbers ) {
-    //["cif","numbers","RAWDATA",LIST]: printed CIF numbers (e.g.
+    //["cif","numbers",LIST]: printed CIF numbers (e.g.
     //"0.0283(4)") as [[value,rounding error,uncertainty],...], with null for
     //strings which are not numbers (cf. parseCIFNumber):
-    const auto items = rawList( 0, "correct usage: [\"cif\",\"numbers\","
-                                "\"RAWDATA\",LIST]" );
+    const auto items = listArg( 0, "correct usage: [\"cif\",\"numbers\","
+                                "LIST]" );
     os << '[';
     for ( auto i : ncrange( items.size() ) ) {
       if ( i )
@@ -407,24 +403,22 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     }
     os << ']';
   } else if ( key == sv_elements ) {
-    //["cif","elements","typesymbol","RAWDATA",LIST] and ["cif","elements",
-    //"label","RAWDATA",FORMULA,"RAWDATA",LIST]: elements (or isotopes) of CIF
-    //atom type symbols, or of site labels checked against a chemical formula,
-    //as [[Z,A],...] (A=0 for elements), with null where not recognised (cf.
-    //elementFromCIFTypeSymbol and elementFromCIFLabel):
+    //["cif","elements","typesymbol",LIST] and ["cif","elements","label",
+    //FORMULA,LIST]: elements (or isotopes) of CIF atom type symbols, or of
+    //site labels checked against a chemical formula, as [[Z,A],...] (A=0 for
+    //elements), with null where not recognised (cf. elementFromCIFTypeSymbol
+    //and elementFromCIFLabel):
     const auto usage = "correct usage: [\"cif\",\"elements\",\"typesymbol\","
-      "\"RAWDATA\",LIST] or [\"cif\",\"elements\",\"label\",\"RAWDATA\","
-      "FORMULA,\"RAWDATA\",LIST]";
-    const bool fromlabel = ( nargs >= 3 && arg(0) == "label"
-                             && arg(1) == sv_rawdata );
+      "LIST] or [\"cif\",\"elements\",\"label\",FORMULA,LIST]";
+    const bool fromlabel = ( nargs >= 2 && arg(0) == "label" );
     if ( !fromlabel && !( nargs >= 1 && arg(0) == "typesymbol" ) )
       invalid( usage );
-    const auto items = rawList( fromlabel ? 3 : 1, usage );
+    const auto items = listArg( fromlabel ? 2 : 1, usage );
     os << '[';
     for ( auto i : ncrange( items.size() ) ) {
       if ( i )
         os << ',';
-      const auto e = ( fromlabel ? elementFromCIFLabel( items[i], arg(2) )
+      const auto e = ( fromlabel ? elementFromCIFLabel( items[i], arg(1) )
                        : elementFromCIFTypeSymbol( items[i] ) );
       if ( e.has_value() )
         os << '[' << e.value().Z << ',' << e.value().A << ']';
@@ -436,13 +430,13 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     //["cif","uisotemperature",PERMISSIVE,CHOSEN,FIELDS..]: the temperature
     //associated with the Uiso values of CIF data (cf. resolveUisoTemperature),
     //with PERMISSIVE "strict" or "permissive", CHOSEN "none" or a temperature
-    //(K), and the fields (in order of preference) each as TAG,"RAWDATA",TEXT
-    //with a printed value per line of TEXT. Result: {"temperature":T,
+    //(K), and the fields (in order of preference) each as TAG,TEXT with a
+    //printed value per line of TEXT. Result: {"temperature":T,
     //"comment":..,"is_warning":b,"warnings":[..]}:
     const auto usage = "correct usage: [\"cif\",\"uisotemperature\","
       "PERMISSIVE,CHOSEN,FIELDS..], with PERMISSIVE \"strict\" or"
       " \"permissive\", CHOSEN \"none\" or a temperature, and each field as"
-      " TAG,\"RAWDATA\",TEXT with a value per line";
+      " TAG,TEXT with a value per line";
     if ( nargs < 2 || ( arg(0) != "strict" && arg(0) != "permissive" ) )
       invalid( usage );
     Optional<double> chosen;
@@ -452,11 +446,11 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
         invalid( usage );
     }
     std::vector<NCC::CIFTemperatureField> fields;
-    for ( std::size_t i = 2; i < nargs; i += 3 ) {
-      if ( i + 2 >= nargs || arg(i+1) != sv_rawdata )
+    for ( std::size_t i = 2; i < nargs; i += 2 ) {
+      if ( i + 1 >= nargs )
         invalid( usage );
       fields.push_back( NCC::CIFTemperatureField{ arg(i), {} } );
-      for ( auto& v : arg(i+2).splitTrimmedNoEmpty( '\n' ) )
+      for ( auto& v : arg(i+1).splitTrimmedNoEmpty( '\n' ) )
         fields.back().values.push_back( v );
       if ( fields.back().values.empty() )
         invalid( usage );
@@ -476,8 +470,8 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     streamJSON( os, warnings );
     os << '}';
   } else if ( key == sv_load ) {
-    //["cif","load",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,"RAWMODE",REFINER,
-    //BLOCK,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,
+    //["cif","load",QUIET,DATABASE_ID,PERMISSIVE,NOMERGE,REFINER,BLOCK,
+    //SPACEGROUP,TOL_SYMPREC,TOL_UIJ,TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,
     //FALLBACKDT,NAME,TEXT]: loads the crystal of CIF data TEXT (cf.
     //loadCrystal), kept as a query handle for the "crystal", "composerstate"
     //and "ncmatfile" keys. QUIET, PERMISSIVE and NOMERGE are "0" or "1",
@@ -487,31 +481,30 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     //Result: {"handle":ID,"warnings":[..]} (warnings not emitted).
     const char * usagestr
       = ( "correct usage: [\"cif\",\"load\",QUIET,DATABASE_ID,PERMISSIVE,"
-          "NOMERGE,\"RAWMODE\",REFINER,BLOCK,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,"
+          "NOMERGE,REFINER,BLOCK,SPACEGROUP,TOL_SYMPREC,TOL_UIJ,"
           "TOL_OCCU,REMAP,UISOTEMP,ATOMDATA,FALLBACKDT,NAME,TEXT], with QUIET,"
           " PERMISSIVE and NOMERGE \"0\" or \"1\" and the options"
           " \"_\"+VALUE, or empty for the default" );
     auto is01 = [&arg]( std::size_t i ) { return arg(i)=="0" || arg(i)=="1"; };
-    if ( nargs != 17 || !is01( 0 ) || !is01( 2 ) || !is01( 3 )
-         || arg(4) != sv_rawmode )
+    if ( nargs != 16 || !is01( 0 ) || !is01( 2 ) || !is01( 3 ) )
       invalid( usagestr );
     CIF::CIFFactVars::RawValues rv;
     rv.permissive = arg( 2 );
     rv.nomerge = arg( 3 );
-    rv.refiner = optArg( 5 );
-    rv.block = optArg( 6 );
-    rv.spacegroup = optArg( 7 );
-    rv.tol_symprec = optArg( 8 );
-    rv.tol_uij = optArg( 9 );
-    rv.tol_occu = optArg( 10 );
-    rv.remap = optArg( 11 );
-    rv.uisotemp = optArg( 12 );
-    rv.atomdata = optArg( 13 );
-    rv.fallbackdt = optArg( 14 );
+    rv.refiner = optArg( 4 );
+    rv.block = optArg( 5 );
+    rv.spacegroup = optArg( 6 );
+    rv.tol_symprec = optArg( 7 );
+    rv.tol_uij = optArg( 8 );
+    rv.tol_occu = optArg( 9 );
+    rv.remap = optArg( 10 );
+    rv.uisotemp = optArg( 11 );
+    rv.atomdata = optArg( 12 );
+    rv.fallbackdt = optArg( 13 );
     auto cfg = vars.loadCfg( rv );
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
-    const auto id = loadCIF( arg( 15 ), arg( 16 ), std::move( cfg ) );
+    const auto id = loadCIF( arg( 14 ), arg( 15 ), std::move( cfg ) );
     const auto& loaded = QueryImpl::getHandle<LoadedCIF>( id );
     os << "{\"handle\":";
     streamJSON( os, id );

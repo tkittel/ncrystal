@@ -143,7 +143,7 @@ def main():
     #Malformed queries (argument counts, PERMISSIVE or NOMERGE not "0" or
     #"1", option values without "_", bad or released handles, unknown key
     #"ncmat"):
-    ok = [ '0', '0', 'RAWMODE', *( [ '' ] * 10 ), 'x', 'y' ]
+    ok = [ '0', '0', *( [ '' ] * 10 ), 'x', 'y' ]
     h, _ = load_crystal_raw( 'x.cif', '', nacl, options = {}, quiet = True )
     released = h.hid()
     h.release()
@@ -151,12 +151,11 @@ def main():
                [ 'cif', 'load', '0', '', *ok[:-1] ],
                [ 'cif', 'load', '0', '', *ok, 'z' ],
                [ 'cif', 'load', '2', '', *ok ],
-               [ 'cif', 'load', '0', '', *ok[:2], 'RAWDATA', *ok[3:] ],
                [ 'cif', 'load', '0', '', '', *ok[1:] ],
                [ 'cif', 'load', '0', '', 'true', *ok[1:] ],
                [ 'cif', 'load', '0', '', ok[0], '2', *ok[2:] ],
-               [ 'cif', 'load', '0', '', *ok[:3], 'spglib', *ok[4:] ],
-               [ 'cif', 'load', '0', '', *ok[:4], 'P 1', *ok[5:] ],
+               [ 'cif', 'load', '0', '', *ok[:2], 'spglib', *ok[3:] ],
+               [ 'cif', 'load', '0', '', *ok[:3], 'P 1', *ok[4:] ],
                [ 'cif', 'crystal' ], [ 'cif', 'composerstate', 'x', 'y' ],
                [ 'cif', 'ncmatfile', 'x' ], [ 'cif', 'ncmatfile', released ],
                [ 'cif', 'ncmat', '0', '', *ok ] ):

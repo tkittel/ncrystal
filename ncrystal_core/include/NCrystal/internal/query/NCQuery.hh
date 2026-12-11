@@ -31,8 +31,7 @@ namespace NCRYSTAL_NAMESPACE {
   //
   // Generic query to NCrystal, the result of which will be a JSON encoded
   // string (or an exception in case of issues such as a malformed query). The
-  // query takes the form of a string list (none of which can start with a
-  // dash, or whitespace followed by a dash), plus a list of double arrays for
+  // query takes the form of a string list, plus a list of double arrays for
   // the few queries taking such input.
   //
   // This query system is primarily intended as a convenient way to get

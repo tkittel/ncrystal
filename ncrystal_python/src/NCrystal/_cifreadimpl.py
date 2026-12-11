@@ -84,8 +84,7 @@ def read_cif( cifdata, *, name, permissive, quiet, warnfct,
     if not quiet:
         _nc_common.infomsg("Parsing CIF data")
     from .misc import evaluate_query
-    #(RAWDATA, as symbols can have any characters):
-    opts = ( [ 'RAWDATA', f'override_spacegroup={override_spacegroup}' ]
+    opts = ( [ f'override_spacegroup={override_spacegroup}' ]
              if override_spacegroup else [] )
     if tol_uij is not None:
         opts.append( f'tol_uij={float(tol_uij)!r}' )
@@ -99,7 +98,7 @@ def read_cif( cifdata, *, name, permissive, quiet, warnfct,
         opts.append( f'mp_id={int(requested_mpid)}' )
     q = evaluate_query( [ 'cif', 'structure',
                           'permissive' if permissive else 'strict', *opts,
-                          'RAWDATA', name or '', 'RAWDATA', cifdata ] )
+                          name or '', cifdata ] )
     for w in q['warnings']:
         warnfct( w )
     st = q['structure']

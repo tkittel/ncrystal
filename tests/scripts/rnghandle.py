@@ -40,7 +40,7 @@ def show( title, fct, *args ):
 def hq( *query ):
     return q( list( query ), huge_arrays = True )
 
-m = q( [ 'createhandle', 'matcfg', 'RAWDATA', 'Al_sg225.ncmat' ] )
+m = q( [ 'createhandle', 'matcfg', 'Al_sg225.ncmat' ] )
 hs = q( [ 'createhandle', 'scatter', m ] )
 ha = q( [ 'createhandle', 'absorption', m ] )
 

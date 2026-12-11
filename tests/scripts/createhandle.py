@@ -43,29 +43,27 @@ def show( title, fct, *args ):
     print( f'{title}: {res}' )
 
 #MatCfg handles from cfg-strings and from text data:
-hm = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA',
+hm = QueryHandle( q( [ 'createhandle', 'matcfg',
                        'Al_sg225.ncmat;temp=200K' ] ) )
 print( 'after matcfg from cfg-string:', ncount() )
 data = NC.createTextData( 'Al_sg225.ncmat' ).rawData
 for dt in ( '', 'ncmat' ):
-    hd = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA', 'temp=200K',
-                           'RAWDATA', data, dt ] ) )
+    hd = QueryHandle( q( [ 'createhandle', 'matcfg', 'temp=200K',
+                           data, dt ] ) )
     print( f'after matcfg from text data (datatype "{dt}"):', ncount() )
     hd.release()
 show( 'matcfg used as other handle type', q,
       [ 'infohandle', hm.hid(), 'basic' ] )
 hm.release()
 
-show( 'matcfg without RAWDATA', q,
-      [ 'createhandle', 'matcfg', 'Al_sg225.ncmat' ] )
 show( 'matcfg bad cfg', q,
-      [ 'createhandle', 'matcfg', 'RAWDATA', 'nonexisting.ncmat' ] )
+      [ 'createhandle', 'matcfg', 'nonexisting.ncmat' ] )
 show( 'matcfg bad cfg parameter', q,
-      [ 'createhandle', 'matcfg', 'RAWDATA', 'Al_sg225.ncmat;foo=1' ] )
+      [ 'createhandle', 'matcfg', 'Al_sg225.ncmat;foo=1' ] )
 show( 'matcfg text data bad usage', q,
-      [ 'createhandle', 'matcfg', 'RAWDATA', '', 'RAWDATA', data ] )
+      [ 'createhandle', 'matcfg', '', data ] )
 #Info handles from MatCfg handles:
-hm = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA',
+hm = QueryHandle( q( [ 'createhandle', 'matcfg',
                        'Al_sg225.ncmat;temp=200K' ] ) )
 hi = QueryHandle( q( [ 'createhandle', 'info', hm.hid() ] ) )
 hm_id = hm.hid()
@@ -78,7 +76,7 @@ show( 'info from released handle', q, [ 'createhandle', 'info', hm_id ] )
 show( 'info without id', q, [ 'createhandle', 'info' ] )
 
 #All three from one MatCfg handle:
-hm = QueryHandle( q( [ 'createhandle', 'matcfg', 'RAWDATA',
+hm = QueryHandle( q( [ 'createhandle', 'matcfg',
                        'Al_sg225.ncmat;temp=200K' ] ) )
 before = ncount()
 r = q( [ 'createhandle', 'multi', hm.hid() ] )

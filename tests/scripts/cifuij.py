@@ -163,14 +163,12 @@ def scenario( cellname, descr, uiso, expect_ok, **kw ):
     if uiso is not None:
         #(the printed values of p1bar_cif with their rounding errors, and the
         #Ueq with its sigma, cf. the cif numbers and sgsym positions queries):
-        ( ui, ui_err, _ ), = evaluate_query( [ 'cif', 'numbers', 'RAWDATA',
+        ( ui, ui_err, _ ), = evaluate_query( [ 'cif', 'numbers',
                                             repr( uiso ) ] )
         q, = evaluate_query( [ 'sgsym', 'positions', 'strict', '2', 'lenient',
-                               'RAWDATA',
                                ','.join( str( c[k] ) for k in
                                          ( 'a', 'b', 'c', 'alpha', 'beta',
                                            'gamma' ) ),
-                               'RAWDATA',
                                ','.join( [ 'X', '0.11', '0.22', '0.33' ]
                                          + aniso_line( 'Al1', uij_gen )
                                          .split()[1:] ) ] )['sites']

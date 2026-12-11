@@ -51,12 +51,6 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
   const auto& key = query.at(1).trimmed();
   auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
-  //Whether the argument at position i is "RAWDATA" (followed by the raw
-  //argument, cf. QueryImpl::validateQuery):
-  constexpr auto sv_rawdata = StrView::make("RAWDATA");
-  auto isRaw = [&arg,nargs,sv_rawdata]( std::size_t i ) {
-    return i + 1 < nargs && arg(i) == sv_rawdata;
-  };
 
   constexpr auto sv_list = StrView::make("list");
   constexpr auto sv_info = StrView::make("info");
@@ -88,12 +82,12 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
       " \"fromhall\", \"fromhm\", \"fromnumber\", \"cell\","
       " \"fmtcoords\", \"refine\"]";
   } else if ( key == sv_fromops ) {
-    //["sgsym","fromops","RAWDATA",OPS]: the settings with exactly the
+    //["sgsym","fromops",OPS]: the settings with exactly the
     //symmetry operations OPS, joined by "@" (like "x,y,z@-x,-y,-z", cf.
     //SymOp), as ["14:b1",...]:
-    if ( nargs != 2 || !isRaw(0) || arg(1).empty() )
-      invalid( "correct usage: [\"sgsym\",\"fromops\",\"RAWDATA\",OPS]" );
-    const auto items = arg(1).split( '@' );
+    if ( nargs != 1 || arg(0).empty() )
+      invalid( "correct usage: [\"sgsym\",\"fromops\",OPS]" );
+    const auto items = arg(0).split( '@' );
     std::vector<SymOp> ops;
     ops.reserve( items.size() );
     for ( auto& e : items )
@@ -122,7 +116,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     //is slow for long strings):
     os << '"' << res << '"';
   } else if ( key == sv_cell ) {
-    //["sgsym","cell",TOL,SG,"RAWDATA","a,b,c,alpha,beta,gamma"]: the cell
+    //["sgsym","cell",TOL,SG,"a,b,c,alpha,beta,gamma"]: the cell
     //parameters snapped to the constraints of the setting SG (parsed
     //in strict mode) with TOL "strict" or "lenient" (cf.
     //SGCellConstraints::snap, BadInput if they do not fit), as
@@ -130,12 +124,11 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     //"4.123(2)"), whose rounding errors are then used with lenient
     //tolerances:
     const auto usage = "correct usage: [\"sgsym\",\"cell\","
-      "\"strict|lenient\",SG,\"RAWDATA\",\"a,b,c,alpha,beta,gamma\"]";
-    if ( nargs != 4 || ( arg(0) != "strict" && arg(0) != "lenient" )
-         || !isRaw(2) )
+      "\"strict|lenient\",SG,\"a,b,c,alpha,beta,gamma\"]";
+    if ( nargs != 3 || ( arg(0) != "strict" && arg(0) != "lenient" ) )
       invalid( usage );
     const bool lenient = ( arg(0) == "lenient" );
-    const auto parts = arg(3).splitTrimmed( ',' );
+    const auto parts = arg(2).splitTrimmed( ',' );
     if ( parts.size() != 6 )
       invalid( usage );
     double v[6], e[6];
@@ -160,15 +153,14 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     streamJSONDictEntry( os, "beta", r.beta );
     streamJSONDictEntry( os, "gamma", r.gamma, JSONDictPos::LAST );
   } else if ( key == sv_fromhall || key == sv_fromhm ) {
-    //["sgsym","fromhall","RAWDATA",SYMBOL] and ["sgsym","fromhm","RAWDATA",
-    //SYMBOL]: the settings matching a Hall or Hermann-Mauguin symbol (cf.
+    //["sgsym","fromhall",SYMBOL] and ["sgsym","fromhm",SYMBOL]: the settings matching a Hall or Hermann-Mauguin symbol (cf.
     //NCSGIdentify.hh), as ["14:b1",...]:
-    if ( nargs != 2 || !isRaw(0) )
+    if ( nargs != 1 )
       invalid( key == sv_fromhall
-               ? "correct usage: [\"sgsym\",\"fromhall\",\"RAWDATA\",SYMBOL]"
-               : "correct usage: [\"sgsym\",\"fromhm\",\"RAWDATA\",SYMBOL]" );
-    streamSettings( key == sv_fromhall ? settingsFromHallSymbol( arg(1) )
-                    : settingsFromHMSymbol( arg(1) ) );
+               ? "correct usage: [\"sgsym\",\"fromhall\",SYMBOL]"
+               : "correct usage: [\"sgsym\",\"fromhm\",SYMBOL]" );
+    streamSettings( key == sv_fromhall ? settingsFromHallSymbol( arg(0) )
+                    : settingsFromHMSymbol( arg(0) ) );
   } else if ( key == sv_fromnumber ) {
     //["sgsym","fromnumber",N]: all settings of the space group number N
     //(1-230), in table order, as ["227:1","227:2"]:
@@ -233,7 +225,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     }
     os << "]}";
   } else if ( key == sv_sites || key == sv_positions ) {
-    //["sgsym","positions",MODE,SG,TOL,"RAWDATA",CELL,"RAWDATA",ENTRIES]:
+    //["sgsym","positions",MODE,SG,TOL,CELL,ENTRIES]:
     //expand sites into all their positions in the setting SG (parsed in MODE
     //"strict" or "relaxed", cf. SpaceGroupParseMode), in the cell CELL
     //("a,b,c,alpha,beta,gamma"), with the site tolerances TOL ("strict" or
@@ -252,7 +244,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     //"split" describes a split site (cf. expandSiteToOrbit),
     //"ueq" is that of the given uij (cf. calcUeqWithUncertainty) and "uijs"
     //are the tensors at the positions.
-    //["sgsym","sites",MODE,SG,TOL,"RAWDATA",CELL,"RAWDATA",ENTRIES]: the
+    //["sgsym","sites",MODE,SG,TOL,CELL,ENTRIES]: the
     //inverse, grouping unit cell positions (entries as above, with uij at each
     //position) into sites, one per orbit:
     //{"spacegroup_setting":"227:2","is_default_setting":b,
@@ -270,17 +262,16 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     const auto usage = ( tosites
                          ? "correct usage: [\"sgsym\",\"sites\","
                          "\"strict|relaxed\",SG,\"strict|lenient\","
-                         "\"RAWDATA\",\"a,b,c,alpha,beta,gamma\",\"RAWDATA\","
+                         "\"a,b,c,alpha,beta,gamma\","
                          "\"lbl,x,y,z[,occupancy][,u11,u22,u33,u12,u13,u23]"
                          "@...\"]"
                          : "correct usage: [\"sgsym\",\"positions\","
                          "\"strict|relaxed\",SG,\"strict|lenient\","
-                         "\"RAWDATA\",\"a,b,c,alpha,beta,gamma\",\"RAWDATA\","
+                         "\"a,b,c,alpha,beta,gamma\","
                          "\"lbl,x,y,z[,occupancy][,u11,u22,u33,u12,u13,u23]"
                          "@...\"]" );
-    if ( nargs != 7 || ( arg(0) != "strict" && arg(0) != "relaxed" )
-         || ( arg(2) != "strict" && arg(2) != "lenient" ) || !isRaw(3)
-         || !isRaw(5) || arg(6).empty() )
+    if ( nargs != 5 || ( arg(0) != "strict" && arg(0) != "relaxed" )
+         || ( arg(2) != "strict" && arg(2) != "lenient" ) || arg(4).empty() )
       invalid( usage );
     const bool strict = ( arg(0) == "strict" );
     const bool lenient = ( arg(2) == "lenient" );
@@ -301,7 +292,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
                         + ncsquare( x.roundingError ) );
     };
     {
-      auto parts = arg(4).splitTrimmed(',');
+      auto parts = arg(3).splitTrimmed(',');
       if ( parts.size() != 6 )
         invalid( usage );
       double v[6], e[6];
@@ -331,7 +322,7 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
     std::vector<std::string> labels;
     std::vector<std::vector<Entry>> entries;
     std::vector<double> occupancies;//(per label)
-    for ( auto& entry : arg(6).split( '@' ) ) {
+    for ( auto& entry : arg(4).split( '@' ) ) {
       auto parts = entry.splitTrimmed(',');
       const std::size_t np = parts.size();
       if ( np != 4 && np != 5 && np != 10 && np != 11 )
@@ -589,18 +580,18 @@ void NC::SGSymQuery::JSONQuery( std::ostream& os, const Query& query,
       os << "]}";
     }
   } else if ( key == sv_refine ) {
-    //["sgsym","refine",REFINER,"RAWDATA",LABELS] with the array VALUES: the
+    //["sgsym","refine",REFINER,LABELS] with the array VALUES: the
     //structure (encoded as for encodeRefinableStructure, with the atom labels
     //joined by "@")
     //refined with REFINER ("<name>" or "<name>:<options>", cf.
     //invokeStructureRefiner), as {"setting":..,"cell":[..],"sites":[{
     //"position":[..],"multiplicity":..,"uij":null|[..],"source_atoms":[..]},
     //..],"warnings":[..]}:
-    if ( nargs != 3 || !isRaw(1) || arrays.size() != 1 )
-      invalid( "correct usage: [\"sgsym\",\"refine\",REFINER,\"RAWDATA\","
-               "LABELS] with the array VALUES" );
+    if ( nargs != 2 || arrays.size() != 1 )
+      invalid( "correct usage: [\"sgsym\",\"refine\",REFINER,LABELS] with"
+               " the array VALUES" );
     VectS labels;
-    for ( auto& e : arg(2).split( '@' ) )
+    for ( auto& e : arg(1).split( '@' ) )
       labels.push_back( e.to_string() );
     const VectD values( arrays[0].begin(), arrays[0].end() );
     const auto input = decodeRefinableStructure( values, labels );

@@ -13,8 +13,8 @@ get id "999999999": NCBadInput: Invalid query handle "999999999" (unknown or rel
 release id "999999999": NCBadInput: Invalid query handle "999999999" (unknown or released)
 get id "abc": NCBadInput: Invalid query handle "abc"
 release id "abc": NCBadInput: Invalid query handle "abc"
-get id "-1": NCBadInput: Query items can not start with a "-" character. Problem found in: "-1"
-release id "-1": NCBadInput: Query items can not start with a "-" character. Problem found in: "-1"
+get id "-1": NCBadInput: Invalid query handle "-1"
+release id "-1": NCBadInput: Invalid query handle "-1"
 get id "": NCBadInput: Invalid query handle ""
 release id "": NCBadInput: Invalid query handle ""
 bad handle query: NCBadInput: Invalid JSON query (correct usage: ["handle","release",ID] or ["handle","count"])

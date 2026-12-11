@@ -62,7 +62,7 @@ def test_errors():
     #The underlying query takes values as "_"+VALUE (empty for the default):
     from NCrystalDev.misc import evaluate_query
     for args in ( [ '_0.02', '', '' ], [ '0.02', '', '' ] ):
-        q = [ 'cif', 'tolerances', 'RAWMODE', *args ]
+        q = [ 'cif', 'tolerances', *args ]
         print( f'{args!r:50} -> ', end = '' )
         try:
             print( evaluate_query( q ) )

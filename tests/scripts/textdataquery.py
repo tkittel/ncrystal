@@ -34,7 +34,7 @@ def show( title, fct, *args ):
         res = f'{e.__class__.__name__}: {e}'
     print( f'{title}: {res}' )
 
-td = q( [ 'textdata', 'RAWDATA', 'Al_sg225.ncmat' ] )
+td = q( [ 'textdata', 'Al_sg225.ncmat' ] )
 print( 'keys:', list( td.keys() ) )
 print( 'same content as createTextData:',
        td['content'] == NC.createTextData( 'Al_sg225.ncmat' ).rawData )
@@ -46,12 +46,11 @@ data = td['content'] + '# extra line\n'
 for d in ( data, data.encode() ):
     name = f'my_{type(d).__name__}_Al.ncmat'
     show( f'register ({type(d).__name__})', q,
-          [ 'textdata', 'register', 'RAWDATA', name, 'RAWDATA', d ] )
+          [ 'textdata', 'register', name, d ] )
     print( '   registered content same:',
            NC.createTextData( name ).rawData == data,
-           q( [ 'textdata', 'RAWDATA', name ] )['content'] == data )
+           q( [ 'textdata', name ] )['content'] == data )
     print( '   loads:', NC.createInfo( name ).structure_info['spacegroup'] )
 
-show( 'missing', q, [ 'textdata', 'RAWDATA', 'nonexisting.ncmat' ] )
-show( 'no RAWDATA', q, [ 'textdata', 'Al_sg225.ncmat' ] )
-show( 'register bad usage', q, [ 'textdata', 'register', 'RAWDATA', 'x' ] )
+show( 'missing', q, [ 'textdata', 'nonexisting.ncmat' ] )
+show( 'register bad usage', q, [ 'textdata', 'register', 'x' ] )

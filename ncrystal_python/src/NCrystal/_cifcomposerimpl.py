@@ -146,7 +146,7 @@ def _uiso_temperature( cifloader, chosen, *, warnfct ):
     args = []
     for f in fields:
         v = raw.get( f )
-        args += [ 'none' ] if v is None else [ 'RAWDATA', v ]
+        args += [ 'none' ] if v is None else [ v ]
     q = evaluate_query( [ 'cif', 'uisotemperature',
                           'permissive' if cifloader._permissive else 'strict',
                           'none' if chosen is None else repr( float( chosen ) ),

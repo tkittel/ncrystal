@@ -70,8 +70,8 @@ def matsrc_initfmt( data, fmt, cfg_params ):
             from .misc import evaluate_query
             return evaluate_query( [ 'matcfg', 'decodedata', dtype or '',
                                      cfgcombine(cfg_params,extra_cfg) or '',
-                                     'RAWDATA', name or '',
-                                     'RAWDATA', content ], unpack = False )
+                                     name or '',
+                                     content ], unpack = False )
         return decodefct
     if fmt == 'NCrystal.MaterialSource':
         if not cfg_params:

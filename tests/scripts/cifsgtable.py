@@ -47,7 +47,7 @@ def at_form( sym ):
 
 def setting_of( override ):
     try:
-        q = [ 'test', 'cifstructure', '1', '1', 'RAWMODE',
+        q = [ 'test', 'cifstructure', '1', '1',
               '_' + at_form( override ), '', '', 'x.cif', cif ]
         return evaluate_query( q )['spacegroup_setting']
     except NC.NCBadInput as e:

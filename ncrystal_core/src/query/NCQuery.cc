@@ -42,14 +42,13 @@ namespace NCRYSTAL_NAMESPACE {
   namespace {
     void queryimpl_textdata( std::ostream& os, const Query& query )
     {
-      //["textdata","RAWDATA",NAME]: {"content":...,"datatype":...,
-      //"path":...} of the text data NAME (path of the file, or null).
-      //["textdata","register","RAWDATA",NAME,"RAWDATA",DATA]: registers DATA
-      //as in-memory data with the name
-      //NAME, result null:
+      //["textdata",NAME]: {"content":...,"datatype":...,"path":...} of the
+      //text data NAME (path of the file, or null).
+      //["textdata","register",NAME,DATA]: registers DATA as in-memory data
+      //with the name NAME, result null:
       const auto n = query.size();
-      if ( n == 3 && query.at(1) == "RAWDATA" ) {
-        auto td = FactImpl::createTextData( query.at(2).to_string() );
+      if ( n == 2 ) {
+        auto td = FactImpl::createTextData( query.at(1).to_string() );
         os << "{\"content\":";
         streamJSON( os, std::string( td->rawData().begin(),
                                      td->rawData().end() ) );
@@ -62,16 +61,15 @@ namespace NCRYSTAL_NAMESPACE {
           streamJSONDictEntry( os, "path", json_null_t{}, JSONDictPos::LAST );
         return;
       }
-      if ( n == 6 && query.at(1) == "register" && query.at(2) == "RAWDATA"
-           && query.at(4) == "RAWDATA" ) {
-        DataSources::registerInMemoryFileData( query.at(3).to_string(),
-                                               query.at(5).to_string() );
+      if ( n == 4 && query.at(1) == "register" ) {
+        DataSources::registerInMemoryFileData( query.at(2).to_string(),
+                                               query.at(3).to_string() );
         os << "null";
         return;
       }
       NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
-                      " [\"textdata\",\"RAWDATA\",NAME] or [\"textdata\","
-                      "\"register\",\"RAWDATA\",NAME,\"RAWDATA\",DATA])" );
+                      " [\"textdata\",NAME] or [\"textdata\",\"register\","
+                      "NAME,DATA])" );
     }
   }
   //From NCObjQuery.cc:
@@ -89,7 +87,8 @@ void NC::JSONQuery( std::ostream& os, const Query& query,
   if ( !query.empty() && query.front() == "noexcept" )
     NCRYSTAL_THROW( BadInput, "The \"noexcept\" query option is only"
                     " available via ncrystal_query (C API)" );
-  QueryImpl::validateQuery( query );
+  if ( query.empty() )
+    NCRYSTAL_THROW( BadInput, "Invalid JSON query (query is empty)" );
   const auto& key = query.front();
   constexpr auto sv_version = StrView::make("version");
   constexpr auto sv_list = StrView::make("list");

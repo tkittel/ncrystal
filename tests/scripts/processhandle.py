@@ -41,7 +41,7 @@ def hq( query, arrays ):
     return q( query, arrays, huge_arrays = True )
 
 def matcfg( cfg ):
-    return q( [ 'createhandle', 'matcfg', 'RAWDATA', cfg ] )
+    return q( [ 'createhandle', 'matcfg', cfg ] )
 
 def release( *ids ):
     for i in ids:

@@ -40,10 +40,10 @@ show( 'same as without noexcept',
 print( '   :', q( [ 'noexcept', 'atomdb', 'atomdata', 'Al' ] )['result']
        == q( [ 'atomdb', 'atomdata', 'Al' ] ) )
 show( 'BadInput', [ 'noexcept', 'infohandle', '999', 'basic' ] )
-show( 'FileNotFound', [ 'noexcept', 'createhandle', 'matcfg', 'RAWDATA',
+show( 'FileNotFound', [ 'noexcept', 'createhandle', 'matcfg',
                         'nonexisting.ncmat' ] )
 show( 'unknown key', [ 'noexcept', 'foo' ] )
-m = q( [ 'createhandle', 'matcfg', 'RAWDATA',
+m = q( [ 'createhandle', 'matcfg',
          'phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>' ] )
 i = q( [ 'createhandle', 'info', m ] )
 show( 'LogicError', [ 'noexcept', 'infohandle', i, 'structure' ] )

@@ -302,7 +302,7 @@ def _resolve_tolerances( *, tol_symprec = None, tol_uij = None,
         if v is None:
             return ''
         return '_' + ( v if isinstance( v, str ) else repr( float( v ) ) )
-    r = evaluate_query( [ 'cif', 'tolerances', 'RAWMODE', arg( tol_symprec ),
+    r = evaluate_query( [ 'cif', 'tolerances', arg( tol_symprec ),
                           arg( tol_uij ), arg( tol_occu ) ] )
     return { 'symprec': r['tol_symprec'], 'uij': r['tol_uij'],
              'occu': r['tol_occu'] }

@@ -818,9 +818,9 @@ class NCMATComposerImpl:
         from .misc import evaluate_query
         occumap = atompos.get('occumap',{})
         q = evaluate_query( [ 'sgsym', 'positions', 'strict', res['setting'],
-                              'lenient', 'RAWDATA',
+                              'lenient',
                               _nc_sgsymimpl._cellarg( new_cellsg ),
-                              'RAWDATA', '@'.join(
+                              '@'.join(
                                   f'{lbl},{x!r},{y!r},{z!r},'
                                   f'{float( occumap.get( lbl, 1.0 ) )!r}'
                                   for lbl, ( x, y, z )
@@ -901,8 +901,8 @@ class NCMATComposerImpl:
         from .misc import evaluate_query
         occumap = atompos.get('occumap',{})
         query = [ 'sgsym', 'positions', 'strict', sgspec, 'strict',
-                  'RAWDATA', _nc_sgsymimpl._cellarg( self.__params['cellsg'] ) ]
-        query += [ 'RAWDATA', '@'.join( f'{lbl},{x!r},{y!r},{z!r},'
+                  _nc_sgsymimpl._cellarg( self.__params['cellsg'] ) ]
+        query += [ '@'.join( f'{lbl},{x!r},{y!r},{z!r},'
                                         f'{float( occumap.get( lbl, 1.0 ) )!r}'
                                         for lbl,x,y,z in atompos['sites'] ) ]
         pos = [ ( s['label'], _nc_sgsymimpl._remap_fract_pos(p[0]),
@@ -986,7 +986,6 @@ class NCMATComposerImpl:
         keys = ( 'a', 'b', 'c', 'alpha', 'beta', 'gamma' )
         given = [ float( cellsg[k] ) for k in keys ]
         snapped = evaluate_query( [ 'sgsym', 'cell', 'strict', setting,
-                                    'RAWDATA',
                                     ','.join( repr( v ) for v in given ) ] )
         if any( snapped[k] != v for k, v in zip( keys, given ) ):
             exp = ', '.join( f'{k}={snapped[k]:g}' for k in keys )
@@ -1026,9 +1025,9 @@ class NCMATComposerImpl:
                     e += ''.join( f',{float(v)!r}' for v in u )
                 entries.append( e )
             q = evaluate_query( [ 'sgsym', 'positions', 'strict', sgspec,
-                                  'strict', 'RAWDATA',
+                                  'strict',
                                   _nc_sgsymimpl._cellarg( cellsg ),
-                                  'RAWDATA', '@'.join( entries ) ] )['sites']
+                                  '@'.join( entries ) ] )['sites']
             sites = [ ( s['label'], tuple( s['positions'][0] ),
                         s['multiplicity'] ) for s in q ]
             return { 'spacegroup_setting': setting['spacegroup'],
@@ -1781,8 +1780,8 @@ def _sites_of_positions( cellsg, atompos ):
                    else str(sg) )
     occumap = atompos.get('occumap',{})
     query = [ 'sgsym', 'sites', mode, sgspec, 'strict',
-              'RAWDATA', _nc_sgsymimpl._cellarg( cellsg ) ]
-    query += [ 'RAWDATA', '@'.join( f'{lbl},{x!r},{y!r},{z!r},'
+              _nc_sgsymimpl._cellarg( cellsg ) ]
+    query += [ '@'.join( f'{lbl},{x!r},{y!r},{z!r},'
                                     f'{float( occumap.get( lbl, 1.0 ) )!r}'
                                     for lbl,x,y,z in atompos['pos'] ) ]
     return evaluate_query( query )
@@ -1812,7 +1811,7 @@ def _refine_with_spglib( cellsg, occumap, positions, *, tols, quiet ):
                           f'tol_occu={tols["occu"]!r}', 'permissive=1',
                           f'quiet={int(bool(quiet))}' ] )
     res = evaluate_query( [ 'sgsym', 'refine', f'spglib:{options}',
-                            'RAWDATA', '@'.join( labels ) ],
+                            '@'.join( labels ) ],
                           query_arrays = [ _ensure_numpy().asarray( v, dtype=float ) ] )
     res['cellsg'] = dict( zip( keys, res['cell'] ) )
     res['cellsg']['spacegroup'] = int( res['setting'].split( ':' )[0] )
@@ -1905,7 +1904,7 @@ def _decode_composition(label,*composition):
 def _parse_atom_composition( text ):
     #(name or None, [(f0,name0),(f1,name1),...]) from a text like "X is 0.2
     #Al 0.8 Cr" (cf. NCMATUtils::parseAtomComposition):
-    r = _ncmatquery( 'atomcomposition', 'RAWDATA', text )
+    r = _ncmatquery( 'atomcomposition', text )
     return r['name'], list( zip( r['fractions'], r['names'] ) )
 
 def _ncmatquery( *args ):
