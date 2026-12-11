@@ -1,0 +1,6 @@
+# Lithium deuteride, with an isotope label (D).
+space_group = 225
+lattice_a = 4.0684
+debye_temp = 700
+add_atom = Li -1.90 0.92 70.5 6.941 0 0 0
+add_atom = D 6.671 2.05 0.000519 2.014102 0.5 0.5 0.5
