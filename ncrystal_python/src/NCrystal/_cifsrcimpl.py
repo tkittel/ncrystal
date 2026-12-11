@@ -32,12 +32,6 @@ from . import _common as _nc_common
 from . import core as _nc_core
 
 
-def _codid2url( codid ):
-    return f'https://www.crystallography.net/cod/{codid}.html'
-
-def _mpid2url( mpid ):
-    return f'https://www.materialsproject.org/materials/mp-{mpid}'
-
 def _getMaterialsProjectAPIKEY():
     import os
     apikey = os.environ.get('MATERIALSPROJECT_USER_API_KEY',None)

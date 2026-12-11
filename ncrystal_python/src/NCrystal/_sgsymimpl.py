@@ -146,9 +146,6 @@ def _remap_fract_pos(x):
         x -= 1.0
     return 0.0 if x == 1.0 else x#(x+1.0 can round to 1.0)
 
-def _unit_cell_point_dist( p1, p2 ):
-    return math.sqrt( _unit_cell_point_distsq( p1, p2 ) )
-
 def _unit_cell_point_distsq( p1, p2 ):
     #take into account unit cell periodicity, so e.g. (a,b,epsilon) and
     #(a,b,1.0-epsilon) are actually only 2*epsilon from each other, not
@@ -187,16 +184,6 @@ def _ueq_from_ustd( ustd, cellsg ):
           [ ustd['u13'], ustd['u23'], ustd['u33'] ] ]
     return math.fsum( u[i][j] * r[i] * r[j] * g[i][j]
                       for i in range(3) for j in range(3) ) / 3.0
-
-def _rescale_ustd( ustd, ueq, target ):
-    #Returns ustd, with Ueq=ueq, rescaled to Ueq=target (rounded once, cf.
-    #_stablemath.scale). Returned unchanged if ueq==target (or ueq is not
-    #positive, leaving the error for later).
-    if not ueq > 0.0 or ueq == target:
-        return ustd
-    keys = list( ustd )
-    return dict( zip( keys, _nc_stablemath.scale( [ ustd[k] for k in keys ],
-                                                  target, ueq ) ) )
 
 ################################################################################
 #Basis changes and displacement tensors. A transform is a pair (P,p) of numpy
