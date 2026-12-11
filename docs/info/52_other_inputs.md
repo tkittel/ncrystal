@@ -12,7 +12,7 @@ info factories turn text into an `Info`, and scatter/absorption factories
 turn `Info` objects into processes. The cfg-string names the data
 (`name::file` to pin a source) and carries the parameters.
 
-Code: `ncrystal_core/src/factories/`, `ncrystal_core/src/lazlau/`,
+Code: `ncrystal_core/src/factories/`, `ncrystal_core/src/lazlaunxs/`,
 `ncrystal_core/src/quickfact/`, `ncrystal_core/src/gasmix/`;
 public customisation API in `NCDataSources.hh`.
 
