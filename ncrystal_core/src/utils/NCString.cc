@@ -803,7 +803,6 @@ namespace NCRYSTAL_NAMESPACE {
   namespace HugeVectDB {
     struct DB {
       std::mutex mtx;
-      bool enabled = false;
       std::map<std::string,VectD> data;
       std::uint64_t count = 0;
       std::string registerData( VectD&& v )
@@ -840,17 +839,6 @@ namespace NCRYSTAL_NAMESPACE {
       return db;
     }
 
-    void enable( bool f )
-    {
-      auto& db = getDB();
-      NCRYSTAL_LOCK_GUARD(db.mtx);
-      db.enabled = f;
-      //Discard any data left over from previous usage (e.g. because the
-      //caller encountered an error before retrieving it):
-      if ( f )
-        db.data.clear();
-    }
-
     VectD retrieveData( const std::string& key ) {
       auto& db = getDB();
       NCRYSTAL_LOCK_GUARD(db.mtx);
@@ -860,17 +848,42 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    int hugeArrayStateSlot()
+    {
+      static const int idx = std::ios_base::xalloc();
+      return idx;
+    }
+    bool hasJSONHugeArrayState( std::ostream& os )
+    {
+      return os.iword( hugeArrayStateSlot() ) != 0;
+    }
+  }
+}
+
+void NC::setJSONHugeArrayState( std::ostream& os, bool enable )
+{
+  os.iword( hugeArrayStateSlot() ) = ( enable ? 1 : 0 );
+}
+
+void NC::transferJSONHugeArrayState( std::ostream& from, std::ostream& to )
+{
+  setJSONHugeArrayState( to, hasJSONHugeArrayState( from ) );
+}
+
 void NC::streamJSONHugeDblVect( std::ostream& os, VectD&& v )
 {
-  auto& db = HugeVectDB::getDB();
-  std::unique_lock<std::mutex> lock(db.mtx);
-  if (db.enabled) {
+  if ( hasJSONHugeArrayState( os ) ) {
     const std::size_t n = v.size();
-    std::string key = db.registerData( std::move(v) );
+    std::string key;
+    {
+      auto& db = HugeVectDB::getDB();
+      NCRYSTAL_LOCK_GUARD(db.mtx);
+      key = db.registerData( std::move(v) );
+    }
     os << "\"__ncrystal__dblarray::"<<key<<"::"<<n<<"\"";
     return;
-  } else {
-    lock.unlock();
   }
   os << '[';
   bool first(true);
