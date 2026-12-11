@@ -50,7 +50,7 @@ def testcell(*,E_div_kT, alpha, beta, svals = None,
 
     _seed_vals[0] += 117
     query = ( [ 'sab','sglcell']
-              +[f'@{e}' for e in vals]
+              +[str(e) for e in vals]
               +[str(nsamples_cpp),str(_seed_vals[0])] )
     if do_plot:
         import shlex
