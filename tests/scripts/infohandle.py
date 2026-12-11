@@ -388,6 +388,28 @@ show( 'dspacing without structure', iq, hg, 'dspacing', '1', '1', '1' )
 show( 'hklindices without HKL info', iq, hg, 'hklindices', '0', '1' )
 hg.release()
 
+#Warnings (here: an atom slightly off its symmetric position), the same for
+#new and cached objects, and for multiphase Info objects also those of the
+#phases:
+def warnncmat( dev ):
+    return ( 'NCMAT v7\n@CELL\n  cubic 4.05\n@SPACEGROUP\n  225\n'
+             '@ATOMPOSITIONS\n  Al 0 0 0\n  Al 0 0.5 0.5\n  Al 0.5 0 0.5\n'
+             f'  Al 0.5 0.5 {dev}\n@DEBYETEMPERATURE\n  Al 410\n' )
+NC.registerInMemoryFileData( 'infohandle_warnA.ncmat', warnncmat( 0.001 ) )
+NC.registerInMemoryFileData( 'infohandle_warnB.ncmat', warnncmat( 0.002 ) )
+def brief_warnings( h ):
+    #The deviations stated in the warnings:
+    return [ 'deviation ' + w.split( 'same type: ' )[1].split()[0]
+             for w in iq( h, 'warnings' ) ]
+for i in range( 2 ):
+    with create( 'infohandle_warnA.ncmat' ) as hw:
+        print( f'warnings (creation {i+1}):', brief_warnings( hw ) )
+with create( 'phases<0.5*infohandle_warnA.ncmat'
+             '&0.5*infohandle_warnB.ncmat>' ) as hw:
+    print( 'multiphase warnings:', brief_warnings( hw ) )
+print( 'warnings without any:', iq( h, 'warnings' ) )
+show( 'warnings with extra argument', iq, h, 'warnings', 'x' )
+
 h.release()
 hm.release()
 gc.collect()

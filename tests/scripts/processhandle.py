@@ -100,6 +100,23 @@ show( 'scatter from info handle', q, [ 'createhandle', 'scatter', hi ] )
 release( hi )
 show( 'xsect without energies', q, [ 'processhandle', hs, 'xsect' ] )
 show( 'bad key', q, [ 'processhandle', hs, 'foo' ] )
+print( 'warnings without any:', q( [ 'processhandle', hs, 'warnings' ] ) )
+#Warnings of the Info (here: an atom slightly off its symmetric position) are
+#also those of the processes made from it:
+NC.registerInMemoryFileData( 'processhandle_warn.ncmat',
+                             'NCMAT v7\n@CELL\n  cubic 4.05\n@SPACEGROUP\n'
+                             '  225\n@ATOMPOSITIONS\n  Al 0 0 0\n'
+                             '  Al 0 0.5 0.5\n  Al 0.5 0 0.5\n'
+                             '  Al 0.5 0.5 0.001\n@DEBYETEMPERATURE\n'
+                             '  Al 410\n' )
+mw = matcfg( 'processhandle_warn.ncmat' )
+for t in ( 'scatter', 'absorption' ):
+    hw = q( [ 'createhandle', t, mw ] )
+    print( f'{t} warnings:', [ 'deviation ' + w.split( 'same type: ' )[1]
+                               .split()[0] for w in
+                               q( [ 'processhandle', hw, 'warnings' ] ) ] )
+    release( hw )
+release( mw )
 show( 'matcfg handle as process handle', q, [ 'processhandle', m, 'describe' ] )
 release( m, hs, ha, msc, hsc )
 print( 'handles left:', q( [ 'handle', 'count' ] ) )

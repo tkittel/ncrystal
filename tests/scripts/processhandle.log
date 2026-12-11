@@ -12,5 +12,9 @@ oriented xsect with three arrays: NCBadInput: Invalid JSON query (correct usage:
 scatter from info handle: NCBadInput: Query handle "8" is of another type
 xsect without energies: NCBadInput: Invalid JSON query (correct usage: ["processhandle",ID,"xsect"] with the array EKIN)
 bad key: NCBadInput: Invalid process handle query key: "foo"
+warnings without any: []
+NCrystal WARNING: Atom positions deviate slightly from the symmetry of space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.002 in fractional coordinates). Assuming the symmetric structure (specify positions with more precision to avoid this warning).
+scatter warnings: ['deviation 0.002']
+absorption warnings: ['deviation 0.002']
 matcfg handle as process handle: NCBadInput: Query handle "1" is of another type
 handles left: 0

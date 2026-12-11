@@ -129,4 +129,11 @@ hklinfo without HKL info: None
 hkl without HKL info: None
 dspacing without structure: NCBadInput: Info object lacks Structure information.
 hklindices without HKL info: NCBadInput: Info JSON query "hklindices" used for material without HKL info
+NCrystal WARNING: Atom positions deviate slightly from the symmetry of space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.002 in fractional coordinates). Assuming the symmetric structure (specify positions with more precision to avoid this warning).
+warnings (creation 1): ['deviation 0.002']
+warnings (creation 2): ['deviation 0.002']
+NCrystal WARNING: Atom positions deviate slightly from the symmetry of space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.004 in fractional coordinates). Assuming the symmetric structure (specify positions with more precision to avoid this warning).
+multiphase warnings: ['deviation 0.002', 'deviation 0.004']
+warnings without any: []
+warnings with extra argument: NCBadInput: Invalid JSON query (correct usage: ["infohandle",ID,"warnings"])
 at end: 0
