@@ -658,8 +658,43 @@ namespace NCRYSTAL_NAMESPACE {
           //For consistency (and to make phase specification order irrelevant
           //for process objects), sort. Note that no sorting should happen
           //BEFORE phasechoices are evaluated, since that would mess with user
-          //expectations:
-          std::stable_sort( m_data.begin(), m_data.end() );
+          //expectations. Never sort on Info UIDs, which depend on thread
+          //timing when phases are loaded in parallel. Order: fraction,
+          //process request content, canonical phase cfg-string, and as a last
+          //resort (e.g. data changed between loads), phase position:
+          VectS cfgstrs;
+          cfgstrs.reserve( cfg_phases.size() );
+          for ( auto& e : cfg_phases )
+            cfgstrs.push_back( e.second.toStrCfg() );
+          auto lessThan = [this,&cfgstrs]( std::size_t a, std::size_t b )
+          {
+            if ( a == b )
+              return false;//std::sort may compare an element with itself
+            const auto& ea = m_data[a];
+            const auto& eb = m_data[b];
+            if ( ea.first != eb.first )
+              return ea.first < eb.first;
+            const auto& ra = ea.second;
+            const auto& rb = eb.second;
+            if ( ra.dataSourceName().str() != rb.dataSourceName().str() )
+              return ra.dataSourceName().str() < rb.dataSourceName().str();
+            if ( !Cfg::CfgManip::equal( ra.rawCfgData(), rb.rawCfgData() ) )
+              return Cfg::CfgManip::lessThan( ra.rawCfgData(), rb.rawCfgData() );
+            if ( cfgstrs[a] != cfgstrs[b] )
+              return cfgstrs[a] < cfgstrs[b];
+            nc_assert_always( a != b );//positions never tie
+            return a < b;
+          };
+          std::vector<std::size_t> order;
+          order.reserve( m_data.size() );
+          for ( auto i : ncrange( m_data.size() ) )
+            order.push_back( i );
+          std::sort( order.begin(), order.end(), lessThan );
+          std::vector<value_type> sorted;
+          sorted.reserve( m_data.size() );
+          for ( auto i : order )
+            sorted.push_back( std::move( m_data[i] ) );
+          m_data = std::move( sorted );
         }
 
         const value_type* begin() const { return &m_data[0]; }
