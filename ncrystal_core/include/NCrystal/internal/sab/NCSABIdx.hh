@@ -274,7 +274,7 @@ namespace NCRYSTAL_NAMESPACE {
         NCRYSTAL_THROW2(BadInput,"SAB grid too large (max size is "
                         <<namax<<"x"<<nbmax<<")");
       if ( !( nalpha >= 2 && nbeta >= 2 ) )
-        NCRYSTAL_THROW2(BadInput,"SAB grid too small (min size is 2x2)");
+        NCRYSTAL_THROW(BadInput,"SAB grid too small (min size is 2x2)");
     }
 
     template<class NAlphaT>

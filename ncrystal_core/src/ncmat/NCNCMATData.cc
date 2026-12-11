@@ -545,7 +545,7 @@ void NC::NCMATData::validate() const
       const bool has_debye_temp_kw = ( di.fields.count("debye_temp")>0
                                        || di.fields.count("msd")>0 );
       if ( !hasDebyeTemp && !has_debye_temp_kw )
-        NCRYSTAL_THROW2(BadInput,"@DYNINFO sections of type vdosdebye requires Debye temperature to be specified. Either in"
+        NCRYSTAL_THROW(BadInput,"@DYNINFO sections of type vdosdebye requires Debye temperature to be specified. Either in"
                         " the same section via the debye_temp (NCMAT v5+) or msd (NCMAT v8+) keywords,"
                         " or in the @DEBYETEMPERATURE section (until NCMAT v7).");
       if ( hasDebyeTemp && has_debye_temp_kw )

@@ -773,7 +773,7 @@ namespace NCRYSTAL_NAMESPACE {
             //simply honour it and return it directly (we can only assume that
             //the users know what they are doing):
             if ( !( re.size() >= 10 ) )
-              NCRYSTAL_THROW2(BadInput,"Invalid requested egrid (must have"
+              NCRYSTAL_THROW(BadInput,"Invalid requested egrid (must have"
                               " length 1, 3, or >=10)");
             EGridSpec res;
             res.grid.reserve( re.size() );
@@ -1142,7 +1142,7 @@ namespace NCRYSTAL_NAMESPACE {
             = static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max());
 
           if ( surv.data().size() > n_cellmax )
-            NCRYSTAL_THROW2(BadInput,"Too many SAB cells (does not fit in int32)");
+            NCRYSTAL_THROW(BadInput,"Too many SAB cells (does not fit in int32)");
           m_sIntegral.reserve( m_eGrid.size() );
           if ( do_sample ) {
             m_nTouchedCells.reserve( m_eGrid.size() );
