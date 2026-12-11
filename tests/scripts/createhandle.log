@@ -2,10 +2,9 @@ after matcfg from cfg-string: 1
 after matcfg from text data (datatype ""): 2
 after matcfg from text data (datatype "ncmat"): 2
 matcfg used as other handle type: NCBadInput: Query handle "1" is of another type
-matcfg without RAWDATA: NCBadInput: Invalid JSON query (correct usage: ["createhandle","matcfg","RAWDATA",CFGSTR] or ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE])
 matcfg bad cfg: NCFileNotFound: Could not find data: "nonexisting.ncmat"
 matcfg bad cfg parameter: NCBadInput: Syntax error in parameter string: unknown parameter "foo".
-matcfg text data bad usage: NCBadInput: Invalid JSON query (correct usage: ["createhandle","matcfg","RAWDATA",CFGSTR] or ["createhandle","matcfg","RAWDATA",CFGSTR,"RAWDATA",TEXTDATA,DATATYPE])
+matcfg text data bad usage: NCBadInput: Invalid JSON query (correct usage: ["createhandle","matcfg",CFGSTR] or ["createhandle","matcfg",CFGSTR,TEXTDATA,DATATYPE])
 info handle usable after releasing matcfg handle: 225
 info from info handle: NCBadInput: Query handle "5" is of another type
 info from released handle: NCBadInput: Invalid query handle "4" (unknown or released)

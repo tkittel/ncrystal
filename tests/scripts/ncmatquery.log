@@ -29,15 +29,15 @@ error for ['ncmat', 'list', 'x']:
 Caught expected NCBadInput('Invalid ncmat query: ["ncmat","list","x"] (no arguments should come after: ["ncmat","list"])')
 error for ['ncmat', 'foo']:
 Caught expected NCBadInput('Invalid ncmat query: ["ncmat","foo"] (unknown key)')
-error for ['ncmat', 'atomcomposition', 'Al']:
-Caught expected NCBadInput('Invalid ncmat query: ["ncmat","atomcomposition","Al"] (correct usage: ["ncmat","atomcomposition","RAWDATA",TEXT])')
-error for ['ncmat', 'atomcomposition', 'RAWDATA', 'Al5']:
+error for ['ncmat', 'atomcomposition']:
+Caught expected NCBadInput('Invalid ncmat query: ["ncmat","atomcomposition"] (correct usage: ["ncmat","atomcomposition",TEXT])')
+error for ['ncmat', 'atomcomposition', 'Al5']:
 Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al5"')
-error for ['ncmat', 'atomcomposition', 'RAWDATA', 'Al013']:
+error for ['ncmat', 'atomcomposition', 'Al013']:
 Caught expected NCBadInput('Invalid composition: invalid element or isotope identifier "Al013"')
-error for ['ncmat', 'atomcomposition', 'RAWDATA', '0_5 Al 0.5 Cr']:
+error for ['ncmat', 'atomcomposition', '0_5 Al 0.5 Cr']:
 Caught expected NCBadInput('Invalid composition syntax: invalid fraction specification "0_5"')
-error for ['ncmat', 'atomcomposition', 'RAWDATA', '0.5 Al 0.4 Cr']:
+error for ['ncmat', 'atomcomposition', '0.5 Al 0.4 Cr']:
 Caught expected NCBadInput('Invalid composition: fractions do not sum to 1')
 error for ['ncmat', 'labels', '1e-13']:
 Caught expected NCBadInput('Invalid ncmat query: ["ncmat","labels","1e-13"] (correct usage: ["ncmat","labels",RTOL,ROLE1,ROLE2,...])')

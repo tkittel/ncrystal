@@ -30,7 +30,7 @@ from NCrystalDev.exceptions import NCBadInput
 from NCrystalDev.misc import evaluate_query
 
 def atomcomposition( text ):
-    r = evaluate_query( [ 'ncmat', 'atomcomposition', 'RAWDATA', text ] )
+    r = evaluate_query( [ 'ncmat', 'atomcomposition', text ] )
     print( f'atomcomposition {text!r}: {r}' )
 
 def labels( *roles, rtol = 1e-13 ):
@@ -71,11 +71,11 @@ def main():
 
     err( 'ncmat', 'list', 'x' )
     err( 'ncmat', 'foo' )
-    err( 'ncmat', 'atomcomposition', 'Al' )
-    err( 'ncmat', 'atomcomposition', 'RAWDATA', 'Al5' )
-    err( 'ncmat', 'atomcomposition', 'RAWDATA', 'Al013' )
-    err( 'ncmat', 'atomcomposition', 'RAWDATA', '0_5 Al 0.5 Cr' )
-    err( 'ncmat', 'atomcomposition', 'RAWDATA', '0.5 Al 0.4 Cr' )
+    err( 'ncmat', 'atomcomposition' )
+    err( 'ncmat', 'atomcomposition', 'Al5' )
+    err( 'ncmat', 'atomcomposition', 'Al013' )
+    err( 'ncmat', 'atomcomposition', '0_5 Al 0.5 Cr' )
+    err( 'ncmat', 'atomcomposition', '0.5 Al 0.4 Cr' )
     err( 'ncmat', 'labels', '1e-13' )
     err( 'ncmat', 'labels', '1e-2', 'Al' )
     err( 'ncmat', 'labels', '1e-13', 'X is Al' )

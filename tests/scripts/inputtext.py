@@ -20,13 +20,15 @@
 ##                                                                            ##
 ################################################################################
 
-# Tests of texts given as bytes query items.
+# Tests of texts given as bytes query items (with any bytes).
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
 
-texts = [ b'plain', 'utf8 \u00e5'.encode(), b'' ]
+texts = [ b'plain', b'with\x07bell', b'-leading dash', b'#<>&;',
+          b'nul\x00inside', 'utf8 \u00e5'.encode(), b'' ]
+#(text output stops at NUL chars, as streamJSON stops there):
 res = q( [ 'test', 'inputtext', *texts ] )
 print( 'round trip lengths:', [ n for n, _ in res ] == [ len(t) for t in texts ] )
 print( 'round trip texts:', [ t for _, t in res ] )
@@ -38,7 +40,7 @@ print( 'large text length:', q( [ 'test', 'inputtext', big ] )[0][0] )
 #MatCfg handles from text data given as str or bytes:
 data = NC.createTextData( 'Al_sg225.ncmat' ).rawData
 for d in ( data, data.encode() ):
-    m = q( [ 'createhandle', 'matcfg', 'RAWDATA', 'temp=200K', 'RAWDATA', d,
+    m = q( [ 'createhandle', 'matcfg', 'temp=200K', d,
              'ncmat' ] )
     i = q( [ 'createhandle', 'info', m ] )
     print( f'matcfg from {type(d).__name__} text data, structure:',

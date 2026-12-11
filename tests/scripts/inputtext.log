@@ -1,5 +1,5 @@
 round trip lengths: True
-round trip texts: ['plain', 'utf8 å', '']
+round trip texts: ['plain', 'with\x07bell', '-leading dash', '#<>&;', 'nul', 'utf8 å', '']
 mixed with plain items: [[1, 'a'], [1, 'b'], [1, 'c']]
 large text length: 10000000
 matcfg from str text data, structure: 4.04958

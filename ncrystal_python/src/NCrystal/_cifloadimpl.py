@@ -66,7 +66,7 @@ def load_crystal_raw( name, dbid, cifdata, *, options, quiet ):
         from ._common import infomsg
         infomsg("Parsing CIF data")
     r = evaluate_query( [ 'cif', 'load', '1' if quiet else '0', dbid,
-                          b( 'permissive' ), b( 'nomerge' ), 'RAWMODE',
+                          b( 'permissive' ), b( 'nomerge' ),
                           *( a( k ) for k in _strvars ), name or '',
                           ( cifdata if isinstance( cifdata, bytes )
                             else cifdata.encode() ) ] )
