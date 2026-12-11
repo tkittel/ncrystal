@@ -22,6 +22,7 @@
 #include "NCrystal/factories/NCMatCfg.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/internal/cfgutils/NCCfgSplit.hh"
 #include "NCrystal/plugins/NCPluginMgmt.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include <sstream>
@@ -50,22 +51,6 @@ namespace NCRYSTAL_NAMESPACE {
       DensityState newds{ current.value().type, current.value().value * ds.value };
       newds.validate();
       return newds;
-    }
-
-    std::pair<StrView,StrView> splitCfgOnFilename( const StrView& sv )
-    {
-      //Essentially splits once on ';' and returns trimmed parts. If ';' is not
-      //found, the second returned part is (i.e. only a filename was
-      //provided. Also checks for the obsolete ignorefilecfg keyword and throws
-      //a clear error if it is used.
-      auto i = sv.find(';');
-      if ( i == StrView::npos )
-        return { sv.trimmed(), StrView::make("") };
-      auto sv_fn = sv.substr(0,i).trimmed();
-      auto sv_cfg = sv.substr(i+1).trimmed();
-      if ( sv_cfg.startswith( StrView::make("ignorefilecfg") ) )
-        NCRYSTAL_THROW(BadInput,"Usage of the \"ignorefilecfg\" keyword in cfg strings is obsolete and no longer supported.");
-      return { sv_fn, sv_cfg };
     }
   }//end anon namespace
 
@@ -207,90 +192,30 @@ public:
     return *cfgptr;
   }
 
-  static Optional<constructor_args> decodeAndInitMultiPhaseCfg( StrView input )
+  static constructor_args initMultiPhaseCfg( StrView input,
+                                              const Cfg::SplitCfgStr& split )
   {
-    //Decode "phases<FRAC1*CFG1&..&FRACN*CFGN>[;COMMONCFG]"
-    Optional<constructor_args> result;
-    input = input.trimmed();//redundant, but just to be safe
-    auto badSyntax = [&input]()
-    {
-      NCRYSTAL_THROW2(BadInput,"Invalid syntax in multiphase configuration "
-                      "string: \""<<input<<"\"");
-    };
+    //Phases of a split "phases<FRAC1*CFG1&..&FRACN*CFGN>[;COMMONCFG]":
+    constructor_args result;
+    result.cfg = constructor_args::MultiPhase();
+    auto& res_mp = result.cfg.get<constructor_args::MultiPhase>();
 
-    ///////////////////////////////////////////////////////////////
-    //Extract phases (frac1*cfg1&...&fracn*cfgn) and commoncfg parts:
-
-    StrView commoncfgstr;
-    StrView phases_str;
-    {
-      auto tmp = input.splitTrimmed<2>('<');
-      if ( tmp.size() < 2 ) {
-        //Had no '<'.
-        if ( !input.contains_any("*>&") ) {
-          //String started with "phases" but had no "<>*&" chars. This is OK,
-          //might just be a single phase config string like "phases.ncmat".
-          return result;
-        }
-        badSyntax();
-      }
-      if ( tmp.size() != 2 || tmp.front()!="phases" )
-        badSyntax();
-      auto tmp2 = tmp.back().splitTrimmed('>');
-      if ( tmp2.size()!=2 )
-        badSyntax();
-      phases_str = tmp2.front();
-      commoncfgstr = tmp2.back().trimmed();
-    }
-
-    if ( !commoncfgstr.empty() && !commoncfgstr.startswith(';') )
-      NCRYSTAL_THROW2(BadInput,"Invalid syntax in multiphase configuration "
-                      "string: \""<<input<<"\" (the part after the \">\""
-                      " character must begin with a \";\" character).");
-
-    //Create result like this to (hopefully) avoid redundant copies:
-    result.emplace();//create value
-    result.value().cfg = constructor_args::MultiPhase();
-    auto& res_mp = result.value().cfg.get<constructor_args::MultiPhase>();
-
-    ///////////////////////////////////////////////////////////////
     //Parse common cfg (top lvl vars stay at top level, the rest will be applied
     //to individual phases below):
     Cfg::CfgData common_cfgdata;
-    res_mp.toplvlvars = parseCfgStr( common_cfgdata, commoncfgstr );
+    res_mp.toplvlvars = parseCfgStr( common_cfgdata, split.params );
 
-    ///////////////////////////////////////////////////////////////
-    //Individual phase components:
     auto& phaselist = res_mp.phases;
-
     StableSum fracsum;
-    for ( auto&& phasestr : phases_str.splitTrimmed('&') ) {
-      auto tmp = phasestr.splitTrimmed('*');
-      if ( tmp.size() != 2 ) {
-        //Nice error if user used "&&" instead of "&":
-        if ( phases_str.contains(StrView::make("&&")) ) {
-          NCRYSTAL_THROW2(BadInput,"Invalid delimiter (\"&&\" instead of the"
-                          " correct \"&\") in multiphase configuration "
-                          "string: \""<<input<<"\"");
-        } else {
-          badSyntax();
-        }
-      }
-
-      {
-        auto badchar_strrep = findForbiddenChar( tmp.front(), Cfg::forbidden_chars_non_multiphase,ExtraForbidOpt::RequireSimpleASCII );
-        if ( badchar_strrep.has_value() )
-          NCRYSTAL_THROW2(BadInput,"Forbidden character "<<badchar_strrep.value()
-                          <<" in configuration string! Problem found in string: "<<input);
-      }
+    for ( auto& ph : split.phases ) {
       double fraction;
-      if ( !safe_str2dbl(tmp.front(),fraction) )
+      if ( !safe_str2dbl(ph.fraction,fraction) )
         fraction = -1.0;
       if ( fraction <= 0.0 || fraction > 1.0 )
         NCRYSTAL_THROW2(BadInput,"Invalid value of component fraction specified in "
-                        "multiphase configuration string: \""<<tmp.front()<<"\"");
+                        "multiphase configuration string: \""<<ph.fraction<<"\"");
       fracsum.add(fraction);
-      phaselist.emplace_back( Phase{ fraction, MatCfg(tmp.back().to_string()) } );
+      phaselist.emplace_back( Phase{ fraction, MatCfg(ph.cfgstr.to_string()) } );
       nc_assert_always( !phaselist.back().second.isMultiPhase() );
 
       if ( !CfgManip::empty(common_cfgdata) ) {
@@ -301,8 +226,7 @@ public:
       }
     }
 
-    if ( phaselist.empty() )
-      badSyntax();
+    nc_assert( !phaselist.empty() );
 
     ///////////////////////////////////////////////////////////////
     //Check/fix total fraction:
@@ -588,46 +512,12 @@ NC::MatCfg::MatCfg( const std::string& datafile_and_parameters )
   : MatCfg( [&datafile_and_parameters]() -> constructor_args
   {
     auto input = StrView(datafile_and_parameters);
-
-    {
-      auto badchar_strrep = findForbiddenChar( input, Cfg::forbidden_chars_multiphase );
-      if ( badchar_strrep.has_value() )
-        NCRYSTAL_THROW2(BadInput,"Forbidden character "<<badchar_strrep.value()
-                        <<" in configuration string! Problem found in string: "<<input);
-    }
-    input = input.trimmed();
-
-    //Check for multiphase syntax:
-    auto pos_MPOnlyChar = input.find_first_of("<>&*");
-    if ( pos_MPOnlyChar != StrView::npos ) {
-      if (!input.startswith("phases"))
-        NCRYSTAL_THROW2(BadInput,"Invalid syntax in cfg-string "
-                        "(\""<<input.at(pos_MPOnlyChar)<< "\" char only "
-                        <<"allowed in multi-phase cfgs): \""<<input<<"\"");
-
-      auto opt_multiphase_constructor_args = Impl::decodeAndInitMultiPhaseCfg(input);
-      if ( opt_multiphase_constructor_args.has_value() )
-        return std::move(opt_multiphase_constructor_args.value());
-    }
-    //Standard single-phase cfg string.
-    StrView dataname,cfgstr;
-    std::tie(dataname,cfgstr) = splitCfgOnFilename( input );
-    nc_assert( dataname.has_value() );
-    if ( dataname.empty() )
-      NCRYSTAL_THROW2(BadInput,"Missing data name in \""<<input<<'"');
-
-    {
-      auto badchar_strrep = findForbiddenChar( cfgstr, Cfg::forbidden_chars_non_multiphase,ExtraForbidOpt::RequireSimpleASCII );
-      if ( badchar_strrep.has_value() )
-        NCRYSTAL_THROW2(BadInput,"Forbidden character "<<badchar_strrep.value()
-                        <<" in configuration string! Problem found in string: "<<input);
-      auto badchar_strrep2 = findForbiddenChar( dataname, Cfg::forbidden_chars_non_multiphase );
-      if ( badchar_strrep2.has_value() )
-        NCRYSTAL_THROW2(BadInput,"Forbidden character "<<badchar_strrep2.value()
-                        <<" in configuration string! Problem found in string: "<<input);
-    }
-    nc_assert( dataname.has_value() );
-    nc_assert( !dataname.empty() );
+    auto split = Cfg::splitCfgStr( input );
+    if ( !split.phases.empty() )
+      return Impl::initMultiPhaseCfg( input.trimmed(), split );
+    //Standard single-phase cfg string:
+    const StrView dataname = split.dataname;
+    const StrView cfgstr = split.params;
     auto td = FactImpl::createTextData( dataname.to_string() );
     constructor_args args;
     args.cfg = constructor_args::SinglePhase{ std::move(td), cfgstr, dataname};

@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/internal/cfgutils/NCCfgSplit.hh"
 #include "NCFactCfgImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 
@@ -71,54 +72,9 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
   nc_assert( str.has_value() );
   const char *errintro = "Syntax error in parameter string: ";
   TopLvlVarList toplvlVars;
-  auto badchar_strrep = findForbiddenChar( str, forbidden_chars_non_multiphase,
-                                           ExtraForbidOpt::RequireSimpleASCII );
-  if ( badchar_strrep.has_value() )
-    NCRYSTAL_THROW2(BadInput,errintro<<"forbidden "<<badchar_strrep.value()
-                    <<" character encountered.");
-
-  auto it = str.begin();
-  auto itE = str.end();
-  auto skipWS = [&it,&itE]() { while ( it!=itE && isWhiteSpace(*it) ) ++it; };
-  auto skipWSAndSemicolons = [&it,&itE]() { while ( it!=itE && ( *it==';' || isWhiteSpace(*it)) ) ++it; };
-  while (it!=itE) {
-    skipWSAndSemicolons();//skipping leading semicolons is the same as skipping empty parts
-    if ( it == itE )
-      break;//done.
-    //Expect variable name at lhs, ending at '=' or whitespace:
-    auto it2 = it;
-    while ( it2 != itE && *it2 != '=' && !isWhiteSpace(*it2) )
-      ++it2;
-    //Collect lhs parameter name (validate it below):
-    auto par_str = StrView(it,std::distance(it,it2));
-    //Advance iterator to where rhs value begins:
-    it = it2;
-    skipWS();//spaces before '=' sign
-    if ( it==itE || *it!='=' ) {
-      if ( par_str.trimmed()=="ignorefilecfg" ) {
-        NCRYSTAL_THROW2(BadInput,errintro<<"The \"ignorefilecfg\" keyword is no longer supported.");
-      } else {
-        NCRYSTAL_THROW2(BadInput,errintro<<"missing \"=\" character.");
-      }
-    }
-    nc_assert(*it=='=');
-    ++it;//skip '=' sign
-    skipWS();//spaces after '=' sign
-    //Collect rhs value. Note that empty strings are allowed here.
-    it2 = it;
-    while ( it2 != itE && *it2 != ';' ) {
-      if (*it2=='=')
-        NCRYSTAL_THROW2(BadInput,errintro<<"unexpected \"=\" character.");
-      ++it2;
-    }
-    //remove trailing spaces:
-    auto it3 = it2;
-    while ( it2 > it && isWhiteSpace(*std::prev(it2)) )
-      --it2;
-    auto val_str = StrView(it,std::distance(it,it2));
-    nc_assert(!val_str.contains_any("="));
-    nc_assert(!val_str.contains_any(";"));
-    it = it3;
+  for ( auto& param : splitCfgParams( str ) ) {
+    const StrView par_str = param.name;
+    const StrView val_str = param.value;
     //Decode parameter index (for efficiency we do no preliminary validation first):
     auto opt_varid = varIdFromName( par_str );
     if ( opt_varid.has_value() ) {
