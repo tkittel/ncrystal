@@ -21,15 +21,14 @@
 //                                                                            //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "NCrystal/internal/utils/NCStrView.hh"
+#include "NCrystal/internal/query/NCQuery.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
   namespace VDOS {
 
     //Generic JSON query for VDOS related info:
-    using Query = SmallVector<StrView,8>;
-    void JSONQuery( std::ostream&, const Query& );
+    void JSONQuery( std::ostream&, const Query&, const QueryArrays& );
 
   }
 

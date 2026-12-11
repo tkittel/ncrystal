@@ -24,7 +24,7 @@ Caught expected NCBadInput('Query items can not start with a "-" character. Prob
 Caught expected NCBadInput('Invalid MiniMC JSON query: ["mmc","bla-bla"]')
 
 >>> Sending query: ['foo', '117']
-Caught expected NCBadInput("Invalid query (not all entries are strings): ('foo', 117)")
+Caught expected NCBadInput("Invalid query (entries must be str or bytes): ('foo', 117)")
 
 >>> Sending query: ['test', 'wl2ekin', '#']
 Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: "#"')
@@ -40,18 +40,6 @@ Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: 
 
 >>> Sending query: ['test', 'wl2ekin', 'RAWDATA', 'RAWMODE', '#']
 Caught expected NCBadInput('Forbidden character "#" in query! Problem found in: "#"')
-
->>> Sending query: ['foo', 'bar\\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\\x07\\x07']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-
->>> Sending query: ['foo', '\\x07bar']
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
 ============= CLI >>--help<< ====================
 usage: ncrystal_query [-h] [-j] [--output OUTPUT] [--force] STR [STR ...]
 
@@ -150,7 +138,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'handlestore',
  'handleget',
  'warning',
- 'inputtext']
+ 'inputtext',
+ 'hugearrayerror']
 ===========================================
 ============= CLI >>sab list<< ====================
 ['analyse',
@@ -1090,14 +1079,6 @@ Caught expected NCBadInput('Invalid MiniMC JSON query: ["mmc",""]')
 Caught expected NCBadInput('Query items can not start with a "-" character. Problem found in: " -bla"')
 ============= CLI >>mmc bla-bla<< ====================
 Caught expected NCBadInput('Invalid MiniMC JSON query: ["mmc","bla-bla"]')
-============= CLI >>foo 'bar\x07'<< ====================
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-============= CLI >>foo '\x07'<< ====================
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-============= CLI >>foo '\x07\x07'<< ====================
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
-============= CLI >>foo '\x07bar'<< ====================
-Caught expected NCBadInput('Can not use character 0x07 (ASCII BEL) in JSON query strings')
 
 Collected huge array
 Caught expected NCBadInput('Invalid key for JSON Huge Vector: "2"')

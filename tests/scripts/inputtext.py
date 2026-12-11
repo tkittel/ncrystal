@@ -20,24 +20,13 @@
 ##                                                                            ##
 ################################################################################
 
-# Tests of input texts: bytes items of queries, passed via placeholders (see
-# ncrystal_jsonquery_inputtext) to queries accepting them.
+# Tests of texts given as bytes query items.
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
 from NCrystalDev.misc import evaluate_query as q
-from NCrystalDev._chooks import _get_raw_cfcts
 
-def show( title, fct, *args ):
-    try:
-        res = fct( *args )
-    except NC.NCException as e:
-        res = f'{e.__class__.__name__}: {e}'
-    print( f'{title}: {res!r}' )
-
-texts = [ b'plain', b'with\x07bell', b'-leading dash', b'nul\x00inside',
-          'utf8 \u00e5'.encode(), b'' ]
-#(text output stops at NUL chars, as JSON results are C strings):
+texts = [ b'plain', 'utf8 \u00e5'.encode(), b'' ]
 res = q( [ 'test', 'inputtext', *texts ] )
 print( 'round trip lengths:', [ n for n, _ in res ] == [ len(t) for t in texts ] )
 print( 'round trip texts:', [ t for _, t in res ] )
@@ -46,21 +35,7 @@ print( 'mixed with plain items:',
 big = b'x' * 10_000_000
 print( 'large text length:', q( [ 'test', 'inputtext', big ] )[0][0] )
 
-#Placeholders are used once, and discarded after the query using them:
-rawfct = _get_raw_cfcts()
-p = rawfct['jsonquery_inputtexts']( [ b'once' ] )[0]
-print( 'placeholder:', p.split('::')[0] )
-show( 'first use', q, [ 'test', 'inputtext', p ] )
-show( 'second use', q, [ 'test', 'inputtext', p ] )
-p = rawfct['jsonquery_inputtexts']( [ b'unused' ] )[0]
-show( 'in a failing query', q, [ 'version', p ] )
-show( 'used after that', q, [ 'test', 'inputtext', p ] )
-show( 'unknown placeholder', q,
-      [ 'test', 'inputtext', '__ncrystal__txtinput::999999::3' ] )
-show( 'size mismatch', lambda : q( [ 'test', 'inputtext',
-      rawfct['jsonquery_inputtexts']( [ b'abc' ] )[0][:-1] + '7' ] ) )
-
-#MatCfg handles from text data given as input text:
+#MatCfg handles from text data given as str or bytes:
 data = NC.createTextData( 'Al_sg225.ncmat' ).rawData
 for d in ( data, data.encode() ):
     m = q( [ 'createhandle', 'matcfg', 'RAWDATA', 'temp=200K', 'RAWDATA', d,

@@ -83,6 +83,15 @@ def run( *, resclass, unpack,
         from ._chooks import _get_raw_cfcts
         _rawfct = _get_raw_cfcts()
         res = _rawfct['flexmmcrun']( query, callback, callback_options )
+        #Huge arrays are always enabled for flexmmcrun:
+        import json
+
+        from ._miscimpl import resolve_huge_arrays
+        res = resolve_huge_arrays( json.loads( res ) )
+        if unpack in ('json','dict_jsoncompat'):
+            res = _arrays_to_lists( res )
+            if unpack == 'json':
+                return json.dumps( res )
     else:
         if callback_options is not None:
             raise NCBadInput('Inconsistent parameters. Do not supply'
@@ -106,6 +115,14 @@ def run( *, resclass, unpack,
     if unpack == 'dict':
         return res
     return resclass( res )
+
+def _arrays_to_lists( data ):
+    #Numpy arrays in decoded JSON data back to lists:
+    if isinstance( data, dict ):
+        return { k: _arrays_to_lists(v) for k,v in data.items() }
+    if isinstance( data, (list,tuple) ):
+        return [ _arrays_to_lists(v) for v in data ]
+    return data.tolist() if hasattr( data, 'tolist' ) else data
 
 def results_check_compat_impl( _self, other, threshold, errfct ):
     if isinstance(_self,dict) and isinstance(other,dict):
