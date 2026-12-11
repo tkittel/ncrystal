@@ -905,6 +905,8 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
 {
   //["infohandle",ID,"phasehandle",IDX]: the id of a new query handle for phase
   //IDX of the Info object of query handle ID (to be released by the caller).
+  //["infohandle",ID,"warnings"]: list of the warnings emitted while making
+  //the Info object of query handle ID (see FactImpl::warnings).
   //["infohandle",ID,KEY,...]: the Info query [KEY,...] for the Info object of
   //query handle ID:
   const auto n = query.size();
@@ -912,6 +914,13 @@ void NC::processInfoHandleQuery( std::ostream& os, const Query& query )
     NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
                     " [\"infohandle\",ID,KEY,...])" );
   const auto& h = QueryImpl::getHandle<InfoHandle>( query.at(1) );
+  if ( query.at(2) == "warnings" ) {
+    if ( n != 3 )
+      NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
+                      " [\"infohandle\",ID,\"warnings\"])" );
+    streamJSON( os, FactImpl::warnings( h.info ) );
+    return;
+  }
   if ( query.at(2) == "phasehandle" ) {
     if ( n != 4 )
       NCRYSTAL_THROW( BadInput, "Invalid JSON query (correct usage:"
@@ -1046,6 +1055,8 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query,
   //    neutron directions (arrays of the same length as EKIN, or of length 1
   //    for all).
   //  "clone": id of a new handle for the same process, with its own cache.
+  //  "warnings": list of the warnings emitted while making the process
+  //    (see FactImpl::warnings).
   //  "sample",RNGID,EKIN,N: N scatterings at energy EKIN (eV) with random
   //    numbers from the rng handle RNGID, as {"ekin":...,"mu":...} (huge
   //    arrays of final energies and cosines of scattering angles).
@@ -1086,6 +1097,12 @@ void NC::processProcessHandleQuery( std::ostream& os, const Query& query,
     if ( n != 3 )
       usage("");
     streamJSON( os, addProcessHandle( h.proc ) );
+    return;
+  }
+  if ( key == "warnings" ) {
+    if ( n != 3 )
+      usage("");
+    streamJSON( os, FactImpl::warnings( h.proc ) );
     return;
   }
   if ( key == "xsect" ) {
