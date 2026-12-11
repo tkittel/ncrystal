@@ -13,7 +13,6 @@
 ==> stdlib::Polyethylene_CH2.ncmat//H:
     teff ~ 1.21e+03 K (vdos 1.21e+03 K), relerr<0.02: OK [nrows=61]
     msd  ~ 0.047 Aa^2 (vdos 0.047 Aa^2), relerr<0.03: OK [nrows=81]
-NCrystal WARNING: Discarding 52 edges of provided kernel data due to missing S values.
 ==> liquid water (direct kernel):
     teff in (2T,10T) with modest spread: OK
     msd self-flagged unreliable: OK
@@ -25,7 +24,6 @@ NCrystal WARNING: Discarding 52 edges of provided kernel data due to missing S v
 ==> detailed balance stdlib::Be_sg194.ncmat//mono: OK
 ==> detailed balance stdlib::Polyethylene_CH2.ncmat//H: OK
 ==> detailed balance stdlib::UO2_sg225_UraniumDioxide.ncmat//O: OK
-NCrystal WARNING: Discarding 204 edges of provided kernel data due to missing S values.
 ==> detailed balance stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat//D: OK
 ==> detailed balance benzene_solid_100K_sabsmall.ncmat//C: OK
 ==> detailed balance benzene_solid_100K_sabsmall.ncmat//H: OK
