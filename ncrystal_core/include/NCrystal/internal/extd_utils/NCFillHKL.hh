@@ -82,6 +82,24 @@ namespace NCRYSTAL_NAMESPACE {
                               const AtomInfoList&,
                               FillHKLCfg = {} );
 
+  //Estimates for calculateHKLPlanes with the given structure and d-spacing
+  //range: the number of families, the time needed (a rough rule of thumb for
+  //a single core of a typical machine, usually within a factor of 2), and the
+  //memory retained by the list and the powder Bragg model. The family count
+  //is based on the number of reciprocal lattice points, and the centring and
+  //point group of any space group. It ignores the fsquared cut and absences
+  //from special positions, so it is usually somewhat high (much higher for
+  //small cells, or without a space group if the structure is symmetric),
+  //although it can be somewhat low for high symmetry and few families:
+  struct HKLListEstimate final {
+    double nfamilies = 0.0;
+    double seconds = 0.0;
+    double bytes = 0.0;
+  };
+  HKLListEstimate estimateHKLList( const StructureInfo&,
+                                   double dcutoff,
+                                   double dcutoffup = kInfinity );
+
 }
 
 #endif

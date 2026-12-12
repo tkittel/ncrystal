@@ -910,3 +910,43 @@ NC::HKLList NC::calculateHKLPlanes( const StructureInfo& structureInfo,
                                   no_forceunitdebyewallerfactor,
                                   env_ignorefsqcut, selected_hkl );
 }
+
+NC::HKLListEstimate NC::estimateHKLList( const StructureInfo& si,
+                                         double dcutoff, double dcutoffup )
+{
+#ifndef NDEBUG
+  nc_assert_always( dcutoff > 0.0 && dcutoff < dcutoffup );
+  nc_assert_always( si.volume > 0.0 );
+#endif
+  //Reciprocal lattice points with d in the range (k=1/d):
+  const double kmin = 1.0 / dcutoffup;
+  const double kmax = 1.0 / dcutoff;
+  const double npts = ( 4.0 * kPi / 3.0 ) * si.volume
+    * ( kmax * kmax * kmax - kmin * kmin * kmin );
+  //Bytes per family kept by the list (HKLInfo) and by the powder Bragg model
+  //(two doubles per distinct d-spacing), using fixed values (those of 64 bit
+  //platforms) so estimates are the same everywhere:
+  double bytes_per_family = 32.0 + 16.0;
+  HKLListEstimate res;
+  if ( si.spacegroup != 0 ) {
+    //Families are the orbits under the Laue group, and the centring makes a
+    //fraction of the points absent:
+    const auto& sym = SGSymmetry::get(
+      InfoUtils::getSpaceGroupCandidateForHKLFromStructureInfo( si ) );
+    const double npg = static_cast<double>( sym.representatives().size() );
+    const double nlaue = sym.isCentrosymmetric() ? npg : 2.0 * npg;
+    const double ncentring
+      = static_cast<double>( sym.centringVectors().size() );
+    res.nfamilies = npts / ( nlaue * ncentring );
+  } else {
+    //Families are (h,k,l),(-h,-k,-l) pairs, with their (single) members and
+    //offsets stored explicitly:
+    res.nfamilies = 0.5 * npts;
+    bytes_per_family += 12.0 + 4.0;
+  }
+  res.bytes = bytes_per_family * res.nfamilies;
+  //Time: looping over the points, and calculating fsquared for each atom
+  //position in each family (constants from fits to the stdlib):
+  res.seconds = 6e-9 * npts + 1.5e-9 * si.n_positions * res.nfamilies;
+  return res;
+}
