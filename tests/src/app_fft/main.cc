@@ -278,6 +278,37 @@ namespace {
     NC::clearCaches();//global function must also clear them
     REQUIRE( NC::FastConvolve::currentCacheMemUsage() == 0 );
   }
+
+  void testIndependentOfHistory()
+  {
+    //Results must not depend on which (larger) FFTs a FastConvolve object did
+    //before (e.g. in VDOSGn, which object a thread happens to use):
+    auto input = []( std::size_t n, double f )
+    {
+      VectD v;
+      for ( auto i : NC::ncrange( n ) )
+        v.push_back( 1.0 + std::sin( f * double(i) ) * std::exp( -1e-3 * double(i) ) );
+      return v;
+    };
+    NC::FastConvolve used;
+    {
+      VectD big( 100000, 1.0 ), ybig;
+      used.convolve( big, big, ybig, 1.0 );//needs an FFT of 2^18 points
+    }
+    unsigned nchecked = 0;
+    for ( std::size_t n = 2; n < 40000; n = n * 3 + 1 ) {
+      const auto a = input( n, 0.37 );
+      const auto b = input( n / 2 + 1, 1.3 );
+      VectD y1, y2;
+      NC::FastConvolve fresh;
+      fresh.convolve( a, b, y1, 0.1 );
+      used.convolve( a, b, y2, 0.1 );
+      REQUIRE( y1 == y2 );
+      ++nchecked;
+    }
+    std::cout<<"Convolutions independent of object history: "
+             <<nchecked<<" sizes checked"<<std::endl;
+  }
 }
 
 int main() {
@@ -293,5 +324,6 @@ int main() {
   std::cout<<"testCalcPhase start..."<<std::endl;
   testCalcPhase();
   std::cout<<"testCalcPhase done."<<std::endl;
+  testIndependentOfHistory();
   return 0;
 }
