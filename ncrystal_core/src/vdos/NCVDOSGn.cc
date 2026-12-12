@@ -149,6 +149,49 @@ namespace NCRYSTAL_NAMESPACE {
         return static_cast<unsigned long>( ncmax( 1.0, ncmin( f, fmax ) ) );
       }
 
+      VectD projectOntoCoarserGrid( unsigned long factor, const VectD& v,
+                                    long& startIdx )
+      {
+        //Coarsens spectrum v (point i at lattice index startIdx+i) by factor,
+        //sharing each point between its two neighbouring coarse points with
+        //the weights of the hat (linear interpolation) functions of the
+        //coarse grid. Unlike keeping every factor'th point, this preserves the
+        //integral and mean exactly, and the convolution of the result with a
+        //spectrum on the coarse grid equals the exact convolution of v with
+        //the linear interpolation of that spectrum. On return, startIdx is in
+        //units of the coarse binwidth.
+        nc_assert( factor > 1 && !v.empty() );
+        const long f = static_cast<long>( factor );
+        auto floorDiv = [f]( long a )
+        {
+          return a >= 0 ? a / f : -( ( -a + f - 1 ) / f );
+        };
+        const long ilast = startIdx + static_cast<long>( v.size() ) - 1;
+        const long m0 = floorDiv( startIdx );
+        const long m1 = -floorDiv( -ilast );
+        VectD res( static_cast<std::size_t>( m1 - m0 + 1 ), 0.0 );
+        const auto r0 = static_cast<unsigned long>( startIdx - m0 * f );
+        vdosGnProjectOntoCoarserGridRun( res.data(), v.data(), v.size(),
+                                         factor, r0 );
+        startIdx = m0;
+        return res;
+      }
+
+      void removeHatWidening( VectD& c, unsigned long factor )
+      {
+        //Undoes the widening caused by projectOntoCoarserGrid with the given
+        //factor f: sharing points at fractions r/f of a coarse bin between its
+        //two ends adds binwidth^2*(f^2-1)/(6f^2) to the variance, and so to
+        //that of the convolution result c. Subtracting (f^2-1)/(12f^2) times
+        //the second difference removes this (exactly for locally quadratic c),
+        //leaving the integral and mean unchanged. Rare negative results are
+        //clamped to 0.
+        nc_assert( factor > 1 );
+        const double f2 = static_cast<double>( factor * factor );
+        vdosGnRemoveHatWideningRun( c.data(), c.size(),
+                                    ( f2 - 1.0 ) / ( 12.0 * f2 ) );
+      }
+
       unsigned long maxSmoothThinFactor( const VectD& spec, long startIdx,
                                          unsigned long maxfactor,
                                          double tol, double relfloor )
@@ -784,22 +827,25 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
   const VectD* input1_spec = &p1.getSpectrum();
   const VectD* input2_spec = &p2.getSpectrum();
   bool dt_mismatch = false;
+  unsigned long mismatchFactor = 1;
   if ( thinFactor1 == thinFactor2 ) {
     nc_assert(floateq(dt1,dt2));
     //This happens most of the time:
     dt = dt1;
   } else {
     dt_mismatch = true;
-    //But at certain transition points, we might need this on-demand thinning of
-    //one spectrum:
+    //But at certain transition points, one spectrum must be brought to the
+    //coarser binwidth of the other (projectOntoCoarserGrid, followed by
+    //removeHatWidening of the result):
     dt = ncmax(dt2,dt1);
     if ( thinFactor1 > thinFactor2 ) {
       //thin dt2
       nc_assert(thinFactor1%thinFactor2==0);
       unsigned long thinFactor = thinFactor1 / thinFactor2;
+      mismatchFactor = thinFactor;
       nc_assert_always( floateq(dt,dt2*thinFactor) );
       vtmp = ( anchored
-               ? thinVectorAnchored(thinFactor,*input2_spec,startIdx2)
+               ? projectOntoCoarserGrid(thinFactor,*input2_spec,startIdx2)
                : thinVector(thinFactor,*input2_spec) );
       input2_spec = &vtmp;
       thinFactor2 *= thinFactor;
@@ -807,9 +853,10 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
       //thin dt1
       nc_assert(thinFactor2%thinFactor1==0);
       unsigned long thinFactor = thinFactor2 / thinFactor1;
+      mismatchFactor = thinFactor;
       nc_assert_always( floateq(dt,dt1*thinFactor) );
       vtmp = ( anchored
-               ? thinVectorAnchored(thinFactor,*input1_spec,startIdx1)
+               ? projectOntoCoarserGrid(thinFactor,*input1_spec,startIdx1)
                : thinVector(thinFactor,*input1_spec) );
       input1_spec = &vtmp;
       thinFactor1 *= thinFactor;
@@ -826,6 +873,8 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
     fastConvolve.convolveDirect( *input1_spec, *input2_spec, phonon_spe, dt );
   else
     fastConvolve.convolve( *input1_spec, *input2_spec, phonon_spe, dt );
+  if ( dt_mismatch && anchored )
+    removeHatWidening( phonon_spe, mismatchFactor );
   auto orig_npts_result = phonon_spe.size();
 
   if ( m_cfg.minTruncOrder >= 0

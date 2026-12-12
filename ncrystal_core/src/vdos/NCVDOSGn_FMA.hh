@@ -81,6 +81,62 @@ namespace NCRYSTAL_NAMESPACE {
       }
     }
 
+    NCRYSTAL_FMADISPATCH_WINFMA_DECLARE(
+      void, vdosGnProjectOntoCoarserGridRun,
+      ( double* ncrestrict out, const double* ncrestrict v, std::size_t n,
+        unsigned long factor, unsigned long r0 )
+    )
+
+    //Accumulation loop of projectOntoCoarserGrid in NCVDOSGn.cc. The output
+    //must be zero-initialised, with out[0] the coarse point at or below v[0],
+    //which lies r0 fine bins above it. Factor is a power of 2, so all weights
+    //are exact and the explicit fma makes the results independent of compiler
+    //contractions:
+    NCRYSTAL_FMADISPATCH_DECLARATOR(void,vdosGnProjectOntoCoarserGridRun)
+    ( double* ncrestrict out, const double* ncrestrict v, std::size_t n,
+      unsigned long factor, unsigned long r0 )
+    {
+      NCRYSTAL_FMADISPATCH_WINFMA_FORWARD(
+        vdosGnProjectOntoCoarserGridRun, (out,v,n,factor,r0) );
+      nc_assert( factor > 1 && ( factor & ( factor - 1 ) ) == 0 );
+      nc_assert( r0 < factor );
+      const double invf = 1.0 / static_cast<double>( factor );
+      unsigned long r = r0;
+      std::size_t m = 0;
+      for ( std::size_t k = 0; k < n; ++k ) {
+        const double w = v[k] * invf;
+        const double hi = static_cast<double>( r ) * invf;
+        out[m] = ncfma( w, 1.0 - hi, out[m] );
+        if ( r )
+          out[m+1] = ncfma( w, hi, out[m+1] );
+        if ( ++r == factor ) {
+          r = 0;
+          ++m;
+        }
+      }
+    }
+
+    NCRYSTAL_FMADISPATCH_WINFMA_DECLARE(
+      void, vdosGnRemoveHatWideningRun, ( double* c, std::size_t n, double k )
+    )
+
+    //Loop of removeHatWidening in NCVDOSGn.cc, c[j] -= k*(c[j+1]-2c[j]+c[j-1])
+    //(zero outside the array) with negative results clamped to 0:
+    NCRYSTAL_FMADISPATCH_DECLARATOR(void,vdosGnRemoveHatWideningRun)
+    ( double* c, std::size_t n, double k )
+    {
+      NCRYSTAL_FMADISPATCH_WINFMA_FORWARD( vdosGnRemoveHatWideningRun,
+                                           (c,n,k) );
+      const double kc = 1.0 + 2.0 * k;
+      double prev = 0.0;
+      for ( std::size_t j = 0; j < n; ++j ) {
+        const double cur = c[j];
+        const double next = ( j + 1 < n ? c[j+1] : 0.0 );
+        c[j] = ncmax( 0.0, ncfma( kc, cur, -k * ( next + prev ) ) );
+        prev = cur;
+      }
+    }
+
 #ifndef NCRYSTAL_WIN_FMA
   }
 #endif

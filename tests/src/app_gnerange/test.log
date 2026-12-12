@@ -845,7 +845,7 @@
 === Li2O (real material), element=Li, order=60 (npts=282, relcontriblvl=1e-12) ===
   snapToGrid      : [-3.591, 0.3811]
   linear2pt       : [-3.603, 0.3874]
-  logLinear2pt    : [-3.602, 0.3868]
+  logLinear2pt    : [-3.602, 0.3867]
   estimateGnErange: [-3.602, 0.3868]
 
 === Li2O (real material), element=Li, order=60 (npts=282, relcontriblvl=1e-13) ===
