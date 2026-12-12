@@ -86,16 +86,17 @@ namespace NCRYSTAL_NAMESPACE {
     ExpandHKLHelper( int spacegroup, bool rhombohedral_axes = false );
 
     //Use the following function to iterate over all (or rather, half of) HKL
-    //entries in a given HKLInfo object. The returned span is invalidated once
-    //the fullHKLList method is called again or the HKLInfo objects or
-    //ExpandHKLHelper itself are modified:
-    Span<const HKL> expand( const HKLInfo& );
+    //entries in family i of a HKL list. The returned span is invalidated once
+    //the expand method is called again or the HKL list or ExpandHKLHelper
+    //itself are modified:
+    Span<const HKL> expand( const HKLList&, std::size_t i );
 
     bool canExpand( HKLInfoType ) const;
 
   private:
     Optional<EqRefl> m_sym;
     Optional<EqRefl::EquivReflList> m_list;
+    std::vector<HKL> m_explicit;
   };
 
 }
@@ -119,18 +120,21 @@ namespace NCRYSTAL_NAMESPACE {
     m_sym.emplace( sg );
   }
 
-  inline Span<const HKL> ExpandHKLHelper::expand( const HKLInfo& hi )
+  inline Span<const HKL> ExpandHKLHelper::expand( const HKLList& l,
+                                                   std::size_t i )
   {
-    switch ( hi.type() ) {
+    switch ( l.type() ) {
     case HKLInfoType::SymEqvGroup:
       nc_assert(m_sym.has_value()&&"ExpandHKLHelper not constructed with"
                 " spacegroup and requested to expand an SymEqvGroup entry");
-      m_list = m_sym.value().getEquivalentReflections( hi.hkl );
-      nc_assert(hi.multiplicity == m_list.value().size()*2);
+      m_list = m_sym.value().getEquivalentReflections( l[i].hkl );
+      nc_assert(l[i].multiplicity == m_list.value().size()*2);
       return { m_list.value().begin(), m_list.value().end() };
     case HKLInfoType::ExplicitHKLs:
-      nc_assert( hi.explicitValues->list.has_value<std::vector<HKL>>() );
-      return hi.explicitValues->list.get<std::vector<HKL>>();
+      m_explicit.clear();
+      for ( auto j : ncrange( l[i].multiplicity / 2 ) )
+        m_explicit.push_back( l.explicitHKL( i, j ) );
+      return m_explicit;
     case HKLInfoType::ExplicitNormals:
     case HKLInfoType::Minimal:
       break;

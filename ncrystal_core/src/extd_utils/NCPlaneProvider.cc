@@ -61,8 +61,10 @@ namespace NCRYSTAL_NAMESPACE {
     class PlaneProviderStd_Normals final : public PlaneProvider {
       OptionalInfoPtr m_strongRef;
       double m_dsp, m_fsq;
-      HKLList::const_iterator m_it, m_itB, m_itE;
-      std::vector<HKLInfo::Normal>::const_iterator m_it_inner, m_it_innerE;
+      const HKLList* m_list = nullptr;
+      std::size_t m_i = 0;
+      unsigned m_j = 0;
+      unsigned m_nj = 0;
     public:
       PlaneProviderStd_Normals( const Info * info, OptionalInfoPtr iptr )
         : PlaneProvider(), m_strongRef(iptr)
@@ -70,42 +72,38 @@ namespace NCRYSTAL_NAMESPACE {
         nc_assert_always( info );
         nc_assert_always( info->hasHKLInfo() );
         nc_assert_always( info->hklInfoType() == HKLInfoType::ExplicitNormals );
-        auto& l = info->hklList();
-        m_it = m_itB = l.begin();
-        m_itE = l.end();
+        m_list = &info->hklList();
         prepareLoop();
       }
 
       void prepareLoopInner()
       {
-        if ( m_it == m_itE )
+        if ( m_i == m_list->size() )
           return;
-        nc_assert( m_it->explicitValues != nullptr );
-        nc_assert(m_it->explicitValues->list.has_value<std::vector<HKLInfo::Normal>>());
-        auto& v = m_it->explicitValues->list.get<std::vector<HKLInfo::Normal>>();
-        m_it_inner = v.begin();
-        m_it_innerE = v.end();
-        m_dsp = m_it->dspacing;
-        m_fsq = m_it->fsquared;
+        m_j = 0;
+        m_nj = (*m_list)[m_i].multiplicity / 2;
+        m_dsp = (*m_list)[m_i].dspacing;
+        m_fsq = (*m_list)[m_i].fsquared;
       }
 
       bool canProvide() const override { return true; }
 
       void prepareLoop() override
       {
-        m_it = m_itB;
+        m_i = 0;
         prepareLoopInner();
       }
 
       Optional<Plane> getNextPlane() override
       {
-        if ( m_it_inner == m_it_innerE ) {
-          if ( ++m_it == m_itE )
+        if ( m_j == m_nj ) {
+          if ( ++m_i == m_list->size() )
             return NullOpt;
           prepareLoopInner();
           return getNextPlane();
         }
-        return Plane{ m_dsp, m_fsq, (m_it_inner++)->as<Vector>() };
+        return Plane{ m_dsp, m_fsq,
+                      m_list->explicitNormal( m_i, m_j++ ).as<Vector>() };
       }
     };
 
@@ -115,9 +113,10 @@ namespace NCRYSTAL_NAMESPACE {
       double m_dsp, m_fsq;
       ExpandHKLHelper m_hklExpander;
       RotMatrix m_reci_lattice;
-      HKLList::const_iterator m_it, m_itB, m_itE;
-      const HKL * m_it_inner;
-      const HKL * m_it_innerE;
+      const HKLList* m_list = nullptr;
+      std::size_t m_i = 0;
+      const HKL * m_it_inner = nullptr;
+      const HKL * m_it_innerE = nullptr;
     public:
       PlaneProviderStd_HKL( const Info * info, OptionalInfoPtr iptr )
         : PlaneProvider(),
@@ -132,36 +131,33 @@ namespace NCRYSTAL_NAMESPACE {
           m_reci_lattice( getReciprocalLatticeRot( info->getStructureInfo() ) )
       {
         nc_assert( m_hklExpander.canExpand( info->hklInfoType() ) );
-        auto& l = info->hklList();
-        m_it = m_itB = l.begin();
-        m_itE = l.end();
+        m_list = &info->hklList();
         prepareLoop();
       }
 
       void prepareLoopInner()
       {
-        if ( m_it == m_itE )
+        if ( m_i == m_list->size() )
           return;
-        nc_assert( isOneOf( m_it->type(), HKLInfoType::SymEqvGroup, HKLInfoType::ExplicitHKLs) );
-        auto v = m_hklExpander.expand( *m_it );
+        auto v = m_hklExpander.expand( *m_list, m_i );
         m_it_inner = v.begin();
         m_it_innerE = v.end();
-        m_dsp = m_it->dspacing;
-        m_fsq = m_it->fsquared;
+        m_dsp = (*m_list)[m_i].dspacing;
+        m_fsq = (*m_list)[m_i].fsquared;
       }
 
       bool canProvide() const override { return true; }
 
       void prepareLoop() override
       {
-        m_it = m_itB;
+        m_i = 0;
         prepareLoopInner();
       }
 
       Optional<Plane> getNextPlane() override
       {
         if ( m_it_inner == m_it_innerE ) {
-          if ( ++m_it == m_itE )
+          if ( ++m_i == m_list->size() )
             return NullOpt;
           prepareLoopInner();
           return getNextPlane();

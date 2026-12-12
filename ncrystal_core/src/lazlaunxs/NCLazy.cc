@@ -541,22 +541,19 @@ NC::InfoPtr NC::Lazy::buildInfo( const LazyCfgVars& cfg, const ParsedLazyData& d
 
   HKLList out_hkllist;
   EqRefl sym( sg );
-  //  out_hkllist.reserve(512);
   double dsp_min(kInfinity);
   for ( auto& e : hkllist ) {
     double dsp = rec_lat.dspacing( e.h, e.k, e.l );
     if ( dsp < cfg.dcutoff || dsp > cfg.dcutoffup )
       continue;
-    if ( out_hkllist.size() == decltype(out_hkllist)::nsmall+1 )
-      out_hkllist.reserve_hint( 512 );
-    out_hkllist.emplace_back();
-    auto& hi = out_hkllist.back();
+    HKLInfo hi;
     hi.dspacing = dsp;
     dsp_min = ncmin( dsp_min, hi.dspacing );
     auto eqrefl = sym.getEquivalentReflections(e.h,e.k,e.l);
     hi.multiplicity = eqrefl.size() * 2;
     hi.hkl = eqrefl.front();
     hi.fsquared = e.fsquared;
+    out_hkllist.push_back( hi );
   }
   out_hkllist.shrink_to_fit();
   PairDD dsp_range{ ( cfg.dcutoff <= 0.0 ? dsp_min : cfg.dcutoff ), cfg.dcutoffup };

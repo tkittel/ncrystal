@@ -162,9 +162,13 @@ namespace {
     cfg.max_buffered_points = nbuf;
     cfg.merge_tolerance = merge_tolerance;
     FamMap res;
-    for ( auto& e : NC::calculateHKLPlanes( si, info.getAtomInfos(), cfg ) ) {
-      nc_assert_always( e.explicitValues != nullptr );
-      auto v = e.explicitValues->list.get<std::vector<NC::HKL>>();
+    const auto l = NC::calculateHKLPlanes( si, info.getAtomInfos(), cfg );
+    nc_assert_always( l.type() == NC::HKLInfoType::ExplicitHKLs );
+    for ( auto i : NC::ncrange( l.size() ) ) {
+      const NC::HKLInfo& e = l[i];
+      std::vector<NC::HKL> v;
+      for ( auto j : NC::ncrange( e.multiplicity / 2 ) )
+        v.push_back( l.explicitHKL( i, j ) );
       nc_assert_always( 2*v.size() == e.multiplicity );
       std::sort( v.begin(), v.end() );
       nc_assert_always( e.hkl == v.front() );

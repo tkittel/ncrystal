@@ -255,10 +255,10 @@ namespace NCRYSTAL_NAMESPACE {
     Optional<NeutronWavelength> getBraggThreshold() const;
 
     //What kind of information about plane normals and Miller indices are
-    //available in the hklList(). It is guaranteed to be the same for all
-    //HKLInfo entries, and will return "Minimal" when hklList() is present but
-    //empty. Like getBraggThreshold(), calling this method will not necessarily
-    //trigger a full initialisation of the hklList().
+    //available in the hklList() (i.e. its type()), but returning "Minimal"
+    //when hklList() is present but empty. Like getBraggThreshold(), calling
+    //this method will not necessarily trigger a full initialisation of the
+    //hklList().
     HKLInfoType hklInfoType() const;
 
     ////////////////////////////////////////////////////////////
