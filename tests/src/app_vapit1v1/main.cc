@@ -43,18 +43,18 @@ int main() {
 
   std::vector<double> wls = { 0.5, 1.0, 1.5, 2.0, 2.5, 3.0,
                               3.5, 4.0, 4.5, 5.0, 5.5, 6.0 };
-  std::vector<double> refvals_xs_al = { 1.392352,
-                                        1.37228582,
-                                        1.37101347,
-                                        1.29429677,
-                                        1.11079037,
-                                        1.058752,
-                                        1.38578001,
-                                        1.7684551,
-                                        1.40285332,
-                                        0.143070194,
-                                        0.148521708,
-                                        0.154751173 };
+  std::vector<double> refvals_xs_al = { 1.39236851,
+                                        1.37231337,
+                                        1.37103211,
+                                        1.2943072,
+                                        1.11079842,
+                                        1.0587595,
+                                        1.38578826,
+                                        1.76846428,
+                                        1.402863,
+                                        0.143080483,
+                                        0.148532767,
+                                        0.154763222 };
 
   auto require_flteq = [](double a, double b)
   {
@@ -95,7 +95,7 @@ int main() {
     double xs = virtapi->crossSectionUncached( *scat_scge, neutron );
     std::cout<<" GeSC: xs(" << wl << " Aa, dir1) = "
              << std::setprecision(7)<<xs << " barn/atom" << std::endl;
-    require_flteq( 591.0126833534165, xs );
+    require_flteq( 591.0130117177632, xs );
   }
   {
     double wl = 1.540;
@@ -103,7 +103,7 @@ int main() {
     double xs = virtapi->crossSectionUncached( *scat_scge, neutron );
     std::cout<<" GeSC: xs(" << wl << " Aa, dir2) = "
              << std::setprecision(7)<<xs << " barn/atom" << std::endl;
-    require_flteq( 1.65394268479, xs );
+    require_flteq( 1.6542753447504182, xs );
   }
 
   {

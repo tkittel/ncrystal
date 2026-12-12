@@ -198,7 +198,7 @@ NCrystal WARNING: The extracted kernel for "Th" would normally cover energies up
 NCrystal: >>> alpha points: 110, alpha range: (0, 189.2)
 NCrystal: >>> beta points: 135, beta range: (0, 39.52)
 NCrystal: >>> alpha points: 110, alpha range: (0, 179.2)
-NCrystal: >>> beta points: 118, beta range: (0, 14.69)
+NCrystal: >>> beta points: 117, beta range: (0, 14.69)
 NCrystal: >>> Interpolating T=293.15K for O
 NCrystal: >>> Interpolating T=293.15K for Th
 NCrystal: >> Prepare elastic approximations
@@ -214,7 +214,7 @@ NCrystal WARNING: The extracted kernel for "Si" would normally cover energies up
 NCrystal: >>> alpha points: 280, alpha range: (0, 197.6)
 NCrystal: >>> beta points: 357, beta range: (0, 39.74)
 NCrystal: >>> alpha points: 280, alpha range: (0, 197.6)
-NCrystal: >>> beta points: 365, beta range: (0, 39.59)
+NCrystal: >>> beta points: 364, beta range: (0, 39.59)
 NCrystal: >>> Interpolating T=293.15K for O
 NCrystal: >>> Interpolating T=293.15K for Si
 NCrystal: >> Prepare elastic approximations
@@ -247,12 +247,12 @@ NCrystal: >>> Interpolating T=300K for Al
 NCrystal: >> Prepare elastic approximations
 NCrystal WARNING: Mixed elastic mode for Al but no incoherent elastic data found: coherent approximation
 NCrystal WARNING: Combining (alpha, beta) grids from different temperatures. This usually results in a huge grid.
-NCrystal: >>> alpha points: 545, alpha range: (0, 198.4)
-NCrystal: >>> beta points: 614, beta range: (0, 34.81)
+NCrystal: >>> alpha points: 546, alpha range: (0, 198.4)
+NCrystal: >>> beta points: 610, beta range: (0, 34.81)
 NCrystal WARNING: Temperature not explicitly given in the cfg-string, using T=293.15K
 NCrystal WARNING: The extracted kernel for "V" would normally cover energies up to Emax=5eV with the provided cfg-string but a value of Emax=1eV was enforced.
 NCrystal: >>> alpha points: 110, alpha range: (0, 188)
-NCrystal: >>> beta points: 126, beta range: (0, 25.6)
+NCrystal: >>> beta points: 124, beta range: (0, 25.6)
 NCrystal: >>> Interpolating T=293.15K for V
 NCrystal: >> Prepare elastic approximations
 NCrystal: >> Scaled elastic mode for single atom V: incoherent
@@ -264,7 +264,7 @@ NCrystal WARNING: The extracted kernel for "Si" would normally cover energies up
 NCrystal: >>> alpha points: 280, alpha range: (0, 197.6)
 NCrystal: >>> beta points: 357, beta range: (0, 39.74)
 NCrystal: >>> alpha points: 280, alpha range: (0, 197.6)
-NCrystal: >>> beta points: 365, beta range: (0, 39.59)
+NCrystal: >>> beta points: 364, beta range: (0, 39.59)
 NCrystal: >>> Interpolating T=293.15K for O
 NCrystal: >>> Interpolating T=293.15K for Si
 NCrystal: >> Prepare elastic approximations

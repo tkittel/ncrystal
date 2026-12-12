@@ -133,35 +133,35 @@
   logLinear2pt    : [-0.02067, 0.02067]
   estimateGnErange: [-0.02067, 0.02067]
 
-=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=1250, relcontriblvl=0.001) ===
+=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=625, relcontriblvl=0.001) ===
   snapToGrid      : [-0.03032, 0.02888]
-  linear2pt       : [-0.03033, 0.02893]
+  linear2pt       : [-0.03034, 0.02893]
   logLinear2pt    : [-0.03033, 0.02893]
   estimateGnErange: [-0.03033, 0.02893]
 
-=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=1250, relcontriblvl=1e-06) ===
-  snapToGrid      : [-0.03374, 0.03346]
-  linear2pt       : [-0.03375, 0.03346]
+=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=625, relcontriblvl=1e-06) ===
+  snapToGrid      : [-0.03374, 0.0334]
+  linear2pt       : [-0.03375, 0.03347]
   logLinear2pt    : [-0.03375, 0.03346]
   estimateGnErange: [-0.03375, 0.03346]
 
-=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=1250, relcontriblvl=1e-09) ===
+=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=625, relcontriblvl=1e-09) ===
   snapToGrid      : [-0.03429, 0.03429]
-  linear2pt       : [-0.03434, 0.03429]
-  logLinear2pt    : [-0.03434, 0.03429]
-  estimateGnErange: [-0.03434, 0.03429]
+  linear2pt       : [-0.03437, 0.03429]
+  logLinear2pt    : [-0.03433, 0.03429]
+  estimateGnErange: [-0.03433, 0.03429]
 
-=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=1250, relcontriblvl=1e-12) ===
+=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=625, relcontriblvl=1e-12) ===
   snapToGrid      : [-0.0344, 0.0344]
-  linear2pt       : [-0.03445, 0.0344]
-  logLinear2pt    : [-0.03444, 0.0344]
-  estimateGnErange: [-0.03444, 0.0344]
+  linear2pt       : [-0.0344, 0.0344]
+  logLinear2pt    : [-0.0344, 0.0344]
+  estimateGnErange: [-0.0344, 0.0344]
 
-=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=1250, relcontriblvl=1e-13) ===
-  snapToGrid      : [-0.03445, 0.0344]
-  linear2pt       : [-0.03445, 0.0344]
-  logLinear2pt    : [-0.03445, 0.0344]
-  estimateGnErange: [-0.03445, 0.0344]
+=== Debye T=80K,temp=293.15K (narrow/steep), order=5 (npts=625, relcontriblvl=1e-13) ===
+  snapToGrid      : [-0.0344, 0.0344]
+  linear2pt       : [-0.0344, 0.0344]
+  logLinear2pt    : [-0.0344, 0.0344]
+  estimateGnErange: [-0.0344, 0.0344]
 
 === Debye T=80K,temp=293.15K (narrow/steep), order=10 (npts=608, relcontriblvl=0.001) ===
   snapToGrid      : [-0.04697, 0.04211]
@@ -343,35 +343,35 @@
   logLinear2pt    : [-0.1059, 0.1059]
   estimateGnErange: [-0.1059, 0.1059]
 
-=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=1250, relcontriblvl=0.001) ===
-  snapToGrid      : [-0.1636, 0.1246]
+=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=625, relcontriblvl=0.001) ===
+  snapToGrid      : [-0.1633, 0.1243]
   linear2pt       : [-0.1638, 0.1247]
   logLinear2pt    : [-0.1638, 0.1247]
   estimateGnErange: [-0.1638, 0.1247]
 
-=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=1250, relcontriblvl=1e-06) ===
-  snapToGrid      : [-0.1743, 0.165]
+=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=625, relcontriblvl=1e-06) ===
+  snapToGrid      : [-0.174, 0.165]
   linear2pt       : [-0.1745, 0.165]
-  logLinear2pt    : [-0.1745, 0.165]
+  logLinear2pt    : [-0.1744, 0.165]
   estimateGnErange: [-0.1745, 0.165]
 
-=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=1250, relcontriblvl=1e-09) ===
-  snapToGrid      : [-0.176, 0.1743]
+=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=625, relcontriblvl=1e-09) ===
+  snapToGrid      : [-0.1757, 0.174]
   linear2pt       : [-0.1763, 0.1745]
-  logLinear2pt    : [-0.1763, 0.1745]
+  logLinear2pt    : [-0.1762, 0.1745]
   estimateGnErange: [-0.1762, 0.1745]
 
-=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=1250, relcontriblvl=1e-12) ===
-  snapToGrid      : [-0.1766, 0.176]
-  linear2pt       : [-0.1766, 0.1763]
-  logLinear2pt    : [-0.1766, 0.1763]
-  estimateGnErange: [-0.1766, 0.1763]
+=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=625, relcontriblvl=1e-12) ===
+  snapToGrid      : [-0.1763, 0.1757]
+  linear2pt       : [-0.1763, 0.1763]
+  logLinear2pt    : [-0.1763, 0.1762]
+  estimateGnErange: [-0.1763, 0.1762]
 
-=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=1250, relcontriblvl=1e-13) ===
-  snapToGrid      : [-0.1766, 0.1763]
-  linear2pt       : [-0.1766, 0.1763]
-  logLinear2pt    : [-0.1766, 0.1763]
-  estimateGnErange: [-0.1766, 0.1763]
+=== Debye T=410K,temp=293.15K (Al-like), order=5 (npts=625, relcontriblvl=1e-13) ===
+  snapToGrid      : [-0.1763, 0.1763]
+  linear2pt       : [-0.1763, 0.1763]
+  logLinear2pt    : [-0.1763, 0.1763]
+  estimateGnErange: [-0.1763, 0.1763]
 
 === Debye T=410K,temp=293.15K (Al-like), order=10 (npts=601, relcontriblvl=0.001) ===
   snapToGrid      : [-0.2769, 0.1559]
@@ -578,10 +578,10 @@
   estimateGnErange: [-0.8613, 0.6777]
 
 === Debye T=2000K,temp=293.15K (wide), order=5 (npts=1147, relcontriblvl=1e-13) ===
-  snapToGrid      : [-0.8613, 0.7083]
-  linear2pt       : [-0.8613, 0.709]
-  logLinear2pt    : [-0.8613, 0.709]
-  estimateGnErange: [-0.8613, 0.709]
+  snapToGrid      : [-0.8613, 0.7138]
+  linear2pt       : [-0.8613, 0.7142]
+  logLinear2pt    : [-0.8613, 0.7142]
+  estimateGnErange: [-0.8613, 0.7142]
 
 === Debye T=2000K,temp=293.15K (wide), order=10 (npts=883, relcontriblvl=0.001) ===
   snapToGrid      : [-1.541, -0.2591]
@@ -764,35 +764,35 @@
   logLinear2pt    : [-0.2849, 0.2806]
   estimateGnErange: [-0.2849, 0.2806]
 
-=== Li2O (real material), element=Li, order=5 (npts=1952, relcontriblvl=0.001) ===
-  snapToGrid      : [-0.3843, 0.1741]
+=== Li2O (real material), element=Li, order=5 (npts=976, relcontriblvl=0.001) ===
+  snapToGrid      : [-0.3838, 0.1741]
   linear2pt       : [-0.3844, 0.1744]
   logLinear2pt    : [-0.3844, 0.1744]
   estimateGnErange: [-0.3844, 0.1744]
 
-=== Li2O (real material), element=Li, order=5 (npts=1952, relcontriblvl=1e-06) ===
-  snapToGrid      : [-0.431, 0.3019]
+=== Li2O (real material), element=Li, order=5 (npts=976, relcontriblvl=1e-06) ===
+  snapToGrid      : [-0.4306, 0.3014]
   linear2pt       : [-0.4313, 0.302]
-  logLinear2pt    : [-0.4313, 0.302]
+  logLinear2pt    : [-0.4312, 0.302]
   estimateGnErange: [-0.4313, 0.302]
 
-=== Li2O (real material), element=Li, order=5 (npts=1952, relcontriblvl=1e-09) ===
-  snapToGrid      : [-0.4539, 0.3738]
+=== Li2O (real material), element=Li, order=5 (npts=976, relcontriblvl=1e-09) ===
+  snapToGrid      : [-0.4535, 0.3738]
   linear2pt       : [-0.4543, 0.3739]
   logLinear2pt    : [-0.4543, 0.3739]
   estimateGnErange: [-0.4543, 0.3739]
 
-=== Li2O (real material), element=Li, order=5 (npts=1952, relcontriblvl=1e-12) ===
-  snapToGrid      : [-0.464, 0.4168]
+=== Li2O (real material), element=Li, order=5 (npts=976, relcontriblvl=1e-12) ===
+  snapToGrid      : [-0.4636, 0.4168]
   linear2pt       : [-0.4644, 0.417]
   logLinear2pt    : [-0.4644, 0.417]
   estimateGnErange: [-0.4644, 0.417]
 
-=== Li2O (real material), element=Li, order=5 (npts=1952, relcontriblvl=1e-13) ===
-  snapToGrid      : [-0.4649, 0.4205]
-  linear2pt       : [-0.4653, 0.4209]
-  logLinear2pt    : [-0.4653, 0.4209]
-  estimateGnErange: [-0.4653, 0.4209]
+=== Li2O (real material), element=Li, order=5 (npts=976, relcontriblvl=1e-13) ===
+  snapToGrid      : [-0.4663, 0.4269]
+  linear2pt       : [-0.4663, 0.4269]
+  logLinear2pt    : [-0.4663, 0.4269]
+  estimateGnErange: [-0.4663, 0.4269]
 
 === Li2O (real material), element=Li, order=20 (npts=311, relcontriblvl=0.001) ===
   snapToGrid      : [-1.143, 0.01466]
@@ -944,35 +944,35 @@
   logLinear2pt    : [-0.2841, 0.2767]
   estimateGnErange: [-0.2841, 0.2767]
 
-=== Li2O (real material), element=O, order=5 (npts=1843, relcontriblvl=0.001) ===
+=== Li2O (real material), element=O, order=5 (npts=921, relcontriblvl=0.001) ===
   snapToGrid      : [-0.3142, 0.1686]
-  linear2pt       : [-0.3144, 0.1686]
+  linear2pt       : [-0.3145, 0.1686]
   logLinear2pt    : [-0.3144, 0.1686]
   estimateGnErange: [-0.3144, 0.1686]
 
-=== Li2O (real material), element=O, order=5 (npts=1843, relcontriblvl=1e-06) ===
-  snapToGrid      : [-0.3779, 0.2661]
+=== Li2O (real material), element=O, order=5 (npts=921, relcontriblvl=1e-06) ===
+  snapToGrid      : [-0.3774, 0.2657]
   linear2pt       : [-0.3782, 0.2664]
   logLinear2pt    : [-0.3782, 0.2664]
   estimateGnErange: [-0.3782, 0.2664]
 
-=== Li2O (real material), element=O, order=5 (npts=1843, relcontriblvl=1e-09) ===
-  snapToGrid      : [-0.4251, 0.3248]
+=== Li2O (real material), element=O, order=5 (npts=921, relcontriblvl=1e-09) ===
+  snapToGrid      : [-0.4251, 0.3243]
   linear2pt       : [-0.4254, 0.3251]
   logLinear2pt    : [-0.4254, 0.3251]
   estimateGnErange: [-0.4254, 0.3251]
 
-=== Li2O (real material), element=O, order=5 (npts=1843, relcontriblvl=1e-12) ===
-  snapToGrid      : [-0.453, 0.371]
-  linear2pt       : [-0.4533, 0.3713]
-  logLinear2pt    : [-0.4533, 0.3713]
-  estimateGnErange: [-0.4533, 0.3713]
+=== Li2O (real material), element=O, order=5 (npts=921, relcontriblvl=1e-12) ===
+  snapToGrid      : [-0.4526, 0.371]
+  linear2pt       : [-0.4533, 0.3712]
+  logLinear2pt    : [-0.4533, 0.3712]
+  estimateGnErange: [-0.4533, 0.3712]
 
-=== Li2O (real material), element=O, order=5 (npts=1843, relcontriblvl=1e-13) ===
-  snapToGrid      : [-0.4548, 0.3756]
-  linear2pt       : [-0.4552, 0.376]
-  logLinear2pt    : [-0.4552, 0.376]
-  estimateGnErange: [-0.4552, 0.376]
+=== Li2O (real material), element=O, order=5 (npts=921, relcontriblvl=1e-13) ===
+  snapToGrid      : [-0.4581, 0.3848]
+  linear2pt       : [-0.4581, 0.3848]
+  logLinear2pt    : [-0.4581, 0.3848]
+  estimateGnErange: [-0.4581, 0.3848]
 
 === Li2O (real material), element=O, order=20 (npts=269, relcontriblvl=0.001) ===
   snapToGrid      : [-0.8941, 0.1026]

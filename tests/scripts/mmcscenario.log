@@ -44,8 +44,8 @@ Caught expected NCBadInput('Invalid energy unit on "1.0ergs". Possible units inc
   scenario = "1.8Aa on 0.5mfp"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "sphere;r=0.02865705"
-    -> srccfg    = "circular;z=-0.02865705;r=0.02865705;wl=1.8;n=1e6"
+    -> geomcfg   = "sphere;r=0.02865685"
+    -> srccfg    = "circular;z=-0.02865685;r=0.02865685;wl=1.8;n=1e6"
 
 >>> Testing
   scenario = ""
@@ -58,15 +58,15 @@ Caught expected NCBadInput('Invalid energy unit on "1.0ergs". Possible units inc
   scenario = "1.000e0kT"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "sphere;r=0.057335"
-    -> srccfg    = "circular;z=-0.057335;r=0.057335;ekin=0.0252617;n=1e6"
+    -> geomcfg   = "sphere;r=0.0573345"
+    -> srccfg    = "circular;z=-0.0573345;r=0.0573345;ekin=0.0252617;n=1e6"
 
 >>> Testing
   scenario = "2kT"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "sphere;r=0.059869"
-    -> srccfg    = "circular;z=-0.059869;r=0.059869;ekin=0.0505234;n=1e6"
+    -> geomcfg   = "sphere;r=0.059868"
+    -> srccfg    = "circular;z=-0.059868;r=0.059868;ekin=0.0505234;n=1e6"
 
 >>> Testing
   scenario = ""
@@ -93,8 +93,8 @@ Caught expected NCBadInput('Invalid energy unit on "1.0ergs". Possible units inc
   scenario = "1.8meV"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "sphere;r=0.503115"
-    -> srccfg    = "circular;z=-0.503115;r=0.503115;ekin=0.0018;n=1e6"
+    -> geomcfg   = "sphere;r=0.50308"
+    -> srccfg    = "circular;z=-0.50308;r=0.50308;ekin=0.0018;n=1e6"
 
 >>> Testing
   scenario = "["
@@ -124,8 +124,8 @@ Caught expected NCBadInput('Forbidden character "\\x0-30" in MiniMC scenario str
   scenario = "1Aa on slab"
   cfgstr   = "stdlib:: Al_sg225.ncmat   ;temp=20 C"
 
-    -> geomcfg   = "slab;dz=0.0604915"
-    -> srccfg    = "constant;z=-0.0604915;wl=1;n=1e6"
+    -> geomcfg   = "slab;dz=0.0604905"
+    -> srccfg    = "constant;z=-0.0604905;wl=1;n=1e6"
 
 >>> Testing
   scenario = "25meV on 2.0mm slab"

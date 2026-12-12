@@ -5,10 +5,10 @@ Material stdlib::Ge_sg227.ncmat;dcutoff=0.5;mos=40.0arcsec;dir1=@crys_hkl:5,1,1@
   Density: 5.3288 [g/cm3]
   Component 0: Ge (Z=32, A=0) fraction=1 mass=72.6322
   Bound coh/inc/abs xs per atom: 8.41874/0.18/2.2 [barn]
-  wl=0.5 Aa: xs=6.4688 barn, 1000 scatterings OK
-  wl=1.8 Aa: xs=1.2912 barn, 1000 scatterings OK
-  wl=4 Aa: xs=0.59711 barn, 1000 scatterings OK
-  wl=10 Aa: xs=0.74943 barn, 1000 scatterings OK
+  wl=0.5 Aa: xs=6.4692 barn, 1000 scatterings OK
+  wl=1.8 Aa: xs=1.2914 barn, 1000 scatterings OK
+  wl=4 Aa: xs=0.59723 barn, 1000 scatterings OK
+  wl=10 Aa: xs=0.74957 barn, 1000 scatterings OK
 Material stdlib::Al_sg225.ncmat;temp=200K:
   State of matter: Solid
   Crystal (space group: 225)
