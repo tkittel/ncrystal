@@ -1,0 +1,19 @@
+Input for the CHANGELOG from WP115 (VDOS expansion speed and determinism), in
+the same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * Faster VDOS expansions: the phonon orders G5 and G6 are now produced
+       from the already thinned G4 (G4(x)G1 and G4(x)G2), rather than by full
+       resolution convolutions of G3 and G2. This speeds up the creation of
+       inelastic scatter processes for VDOS curves with many points, e.g. by
+       40% for large clathrate hydrate files at 1K.
+     * When two phonon orders of different binwidths are convolved, the finer
+       one is no longer coarsened by keeping every n'th point, but projected
+       onto the coarse grid in a way preserving its integral and mean (with
+       the small widening this causes removed again). This avoids biased
+       orders for VDOS curves with structure on the scale of the coarse bins.
+       Cross sections change by typically 1e-4 (at most a few 1e-3).
+     * VDOS expansion results no longer depend on the number of factory
+       threads: FFT tables now give bit-identical results whichever table
+       size a convolution object used before. Initialising the tables is
+       also about twice as fast.
