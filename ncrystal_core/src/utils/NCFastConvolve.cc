@@ -264,18 +264,26 @@ void NC::FastConvolveCacheMgr::initWTable( unsigned long n_size_raw,
   const unsigned long nhalf = nsize / 2;
   wtable.reserve(nhalf);
 
+  //Every entry is bit-identical to calcPhaseSD(i,log2_nsize), which depends
+  //only on the reduced fraction i/nsize. Thus a larger table used with a stride
+  //gives the same FFT results as the exact-size table, independently of which
+  //tables a FastConvolve object happened to fetch first. First quadrant (incl.
+  //i=nsize/4), with odd i computed exactly like inside calcPhaseSD:
+  const unsigned long nquad = ncmin( nhalf, nsize / 4 + 1 );
   ComplexSD phaseval{1.0,0.0};
   const ComplexSD phase1n = calcPhaseSD(1, log2_nsize);
-  for( unsigned long i = 0; i < nhalf; ++i ) {
-    if ( i%2==1 ) {
-      //for odd i, we anyway would end up calculating it like this inside
-      //calcPhase - but this way we can reuse the previous phaseval:
+  for( unsigned long i = 0; i < nquad; ++i ) {
+    if ( i%2==1 )
       phaseval = complexMult( phase1n, phaseval);
-    } else {
+    else
       phaseval = calcPhaseSD(i, log2_nsize);
-    }
     wtable.emplace_back(std::complex<double>(phaseval.first.value(),
                                              phaseval.second.value()));
+  }
+  //Second quadrant by the same exact symmetry calcPhaseSD uses:
+  for( unsigned long i = nquad; i < nhalf; ++i ) {
+    const auto& q = wtable[nhalf-i];
+    wtable.emplace_back( -q.real(), q.imag() );
   }
 }
 

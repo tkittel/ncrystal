@@ -62,3 +62,4 @@ Number of k values tested for n=28: 17 (worst reldiff < 9e-15: yes)
 Number of k values tested for n=29: 17 (worst reldiff < 9e-15: yes)
 Number of k values tested for n=30: 17 (worst reldiff < 9e-15: yes)
 testCalcPhase done.
+Convolutions independent of object history: 9 sizes checked
