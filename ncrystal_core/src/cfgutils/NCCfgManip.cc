@@ -101,6 +101,7 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
     static constexpr auto sv_inelas = StrView::make("inelas");
     static constexpr auto sv_sans = StrView::make("sans");
     static constexpr auto sv_comp = StrView::make("comp");
+    static constexpr auto sv_lux = StrView::make("lux");
     static constexpr auto sv_bkgd = StrView::make("bkgd");
     static constexpr auto sv_none = StrView::make("none");
     static constexpr auto sv_0 = StrView::make("0");
@@ -118,6 +119,15 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
       setVarByStr( data, VarId::coh_elas, val_str );
       setVarByStr( data, VarId::incoh_elas, val_str );
       setVarByStr( data, VarId::sans, val_str );
+      continue;
+    } else if ( par_str == sv_lux ) {
+      auto lux = val_str.toInt32();
+      if ( !lux.has_value() || lux.value() < 0 || lux.value() > 6 )
+        NCRYSTAL_THROW2(BadInput,"lux must be an integral value from 0 to 6"
+                        " (got \""<<val_str<<"\")");
+      setVarByStr( data, VarId::elaslux, val_str );
+      setVarByStr( data, VarId::vdoslux, val_str );
+      setVarByStr( data, VarId::knllux, val_str );
       continue;
     } else if ( par_str == sv_comp ) {
       bool comp_coh_elas = false;

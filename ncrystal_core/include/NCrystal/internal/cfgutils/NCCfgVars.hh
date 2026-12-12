@@ -276,6 +276,27 @@ namespace NCRYSTAL_NAMESPACE {
       }
     };
 
+    struct vardef_elaslux final : public ValInt<vardef_elaslux> {
+      static constexpr auto name = "elaslux";
+      static constexpr auto group = VarGroupId::Info;
+      static constexpr auto description =
+        "Setting affecting \"luxury\" level of elastic (Bragg) scattering in"
+        " crystals, by selecting the automatic dcutoff value (when dcutoff=0)"
+        " and the cut on weak reflections, with implications for the"
+        " precision (mostly at short neutron wavelengths), the initialisation"
+        " time and the memory usage. Allowed values are from 0 (Crude) to 6"
+        " (Overkill), with 3 (Good) being suitable for most purposes."
+        ;
+      static constexpr value_type default_value() { return 3; }
+      static value_type value_validate( value_type value )
+      {
+        if ( ! ( value >= 0 && value <= 6 ) )
+          NCRYSTAL_THROW2(BadInput,name<<" must be an integral value"
+                          " from 0 to 6");
+        return value;
+      }
+    };
+
     struct vardef_knllux final : public ValInt<vardef_knllux> {
       //Values 0..6 select the luxury level of the kernel processing. The
       //hidden developer-only value -1 (not in the description or error
@@ -609,6 +630,7 @@ namespace NCRYSTAL_NAMESPACE {
       make_varinfo<vardef_dir1>(),
       make_varinfo<vardef_dir2>(),
       make_varinfo<vardef_dirtol>(),
+      make_varinfo<vardef_elaslux>(),
       make_varinfo<vardef_incoh_elas>(),
       make_varinfo<vardef_inelas>(),
       make_varinfo<vardef_infofactory>(),
@@ -640,6 +662,7 @@ namespace NCRYSTAL_NAMESPACE {
       mosprec = constexpr_varName2Idx("mosprec"),
       vdoslux = constexpr_varName2Idx("vdoslux"),
       knllux = constexpr_varName2Idx("knllux"),
+      elaslux = constexpr_varName2Idx("elaslux"),
       lcmode = constexpr_varName2Idx("lcmode"),
       lcaxis = constexpr_varName2Idx("lcaxis"),
       mos = constexpr_varName2Idx("mos"),

@@ -201,9 +201,11 @@ Base parameters:
   atomdb
   dcutoff
   dcutoffup
+  elaslux
   infofactory
   strain
   temp
+  lux (pseudo parameter)
 Basic parameters related to scattering processes:
   coh_elas
   incoh_elas
@@ -216,6 +218,7 @@ Basic parameters related to scattering processes:
   bragg (pseudo parameter)
   comp (pseudo parameter)
   elas (pseudo parameter)
+  lux (pseudo parameter)
 Advanced parameters related to scattering processes (single crystals):
   dir1
   dir2
@@ -290,6 +293,17 @@ Base parameters:
     Default value: inf Aa
     Description: Crystal planes with d-spacing above this value will be ignored.
 
+  elaslux:
+    Type: integer
+    Default value: 3
+    Description: Setting affecting "luxury" level of elastic (Bragg) scattering
+                 in crystals, by selecting the automatic dcutoff value (when
+                 dcutoff=0) and the cut on weak reflections, with implications
+                 for the precision (mostly at short neutron wavelengths), the
+                 initialisation time and the memory usage. Allowed values are
+                 from 0 (Crude) to 6 (Overkill), with 3 (Good) being suitable
+                 for most purposes.
+
   infofactory:
     Type: string
     Default value: ""
@@ -314,6 +328,11 @@ Base parameters:
     Description: Temperature of material in Kelvin. The special value of -1.0
                  implies 293.15K unless input data is only valid at a specific
                  temperature, in which case that temperature is used instead.
+
+  lux:
+    Type: pseudo
+    Description: Convenience parameter which can be used to modify all luxury
+                 parameters (elaslux, vdoslux, and knllux) at once.
 
 Basic parameters related to scattering processes:
 
@@ -420,6 +439,11 @@ Basic parameters related to scattering processes:
                  Thus, "elas=0" is a convenient way of disabling elastic
                  scattering processes and is equivalent to
                  "coh_elas=0;incoh_elas=0;sans=0".
+
+  lux:
+    Type: pseudo
+    Description: Convenience parameter which can be used to modify all luxury
+                 parameters (elaslux, vdoslux, and knllux) at once.
 
 Advanced parameters related to scattering processes (single crystals):
 

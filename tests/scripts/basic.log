@@ -251,6 +251,21 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                   'type': 'floating point number',
                   'unit': 'Aa'},
                  {'allowed_input_units': None,
+                  'default_value': 3,
+                  'default_value_str': '3',
+                  'description': 'Setting affecting "luxury" level of elastic '
+                                 '(Bragg) scattering in crystals, by selecting '
+                                 'the automatic dcutoff value (when dcutoff=0) '
+                                 'and the cut on weak reflections, with '
+                                 'implications for the precision (mostly at '
+                                 'short neutron wavelengths), the '
+                                 'initialisation time and the memory usage. '
+                                 'Allowed values are from 0 (Crude) to 6 '
+                                 '(Overkill), with 3 (Good) being suitable for '
+                                 'most purposes.',
+                  'name': 'elaslux',
+                  'type': 'integer'},
+                 {'allowed_input_units': None,
                   'default_value': '',
                   'default_value_str': '',
                   'description': 'This parameter can be used by experts to '
@@ -284,7 +299,12 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                                  'is used instead.',
                   'name': 'temp',
                   'type': 'floating point number',
-                  'unit': 'K'}]},
+                  'unit': 'K'},
+                 {'description': 'Convenience parameter which can be used to '
+                                 'modify all luxury parameters (elaslux, '
+                                 'vdoslux, and knllux) at once.',
+                  'name': 'lux',
+                  'type': 'pseudo'}]},
  {'group_description': 'Basic parameters related to scattering processes',
   'parameters': [{'allowed_input_units': None,
                   'default_value': True,
@@ -420,6 +440,11 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                                  'is equivalent to '
                                  '"coh_elas=0;incoh_elas=0;sans=0".',
                   'name': 'elas',
+                  'type': 'pseudo'},
+                 {'description': 'Convenience parameter which can be used to '
+                                 'modify all luxury parameters (elaslux, '
+                                 'vdoslux, and knllux) at once.',
+                  'name': 'lux',
                   'type': 'pseudo'}]},
  {'group_description': 'Advanced parameters related to scattering processes '
                        '(single crystals)',

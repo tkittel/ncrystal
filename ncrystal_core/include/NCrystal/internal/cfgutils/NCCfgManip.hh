@@ -199,6 +199,9 @@ namespace NCRYSTAL_NAMESPACE {
       static int get_knllux(const CfgData& data) { return static_cast<int>( getValue<vardef_knllux>(data) ); }
       static void set_knllux( CfgData& data, int val ) { setValue<vardef_knllux>( data, static_cast<std::int64_t>(val) ); }
 
+      static int get_elaslux(const CfgData& data) { return static_cast<int>( getValue<vardef_elaslux>(data) ); }
+      static void set_elaslux( CfgData& data, int val ) { setValue<vardef_elaslux>( data, static_cast<std::int64_t>(val) ); }
+
       static std::int_least32_t get_lcmode(const CfgData& data) { return static_cast<std::int_least32_t>( getValue<vardef_lcmode>(data) ); }
       static void set_lcmode( CfgData& data, std::int_least32_t val ) { setValue<vardef_lcmode>( data,static_cast<std::int_least32_t>(val) ); }
 

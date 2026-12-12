@@ -269,6 +269,17 @@ namespace {
     doTest("vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 ; ; ;vdoslux=3;temp=20.85C;dcutoff=0.6Aa;elas=1");
     doTest("vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 ; ; ;vdoslux=3;temp=20.85C;dcutoff=0.6Aa;elas=1;bragg=0");
 
+    doTest("elaslux=0");
+    doTest("elaslux=6");
+    doTestBad("elaslux=7");
+    doTestBad("elaslux=-1");
+    doTest("lux=5");
+    doTest("lux=5;vdoslux=2");
+    doTest("knllux=1;lux=4");
+    doTestBad("lux=7");
+    doTestBad("lux=1005");
+    doTestBad("lux=bla");
+
     //Test smallvector buffer overflow:
     static_assert(NC::Cfg::VarBufVector::nsmall==7,"");
     doTest("temp=20;dcutoff=1;dcutoffup=2;sccutoff=0.5;sans=0;incoh_elas=0;inelas=freegas;absnfactory=stdabs;atomdb=H:is:H2;scatfactory=stdscat");
