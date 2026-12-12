@@ -1,0 +1,40 @@
+Input for the CHANGELOG from WP116 (automatic dcutoff and elaslux), in the
+same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * New cfg-parameter elaslux (0-6, default 3) selecting the luxury level
+       of Bragg scattering in crystals, and new pseudo-parameter lux, where
+       lux=N is short for elaslux=N;vdoslux=N;knllux=N.
+     * The automatic dcutoff value (dcutoff=0) no longer depends only on the
+       number of atoms in the unit cell (0.2Aa above 40 atoms, otherwise
+       0.1Aa). Instead, it is the lowest value for which the time and memory
+       needed for the HKL list (as estimated from the cell volume, number of
+       atoms and space group) stay within limits of the elaslux level. It is
+       however never higher than needed to keep the planes left out from
+       carrying more than a given fraction of the Bragg cross section at
+       short wavelengths (aiming at 0.8 times it, as estimated from the
+       Debye-Waller factors), nor below a lowest value of the level, nor
+       outside its hard limits (a warning is emitted when these cost
+       precision). At the default elaslux=3, all materials in the standard
+       library get 0.1Aa (Sodalite had 0.2Aa), while e.g. a 136-molecule
+       clathrate hydrate cell at 1K gets 0.254Aa (with a warning).
+     * The seven low-symmetry files in the standard library which had an
+       embedded dcutoff value (0.2-0.3Aa) no longer have it.
+     * The cut on weak HKL reflections is no longer a fixed 1e-5 barn.
+       Instead, the weakest planes are omitted while they carry at most a
+       given fraction (0.2 times that of the elaslux level, so 2e-4 at the
+       default elaslux=3) of the Bragg cross section at short wavelengths,
+       measured exactly on the list. Planes with |F|^2 below 1e-8 times the
+       sum of b^2 over the unit cell are always omitted.
+     * HKL lists are limited by their memory usage (at the hard limit of the
+       elaslux level) rather than by a fixed number of a million families.
+     * HKL lists use less memory: 32 instead of 40 bytes per family with a
+       space group, and about 48 instead of 122 bytes without. The temporary
+       memory needed while creating them is also much lower, and the same on
+       all platforms.
+     * API: HKLList is a move-only class rather than a vector of HKLInfo
+       objects. The explicit Miller indices or normals of the families are
+       stored by the list, and accessed with HKLList::explicitHKL(i,j) and
+       explicitNormal(i,j) (HKLInfo::explicitValues is gone), and families
+       can be removed with HKLList::eraseFamiliesIf.
+       ExpandHKLHelper::expand takes the list and a family index.
