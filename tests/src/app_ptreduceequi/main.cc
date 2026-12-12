@@ -993,16 +993,18 @@ namespace {
     return v;
   }
 
-  //Largest move of any interior output point, in units of the smaller of its
-  //two adjacent output intervals:
+  //Largest move of any interior output point, in units of its adjacent output
+  //interval on the side it moves towards (a point next to a dense block of
+  //points may move freely on its other side):
   double maxMoveInOutputSpacings( const Res& a, const Res& b )
   {
     REQUIRE( a.first.size() == b.first.size() );
     double m = 0.0;
     for ( std::size_t j = 1; j + 1 < a.first.size(); ++j ) {
-      const double w = std::min( a.first[j+1] - a.first[j],
-                                 a.first[j] - a.first[j-1] );
-      m = std::max( m, std::abs( b.first[j] - a.first[j] ) / w );
+      const double d = b.first[j] - a.first[j];
+      const double w = ( d > 0.0 ? a.first[j+1] - a.first[j]
+                                 : a.first[j] - a.first[j-1] );
+      m = std::max( m, std::abs( d ) / w );
     }
     return m;
   }
