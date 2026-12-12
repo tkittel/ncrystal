@@ -277,7 +277,7 @@ void NC::Info::Data::doInitHKLList() const
 
   //Take this chance to update Bragg threshold / HKLInfoType fields:
   double bt = detail_hklList.empty() ? 0.0 : detail_hklList.front().dspacing * 2.0;
-  auto tp = enumAsInt(detail_hklList.empty() ? HKLInfoType::Minimal : detail_hklList.front().type() );
+  auto tp = enumAsInt(detail_hklList.empty() ? HKLInfoType::Minimal : detail_hklList.type() );
   atomic_setValueIfHasValue( detail_braggthreshold, bt, -1.0 );
   atomic_setValueIfHasValue( detail_hklInfoType, tp, hKLInfoTypeInt_unsetval );
 
@@ -372,17 +372,32 @@ NC::Optional<NC::HKLList> NC::Info::hklListPartialCalc( Optional<double> dlower,
     //Generators need dlow<dupp, so widen by one ulp and remove the extra:
     auto l = data.hkl_ondemand_fct( PairDD( std::nextafter( dlow, 0.0 ),
                                             dupp ) );
-    HKLList res;
-    for ( auto& e : l )
-      if ( e.dspacing == dlow )
-        res.push_back( std::move(e) );
+    HKLList res( l.type() );
+    for ( auto i : ncrange( l.size() ) ) {
+      if ( l[i].dspacing != dlow )
+        continue;
+      const unsigned nm = l[i].multiplicity / 2;
+      if ( l.type() == HKLInfoType::ExplicitHKLs ) {
+        std::vector<HKL> m;
+        for ( auto j : ncrange( nm ) )
+          m.push_back( l.explicitHKL( i, j ) );
+        res.push_back( l[i], m.data() );
+      } else if ( l.type() == HKLInfoType::ExplicitNormals ) {
+        std::vector<HKLInfo::Normal> m;
+        for ( auto j : ncrange( nm ) )
+          m.push_back( l.explicitNormal( i, j ) );
+        res.push_back( l[i], m.data() );
+      } else {
+        res.push_back( l[i] );
+      }
+    }
     return res;
   }
   auto hklList = data.hkl_ondemand_fct( PairDD(dlow,dupp) );
   if ( !hklList.empty() && !dupper.has_value() ) {
     //Take this chance to update Bragg threshold / HKLInfoType fields:
     double bt = hklList.front().dspacing * 2.0;
-    auto tp = enumAsInt( hklList.front().type() );
+    auto tp = enumAsInt( hklList.type() );
     atomic_setValueIfHasValue( data.detail_braggthreshold, bt, -1.0 );
     atomic_setValueIfHasValue( data.detail_hklInfoType, tp, Data::hKLInfoTypeInt_unsetval );
   }

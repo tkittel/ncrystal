@@ -60,51 +60,132 @@ namespace NCRYSTAL_NAMESPACE {
                                                    Minimal = 3 };
   NCRYSTAL_API std::ostream& operator<< ( std::ostream&, const HKLInfoType&);
 
-  struct NCRYSTAL_API HKLInfo final : private MoveOnly {
+  struct NCRYSTAL_API HKLInfo final {
+    //A family of HKL planes with the same dspacing and fsquared values. The
+    //(h,k,l) and (-h,-k,-l) points are always in the same family, so the
+    //multiplicity is even. The hkl field is a representative member:
     HKL hkl;
     unsigned multiplicity = 0;
     double dspacing = 0.0;//angstrom
     double fsquared = 0.0;//barn
 
-    //Concerning specification of the full list of (h,k,l) entries in the group
-    //(which has length "multiplicity"), and the associated plane normals, there
-    //are several options. In the most ideal case ("SymEqvGroup") the HKL
-    //groupings are according to symmetry-equivalency, and the Info object
-    //contains StructureInfo including spacegroup. Thus, nothing more than the
-    //hkl values above are needed. This is because the full list of HKL entries
-    //in the group can be provided via the symmetry (cf. NCEqRefl.hh), and the
-    //normals can then be constructed through knowledge of the unit cell
-    //transformations contained in the StructureInfo (cf. NCLatticeUtils.hh).
+    class NCRYSTAL_API Normal final : public StronglyTypedFixedVector<Normal,double,3> {
+    public:
+      using StronglyTypedFixedVector::StronglyTypedFixedVector;
+    };
+  };
+
+  class NCRYSTAL_API HKLList final : private MoveOnly {
+  public:
+
+    //List of HKL families. Concerning the full list of (h,k,l) members of each
+    //family and the associated plane normals, there are several options,
+    //indicated by the type of the list. In the most ideal case
+    //("SymEqvGroup") the families are groups of symmetry-equivalent planes,
+    //and the Info object contains StructureInfo including spacegroup. Thus,
+    //nothing more than the hkl values of the HKLInfo objects are needed. This
+    //is because the full list of members can be provided via the symmetry
+    //(cf. NCEqRefl.hh), and the normals can then be constructed through
+    //knowledge of the unit cell transformations contained in the
+    //StructureInfo (cf. NCLatticeUtils.hh).
     //
-    //Alternatively, when the groupings are not by symmetry-equivalency, the
-    //full list of HKL entries can be available ("ExplicitHKLs"). Again,
+    //Alternatively, when the families are not by symmetry-equivalency, the
+    //list can hold the members of each family ("ExplicitHKLs"). Again,
     //structure info (but not necessarily the spacegroup) is needed to have
-    //access to normals. As another alternative, it is possibly to have an
-    //explicit list of normals ("ExplicitNormals"). In that case, normals are
-    //always available, whereas construction of (h,k,l) points would rely on
-    //StructureInfo. Finally, all information about (h,k,l) points and normals
-    //might be missing ("Minimal"), in which case the HKL lists would likely
-    //only be useful to describe powder diffraction.
+    //access to normals. As another alternative, the list can hold the plane
+    //normals ("ExplicitNormals"). In that case, normals are always available,
+    //whereas construction of (h,k,l) points would rely on StructureInfo.
+    //Finally, all information about (h,k,l) points and normals might be
+    //missing ("Minimal"), in which case the HKL lists would likely only be
+    //useful to describe powder diffraction.
+    //
+    //Explicit members are stored for only one of (h,k,l) and (-h,-k,-l), so
+    //there are multiplicity/2 of them in each family.
     //
     //The header NCPlaneProvider.hh contains helper classes for accessing HKL
     //values or normals in a manner independent of the exact manner of
     //specification, so client C++ code should rarely have to check the
     //HKLInfoType directly.
 
-    HKLInfoType type() const;
-    class NCRYSTAL_API Normal final : public StronglyTypedFixedVector<Normal,double,3> {
-    public:
-      using StronglyTypedFixedVector::StronglyTypedFixedVector;
-    };
-    struct ExplicitVals {
-      Variant<std::vector<Normal>,std::vector<HKL>> list;//empty implies Type==Minimal
-    };
-    std::unique_ptr<ExplicitVals> explicitValues;
+    explicit HKLList( HKLInfoType = HKLInfoType::SymEqvGroup );
+    HKLInfoType type() const noexcept { return m_type; }
+
+    //Families:
+    std::size_t size() const noexcept { return m_fam.size(); }
+    bool empty() const noexcept { return m_fam.size() == 0; }
+    const HKLInfo& operator[]( std::size_t i ) const { return m_fam[i]; }
+    HKLInfo& operator[]( std::size_t i ) { return m_fam[i]; }
+    const HKLInfo& front() const { return m_fam[0]; }
+    const HKLInfo& back() const { return m_fam[m_fam.size()-1]; }
+    class const_iterator;//random access
+    const_iterator begin() const noexcept;
+    const_iterator end() const noexcept;
+
+    //Explicit members j=0..multiplicity/2-1 of family i, in lists of type
+    //ExplicitHKLs or ExplicitNormals respectively:
+    const HKL& explicitHKL( std::size_t i, unsigned j ) const;
+    const HKLInfo::Normal& explicitNormal( std::size_t i, unsigned j ) const;
+
+    //Add a family, with multiplicity/2 members exactly for lists of type
+    //ExplicitHKLs or ExplicitNormals:
+    void push_back( const HKLInfo& );
+    void push_back( const HKLInfo&, const HKL* members );
+    void push_back( const HKLInfo&, const HKLInfo::Normal* members );
+    void shrink_to_fit();
+    void clear() noexcept;
+
+    //Sort the families (keeping their members). So the result does not depend
+    //on the sorting algorithm, cmp must be a strict weak ordering in which
+    //equivalent families are identical:
+    template<class TCmp>
+    void sortFamilies( TCmp cmp );
+
+  private:
+    std::vector<HKLInfo> m_fam;
+    std::vector<HKL> m_hkls;//members (ExplicitHKLs only)
+    std::vector<HKLInfo::Normal> m_normals;//members (ExplicitNormals only)
+    std::vector<std::uint32_t> m_mstart;//index of the first member of each
+                                        //family (explicit types only)
+    HKLInfoType m_type;
+    void addMemberStart( std::size_t nmembers_before );
+    void permuteFamilies( std::vector<std::uint32_t>& order );
   };
 
-  //Using small vector since VisualStudio's vector does not support move-only
-  //types:
-  using HKLList = SmallVector<HKLInfo,1>;
+  class HKLList::const_iterator final {
+    //Random access iterator over the families of a list:
+  public:
+    using iterator_category = std::random_access_iterator_tag;
+    using value_type = HKLInfo;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const HKLInfo*;
+    using reference = const HKLInfo&;
+    const_iterator() = default;
+    const_iterator( const HKLList* l, std::size_t i ) noexcept : m_l(l), m_i(i) {}
+    reference operator*() const { return (*m_l)[m_i]; }
+    pointer operator->() const { return &(*m_l)[m_i]; }
+    reference operator[]( difference_type n ) const { return (*m_l)[m_i + n]; }
+    const_iterator& operator++() noexcept { ++m_i; return *this; }
+    const_iterator& operator--() noexcept { --m_i; return *this; }
+    const_iterator operator++(int) noexcept { auto r = *this; ++m_i; return r; }
+    const_iterator operator--(int) noexcept { auto r = *this; --m_i; return r; }
+    const_iterator& operator+=( difference_type n ) noexcept { m_i += n; return *this; }
+    const_iterator& operator-=( difference_type n ) noexcept { m_i -= n; return *this; }
+    const_iterator operator+( difference_type n ) const noexcept { return { m_l, m_i + n }; }
+    const_iterator operator-( difference_type n ) const noexcept { return { m_l, m_i - n }; }
+    difference_type operator-( const const_iterator& o ) const noexcept
+    {
+      return static_cast<difference_type>( m_i ) - static_cast<difference_type>( o.m_i );
+    }
+    bool operator==( const const_iterator& o ) const noexcept { return m_i == o.m_i; }
+    bool operator!=( const const_iterator& o ) const noexcept { return m_i != o.m_i; }
+    bool operator<( const const_iterator& o ) const noexcept { return m_i < o.m_i; }
+    bool operator>( const const_iterator& o ) const noexcept { return m_i > o.m_i; }
+    bool operator<=( const const_iterator& o ) const noexcept { return m_i <= o.m_i; }
+    bool operator>=( const const_iterator& o ) const noexcept { return m_i >= o.m_i; }
+  private:
+    const HKLList* m_l = nullptr;
+    std::size_t m_i = 0;
+  };
 
   class NCRYSTAL_API AtomIndex final : public EncapsulatedValue<AtomIndex,unsigned> {
   public:
@@ -409,16 +490,44 @@ namespace NCRYSTAL_NAMESPACE {
     os<<"Atom(descr=\""<<ai.data().description(false)<<"\",index="<<ai.index<<")";
     return os;
   }
-  inline HKLInfoType HKLInfo::type() const
+  inline HKLList::const_iterator HKLList::begin() const noexcept
   {
-    if ( !explicitValues )
-      return HKLInfoType::SymEqvGroup;//usual case (ncmat,laz,lau)
-    auto& evl = explicitValues->list;
-    if ( evl.has_value<std::vector<HKL>>() )//ncmat without spacegroup
-      return HKLInfoType::ExplicitHKLs;
-    if ( evl.has_value<std::vector<Normal>>() )//rare (handcrafted?)
-      return HKLInfoType::ExplicitNormals;
-    return HKLInfoType::Minimal;
+    return { this, 0 };
+  }
+
+  inline HKLList::const_iterator HKLList::end() const noexcept
+  {
+    return { this, m_fam.size() };
+  }
+
+  inline const HKL& HKLList::explicitHKL( std::size_t i, unsigned j ) const
+  {
+    nc_assert( m_type == HKLInfoType::ExplicitHKLs && i < m_fam.size() );
+    nc_assert( j < m_fam[i].multiplicity / 2 );
+    return m_hkls[ m_mstart[i] + j ];
+  }
+
+  inline const HKLInfo::Normal& HKLList::explicitNormal( std::size_t i,
+                                                         unsigned j ) const
+  {
+    nc_assert( m_type == HKLInfoType::ExplicitNormals && i < m_fam.size() );
+    nc_assert( j < m_fam[i].multiplicity / 2 );
+    return m_normals[ m_mstart[i] + j ];
+  }
+
+  template<class TCmp>
+  inline void HKLList::sortFamilies( TCmp cmp )
+  {
+    //Indices are sorted, and the families and their members are then
+    //permuted accordingly:
+    std::vector<std::uint32_t> order;
+    order.reserve( size() );
+    for ( std::size_t i = 0; i < size(); ++i )
+      order.push_back( static_cast<std::uint32_t>( i ) );
+    std::sort( order.begin(), order.end(),
+               [this,&cmp]( std::uint32_t a, std::uint32_t b )
+               { return cmp( (*this)[a], (*this)[b] ); } );
+    permuteFamilies( order );
   }
 
   inline std::ostream& operator<< ( std::ostream& os, const HKLInfoType& ht )

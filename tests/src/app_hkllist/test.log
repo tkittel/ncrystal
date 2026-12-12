@@ -1,0 +1,15 @@
+Random sorts OK
+Default (SymEqvGroup) list:
+  type=SymEqvGroup size=3
+    d=3 mult=4 hkl=2
+    d=2 mult=6 hkl=3
+    d=1 mult=2 hkl=1
+ExplicitHKLs list:
+  type=ExplicitHKLs size=3
+    d=3 mult=6 hkl=2 members: (2,0,0) (0,2,0) (0,0,2)
+    d=1 mult=4 hkl=3 members: (3,0,0) (0,3,0)
+    d=1 mult=2 hkl=1 members: (1,0,0)
+ExplicitNormals list:
+  type=ExplicitNormals size=2
+    d=2 mult=4 hkl=2 normals: (0,1,0) (0,0,1)
+    d=1 mult=2 hkl=1 normals: (1,0,0)

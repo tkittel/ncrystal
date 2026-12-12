@@ -635,8 +635,8 @@ namespace NCRYSTAL_NAMESPACE {
       VectD v;
       if ( t == HKLInfoType::ExplicitNormals ) {
         for ( auto i = range.first; i < range.second; ++i ) {
-          for ( auto& n : hkllist[i].explicitValues->list
-                  .get<std::vector<HKLInfo::Normal>>() ) {
+          for ( auto j : ncrange( hkllist[i].multiplicity / 2 ) ) {
+            const auto& n = hkllist.explicitNormal( i, j );
             v.push_back( n[0] );
             v.push_back( n[1] );
             v.push_back( n[2] );
@@ -645,7 +645,7 @@ namespace NCRYSTAL_NAMESPACE {
       } else {
         ExpandHKLHelper expander( info );
         for ( auto i = range.first; i < range.second; ++i ) {
-          for ( auto& e : expander.expand( hkllist[i] ) ) {
+          for ( auto& e : expander.expand( hkllist, i ) ) {
             v.push_back( e.h );
             v.push_back( e.k );
             v.push_back( e.l );

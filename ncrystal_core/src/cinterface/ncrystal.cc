@@ -838,11 +838,10 @@ void ncrystal_info_gethkl_allindices( ncrystal_info_t nfo, int idx,
     h[0] = k[0] = l[0] = 0;//signature for not possible
     auto& info = ncc::extract(nfo);
     auto& hklList = info->hklList();
-    NC::HKLList::const_iterator it = std::next(hklList.begin(),idx);
-    nc_assert(it<hklList.end());
+    nc_assert( idx >= 0 && static_cast<std::size_t>(idx) < hklList.size() );
     nc_assert( info != nullptr );
     auto res = NC::ExpandHKLHelper( *info );
-    for ( auto& e : res.expand( *it ) ) {
+    for ( auto& e : res.expand( hklList, static_cast<std::size_t>(idx) ) ) {
       *h++ = e.h;
       *k++ = e.k;
       *l++ = e.l;

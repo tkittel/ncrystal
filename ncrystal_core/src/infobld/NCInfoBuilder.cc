@@ -57,14 +57,17 @@ namespace NCRYSTAL_NAMESPACE {
         {
           //Descending d-spacing (exact: planes with symmetry-equal d get
           //bit-identical values from the reciprocal metric form), then
-          //descending multiplicity, then hkl (a strict weak ordering):
+          //descending multiplicity, then hkl, then fsquared (so only identical
+          //entries are equivalent):
           nc_assert( !std::isnan(a.dspacing) && !std::isnan(b.dspacing) );
           nc_assert( !std::isinf(a.dspacing) && !std::isinf(b.dspacing) );
           if ( a.dspacing != b.dspacing )
             return a.dspacing > b.dspacing;
           if ( a.multiplicity != b.multiplicity )
             return a.multiplicity > b.multiplicity;
-          return a.hkl < b.hkl;
+          if ( !( a.hkl == b.hkl ) )
+            return a.hkl < b.hkl;
+          return a.fsquared < b.fsquared;
         }
       }//details
 
@@ -231,11 +234,12 @@ namespace NCRYSTAL_NAMESPACE {
             NCRYSTAL_THROW(BadInput,"Invalid HKL list produced. Some dspacing values are not in the requested range.");
         };
 
-        std::stable_sort(hkllist.begin(),hkllist.end(),details::dhkl_compare);
+        hkllist.sortFamilies( details::dhkl_compare );
         hkllist.shrink_to_fit();
 
-        HKLInfoType hitype = ( hkllist.empty() ? HKLInfoType::Minimal : hkllist.front().type() );
-        for ( auto& hkl : hkllist ) {
+        const HKLInfoType hitype = hkllist.type();
+        for ( auto i : ncrange( hkllist.size() ) ) {
+          const HKLInfo& hkl = hkllist[i];
           if ( hkl.multiplicity < 2 || hkl.multiplicity > 99998 )
             NCRYSTAL_THROW(BadInput,"HKL multiplicity is not in range 2..99998");
           if ( hkl.multiplicity % 2 != 0 )
@@ -243,21 +247,9 @@ namespace NCRYSTAL_NAMESPACE {
           if ( ! (hkl.fsquared >= 0.0 ) )
             NCRYSTAL_THROW(BadInput,"HKL fsquared is not a non-negative number");
           checkDSpacing(hkl.dspacing);
-          if ( hkl.type() != hitype )
-            NCRYSTAL_THROW(BadInput,"Inconsistency: HKLInfoType is not the same on all HKLInfo objects in the same list");
-          if ( hitype == HKLInfoType::ExplicitHKLs ) {
-            nc_assert(hkl.explicitValues != nullptr );
-            auto& ll = hkl.explicitValues->list.get<std::vector<HKL>>();
-            if ( ll.size()*2 != (std::size_t)hkl.multiplicity )
-              NCRYSTAL_THROW(BadInput,"Explicit HKL values provided but number does not match multiplicity");
-            ll.shrink_to_fit();
-          } else if ( hitype == HKLInfoType::ExplicitNormals ) {
-            auto& ll = hkl.explicitValues->list.get<std::vector<HKLInfo::Normal>>();
-            if ( ll.size()*2 != (std::size_t)hkl.multiplicity )
-              NCRYSTAL_THROW(BadInput,"Explicit HKL normals provided but number does not match multiplicity");
-            ll.shrink_to_fit();
-            for ( const auto& demi_normal : ll ) {
-              if ( ! demi_normal.as<Vector>().isUnitVector() )
+          if ( hitype == HKLInfoType::ExplicitNormals ) {
+            for ( auto j : ncrange( hkl.multiplicity / 2 ) ) {
+              if ( ! hkllist.explicitNormal( i, j ).as<Vector>().isUnitVector() )
                 NCRYSTAL_THROW(BadInput,"Provided demi_normals must have unit lengths");
             }
           }
@@ -450,7 +442,7 @@ namespace NCRYSTAL_NAMESPACE {
             out.detail_hkllist_needs_init = false;
             out.detail_hklList = std::move( hkl.source.get<HKLList>() );
             out.detail_braggthreshold = ( out.detail_hklList.empty() ? 0.0 : out.detail_hklList.front().dspacing * 2.0 );
-            out.detail_hklInfoType = enumAsInt( out.detail_hklList.empty()  ? HKLInfoType::Minimal : out.detail_hklList.front().type() );
+            out.detail_hklInfoType = enumAsInt( out.detail_hklList.empty()  ? HKLInfoType::Minimal : out.detail_hklList.type() );
           } else {
             //Delayed init via generator function. We wrap the genfct call to
             //take care of StructureInfo/AtomInfoList arguments + make sure we

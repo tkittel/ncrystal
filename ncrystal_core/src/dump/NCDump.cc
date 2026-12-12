@@ -516,7 +516,7 @@ void NCrystal::dump( std::ostream& os, const Info&c, DumpVerbosity verbosityVal 
 
         if ( doExpandHKL ) {
 
-          auto v = hklExpander.expand(hkl);
+          auto v = hklExpander.expand( hklList, idx - 1 );
 
           unsigned nEqvMaxIfSnip;
           if ( encoding == Encoding::UTF8 ) {

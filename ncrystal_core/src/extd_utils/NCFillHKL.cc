@@ -111,26 +111,23 @@ namespace NCRYSTAL_NAMESPACE {
     }
 
     //Reduce hkllist to a single entry for the selected plane, taking values
-    //from the family for which isInFamily(entry) returns true. If the plane
-    //is not found, the result is empty if its d-spacing is outside the
-    //requested range (e.g. for partial calculations), otherwise an error:
+    //from the family i for which isInFamily(i) returns true. If the plane is
+    //not found, the result is empty if its d-spacing is outside the requested
+    //range (e.g. for partial calculations), otherwise an error:
     template<class TFct>
-    HKLList reduceToSelected( HKLList& hkllist, const HKL& sel,
+    HKLList reduceToSelected( const HKLList& hkllist, const HKL& sel,
                               bool sel_in_drange, TFct isInFamily )
     {
-      HKLList res;
-      for ( auto& e : hkllist ) {
-        if ( !isInFamily( e ) )
+      HKLList res( HKLInfoType::ExplicitHKLs );
+      for ( auto i : ncrange( hkllist.size() ) ) {
+        if ( !isInFamily( i ) )
           continue;
-        res.emplace_back();
-        HKLInfo& hi = res.back();
-        hi.dspacing = e.dspacing;
-        hi.fsquared = e.fsquared;
+        HKLInfo hi;
+        hi.dspacing = hkllist[i].dspacing;
+        hi.fsquared = hkllist[i].fsquared;
         hi.multiplicity = 2;
         hi.hkl = sel;
-        hi.explicitValues = ncmake_unique<HKLInfo::ExplicitVals>();
-        hi.explicitValues->list.emplace<std::vector<HKL>>();
-        hi.explicitValues->list.get<std::vector<HKL>>().push_back( sel );
+        res.push_back( hi, &sel );
         return res;
       }
       if ( !sel_in_drange )
@@ -435,9 +432,12 @@ namespace NCRYSTAL_NAMESPACE {
       FSquaredCalc fsqcalc( precalc, cfg.fsquarecut,
                             no_forceunitdebyewallerfactor );
 
-      HKLList hkllist;
       if ( fsqcalc.empty() )
-        return hkllist;//all elements have bcoh=0?
+        return HKLList( HKLInfoType::ExplicitHKLs );//all elements have bcoh=0?
+
+      //Families and their members (as (family index, hkl)) while merging:
+      std::vector<HKLInfo> fams;
+      std::vector<std::pair<std::uint32_t,HKL>> members;
 
       struct Pt { double d; double fsq; HKL hkl; };
       const std::size_t nbufmax = ( cfg.max_buffered_points
@@ -455,7 +455,7 @@ namespace NCRYSTAL_NAMESPACE {
                                                    (1u<<19) / sizeof(Pt) ) ) ) );
       }
 
-      //(reference dspacing, index in hkllist) of families from previous
+      //(reference dspacing, index in fams) of families from previous
       //buffers, sorted by dspacing:
       std::vector<std::pair<double,std::size_t>> famidx;
       famidx.reserve( 4096 );
@@ -488,8 +488,8 @@ namespace NCRYSTAL_NAMESPACE {
                    } );
         //Families created in this sweep have increasing dspacing, so those
         //compatible in dspacing with a given point are always a suffix of
-        //hkllist, starting at iwin (which never decreases):
-        const std::size_t nfam_prev = hkllist.size();
+        //fams, starting at iwin (which never decreases):
+        const std::size_t nfam_prev = fams.size();
         std::size_t iwin = nfam_prev;
         for ( auto& p : pts ) {
           const std::size_t nofam = std::numeric_limits<std::size_t>::max();
@@ -504,19 +504,19 @@ namespace NCRYSTAL_NAMESPACE {
                                         { return e.first < d; } );
             const double dmax = p.d * ( 1.0 + 3.0 * tol );
             for ( ; it != famidx.end() && it->first <= dmax; ++it ) {
-              if ( isCompatible( p, hkllist[it->second] ) ) {
+              if ( isCompatible( p, fams[it->second] ) ) {
                 ifam = it->second;
                 break;
               }
             }
           }
           if ( ifam == nofam ) {
-            while ( iwin < hkllist.size()
-                    && !( ncabs( p.d - hkllist[iwin].dspacing )
-                          < tol * ( p.d + hkllist[iwin].dspacing ) ) )
+            while ( iwin < fams.size()
+                    && !( ncabs( p.d - fams[iwin].dspacing )
+                          < tol * ( p.d + fams[iwin].dspacing ) ) )
               ++iwin;
-            for ( auto i : ncrange( iwin, hkllist.size() ) ) {
-              if ( isCompatible( p, hkllist[i] ) ) {
+            for ( auto i : ncrange( iwin, fams.size() ) ) {
+              if ( isCompatible( p, fams[i] ) ) {
                 ifam = i;
                 break;
               }
@@ -524,28 +524,23 @@ namespace NCRYSTAL_NAMESPACE {
           }
           if ( ifam != nofam ) {
             //Compatible with existing family, simply add HKL point to it.
-            HKLInfo& hi = hkllist[ifam];
+            HKLInfo& hi = fams[ifam];
             hi.multiplicity += 2;
-            hi.explicitValues->list.get<std::vector<HKL>>().push_back( p.hkl );
+            members.emplace_back( static_cast<std::uint32_t>( ifam ), p.hkl );
             famdevsums[ifam].first += p.d - hi.dspacing;
             famdevsums[ifam].second += p.fsq - hi.fsquared;
             continue;
           }
           //Not fitting in existing group, set up new.
-          if ( hkllist.size()>1000000 && !env_ignorefsqcut )//guard against crazy setups
+          if ( fams.size()>1000000 && !env_ignorefsqcut )//guard against crazy setups
             throwCombinatoricsTooGreat( cfg.dcutoff );
-          if ( hkllist.size() == HKLList::nsmall+1 )
-            hkllist.reserve_hint( 4096 );
-          hkllist.emplace_back();
-          HKLInfo& hi = hkllist.back();
+          members.emplace_back( static_cast<std::uint32_t>( fams.size() ),
+                                p.hkl );
+          fams.emplace_back();
+          HKLInfo& hi = fams.back();
           hi.multiplicity = 2;
           hi.fsquared = p.fsq;
           hi.dspacing = p.d;
-          hi.explicitValues = ncmake_unique<HKLInfo::ExplicitVals>();
-          hi.explicitValues->list.emplace<std::vector<HKL>>();
-          auto& famhkls = hi.explicitValues->list.get<std::vector<HKL>>();
-          famhkls.reserve( 24 );//half the max multiplicity of a symmetric family
-          famhkls.push_back( p.hkl );
           famdevsums.emplace_back( 0.0, 0.0 );
         }
         pts.clear();
@@ -553,8 +548,8 @@ namespace NCRYSTAL_NAMESPACE {
           return;
         //Update famidx with the new families (already sorted by dspacing):
         const auto nidx_prev = famidx.size();
-        for ( auto i : ncrange( nfam_prev, hkllist.size() ) )
-          famidx.emplace_back( hkllist[i].dspacing, i );
+        for ( auto i : ncrange( nfam_prev, fams.size() ) )
+          famidx.emplace_back( fams[i].dspacing, i );
         std::inplace_merge( famidx.begin(), famidx.begin() + nidx_prev,
                             famidx.end() );
       };
@@ -598,22 +593,37 @@ namespace NCRYSTAL_NAMESPACE {
       mergeBuffer( true );
 
       //Use average values:
-      nc_assert_always( famdevsums.size() == hkllist.size() );
-      for ( auto i : ncrange( hkllist.size() ) ) {
-        HKLInfo& hi = hkllist[i];
+      nc_assert_always( famdevsums.size() == fams.size() );
+      for ( auto i : ncrange( fams.size() ) ) {
+        HKLInfo& hi = fams[i];
         const double n = 0.5 * hi.multiplicity;
         hi.dspacing += famdevsums[i].first / n;
         hi.fsquared += famdevsums[i].second / n;
       }
       std::vector<PairDD>().swap( famdevsums );
 
-      //Sort explicit HKL entries (releasing excess capacity) and use first as
-      //representative index:
-      for ( auto& hi : hkllist ) {
-        auto& v = hi.explicitValues->list.get<std::vector<HKL>>();
-        std::sort(v.begin(),v.end());
-        std::vector<HKL>( v ).swap( v );
-        hi.hkl = v.front();
+      //Group the members by family (counting sort), and add the families to
+      //the list with sorted members, using the first as representative:
+      std::vector<std::size_t> offset( fams.size() + 1, 0 );
+      for ( auto& m : members )
+        ++offset[ m.first + 1 ];
+      for ( auto i : ncrange( fams.size() ) )
+        offset[i+1] += offset[i];
+      std::vector<HKL> flat( members.size() );
+      {
+        std::vector<std::size_t> pos( offset.begin(), offset.end() - 1 );
+        for ( auto& m : members )
+          flat[ pos[m.first]++ ] = m.second;
+      }
+      std::vector<std::pair<std::uint32_t,HKL>>().swap( members );
+      HKLList hkllist( HKLInfoType::ExplicitHKLs );
+      for ( auto i : ncrange( fams.size() ) ) {
+        HKL * b = flat.data() + offset[i];
+        HKL * e = flat.data() + offset[i+1];
+        nc_assert( b < e );
+        std::sort( b, e );
+        fams[i].hkl = *b;
+        hkllist.push_back( fams[i], b );
       }
 
       if ( selected_hkl.has_value() ) {
@@ -621,11 +631,14 @@ namespace NCRYSTAL_NAMESPACE {
         const HKL msel( -sel.h, -sel.k, -sel.l );
         const bool inrange = isInDRange( rec_lat, precalc.dcut_interval, sel );
         return reduceToSelected( hkllist, sel, inrange,
-                                 [&sel,&msel]( const HKLInfo& e )
+                                 [&hkllist,&sel,&msel]( std::size_t i )
         {
-          auto& v = e.explicitValues->list.get<std::vector<HKL>>();
-          return ( std::find( v.begin(), v.end(), sel ) != v.end()
-                   || std::find( v.begin(), v.end(), msel ) != v.end() );
+          for ( auto j : ncrange( hkllist[i].multiplicity / 2 ) ) {
+            const HKL& h = hkllist.explicitHKL( i, j );
+            if ( h == sel || h == msel )
+              return true;
+          }
+          return false;
         } );
       }
 
@@ -739,11 +752,7 @@ namespace NCRYSTAL_NAMESPACE {
             if ( hkllist.size()> 1000000 && !env_ignorefsqcut )//guard against crazy setups
               throwCombinatoricsTooGreat( cfg.dcutoff );
 
-            if ( hkllist.size() == HKLList::nsmall+1 )
-              hkllist.reserve_hint( 4096 );
-
-            hkllist.emplace_back();
-            auto& entry = hkllist.back();
+            HKLInfo entry;
             entry.dspacing = dspacing;
             entry.fsquared = FSquared;
             auto sym_list = sym.getEquivalentReflections( sym_key );
@@ -764,6 +773,7 @@ namespace NCRYSTAL_NAMESPACE {
                                   <<f2<<" barn)");
               }
             }
+            hkllist.push_back( entry );
           }//loop_l
         }//loop_k
       }//loop_h
@@ -775,10 +785,10 @@ namespace NCRYSTAL_NAMESPACE {
         const bool inrange = isInDRange( rec_lat, precalc.dcut_interval,
                                          rep1 );
         return reduceToSelected( hkllist, sel, inrange,
-                                 [&]( const HKLInfo& e )
+                                 [&]( std::size_t i )
                                  {
-                                   auto r = sym_findrepval( e.hkl.h, e.hkl.k,
-                                                            e.hkl.l );
+                                   const HKL& h = hkllist[i].hkl;
+                                   auto r = sym_findrepval( h.h, h.k, h.l );
                                    return r == rep1 || r == rep2;
                                  } );
       }
