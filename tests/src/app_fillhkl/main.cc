@@ -639,6 +639,49 @@ namespace {
 
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Estimated size and cost of HKL lists
+
+namespace test_estimate {
+
+  //The estimated number of families should not be much lower than the
+  //actual one (it can be somewhat lower for high symmetry, where reflections
+  //on symmetry elements have lower multiplicities), and for large cells not
+  //much higher either:
+  void test( const char * cfgstr, double maxratio, bool dropsg = false )
+  {
+    auto info = NC::FactImpl::createInfo( cfgstr );
+    NC::StructureInfo si = info->getStructureInfo();
+    if ( dropsg )
+      si.spacegroup = 0;
+    NC::FillHKLCfg cfg;
+    cfg.dcutoff = info->hklDLower();
+    const auto l = NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+    const auto est = NC::estimateHKLList( si, cfg.dcutoff );
+    const double ratio = est.nfamilies / static_cast<double>( l.size() );
+    std::cout << cfgstr << ( dropsg ? " (without space group)" : "" )
+              << ": " << l.size() << " families, estimated "
+              << std::lround( est.nfamilies ) << " ("
+              << std::lround( est.bytes ) << " bytes, "
+              << std::lround( 1e6 * est.seconds ) << " microseconds)"
+              << std::endl;
+    nc_assert_always( ratio > 0.8 && ratio < maxratio );
+  }
+
+  void run()
+  {
+    test( "fillhkl_p1.ncmat;dcutoff=0.8", 1.05 );
+    test( "stdlib::Y2O3_sg206_Yttrium_Oxide.ncmat;dcutoff=0.2", 1.2 );
+    test( "stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.2", 1.6 );
+    test( "stdlib::Lu2SiO5_sg15.ncmat;dcutoff=0.2", 1.6 );
+    test( "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.25", 1.2 );
+    test( "stdlib::MgAl2O4_sg227_MAS.ncmat;dcutoff=0.2", 1.6 );
+    test( "stdlib::Al_sg225.ncmat;dcutoff=0.1", 100.0 );
+    test( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3", 1.6 );
+    test( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3", 30.0, true );
+  }
+}
+
 int main()
 {
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
@@ -653,5 +696,7 @@ int main()
   test_symselfcheck::run();
   std::cout << "==== Structure factors ====" << std::endl;
   test_fsq::run();
+  std::cout << "==== Estimated size and cost ====" << std::endl;
+  test_estimate::run();
   return 0;
 }
