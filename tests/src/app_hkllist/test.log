@@ -1,4 +1,6 @@
 Random sorts OK
+Large list OK
+Erase OK
 Default (SymEqvGroup) list:
   type=SymEqvGroup size=3
     d=3 mult=4 hkl=2

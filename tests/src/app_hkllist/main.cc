@@ -129,11 +129,94 @@ namespace {
     }
     std::cout << "Random sorts OK\n";
   }
+
+  void testLargeList()
+  {
+    //Lists spanning several storage blocks, also when growing again after
+    //shrink_to_fit, and after moves:
+    const NC::HKL m3[] = { NC::HKL(1,0,0), NC::HKL(0,1,0), NC::HKL(0,0,1) };
+    auto check = []( const NC::HKLList& l, std::size_t n )
+    {
+      REQUIRE( l.size() == n );
+      for ( auto i : NC::ncrange( n ) ) {
+        //Sorted by descending d, which is set to the original index here:
+        REQUIRE( l[i].dspacing == static_cast<double>( n - 1 - i ) );
+        REQUIRE( l[i].hkl.h == static_cast<int>( n - 1 - i ) );
+        REQUIRE( l.explicitHKL( i, 0 ).h == l[i].hkl.h );
+        REQUIRE( l.explicitHKL( i, 2 ) == NC::HKL(0,0,1) );
+      }
+    };
+    NC::HKLList l( NC::HKLInfoType::ExplicitHKLs );
+    auto add = [&l,&m3]( std::size_t i )
+    {
+      NC::HKL m[3] = { m3[0], m3[1], m3[2] };
+      m[0].h = static_cast<int>( i );
+      l.push_back( fam( 6, static_cast<double>( i ), static_cast<int>( i ) ),
+                   m );
+    };
+    for ( auto i : NC::ncrange( 20000 ) )
+      add( i );
+    l.sortFamilies( dDescending );
+    check( l, 20000 );
+    l.shrink_to_fit();
+    check( l, 20000 );
+    for ( auto i : NC::ncrange( 20000, 30000 ) )
+      add( i );
+    l.sortFamilies( dDescending );
+    l.shrink_to_fit();
+    NC::HKLList l2( std::move( l ) );
+    check( l2, 30000 );
+    l = std::move( l2 );
+    check( l, 30000 );
+    //Erase every third family (including members, which are compacted):
+    l.eraseFamiliesIf( []( const NC::HKLInfo& hi )
+                       { return hi.hkl.h % 3 == 0; } );
+    l.shrink_to_fit();
+    REQUIRE( l.size() == 20000 );
+    for ( auto i : NC::ncrange( l.size() ) ) {
+      REQUIRE( l[i].hkl.h % 3 != 0 );
+      REQUIRE( l.explicitHKL( i, 0 ).h == l[i].hkl.h );
+      REQUIRE( l.explicitHKL( i, 2 ) == NC::HKL(0,0,1) );
+      if ( i )
+        REQUIRE( l[i].dspacing < l[i-1].dspacing );
+    }
+    add( 99999 );
+    REQUIRE( l.back().hkl.h == 99999 && l.explicitHKL( 20000, 0 ).h == 99999 );
+    l.eraseFamiliesIf( []( const NC::HKLInfo& ) { return true; } );
+    REQUIRE( l.empty() );
+    std::cout << "Large list OK\n";
+  }
+
+  void testErase()
+  {
+    //Members not in family order (after sorting) stay in place:
+    NC::HKLList l( NC::HKLInfoType::ExplicitHKLs );
+    const NC::HKL a[] = { NC::HKL(1,0,0) };
+    const NC::HKL b[] = { NC::HKL(2,0,0), NC::HKL(0,2,0) };
+    const NC::HKL c[] = { NC::HKL(3,0,0) };
+    l.push_back( fam( 2, 1.0, 1 ), a );
+    l.push_back( fam( 4, 2.0, 2 ), b );
+    l.push_back( fam( 2, 3.0, 3 ), c );
+    l.sortFamilies( dDescending );
+    l.eraseFamiliesIf( []( const NC::HKLInfo& hi ) { return hi.hkl.h == 2; } );
+    REQUIRE( l.size() == 2 );
+    REQUIRE( l.explicitHKL( 0, 0 ) == NC::HKL(3,0,0) );
+    REQUIRE( l.explicitHKL( 1, 0 ) == NC::HKL(1,0,0) );
+    //Lists without members:
+    NC::HKLList l2;
+    for ( auto i : NC::ncrange( 10 ) )
+      l2.push_back( fam( 2, 1.0 + i, static_cast<int>( i ) ) );
+    l2.eraseFamiliesIf( []( const NC::HKLInfo& hi ) { return hi.hkl.h < 5; } );
+    REQUIRE( l2.size() == 5 && l2.front().hkl.h == 5 );
+    std::cout << "Erase OK\n";
+  }
 }
 
 int main()
 {
   testRandomSorts();
+  testLargeList();
+  testErase();
 
   std::cout << "Default (SymEqvGroup) list:\n";
   {

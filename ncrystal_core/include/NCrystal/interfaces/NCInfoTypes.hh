@@ -76,6 +76,29 @@ namespace NCRYSTAL_NAMESPACE {
   };
 
   class NCRYSTAL_API HKLList final : private MoveOnly {
+    //Elements in fixed-size blocks, so that growing never moves or copies
+    //existing elements. The memory used while growing is thus at most the
+    //final size plus one block:
+    template<class T>
+    class Blocks final : private MoveOnly {
+    public:
+      Blocks() = default;
+      Blocks( Blocks&& ) noexcept;
+      Blocks& operator=( Blocks&& ) noexcept;
+      std::size_t size() const noexcept { return m_n; }
+      const T& operator[]( std::size_t i ) const { return m_b[i>>nbits][i&mask]; }
+      T& operator[]( std::size_t i ) { return m_b[i>>nbits][i&mask]; }
+      void push_back( const T& );
+      void truncate( std::size_t n );//keeps the first n elements
+      void shrink_to_fit();//trims the last block
+      void clear() noexcept;
+    private:
+      static constexpr unsigned nbits = 13;
+      static constexpr std::size_t mask = ( std::size_t(1) << nbits ) - 1;
+      SmallVector<std::unique_ptr<T[]>,1> m_b;
+      std::size_t m_n = 0;
+      bool m_trimmed = false;//last block trimmed by shrink_to_fit
+    };
   public:
 
     //List of HKL families. Concerning the full list of (h,k,l) members of each
@@ -108,6 +131,9 @@ namespace NCRYSTAL_NAMESPACE {
     //HKLInfoType directly.
 
     explicit HKLList( HKLInfoType = HKLInfoType::SymEqvGroup );
+    HKLList( HKLList&& ) noexcept;
+    HKLList& operator=( HKLList&& ) noexcept;
+    ~HKLList();
     HKLInfoType type() const noexcept { return m_type; }
 
     //Families:
@@ -140,15 +166,21 @@ namespace NCRYSTAL_NAMESPACE {
     template<class TCmp>
     void sortFamilies( TCmp cmp );
 
+    //Remove the families for which pred(family) is true, keeping the order of
+    //the others and their members:
+    template<class TPred>
+    void eraseFamiliesIf( TPred pred );
+
   private:
-    std::vector<HKLInfo> m_fam;
-    std::vector<HKL> m_hkls;//members (ExplicitHKLs only)
-    std::vector<HKLInfo::Normal> m_normals;//members (ExplicitNormals only)
-    std::vector<std::uint32_t> m_mstart;//index of the first member of each
-                                        //family (explicit types only)
+    Blocks<HKLInfo> m_fam;
+    Blocks<HKL> m_hkls;//members (ExplicitHKLs only)
+    Blocks<HKLInfo::Normal> m_normals;//members (ExplicitNormals only)
+    Blocks<std::uint32_t> m_mstart;//index of the first member of each
+                                   //family (explicit types only)
     HKLInfoType m_type;
     void addMemberStart( std::size_t nmembers_before );
     void permuteFamilies( std::vector<std::uint32_t>& order );
+    void eraseFamilies( const std::vector<bool>& remove );
   };
 
   class HKLList::const_iterator final {
@@ -528,6 +560,20 @@ namespace NCRYSTAL_NAMESPACE {
                [this,&cmp]( std::uint32_t a, std::uint32_t b )
                { return cmp( (*this)[a], (*this)[b] ); } );
     permuteFamilies( order );
+  }
+
+  template<class TPred>
+  inline void HKLList::eraseFamiliesIf( TPred pred )
+  {
+    std::vector<bool> remove;
+    remove.reserve( size() );
+    bool any = false;
+    for ( std::size_t i = 0; i < size(); ++i ) {
+      remove.push_back( pred( (*this)[i] ) );
+      any = any || remove.back();
+    }
+    if ( any )
+      eraseFamilies( remove );
   }
 
   inline std::ostream& operator<< ( std::ostream& os, const HKLInfoType& ht )
