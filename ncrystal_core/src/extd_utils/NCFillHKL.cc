@@ -68,6 +68,55 @@ namespace NCRYSTAL_NAMESPACE {
   namespace {
     constexpr const double fsquarecut_lowest_possible_value = 1.0e-300;
 
+    //Elements appended at the back and consumed from the front, stored in
+    //fixed-size chunks which are freed once consumed (unlike std::deque, the
+    //memory used is the same on all platforms):
+    template<class T>
+    class ChunkedQueue final : private MoveOnly {
+    public:
+      ChunkedQueue() = default;
+      explicit ChunkedQueue( std::size_t n )
+      {
+        while ( m_end < n ) {
+          m_chunks.push_back( ncmake_unique_array<T>( kChunk ) );
+          m_end = ncmin( n, m_end + kChunk );
+        }
+      }
+      std::size_t size() const noexcept { return m_end - m_begin; }
+      bool empty() const noexcept { return m_end == m_begin; }
+      T& operator[]( std::size_t i )
+      {
+        nc_assert( i < size() );
+        const std::size_t j = m_begin + i;
+        return m_chunks[j / kChunk][j % kChunk];
+      }
+      T& front() { return (*this)[0]; }
+      T& back() { return (*this)[size()-1]; }
+      void push_back( const T& t )
+      {
+        if ( m_end % kChunk == 0 )
+          m_chunks.push_back( ncmake_unique_array<T>( kChunk ) );
+        m_chunks[m_end / kChunk][m_end % kChunk] = t;
+        ++m_end;
+      }
+      void pop_front()
+      {
+        nc_assert( !empty() );
+        if ( ++m_begin % kChunk == 0 || m_begin == m_end )
+          m_chunks[(m_begin - 1) / kChunk].reset();
+      }
+      void clear()
+      {
+        m_chunks.clear();
+        m_begin = m_end = 0;
+      }
+    private:
+      static constexpr std::size_t kChunk = 8192;
+      SmallVector<std::unique_ptr<T[]>,1> m_chunks;
+      std::size_t m_begin = 0;
+      std::size_t m_end = 0;
+    };
+
     [[noreturn]] void throwCombinatoricsTooGreat( double dcutoff )
     {
       NCRYSTAL_THROW2(CalcError,"Combinatorics too great to reach"
@@ -435,9 +484,11 @@ namespace NCRYSTAL_NAMESPACE {
       if ( fsqcalc.empty() )
         return HKLList( HKLInfoType::ExplicitHKLs );//all elements have bcoh=0?
 
-      //Families and their members (as (family index, hkl)) while merging:
-      std::vector<HKLInfo> fams;
-      std::vector<std::pair<std::uint32_t,HKL>> members;
+      //Families and their members (as (family index, hkl)) while merging. In
+      //chunked queues, they grow without temporary copies, and can be
+      //released gradually while building the final list:
+      ChunkedQueue<HKLInfo> fams;
+      ChunkedQueue<std::pair<std::uint32_t,HKL>> members;
 
       struct Pt { double d; double fsq; HKL hkl; };
       const std::size_t nbufmax = ( cfg.max_buffered_points
@@ -458,15 +509,13 @@ namespace NCRYSTAL_NAMESPACE {
       //(reference dspacing, index in fams) of families from previous
       //buffers, sorted by dspacing:
       std::vector<std::pair<double,std::size_t>> famidx;
-      famidx.reserve( 4096 );
 
       //Families are matched against the values of their first member, but
       //finally get the average values of all members, calculated as first +
       //mean(member-first). The differences are exact (Sterbenz lemma), so the
       //result is in practice independent of the order of members, is exactly
       //the common value if all members agree, and never leaves their range:
-      std::vector<PairDD> famdevsums;//(d,fsq) sums of member-first
-      famdevsums.reserve( 4096 );
+      ChunkedQueue<PairDD> famdevsums;//(d,fsq) sums of member-first
 
       const double tol = cfg.merge_tolerance;
       auto isCompatible = [tol]( const Pt& p, const HKLInfo& hi )
@@ -526,7 +575,7 @@ namespace NCRYSTAL_NAMESPACE {
             //Compatible with existing family, simply add HKL point to it.
             HKLInfo& hi = fams[ifam];
             hi.multiplicity += 2;
-            members.emplace_back( static_cast<std::uint32_t>( ifam ), p.hkl );
+            members.push_back( { static_cast<std::uint32_t>( ifam ), p.hkl } );
             famdevsums[ifam].first += p.d - hi.dspacing;
             famdevsums[ifam].second += p.fsq - hi.fsquared;
             continue;
@@ -534,14 +583,14 @@ namespace NCRYSTAL_NAMESPACE {
           //Not fitting in existing group, set up new.
           if ( fams.size()>1000000 && !env_ignorefsqcut )//guard against crazy setups
             throwCombinatoricsTooGreat( cfg.dcutoff );
-          members.emplace_back( static_cast<std::uint32_t>( fams.size() ),
-                                p.hkl );
-          fams.emplace_back();
-          HKLInfo& hi = fams.back();
+          members.push_back( { static_cast<std::uint32_t>( fams.size() ),
+                               p.hkl } );
+          HKLInfo hi;
           hi.multiplicity = 2;
           hi.fsquared = p.fsq;
           hi.dspacing = p.d;
-          famdevsums.emplace_back( 0.0, 0.0 );
+          fams.push_back( hi );
+          famdevsums.push_back( { 0.0, 0.0 } );
         }
         pts.clear();
         if ( last )
@@ -592,6 +641,9 @@ namespace NCRYSTAL_NAMESPACE {
       }//loop_h
       mergeBuffer( true );
 
+      std::vector<Pt>().swap( pts );
+      std::vector<std::pair<double,std::size_t>>().swap( famidx );
+
       //Use average values:
       nc_assert_always( famdevsums.size() == fams.size() );
       for ( auto i : ncrange( fams.size() ) ) {
@@ -600,30 +652,41 @@ namespace NCRYSTAL_NAMESPACE {
         hi.dspacing += famdevsums[i].first / n;
         hi.fsquared += famdevsums[i].second / n;
       }
-      std::vector<PairDD>().swap( famdevsums );
+      famdevsums.clear();
 
-      //Group the members by family (counting sort), and add the families to
-      //the list with sorted members, using the first as representative:
-      std::vector<std::size_t> offset( fams.size() + 1, 0 );
-      for ( auto& m : members )
-        ++offset[ m.first + 1 ];
-      for ( auto i : ncrange( fams.size() ) )
-        offset[i+1] += offset[i];
-      std::vector<HKL> flat( members.size() );
-      {
-        std::vector<std::size_t> pos( offset.begin(), offset.end() - 1 );
-        for ( auto& m : members )
-          flat[ pos[m.first]++ ] = m.second;
+      //Group the members by family (counting sort, releasing the input as we
+      //go), and move the families to the list with sorted members, using the
+      //first as representative:
+      const std::size_t nfam = fams.size();
+      nc_assert_always( members.size()
+                        < std::numeric_limits<std::uint32_t>::max() );
+      std::vector<std::uint32_t> pos( nfam + 1, 0 );
+      for ( auto i : ncrange( members.size() ) )
+        ++pos[ members[i].first + 1 ];
+      for ( auto i : ncrange( nfam ) )
+        pos[i+1] += pos[i];
+      ChunkedQueue<HKL> flat( members.size() );
+      while ( !members.empty() ) {
+        auto& m = members.front();
+        flat[ pos[m.first]++ ] = m.second;
+        members.pop_front();
       }
-      std::vector<std::pair<std::uint32_t,HKL>>().swap( members );
       HKLList hkllist( HKLInfoType::ExplicitHKLs );
-      for ( auto i : ncrange( fams.size() ) ) {
-        HKL * b = flat.data() + offset[i];
-        HKL * e = flat.data() + offset[i+1];
-        nc_assert( b < e );
-        std::sort( b, e );
-        fams[i].hkl = *b;
-        hkllist.push_back( fams[i], b );
+      std::vector<HKL> fammembers;
+      for ( auto i : ncrange( nfam ) ) {
+        //pos[i] is now the end of the members of family i:
+        const std::size_t nm = pos[i] - ( i ? pos[i-1] : 0 );
+        nc_assert( nm > 0 );
+        fammembers.clear();
+        for ( std::size_t j = 0; j < nm; ++j ) {
+          fammembers.push_back( flat.front() );
+          flat.pop_front();
+        }
+        std::sort( fammembers.begin(), fammembers.end() );
+        HKLInfo& hi = fams.front();
+        hi.hkl = fammembers.front();
+        hkllist.push_back( hi, fammembers.data() );
+        fams.pop_front();
       }
 
       if ( selected_hkl.has_value() ) {
