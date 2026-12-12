@@ -445,6 +445,7 @@ struct NCV::VDOSGn::Impl {
 
   void produceNewOrderByConvolution(Order);
   VDOSGnData produceNewOrderByConvolutionImpl( Order, FastConvolve& ) const;
+  std::pair<Order,Order> inputOrders( Order ) const;
   VDOSGnData& accessAtOrder(Order n)
   {
     nc_assert(n.value()<=m_gndata.size());
@@ -733,6 +734,12 @@ void NCV::VDOSGn::Impl::produceNewOrderByConvolution( Order order )
     return;
   }
 
+  //All orders of a batch must be producible from the orders already present:
+  for ( auto o : ncrange( current_maxorder + 1,
+                          current_maxorder + (unsigned)nconcurrent + 1 ) )
+    nc_assert_always( inputOrders( Order{ o } ).first.value()
+                      <= current_maxorder );
+
   while ( m_fastConvolve.size() < (std::size_t)(nconcurrent) )
     m_fastConvolve.emplace_back();
 
@@ -756,6 +763,24 @@ void NCV::VDOSGn::Impl::produceNewOrderByConvolution( Order order )
   m_gndata.emplace_back( this->produceNewOrderByConvolutionImpl( Order{current_maxorder+1}, *itFC ) );
 }
 
+std::pair<NCV::VDOSGn::Order,NCV::VDOSGn::Order>
+NCV::VDOSGn::Impl::inputOrders( Order order ) const
+{
+  //The two orders convolved to produce Gn. Normally G(n-n/2) and G(n/2), which
+  //reaches each order with the fewest convolutions in sequence. Orders just
+  //above minThinOrder are the exception: their usual inputs are not yet thinned
+  //(so large), while the result is thinned anyway. Using the already thinned
+  //G(minThinOrder) and a (coarsened) lower order instead is far cheaper, and
+  //needs no extra convolutions in sequence (e.g. G5=G4(x)G1 and G6=G4(x)G2).
+  const unsigned n = order.value();
+  nc_assert( n >= 2 );
+  const unsigned mt = ( m_cfg.minThinOrder > 1
+                        ? static_cast<unsigned>( m_cfg.minThinOrder ) : 0 );
+  if ( mt && n > mt && n - n / 2 < mt )
+    return { Order{ mt }, Order{ n - mt } };
+  return { Order{ n - n / 2 }, Order{ n / 2 } };
+}
+
 NCV::VDOSGnData
 NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
                                                      FastConvolve& fastConvolve ) const
@@ -767,8 +792,9 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
                       " of G"<<order.value());
   }
 
-  Order order2 = order.value()/2;
-  Order order1 = order.value()-order2.value();
+  const auto inputs = inputOrders( order );
+  const Order order1 = inputs.first;
+  const Order order2 = inputs.second;
 
   const auto& p1 = accessAtOrder(order1);
   const auto& p2 = accessAtOrder(order2);

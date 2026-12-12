@@ -36,7 +36,7 @@ Distribution "G5" with:
   skewness         : -14.53734
   kurtosis         : 4.264786
   5th moment (std) : -71.36318
-  6th moment (std) : 30.11891
+  6th moment (std) : 30.1189
   7th moment (std) : -479.2725
 Distribution "G8" with:
   integral         : 1
@@ -54,7 +54,7 @@ Distribution "G20" with:
   skewness         : -28.96125
   kurtosis         : 4.310665
   5th moment (std) : -144.1958
-  6th moment (std) : 33.70435
+  6th moment (std) : 33.70434
   7th moment (std) : -1000.282
 Distribution "G50" with:
   integral         : 1
@@ -95,7 +95,7 @@ Distribution "G5" with:
   skewness         : -14.53734
   kurtosis         : 4.264786
   5th moment (std) : -71.36318
-  6th moment (std) : 30.11891
+  6th moment (std) : 30.1189
   7th moment (std) : -479.2725
 Distribution "G8" with:
   integral         : 1
@@ -113,7 +113,7 @@ Distribution "G20" with:
   skewness         : -28.96125
   kurtosis         : 4.310665
   5th moment (std) : -144.1958
-  6th moment (std) : 33.70435
+  6th moment (std) : 33.70434
   7th moment (std) : -1000.282
 Distribution "G50" with:
   integral         : 1
@@ -150,12 +150,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.00334123
-  rms              : 0.01857168
-  skewness         : -0.5103922
-  kurtosis         : 2.817273
-  5th moment (std) : -2.288794
-  6th moment (std) : 12.45598
-  7th moment (std) : -13.67499
+  rms              : 0.01857205
+  skewness         : -0.5103832
+  kurtosis         : 2.817288
+  5th moment (std) : -2.288769
+  6th moment (std) : 12.45618
+  7th moment (std) : -13.675
 Distribution "G8" with:
   integral         : 1
   mean             : -0.005345967
@@ -209,12 +209,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.00334123
-  rms              : 0.01857168
-  skewness         : -0.5103922
-  kurtosis         : 2.817273
-  5th moment (std) : -2.288794
-  6th moment (std) : 12.45598
-  7th moment (std) : -13.67499
+  rms              : 0.01857205
+  skewness         : -0.5103832
+  kurtosis         : 2.817288
+  5th moment (std) : -2.288769
+  6th moment (std) : 12.45618
+  7th moment (std) : -13.675
 Distribution "G8" with:
   integral         : 1
   mean             : -0.005345967
@@ -504,12 +504,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.1212951
-  rms              : 0.1555718
-  skewness         : -3.632986
-  kurtosis         : 9.11813
-  5th moment (std) : -35.53691
-  6th moment (std) : 138.0109
-  7th moment (std) : -629.45
+  rms              : 0.1555854
+  skewness         : -3.632443
+  kurtosis         : 9.115991
+  5th moment (std) : -35.52773
+  6th moment (std) : 137.9625
+  7th moment (std) : -629.1954
 Distribution "G8" with:
   integral         : 1
   mean             : -0.1940722
@@ -523,7 +523,7 @@ Distribution "G20" with:
   integral         : 1
   mean             : -0.4851806
   rms              : 0.3112796
-  skewness         : -5.322131
+  skewness         : -5.32213
   kurtosis         : 7.548192
   5th moment (std) : -34.23907
   6th moment (std) : 90.73627
@@ -563,12 +563,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.01484539
-  rms              : 0.04624793
-  skewness         : -3.36274
-  kurtosis         : 18.35609
-  5th moment (std) : -117.2025
-  6th moment (std) : 903.8995
-  7th moment (std) : -7634.641
+  rms              : 0.04625754
+  skewness         : -3.361045
+  kurtosis         : 18.34334
+  5th moment (std) : -117.0948
+  6th moment (std) : 902.8879
+  7th moment (std) : -7624.57
 Distribution "G8" with:
   integral         : 1
   mean             : -0.02375263
@@ -622,12 +622,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.1212951
-  rms              : 0.1555718
-  skewness         : -3.632986
-  kurtosis         : 9.11813
-  5th moment (std) : -35.53691
-  6th moment (std) : 138.0109
-  7th moment (std) : -629.45
+  rms              : 0.1555854
+  skewness         : -3.632443
+  kurtosis         : 9.115991
+  5th moment (std) : -35.52773
+  6th moment (std) : 137.9625
+  7th moment (std) : -629.1954
 Distribution "G8" with:
   integral         : 1
   mean             : -0.1940722
@@ -641,7 +641,7 @@ Distribution "G20" with:
   integral         : 1
   mean             : -0.4851806
   rms              : 0.3112796
-  skewness         : -5.322131
+  skewness         : -5.32213
   kurtosis         : 7.548192
   5th moment (std) : -34.23907
   6th moment (std) : 90.73627
@@ -681,12 +681,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.01484539
-  rms              : 0.04624793
-  skewness         : -3.36274
-  kurtosis         : 18.35609
-  5th moment (std) : -117.2025
-  6th moment (std) : 903.8995
-  7th moment (std) : -7634.641
+  rms              : 0.04625754
+  skewness         : -3.361045
+  kurtosis         : 18.34334
+  5th moment (std) : -117.0948
+  6th moment (std) : 902.8879
+  7th moment (std) : -7624.57
 Distribution "G8" with:
   integral         : 1
   mean             : -0.02375263
@@ -740,12 +740,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.5011617
-  rms              : 0.05894227
-  skewness         : -24.64513
-  kurtosis         : -25.52064
-  5th moment (std) : -153.4709
-  6th moment (std) : -417.3175
-  7th moment (std) : -1850.845
+  rms              : 0.05894306
+  skewness         : -24.64482
+  kurtosis         : -25.51912
+  5th moment (std) : -153.4673
+  6th moment (std) : -417.2943
+  7th moment (std) : -1850.758
 Distribution "G8" with:
   integral         : 1
   mean             : -0.8018587
@@ -799,12 +799,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.1855831
-  rms              : 0.03062974
-  skewness         : -18.3527
-  kurtosis         : 7.993812
-  5th moment (std) : -116.3343
-  6th moment (std) : 151.0863
-  7th moment (std) : -1315.544
+  rms              : 0.03063126
+  skewness         : -18.35177
+  kurtosis         : 7.992823
+  5th moment (std) : -116.3236
+  6th moment (std) : 151.0533
+  7th moment (std) : -1315.33
 Distribution "G8" with:
   integral         : 1
   mean             : -0.296933
@@ -819,9 +819,9 @@ Distribution "G20" with:
   mean             : -0.7423324
   rms              : 0.06127466
   skewness         : -36.43241
-  kurtosis         : 7.442118
+  kurtosis         : 7.442119
   5th moment (std) : -193.839
-  6th moment (std) : 96.29162
+  6th moment (std) : 96.29163
   7th moment (std) : -1541.915
 Distribution "G50" with:
   integral         : 1
@@ -858,12 +858,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.5011617
-  rms              : 0.05894227
-  skewness         : -24.64513
-  kurtosis         : -25.52064
-  5th moment (std) : -153.4709
-  6th moment (std) : -417.3175
-  7th moment (std) : -1850.845
+  rms              : 0.05894306
+  skewness         : -24.64482
+  kurtosis         : -25.51912
+  5th moment (std) : -153.4673
+  6th moment (std) : -417.2943
+  7th moment (std) : -1850.758
 Distribution "G8" with:
   integral         : 1
   mean             : -0.8018587
@@ -917,12 +917,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.1855831
-  rms              : 0.03062974
-  skewness         : -18.3527
-  kurtosis         : 7.993812
-  5th moment (std) : -116.3343
-  6th moment (std) : 151.0863
-  7th moment (std) : -1315.544
+  rms              : 0.03063126
+  skewness         : -18.35177
+  kurtosis         : 7.992823
+  5th moment (std) : -116.3236
+  6th moment (std) : 151.0533
+  7th moment (std) : -1315.33
 Distribution "G8" with:
   integral         : 1
   mean             : -0.296933
@@ -937,9 +937,9 @@ Distribution "G20" with:
   mean             : -0.7423324
   rms              : 0.06127466
   skewness         : -36.43241
-  kurtosis         : 7.442118
+  kurtosis         : 7.442119
   5th moment (std) : -193.839
-  6th moment (std) : 96.29162
+  6th moment (std) : 96.29163
   7th moment (std) : -1541.915
 Distribution "G50" with:
   integral         : 1
@@ -976,12 +976,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.2737106
-  rms              : 0.1515799
-  skewness         : -5.023893
-  kurtosis         : 0.1230541
-  5th moment (std) : -23.11606
-  6th moment (std) : -23.68454
-  7th moment (std) : -164.2547
+  rms              : 0.1515812
+  skewness         : -5.023859
+  kurtosis         : 0.1231472
+  5th moment (std) : -23.11594
+  6th moment (std) : -23.68337
+  7th moment (std) : -164.2533
 Distribution "G8" with:
   integral         : 1
   mean             : -0.437937
@@ -1035,12 +1035,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.04746812
-  rms              : 0.06894527
-  skewness         : -1.924345
-  kurtosis         : 2.442198
-  5th moment (std) : -8.512102
-  6th moment (std) : 7.7441
-  7th moment (std) : -51.27271
+  rms              : 0.06894797
+  skewness         : -1.924281
+  kurtosis         : 2.442285
+  5th moment (std) : -8.511943
+  6th moment (std) : 7.745146
+  7th moment (std) : -51.27266
 Distribution "G8" with:
   integral         : 1
   mean             : -0.07594899
@@ -1057,7 +1057,7 @@ Distribution "G20" with:
   skewness         : -4.059611
   kurtosis         : 2.569398
   5th moment (std) : -19.67685
-  6th moment (std) : 8.785564
+  6th moment (std) : 8.785563
   7th moment (std) : -132.1873
 Distribution "G50" with:
   integral         : 1
@@ -1094,12 +1094,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.2737106
-  rms              : 0.1515799
-  skewness         : -5.023893
-  kurtosis         : 0.1230541
-  5th moment (std) : -23.11606
-  6th moment (std) : -23.68454
-  7th moment (std) : -164.2547
+  rms              : 0.1515812
+  skewness         : -5.023859
+  kurtosis         : 0.1231472
+  5th moment (std) : -23.11594
+  6th moment (std) : -23.68337
+  7th moment (std) : -164.2533
 Distribution "G8" with:
   integral         : 1
   mean             : -0.437937
@@ -1153,12 +1153,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.04746812
-  rms              : 0.06894527
-  skewness         : -1.924345
-  kurtosis         : 2.442198
-  5th moment (std) : -8.512102
-  6th moment (std) : 7.7441
-  7th moment (std) : -51.27271
+  rms              : 0.06894797
+  skewness         : -1.924281
+  kurtosis         : 2.442285
+  5th moment (std) : -8.511943
+  6th moment (std) : 7.745146
+  7th moment (std) : -51.27266
 Distribution "G8" with:
   integral         : 1
   mean             : -0.07594899
@@ -1175,7 +1175,7 @@ Distribution "G20" with:
   skewness         : -4.059611
   kurtosis         : 2.569398
   5th moment (std) : -19.67685
-  6th moment (std) : 8.785564
+  6th moment (std) : 8.785563
   7th moment (std) : -132.1873
 Distribution "G50" with:
   integral         : 1
@@ -1212,12 +1212,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.3593077
-  rms              : 0.1238574
-  skewness         : -9.063719
-  kurtosis         : 7.105849
-  5th moment (std) : -45.59276
-  6th moment (std) : 71.37397
-  7th moment (std) : -331.3354
+  rms              : 0.1238587
+  skewness         : -9.063617
+  kurtosis         : 7.105678
+  5th moment (std) : -45.59227
+  6th moment (std) : 71.37173
+  7th moment (std) : -331.3311
 Distribution "G8" with:
   integral         : 1
   mean             : -0.5748923
@@ -1271,12 +1271,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.3593077
-  rms              : 0.1238574
-  skewness         : -9.063719
-  kurtosis         : 7.105849
-  5th moment (std) : -45.59276
-  6th moment (std) : 71.37397
-  7th moment (std) : -331.3354
+  rms              : 0.1238587
+  skewness         : -9.063617
+  kurtosis         : 7.105678
+  5th moment (std) : -45.59227
+  6th moment (std) : 71.37173
+  7th moment (std) : -331.3311
 Distribution "G8" with:
   integral         : 1
   mean             : -0.5748923
@@ -1332,10 +1332,10 @@ Distribution "G5" with:
   mean             : -0.08122314
   rms              : 0.103837
   skewness         : -3.039004
-  kurtosis         : 5.991734
-  5th moment (std) : -22.10539
-  6th moment (std) : 64.8691
-  7th moment (std) : -265.0018
+  kurtosis         : 5.991733
+  5th moment (std) : -22.10538
+  6th moment (std) : 64.86907
+  7th moment (std) : -265.0016
 Distribution "G8" with:
   integral         : 1
   mean             : -0.129957
@@ -1348,11 +1348,11 @@ Distribution "G8" with:
 Distribution "G20" with:
   integral         : 1
   mean             : -0.3248926
-  rms              : 0.2077703
-  skewness         : -5.036825
-  kurtosis         : 5.368247
+  rms              : 0.2077704
+  skewness         : -5.036824
+  kurtosis         : 5.368246
   5th moment (std) : -28.55053
-  6th moment (std) : 51.92441
+  6th moment (std) : 51.92439
   7th moment (std) : -249.7659
 Distribution "G50" with:
   integral         : 1
@@ -1391,10 +1391,10 @@ Distribution "G5" with:
   mean             : -0.08122314
   rms              : 0.103837
   skewness         : -3.039004
-  kurtosis         : 5.991734
-  5th moment (std) : -22.10539
-  6th moment (std) : 64.8691
-  7th moment (std) : -265.0018
+  kurtosis         : 5.991733
+  5th moment (std) : -22.10538
+  6th moment (std) : 64.86907
+  7th moment (std) : -265.0016
 Distribution "G8" with:
   integral         : 1
   mean             : -0.129957
@@ -1407,11 +1407,11 @@ Distribution "G8" with:
 Distribution "G20" with:
   integral         : 1
   mean             : -0.3248926
-  rms              : 0.2077703
-  skewness         : -5.036825
-  kurtosis         : 5.368247
+  rms              : 0.2077704
+  skewness         : -5.036824
+  kurtosis         : 5.368246
   5th moment (std) : -28.55053
-  6th moment (std) : 51.92441
+  6th moment (std) : 51.92439
   7th moment (std) : -249.7659
 Distribution "G50" with:
   integral         : 1
@@ -1448,12 +1448,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.2491283
-  rms              : 0.04327244
-  skewness         : -17.26037
-  kurtosis         : 2.579396
-  5th moment (std) : -81.58129
-  6th moment (std) : 8.566081
-  7th moment (std) : -511.9747
+  rms              : 0.04327365
+  skewness         : -17.25989
+  kurtosis         : 2.579443
+  5th moment (std) : -81.57953
+  6th moment (std) : 8.566809
+  7th moment (std) : -511.9703
 Distribution "G8" with:
   integral         : 1
   mean             : -0.3986053
@@ -1507,12 +1507,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.2491283
-  rms              : 0.04327244
-  skewness         : -17.26037
-  kurtosis         : 2.579396
-  5th moment (std) : -81.58129
-  6th moment (std) : 8.566081
-  7th moment (std) : -511.9747
+  rms              : 0.04327365
+  skewness         : -17.25989
+  kurtosis         : 2.579443
+  5th moment (std) : -81.57953
+  6th moment (std) : 8.566809
+  7th moment (std) : -511.9703
 Distribution "G8" with:
   integral         : 1
   mean             : -0.3986053
@@ -1566,12 +1566,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.08677113
-  rms              : 0.09190499
-  skewness         : -2.634946
-  kurtosis         : 2.100263
-  5th moment (std) : -11.65972
-  6th moment (std) : 3.089075
-  7th moment (std) : -70.99597
+  rms              : 0.09190556
+  skewness         : -2.634932
+  kurtosis         : 2.100285
+  5th moment (std) : -11.65968
+  6th moment (std) : 3.089351
+  7th moment (std) : -70.99592
 Distribution "G8" with:
   integral         : 1
   mean             : -0.1388338
@@ -1625,12 +1625,12 @@ Distribution "G2" with:
 Distribution "G5" with:
   integral         : 1
   mean             : -0.08677113
-  rms              : 0.09190499
-  skewness         : -2.634946
-  kurtosis         : 2.100263
-  5th moment (std) : -11.65972
-  6th moment (std) : 3.089075
-  7th moment (std) : -70.99597
+  rms              : 0.09190556
+  skewness         : -2.634932
+  kurtosis         : 2.100285
+  5th moment (std) : -11.65968
+  6th moment (std) : 3.089351
+  7th moment (std) : -70.99592
 Distribution "G8" with:
   integral         : 1
   mean             : -0.1388338

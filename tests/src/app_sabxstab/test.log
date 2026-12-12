@@ -4,7 +4,7 @@ Polyethylene_CH2.ncmat;knllux=3;comp=inelas:
   up to Emax within 1e-13, above within 1e-9 (SAB element with 325 egrid points)
   up to Emax within 1e-13, above within 1e-9 (SAB element with 237 egrid points)
 Al_sg225.ncmat;temp=20K;knllux=3;comp=inelas:
-  up to Emax within 1e-13, above within 1e-9 (SAB element with 310 egrid points)
+  up to Emax within 1e-13, above within 1e-9 (SAB element with 308 egrid points)
 Al_sg225.ncmat;temp=3000K;knllux=3;comp=inelas:
   up to Emax within 1e-13, above within 1e-9 (SAB element with 235 egrid points)
 LiquidHeavyWaterD2O_T293.6K.ncmat;knllux=3;comp=inelas:

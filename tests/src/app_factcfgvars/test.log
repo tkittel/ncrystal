@@ -350,22 +350,22 @@ createInfo("withother.ncmat;tinfo.num=8")
 OTHERPHASES without user ("withotheral.ncmat;tinfo.num=8") -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 createScatter("Al_sg225.ncmat;scatfactory=testscatfact;tscat.scale=3")
     [testscatfact produce: scale=3]
-  -> OK (xs(1.8Aa) = 4.3451 barn)
+  -> OK (xs(1.8Aa) = 4.34513 barn)
 createScatter("Al_sg225.ncmat;scatfactory=testscatfact")
     [testscatfact produce: scale=2]
-  -> OK (xs(1.8Aa) = 2.89673 barn)
+  -> OK (xs(1.8Aa) = 2.89675 barn)
 createScatter("Al_sg225.ncmat")
-  -> OK (xs(1.8Aa) = 1.44837 barn)
+  -> OK (xs(1.8Aa) = 1.44838 barn)
 createScatter("phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;scatfactory=testscatfact;tscat.scale=4")
     [testscatfact produce: scale=4]
     [testscatfact produce: scale=4]
-  -> OK (xs(1.8Aa) = 19.2148 barn)
+  -> OK (xs(1.8Aa) = 19.2147 barn)
 createScatter("Al_sg225.ncmat;tscat.scale=3")
-  -> OK (xs(1.8Aa) = 1.44837 barn)
+  -> OK (xs(1.8Aa) = 1.44838 barn)
 createAbsorption("Al_sg225.ncmat;tscat.scale=3") -> OK
 createScatter("dummy.tinfo;tinfo.num=9")
     [testinfofact produce: utemp=unset flag=0 mode=aa len=1 num=9 label=unset ekin=0.025 dir={ 0, 0, 1 } pres=101325]
-  -> OK (xs(1.8Aa) = 1.44837 barn)
+  -> OK (xs(1.8Aa) = 1.44838 barn)
 info var in createScatter -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
 info var in createAbsorption -> BadInput: Parameter "tinfo.num" was not used, since the factory providing parameters with the prefix "tinfo" did not take part in loading the material.
     [testabsfact produce: factor=3]

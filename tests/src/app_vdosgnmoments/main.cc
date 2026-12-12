@@ -115,11 +115,11 @@ namespace {
 int main()
 {
   //Not exact, as orders are thinned and truncated. The bounds are somewhat
-  //above the errors seen, and below those seen when an order is coarsened for
-  //a convolution by keeping every n'th point:
+  //above the errors seen, and far below those seen when an order is coarsened
+  //for a convolution by keeping every n'th point:
   checkMoments( 20.0, 1.5e-3 );
-  checkMoments( 77.0, 1e-2 );
-  checkMoments( 293.15, 1.5e-2 );
-  checkMoments( 600.0, 1.5e-2 );
+  checkMoments( 77.0, 1.5e-2 );
+  checkMoments( 293.15, 3e-2 );
+  checkMoments( 600.0, 3e-2 );
   return 0;
 }

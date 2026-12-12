@@ -31,82 +31,82 @@ Density : 2.69865
 Structure : a=4.04958, alpha=90, b=4.04958, beta=90, c=4.04958, gamma=90, n_atoms_average=4, n_positions=4, spacegroup=225, spacegroup_setting=225, volume=66.4094599932
 Aluminium PowderBragg diffraction cross-section @ 4.0Aa: 1.63244 barn
 Aluminium PowderBragg diffraction cross-section @ [1, 2, 3, 4]Aa: [0.72722, 1.09644, 0.918245, 1.63244] barn
-Aluminium Bkgd cross-section @ 4.0Aa: 0.13602 barn
+Aluminium Bkgd cross-section @ 4.0Aa: 0.136029 barn
 Aluminium Bkgd+PowderBragg cross-section @ 4.0Aa: 1.76846 barn
 Aluminium absorption cross-section @ 4.0Aa: 0.513848 barn
-Germanium ScatFactSC cross-section @ 4.0Aa and (1.0, 0.15, 0.7): 0.597114 barn
-... same with xsect method: 0.597114 barn
-... same with xsect method2: 0.597114 barn
-... same with xsect method3: 0.597114 barn
+Germanium ScatFactSC cross-section @ 4.0Aa and (1.0, 0.15, 0.7): 0.597229 barn
+... same with xsect method: 0.597229 barn
+... same with xsect method2: 0.597229 barn
+... same with xsect method3: 0.597229 barn
 A few generated scattering angles using the full 3d vector interface:
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 118.971 deg and delta-E 0.0209961 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 120.098 deg and delta-E 0.0138348 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 128.87 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 51.4887 deg and delta-E 0.036085 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 105.505 deg and delta-E 0.0141461 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 166.225 deg and delta-E 0.00687448 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 112.803 deg and delta-E 0.00969678 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 85.0675 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 154.331 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 66.0896 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 169.291 deg and delta-E 0.0327135 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 155.752 deg and delta-E 0.0357077 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 81.5887 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 47.0728 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 84.772 deg and delta-E 0.0342875 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 50.2771 deg and delta-E 0.0331155 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 84.4647 deg and delta-E 0.0164221 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 121.236 deg and delta-E 0.00404926 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 70.0552 deg and delta-E 0.0128692 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6413 deg and delta-E 0.00951407 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6517 deg and delta-E 0.00956493 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 127.278 deg and delta-E 0.0140194 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 139.913 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 105.438 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 48.0587 deg and delta-E 0.0104178 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 94.1896 deg and delta-E 0.0468856 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 122.214 deg and delta-E 0.0123542 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 55.0072 deg and delta-E 0.0127483 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 85.5962 deg and delta-E 0.0101468 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 64.6232 deg and delta-E 0.0137751 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 70.9016 deg and delta-E 0.00824944 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 132.332 deg and delta-E 0.0351616 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 58.5192 deg and delta-E 0.0114234 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 77.3398 deg and delta-E 0.00773983 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 87.8285 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 90.0591 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 132.665 deg and delta-E 0.028018 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 148.855 deg and delta-E 0.0225808 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 71.3782 deg and delta-E 0.0112506 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 44.0575 deg and delta-E 0.0349723 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 158.541 deg and delta-E 0.0109832 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.0577 deg and delta-E -0.0027392 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 141.463 deg and delta-E 0.00784571 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.0461 deg and delta-E 0.0252028 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 28.8311 deg and delta-E 0.00841525 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 153.748 deg and delta-E 0.00353978 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 107.419 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 128.98 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 85.9819 deg and delta-E 0.0080166 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 93.8926 deg and delta-E 0.0109852 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 31.699 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 148.158 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 50.9725 deg and delta-E 0.00760783 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 75.6183 deg and delta-E 0.0355797 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 104.535 deg and delta-E 0.0133796 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 50.8706 deg and delta-E 0.00849039 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 41.2062 deg and delta-E 0.00717011 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 103.055 deg and delta-E 0.0124207 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 92.208 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 99.5369 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 158.84 deg and delta-E 0.0136734 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 80.2987 deg and delta-E 0.00804323 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 100.186 deg and delta-E 0.0209182 eV
-[ 18.995187  148.98152  110.13956 ... 98.997247  128.72995  61.124517 ]
-[ 17.134578  21.602978  12.952584 ... 21.880298  22.832139  3.1114642 ]
-[ 143.65079  70.642951  120.98913 ... 109.77117  171.82309  129.30746 ]
-[ 22.105541  19.542004  26.77745 ... 34.752748  2.3181128  17.678906 ]
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 134.52 deg and delta-E 0.0115303 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 91.4656 deg and delta-E 0.0236886 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 109.675 deg and delta-E 0.0241295 eV
+[ 134.40423  161.12693  120.60711 ... 114.78781  89.321814  101.36176 ]
+[ 28.796027  20.462045  24.097087 ... 26.354801  23.706113  5.5316717 ]
+[ 97.092394  70.77701  109.50194 ... 170.161  117.8013  97.430853 ]
+[ 21.485503  32.59502  20.165168 ... 16.319416  22.026073  30.555129 ]
 ===> Testing potentially vanishing scatter: "Be_sg194.ncmat;dcutoff=10.0":
-    xs@1Aa : 1.20377
-    xs@5Aa : 0.429149
-    mean scat@1Aa : 1.8 rad, de=-0.015eV
+    xs@1Aa : 1.20366
+    xs@5Aa : 0.429146
+    mean scat@1Aa : 1.8 rad, de=-0.016eV
 ===> Testing potentially vanishing scatter: "Be_sg194.ncmat;dcutoff=10.0;inelas=0;incoh_elas=0":
     xs@1Aa : 0
     xs@5Aa : 0
     mean scat@1Aa : 0 rad, de=0eV
 ===> Testing potentially vanishing scatter: "Be_sg194.ncmat;dcutoff=10.0;coh_elas=0":
-    xs@1Aa : 1.20377
-    xs@5Aa : 0.429149
-    mean scat@1Aa : 1.9 rad, de=-0.015eV
+    xs@1Aa : 1.20366
+    xs@5Aa : 0.429146
+    mean scat@1Aa : 1.8 rad, de=-0.016eV
 ===> Testing potentially vanishing scatter: "Al_sg225.ncmat;dcutoff=10.0":
-    xs@1Aa : 0.645066
-    xs@5Aa : 0.143071
-    mean scat@1Aa : 1.8 rad, de=-0.0043eV
+    xs@1Aa : 0.645093
+    xs@5Aa : 0.14308
+    mean scat@1Aa : 1.8 rad, de=-0.0038eV
 ===> Testing potentially vanishing scatter: "Al_sg225.ncmat;dcutoff=10.0;inelas=0;incoh_elas=0":
     xs@1Aa : 0
     xs@5Aa : 0
     mean scat@1Aa : 0 rad, de=0eV
 ===> Testing potentially vanishing scatter: "Al_sg225.ncmat;dcutoff=10.0;coh_elas=0":
-    xs@1Aa : 0.645066
-    xs@5Aa : 0.143071
-    mean scat@1Aa : 1.8 rad, de=-0.0043eV
+    xs@1Aa : 0.645093
+    xs@5Aa : 0.14308
+    mean scat@1Aa : 1.8 rad, de=-0.0042eV
 ===> Testing exceptions
 Caught NCException!:
   Type    :  NCFileNotFound
