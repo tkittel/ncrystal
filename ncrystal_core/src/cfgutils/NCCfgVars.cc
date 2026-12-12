@@ -110,6 +110,15 @@ namespace NCRYSTAL_NAMESPACE {
       // !!! parsing code in NCCfgManip.cc        !!!
       // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+      //The lux parameter affects both Info and ScatterBase parameters, so it is
+      //listed in both groups:
+      static constexpr auto sv_lux = StrView::make("lux");
+      static constexpr auto sv_lux_descr
+        = StrView::make("Convenience parameter which can be used to modify all "
+                        "luxury parameters (elaslux, vdoslux, and knllux) at "
+                        "once.");
+      if ( gr == VarGroupId::Info )
+        return { PseudoVar( sv_lux, sv_lux_descr ) };
       if ( gr == VarGroupId::ScatterBase ) {
         SmallVector<PseudoVar,3> v;
         static constexpr auto sv_bragg = StrView::make("bragg");
@@ -140,6 +149,7 @@ namespace NCRYSTAL_NAMESPACE {
           PseudoVar( sv_bragg, sv_bragg_descr ),
           PseudoVar( sv_comp, sv_comp_descr ),
           PseudoVar( sv_elas, sv_elas_descr ),
+          PseudoVar( sv_lux, sv_lux_descr ),
         };
       }
       if ( gr == VarGroupId::ScatterExtra ) {
