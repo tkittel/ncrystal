@@ -78,6 +78,13 @@ namespace NCRYSTAL_NAMESPACE {
                                                     const AtomInfoList*,
                                                     PairDD dspacingRangeRequest)>;
         Variant<HKLList,HKLListGenFct> source;
+
+        //Optionally, the lower end of dspacingRange can be left as 0, and
+        //instead be selected by this function once the unit cell (which must
+        //include atoms) is complete:
+        using DCutoffSelector = std::function<double(const StructureInfo&,
+                                                     const AtomInfoList&)>;
+        DCutoffSelector dcutoffSelector;
       };
       Optional<HKLPlanes> hklPlanes;
 

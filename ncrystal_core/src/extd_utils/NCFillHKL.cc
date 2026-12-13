@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/extd_utils/NCFillHKL.hh"
+#include "NCrystal/internal/extd_utils/NCElasCfg.hh"
 #include "NCFillHKL_FMA.hh"
 #include "NCrystal/internal/extd_utils/NCOrientUtils.hh"
 #include "NCrystal/internal/utils/NCRotMatrix.hh"
@@ -1161,4 +1162,64 @@ double NC::dcutoffForOmittedBraggFraction( const AtomInfoList& atomList, double 
       dlow = dmid;
   }
   return dlow;
+}
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //Smallest dcutoff whose estimated time and memory are within the limits:
+    double dcutoffForLimits( const StructureInfo& si, double seconds,
+                             double bytes, double dcutoffup )
+    {
+      auto ok = [&]( double d )
+      {
+        const auto e = estimateHKLList( si, d, dcutoffup );
+        return e.seconds <= seconds && e.bytes <= bytes;
+      };
+      double dlow = 1e-3;
+      double dhigh = ncmin( 1e3, 0.5 * dcutoffup );
+      if ( ok( dlow ) )
+        return dlow;
+      if ( !ok( dhigh ) )
+        return dhigh;
+      for ( int i = 0; i < 100; ++i ) {
+        const double dmid = std::sqrt( dlow * dhigh );
+        if ( ok( dmid ) )
+          dhigh = dmid;
+        else
+          dlow = dmid;
+      }
+      return dhigh;
+    }
+  }
+}
+
+double NC::selectDCutoff( const StructureInfo& si, const AtomInfoList& atoms,
+                          int elaslux, double dcutoffup )
+{
+  const auto cfg = ElasCfg::createConfig( elaslux );
+  const double dsoft = dcutoffForLimits( si, cfg.soft_seconds, cfg.soft_bytes,
+                                         dcutoffup );
+  const double dhard = dcutoffForLimits( si, cfg.hard_seconds, cfg.hard_bytes,
+                                         dcutoffup );
+  //The estimate gets a safety factor of 0.8 (the |F|^2 cut is exact):
+  const double dphys = dcutoffForOmittedBraggFraction(
+    atoms, 0.8 * ( cfg.max_omitted_fraction - cfg.fsqcut_fraction ) );
+  double d = ncmax( cfg.dcutoff_min, ncmax( dhard, ncmin( dsoft, dphys ) ) );
+  const bool hardlimited = ( d > dphys && dhard > cfg.dcutoff_min
+                             && d == dhard );
+  {
+    //Round to 3 significant digits, for readability:
+    const double scale = std::pow( 10.0, 2.0 - std::floor( std::log10( d ) ) );
+    d = std::round( d * scale ) / scale;
+  }
+  if ( hardlimited )
+    NCRYSTAL_WARN("Automatically selected dcutoff of "<<fmt(d)<<" Aa (for"
+                  " elaslux="<<elaslux<<") is limited by the allowed time and"
+                  " memory, and leaves out about "
+                  <<fmt(100.0*omittedBraggFraction(atoms,d),"%.2g")<<"% of"
+                  " the Bragg cross section at short wavelengths. Consider a"
+                  " higher elaslux value or an explicit dcutoff value.");
+  if ( d >= dcutoffup )
+    d = 0.5 * dcutoffup;
+  return d;
 }

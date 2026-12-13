@@ -105,3 +105,12 @@ stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.01 -> dcutoff=281mAa (actual/eps=1
 stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.001 -> dcutoff=227mAa (actual/eps=0.9)
 fillhkl_ganuij.ncmat: eps=0.01 -> dcutoff=130mAa (actual/eps=0.4)
 fillhkl_ganuij.ncmat: eps=0.001 -> dcutoff=106mAa (actual/eps=0.2)
+==== Automatic dcutoff and elaslux ====
+stdlib::Al_sg225.ncmat: 0.3 0.2 0.15 0.1 0.08 0.065 0.05
+stdlib::Y3Al5O12_sg230_YAG.ncmat: 0.3 0.2 0.15 0.1 0.08 0.065 0.05
+stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0: 0.3 0.2 0.15 0.1 0.08 0.065 0.05
+NCrystal WARNING: Automatically selected dcutoff of 0.449 Aa (for elaslux=0) is limited by the allowed time and memory, and leaves out about 19% of the Bragg cross section at short wavelengths. Consider a higher elaslux value or an explicit dcutoff value.
+NCrystal WARNING: Automatically selected dcutoff of 0.357 Aa (for elaslux=1) is limited by the allowed time and memory, and leaves out about 7.4% of the Bragg cross section at short wavelengths. Consider a higher elaslux value or an explicit dcutoff value.
+NCrystal WARNING: Automatically selected dcutoff of 0.301 Aa (for elaslux=2) is limited by the allowed time and memory, and leaves out about 2.6% of the Bragg cross section at short wavelengths. Consider a higher elaslux value or an explicit dcutoff value.
+fillhkl_p1large.ncmat: 0.449 0.357 0.301 0.212 0.176 0.103 0.0566
+Huge cell with elaslux=0 and dcutoff=0.5: The list of HKL planes would need more than the allowed 10 MB of memory to reach dcutoff = 0.5 Aa (try a larger dcutoff value or, if applicable, a higher elaslux value).

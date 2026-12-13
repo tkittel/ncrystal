@@ -24,6 +24,7 @@
 #include "NCrystal/factories/NCDataSources.hh"
 #include "NCrystal/internal/utils/NCRandUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCrystal/internal/extd_utils/NCElasCfg.hh"
 #include "NCrystal/internal/extd_utils/NCFillHKL.hh"
 #include "NCrystal/internal/phys_utils/NCEqRefl.hh"
 #include "NCrystal/internal/utils/NCLatticeUtils.hh"
@@ -816,6 +817,84 @@ namespace test_omittedbragg {
   }
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Automatic dcutoff and elaslux
+
+namespace test_elaslux {
+
+  void testLevels( const char * cfgstr )
+  {
+    std::ostringstream ss;
+    ss << cfgstr << ":";
+    for ( int lux = 0; lux <= 6; ++lux ) {
+      auto info = NC::FactImpl::createInfo( std::string( cfgstr )
+                                            + ";elaslux="
+                                            + std::to_string( lux ) );
+      ss << " " << info->hklDLower();
+    }
+    std::cout << ss.str() << std::endl;
+  }
+
+  void testCfgLadder()
+  {
+    //Each level is more precise, and allows at least as much time and memory:
+    for ( int lux = 1; lux <= 6; ++lux ) {
+      const auto a = NC::ElasCfg::createConfig( lux - 1 );
+      const auto b = NC::ElasCfg::createConfig( lux );
+      nc_assert_always( b.dcutoff_min < a.dcutoff_min );
+      nc_assert_always( b.max_omitted_fraction < a.max_omitted_fraction );
+      nc_assert_always( b.fsqcut_fraction < a.fsqcut_fraction );
+      nc_assert_always( b.soft_seconds > a.soft_seconds );
+      nc_assert_always( b.hard_seconds > a.hard_seconds );
+      nc_assert_always( b.soft_bytes > a.soft_bytes );
+      nc_assert_always( b.hard_bytes >= a.hard_bytes );
+      nc_assert_always( b.soft_seconds <= b.hard_seconds );
+      nc_assert_always( b.soft_bytes <= b.hard_bytes );
+    }
+    const NC::ElasCfg::Cfg defcfg;
+    const auto cfg3 = NC::ElasCfg::createConfig( 3 );
+    nc_assert_always( defcfg.dcutoff_min == cfg3.dcutoff_min
+                      && defcfg.max_omitted_fraction == cfg3.max_omitted_fraction
+                      && defcfg.soft_seconds == cfg3.soft_seconds
+                      && defcfg.soft_bytes == cfg3.soft_bytes
+                      && defcfg.hard_seconds == cfg3.hard_seconds
+                      && defcfg.hard_bytes == cfg3.hard_bytes
+                      && defcfg.fsqcut_fraction == cfg3.fsqcut_fraction );
+  }
+
+  void run()
+  {
+    testCfgLadder();
+    NC::DataSources::registerInMemoryFileData( "fillhkl_p1large.ncmat",
+                                               test_fsq::p1Data( 800 ) );
+    testLevels( "stdlib::Al_sg225.ncmat" );
+    testLevels( "stdlib::Y3Al5O12_sg230_YAG.ncmat" );
+    testLevels( "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0" );
+    testLevels( "fillhkl_p1large.ncmat" );
+    //Explicit dcutoff values are subject to the memory limit of the level
+    //(for a cell with many strong planes, as atoms are at random positions
+    //and the Debye-Waller factors are not too small at this dcutoff):
+    std::string huge = test_fsq::p1Data( 800 );
+    const std::string lengths = "lengths 9.1 10.3 11.7";
+    const auto pos = huge.find( lengths );
+    nc_assert_always( pos != std::string::npos );
+    huge.replace( pos, lengths.size(), "lengths 27.3 30.9 35.1" );
+    NC::DataSources::registerInMemoryFileData( "fillhkl_p1huge.ncmat",
+                                               std::move( huge ) );
+    auto info = NC::FactImpl::createInfo( "fillhkl_p1huge.ncmat"
+                                          ";elaslux=0;dcutoff=0.5" );
+    bool caught = false;
+    try {
+      info->hklList();
+    } catch ( NC::Error::CalcError& e ) {
+      caught = true;
+      std::cout << "Huge cell with elaslux=0 and dcutoff=0.5: " << e.what()
+                << std::endl;
+    }
+    nc_assert_always( caught );
+  }
+}
+
 int main()
 {
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
@@ -834,5 +913,7 @@ int main()
   test_estimate::run();
   std::cout << "==== Estimated omitted Bragg fraction ====" << std::endl;
   test_omittedbragg::run();
+  std::cout << "==== Automatic dcutoff and elaslux ====" << std::endl;
+  test_elaslux::run();
   return 0;
 }
