@@ -68,6 +68,19 @@ namespace NCRYSTAL_NAMESPACE {
   namespace {
     constexpr const double fsquarecut_lowest_possible_value = 1.0e-300;
 
+    //Memory per family kept by the list (HKLInfo) and by the powder Bragg
+    //model (two doubles per distinct d-spacing). Fixed values (those of 64
+    //bit platforms) are used, so limits and estimates are the same
+    //everywhere:
+    constexpr double bytes_per_family = 48.0;
+
+    //Without space group, the memory used while filling, per family (HKLInfo,
+    //sums of deviations, and an index entry counted thrice for its growth and
+    //merging) and per member (family index and HKL), which exceeds that of the
+    //final list:
+    constexpr double bytes_per_family_nosymfill = 32.0 + 16.0 + 3 * 16.0;
+    constexpr double bytes_per_member_nosymfill = 16.0;
+
     //Elements appended at the back and consumed from the front, stored in
     //fixed-size chunks which are freed once consumed (unlike std::deque, the
     //memory used is the same on all platforms):
@@ -117,12 +130,12 @@ namespace NCRYSTAL_NAMESPACE {
       std::size_t m_end = 0;
     };
 
-    [[noreturn]] void throwCombinatoricsTooGreat( double dcutoff )
+    [[noreturn]] void throwTooMuchMemory( const FillHKLCfg& cfg )
     {
-      NCRYSTAL_THROW2(CalcError,"Combinatorics too great to reach"
-                      " dcutoff = "<<dcutoff<<" Aa (you can try"
-                      " to increase the target value with the dcutoff"
-                      " parameter)");
+      NCRYSTAL_THROW2(CalcError,"The list of HKL planes would need more than"
+                      " the allowed "<<fmt(cfg.max_bytes*1e-6)<<" MB of"
+                      " memory to reach dcutoff = "<<fmt(cfg.dcutoff)
+                      <<" Aa (try a larger dcutoff value).");
     }
 
     //For validation plots, a single plane can be selected via the env var
@@ -573,6 +586,11 @@ namespace NCRYSTAL_NAMESPACE {
           }
           if ( ifam != nofam ) {
             //Compatible with existing family, simply add HKL point to it.
+            if ( bytes_per_family_nosymfill * fams.size()
+                 + bytes_per_member_nosymfill * ( members.size() + 1 )
+                 > cfg.max_bytes
+                 && !env_ignorefsqcut )
+              throwTooMuchMemory( cfg );
             HKLInfo& hi = fams[ifam];
             hi.multiplicity += 2;
             members.push_back( { static_cast<std::uint32_t>( ifam ), p.hkl } );
@@ -581,8 +599,11 @@ namespace NCRYSTAL_NAMESPACE {
             continue;
           }
           //Not fitting in existing group, set up new.
-          if ( fams.size()>1000000 && !env_ignorefsqcut )//guard against crazy setups
-            throwCombinatoricsTooGreat( cfg.dcutoff );
+          if ( bytes_per_family_nosymfill * ( fams.size() + 1 )
+               + bytes_per_member_nosymfill * ( members.size() + 1 )
+               > cfg.max_bytes
+               && !env_ignorefsqcut )
+            throwTooMuchMemory( cfg );
           members.push_back( { static_cast<std::uint32_t>( fams.size() ),
                                p.hkl } );
           HKLInfo hi;
@@ -812,8 +833,9 @@ namespace NCRYSTAL_NAMESPACE {
             if ( !valueInInterval( precalc.dcut_interval, dspacing ) )
               continue;
 
-            if ( hkllist.size()> 1000000 && !env_ignorefsqcut )//guard against crazy setups
-              throwCombinatoricsTooGreat( cfg.dcutoff );
+            if ( bytes_per_family * ( hkllist.size() + 1 ) > cfg.max_bytes
+                 && !env_ignorefsqcut )
+              throwTooMuchMemory( cfg );
 
             HKLInfo entry;
             entry.dspacing = dspacing;
@@ -923,10 +945,6 @@ NC::HKLListEstimate NC::estimateHKLList( const StructureInfo& si,
   const double kmax = 1.0 / dcutoff;
   const double npts = ( 4.0 * kPi / 3.0 ) * si.volume
     * ( kmax * kmax * kmax - kmin * kmin * kmin );
-  //Bytes per family kept by the list (HKLInfo) and by the powder Bragg model
-  //(two doubles per distinct d-spacing), using fixed values (those of 64 bit
-  //platforms) so estimates are the same everywhere:
-  double bytes_per_family = 32.0 + 16.0;
   HKLListEstimate res;
   if ( si.spacegroup != 0 ) {
     //Families are the orbits under the Laue group, and the centring makes a
@@ -938,13 +956,14 @@ NC::HKLListEstimate NC::estimateHKLList( const StructureInfo& si,
     const double ncentring
       = static_cast<double>( sym.centringVectors().size() );
     res.nfamilies = npts / ( nlaue * ncentring );
+    res.bytes = bytes_per_family * res.nfamilies;
   } else {
-    //Families are (h,k,l),(-h,-k,-l) pairs, with their (single) members and
-    //offsets stored explicitly:
+    //Families are (h,k,l),(-h,-k,-l) pairs, with their (single) members
+    //stored explicitly:
     res.nfamilies = 0.5 * npts;
-    bytes_per_family += 12.0 + 4.0;
+    res.bytes = ( bytes_per_family_nosymfill + bytes_per_member_nosymfill )
+      * res.nfamilies;
   }
-  res.bytes = bytes_per_family * res.nfamilies;
   //Time: looping over the points, and calculating fsquared for each atom
   //position in each family (constants from fits to the stdlib):
   res.seconds = 6e-9 * npts + 1.5e-9 * si.n_positions * res.nfamilies;

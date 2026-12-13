@@ -75,6 +75,8 @@ stdlib::SiO2-alpha_sg154_AlphaQuartz.ncmat;dcutoff=0.4: 725 planes, |F|^2 as cal
 stdlib::UO2_sg225_UraniumDioxide.ncmat;dcutoff=0.3: 204 planes, |F|^2 as calculated directly: yes
 stdlib::C_sg194_pyrolytic_graphite.ncmat;dcutoff=0.3: 273 planes, |F|^2 as calculated directly: yes
 ==== Estimated size and cost ====
+stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.5, limit 11567 bytes: The list of HKL planes would need more than the allowed 0.011567 MB of memory to reach dcutoff = 0.5 Aa (try a larger dcutoff value).
+stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.5 (without space group), limit 41103 bytes: The list of HKL planes would need more than the allowed 0.041103 MB of memory to reach dcutoff = 0.5 Aa (try a larger dcutoff value).
 fillhkl_p1.ncmat;dcutoff=0.8: 4401 families, estimated 4389 (210677 bytes, 448 microseconds)
 stdlib::Y2O3_sg206_Yttrium_Oxide.ncmat;dcutoff=0.2: 13146 families, estimated 13151 (631252 bytes, 5366 microseconds)
 stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.2: 9436 families, estimated 9439 (453091 bytes, 7703 microseconds)
@@ -83,4 +85,4 @@ stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.25: 53139 families, estimated 53
 stdlib::MgAl2O4_sg227_MAS.ncmat;dcutoff=0.2: 1678 families, estimated 1439 (69067 bytes, 1778 microseconds)
 stdlib::Al_sg225.ncmat;dcutoff=0.1: 357 families, estimated 1449 (69544 bytes, 1678 microseconds)
 stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3: 1100 families, estimated 1097 (52649 bytes, 286 microseconds)
-stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3 (without space group): 969 families, estimated 19743 (1263584 bytes, 1125 microseconds)
+stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3 (without space group): 969 families, estimated 19743 (2211271 bytes, 1125 microseconds)
