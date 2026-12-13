@@ -28,6 +28,7 @@
 #include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
 #include "NCrystal/internal/vdos/NCVDOSCache.hh"
 #include "NCrystal/internal/atomdb/NCAtomDBExtender.hh"
+#include "NCrystal/internal/extd_utils/NCElasCfg.hh"
 #include "NCrystal/internal/extd_utils/NCFillHKL.hh"
 #include "NCrystal/internal/utils/NCRotMatrix.hh"
 #include "NCrystal/internal/utils/NCLatticeUtils.hh"
@@ -181,6 +182,7 @@ NC::Info NC::loadNCMAT( const TextData& inputText,
   ncmatcfgvars.temp      = cfg.get_temp();
   ncmatcfgvars.dcutoff   = cfg.get_dcutoff();
   ncmatcfgvars.dcutoffup = cfg.get_dcutoffup();
+  ncmatcfgvars.elaslux   = cfg.get_elaslux();
   ncmatcfgvars.strain = cfg.get_strain();
   ncmatcfgvars.atomdb    = cfg.get_atomdb_parsed();
   ncmatcfgvars.dataSourceName = cfg.dataSourceName();
@@ -200,6 +202,7 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
       <<", temp="<<cfgvars.temp
       <<", dcutoff="<<cfgvars.dcutoff
       <<", dcutoffup="<<cfgvars.dcutoffup
+      <<", elaslux="<<cfgvars.elaslux
       <<", strain="<<cfgvars.strain
       <<", atomdb=";
     if (cfgvars.atomdb.empty()) {
@@ -886,35 +889,38 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
 
   //==> Finally populate HKL list if appropriate:
   if ( data_hasUnitCell ) {
-    if(cfgvars.dcutoff==0) {
-      //Very simple heuristics here for now to select appropriate dcutoff value
-      //(specifically we needed to raise the value for expensive Y2O3/SiLu2O5
-      //with ~80/65 atoms/cell):
-      cfgvars.dcutoff = ( builder.unitcell.value().structinfo.n_positions > 40 ? 0.2 : 0.1 ) ;
-      std::string cmt;
-      if (cfgvars.dcutoff>=cfgvars.dcutoffup) {
-        //automatically selected conflicts with value of dcutoffup.
-        cmt = " (lower than usual due to value of dcutoffup)";
-        cfgvars.dcutoff = 0.5 * cfgvars.dcutoffup;
-      }
-      if (verbose)
-        NCRYSTAL_MSG("NCMATLoader automatically selected dcutoff level "
-                     << cfgvars.dcutoff << " Aa"<<cmt);
-    }
     if ( cfgvars.dcutoff != -1 ) {
       //HKL planes. Allow on-demand/delayed initialisation.
       builder.hklPlanes.emplace();//Set up uninitialised HKLPlanes struct
       builder.hklPlanes.value().dspacingRange = { cfgvars.dcutoff, cfgvars.dcutoffup };
+      const int elaslux = cfgvars.elaslux;
+      if ( cfgvars.dcutoff == 0 ) {
+        //Automatic selection, once the unit cell is complete:
+        const double dcutoffup = cfgvars.dcutoffup;
+        builder.hklPlanes.value().dcutoffSelector
+          = [elaslux,dcutoffup,verbose]( const StructureInfo& si,
+                                         const AtomInfoList& atoms )
+        {
+          const double dc = selectDCutoff( si, atoms, elaslux, dcutoffup );
+          if (verbose)
+            NCRYSTAL_MSG("NCMATLoader automatically selected dcutoff level "
+                         << dc << " Aa");
+          return dc;
+        };
+      }
+      const auto elascfg = ElasCfg::createConfig( elaslux );
       using HKLListGenFct = InfoBuilder::SinglePhaseBuilder::HKLPlanes::HKLListGenFct;
-      HKLListGenFct genfct = [](const StructureInfo* si,
-                                             const AtomInfoList* ai,
-                                             PairDD dspacingRangeRequest) -> HKLList
+      HKLListGenFct genfct = [elascfg](const StructureInfo* si,
+                                       const AtomInfoList* ai,
+                                       PairDD dspacingRangeRequest) -> HKLList
       {
         nc_assert_always(si!=nullptr);
         nc_assert_always(ai!=nullptr);
         FillHKLCfg hklcfg;
         hklcfg.dcutoff = dspacingRangeRequest.first;
         hklcfg.dcutoffup = dspacingRangeRequest.second;
+        hklcfg.fsqcut_fraction = elascfg.fsqcut_fraction;
+        hklcfg.max_bytes = elascfg.hard_bytes;
         return calculateHKLPlanes( *si, *ai, std::move(hklcfg) );
       };
       builder.hklPlanes.value().source = genfct;

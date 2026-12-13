@@ -129,6 +129,17 @@ namespace NCRYSTAL_NAMESPACE {
   //coherently):
   double omittedBraggFraction( const AtomInfoList&, double dcutoff );
 
+  //Automatic dcutoff for a crystal and elaslux level (cf. NCElasCfg.hh): the
+  //lowest value within the soft limits, or a lower one if needed for the
+  //estimated omitted Bragg fraction to stay below 0.8 times the part of the
+  //allowed one left by the |F|^2 cut (0.8 being a margin for the precision of
+  //the estimate), but never below dcutoff_min or
+  //outside the hard limits. A warning is emitted if the hard limits prevent
+  //this. The result is rounded to 3 significant digits, and always below
+  //dcutoffup:
+  double selectDCutoff( const StructureInfo&, const AtomInfoList&,
+                        int elaslux, double dcutoffup = kInfinity );
+
 }
 
 #endif

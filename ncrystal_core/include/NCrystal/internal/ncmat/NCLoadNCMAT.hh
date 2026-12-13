@@ -49,6 +49,7 @@ namespace NCRYSTAL_NAMESPACE {
     Temperature temp = Temperature{-1.0};//kelvin
     double dcutoff = 0.0;//angstrom
     double dcutoffup = kInfinity;//angstrom
+    int elaslux = 3;
     double strain = 0.0;
     std::vector<VectS> atomdb;
     DataSourceName dataSourceName;

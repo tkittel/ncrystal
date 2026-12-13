@@ -79,7 +79,8 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto group = VarGroupId::Info;
       static constexpr auto description =
         "Crystal planes with d-spacing below this value will be ignored. The special value of"
-        " 0 implies an automatic selection of this threshold. Note that for backwards compatibility -1 is treated as 0 (for now).";
+        " 0 implies an automatic selection of this threshold (depending on the material and"
+        " the elaslux parameter). Note that for backwards compatibility -1 is treated as 0 (for now).";
       static constexpr value_type default_value() { return 0.0; }
       using units = units_length;
       static double value_validate( double value )

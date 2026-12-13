@@ -237,7 +237,8 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
                   'description': 'Crystal planes with d-spacing below this '
                                  'value will be ignored. The special value of '
                                  '0 implies an automatic selection of this '
-                                 'threshold. Note that for backwards '
+                                 'threshold (depending on the material and the '
+                                 'elaslux parameter). Note that for backwards '
                                  'compatibility -1 is treated as 0 (for now).',
                   'name': 'dcutoff',
                   'type': 'floating point number',

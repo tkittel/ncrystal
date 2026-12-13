@@ -372,6 +372,18 @@ namespace NCRYSTAL_NAMESPACE {
 
         if ( in.hklPlanes.has_value() ) {
           auto& hkl = in.hklPlanes.value();
+          if ( hkl.dcutoffSelector ) {
+            if ( hkl.dspacingRange.first != 0.0 )
+              NCRYSTAL_THROW(BadInput,"Do not provide hklPlanes field with both"
+                             " a dcutoffSelector and a non-zero lower dspacing");
+            if ( !in.unitcell.has_value()
+                 || !in.unitcell.value().atomlist.has_value() )
+              NCRYSTAL_THROW(BadInput,"Do not provide hklPlanes field with a"
+                             " dcutoffSelector but without atoms in a unit cell");
+            hkl.dspacingRange.first
+              = hkl.dcutoffSelector( in.unitcell.value().structinfo,
+                                     in.unitcell.value().atomlist.value() );
+          }
           //Dspacing range:
           if ( !( hkl.dspacingRange.first < hkl.dspacingRange.second ) )
             NCRYSTAL_THROW(BadInput,"Do not provide hklPlanes field with a dspacingRange of non-positive length");

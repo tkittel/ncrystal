@@ -284,7 +284,8 @@ Base parameters:
     Default value: 0 Aa
     Description: Crystal planes with d-spacing below this value will be ignored.
                  The special value of 0 implies an automatic selection of this
-                 threshold. Note that for backwards compatibility -1 is treated
+                 threshold (depending on the material and the elaslux
+                 parameter). Note that for backwards compatibility -1 is treated
                  as 0 (for now).
 
   dcutoffup:
