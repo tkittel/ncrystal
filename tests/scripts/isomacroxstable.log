@@ -1,29 +1,29 @@
 stdlib::Al_sg225.ncmat
-   ndiscontinuities=126 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (500 Aa, 4.4424/cm)
 stdlib::Al_sg225.ncmat tol=1e-2
-   ndiscontinuities=126 tol=0.01 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.01 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (500 Aa, 4.4424/cm)
 stdlib::Al_sg225.ncmat tol=1e-3
-   ndiscontinuities=126 tol=0.001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (500 Aa, 4.4424/cm)
 stdlib::Al_sg225.ncmat wlmax=10
-   ndiscontinuities=126 tol=0.0001 wlmax=10 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.0001 wlmax=10 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (10 Aa, 0.0904645/cm)
 stdlib::Al_sg225.ncmat wlmax=4.7
-   ndiscontinuities=126 tol=0.0001 wlmax=4.7 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.0001 wlmax=4.7 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (4.7 Aa, 0.0448178/cm)
 stdlib::Al_sg225.ncmat;density=0.5x
-   ndiscontinuities=126 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0420623/cm) last: (500 Aa, 2.2212/cm)
 stdlib::Al_sg225.ncmat;inelas=0
-   ndiscontinuities=155 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=124 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg
    first: (0 Aa, 0/cm) last: (500 Aa, 3.86928/cm)
 stdlib::Be_sg194.ncmat;temp=80K
@@ -35,7 +35,7 @@ stdlib::Polyethylene_CH2.ncmat
    processes: AbsOOV ElIncScatter SABScatter
    first: (0 Aa, 1.80525/cm) last: (500 Aa, 127.887/cm)
 stdlib::Al_sg225.ncmat;knllux=3
-   ndiscontinuities=126 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=122 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.0841247/cm) last: (500 Aa, 4.4424/cm)
 stdlib::Be_sg194.ncmat;temp=80K;knllux=3
@@ -47,7 +47,7 @@ stdlib::Polyethylene_CH2.ncmat;knllux=3
    processes: AbsOOV ElIncScatter SABScatter
    first: (0 Aa, 1.80525/cm) last: (500 Aa, 127.887/cm)
 stdlib::Y2SiO5_sg15_YSO.ncmat
-   ndiscontinuities=12114 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=12101 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.321785/cm) last: (500 Aa, 8.31432/cm)
 stdlib::B4C_sg166_BoronCarbide.ncmat
@@ -59,7 +59,7 @@ gasmix::air
    processes: AbsOOV FreeGas
    first: (0 Aa, 0.000431076/cm) last: (500 Aa, 0.0567512/cm)
 phases<0.3*stdlib::Al_sg225.ncmat&0.7*stdlib::Cu_sg225.ncmat>
-   ndiscontinuities=224 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=223 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SABScatter
    first: (0 Aa, 0.486746/cm) last: (500 Aa, 65.3017/cm)
 stdlib::void.ncmat
@@ -69,7 +69,7 @@ stdlib::void.ncmat
 Caught expected NCBadInput('IsoMacroXSTable: only isotropic materials are supported')
 NCrystal WARNING: Loading NCMAT data which has @CUSTOM_ section(s). This is OK if intended.
 Al_sans.ncmat
-   ndiscontinuities=126 tol=0.0001 wlmax=500 maxrelerr<tol: OK
+   ndiscontinuities=121 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg SANSSphereScatter VDOSDebyeGroupScatter
    first: (0 Aa, 0.0757122/cm) last: (500 Aa, 6.2358/cm)
 Caught expected NCCalcError('IsoMacroXSTable: the cross section has an unexpected discontinuity (or an extremely sharp feature) at wavelength 1.65323 Aa')

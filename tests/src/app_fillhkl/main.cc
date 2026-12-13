@@ -625,8 +625,42 @@ namespace {
     return ss.str();
   }
 
+  //The final |F|^2 cut omits planes carrying at most the given fraction of
+  //sum(mult*d*|F|^2), compared to a list without any cut (and usually not
+  //much less, as the threshold is a bin edge with 4 bins per factor 2):
+  void testCut( const char * cfgstr, double fraction, bool dropsg = false )
+  {
+    auto info = NC::FactImpl::createInfo( cfgstr );
+    NC::StructureInfo si = info->getStructureInfo();
+    if ( dropsg )
+      si.spacegroup = 0;
+    NC::FillHKLCfg cfg;
+    cfg.dcutoff = info->hklDLower();
+    cfg.fsqcut_fraction = 0.0;
+    auto sum = []( const NC::HKLList& l )
+    {
+      double s = 0.0;
+      for ( auto& e : l )
+        s += e.multiplicity * e.dspacing * e.fsquared;
+      return s;
+    };
+    const auto lall = NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+    cfg.fsqcut_fraction = fraction;
+    const auto lcut = NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+    const double omitted = 1.0 - sum( lcut ) / sum( lall );
+    std::cout << cfgstr << ( dropsg ? " (without space group)" : "" )
+              << " fraction=" << fraction << ": " << lcut.size() << " of "
+              << lall.size() << " planes kept, omitted/fraction="
+              << NC::fmt( omitted / fraction, "%.2f" ) << std::endl;
+    nc_assert_always( omitted <= fraction && omitted > 0.25 * fraction );
+  }
+
   void run()
   {
+    testCut( "stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.15", 1e-3 );
+    testCut( "stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.15", 1e-5 );
+    testCut( "stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3", 1e-4 );
+    testCut( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.25", 1e-4, true );
     NC::DataSources::registerInMemoryFileData( "fillhkl_p1.ncmat",
                                                p1Data( 60 ) );
     test( "fillhkl_p1.ncmat;dcutoff=0.8" );
@@ -668,8 +702,9 @@ namespace test_estimate {
     nc_assert_always( ratio > 0.8 && ratio < maxratio );
   }
 
-  //Lists exceeding the memory limit are refused (without space group, the
-  //explicit members count too):
+  //Lists exceeding the memory limit while filling are refused (without
+  //space group, the explicit members count too). The limit applies before
+  //the final |F|^2 cut, so half the size of the final list must fail:
   void testLimit( const char * cfgstr, bool dropsg )
   {
     auto info = NC::FactImpl::createInfo( cfgstr );
@@ -683,12 +718,7 @@ namespace test_estimate {
     if ( dropsg )
       for ( auto i : NC::ncrange( l.size() ) )
         nmembers += l[i].multiplicity / 2;
-    //(without space group, the memory used while filling is counted):
-    const double bytes = ( dropsg ? 96.0 : 48.0 ) * l.size() + 16.0 * nmembers;
-    cfg.max_bytes = bytes;
-    nc_assert_always( NC::calculateHKLPlanes( si, info->getAtomInfos(),
-                                              cfg ).size() == l.size() );
-    cfg.max_bytes = bytes - 1.0;
+    cfg.max_bytes = 0.5 * ( 48.0 * l.size() + 16.0 * nmembers );
     bool caught = false;
     try {
       NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
