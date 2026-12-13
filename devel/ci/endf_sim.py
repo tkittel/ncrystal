@@ -363,18 +363,24 @@ def pencil_beam_model(m1, cfg, E0, N):
     return openmc.Model(geometry, materials, settings, tallies)
 
 def check_results(spfile1, spfile2):
-    results = {}
+    #The angular distributions must agree within a factor of 1.5 in each bin,
+    #unless the difference is not statistically significant (as in nearly
+    #empty bins, e.g. at backscattering angles):
+    results, errors = {}, {}
     for spfile in [spfile1, spfile2]:
         with openmc.StatePoint(spfile) as sp:
             tal = sp.get_tally(name='angular distribution')
             df = tal.get_pandas_dataframe()
         bin_high = df['polar high [rad]'].values
         bin_low = df['polar low [rad]'].values
-        angdist_values = df['mean'].values/(bin_high - bin_low)
-        results[spfile] = angdist_values
+        results[spfile] = df['mean'].values/(bin_high - bin_low)
+        errors[spfile] = df['std. dev.'].values/(bin_high - bin_low)
 
-    test_result = ( np.all(results[spfile2]/results[spfile1] >= 0.5)
-                    and np.all(results[spfile2]/results[spfile1] <= 1.5) )
+    a, b = results[spfile1], results[spfile2]
+    sigma = np.sqrt(errors[spfile1]**2 + errors[spfile2]**2)
+    agree = ( ( b >= 0.5 * a ) & ( b <= 1.5 * a ) )
+    significant = np.abs( b - a ) > 5.0 * sigma
+    test_result = not np.any( ~agree & significant )
     if test_result:
         print('OpenMC run succesful.')
     else:
