@@ -283,6 +283,10 @@ jobs:
       if: steps.pluginfo.outputs.disable_tests == ''
       run: ncrystal-pluginmanager --test "${{ matrix.plugin }}"
 
+    - name: Check plugin beyond its own tests
+      if: steps.pluginfo.outputs.disable_tests == ''
+      run: python ./src/devel/ci/plugin_checks.py "${{ matrix.plugin }}" ./src_plugin
+
     - name: Uninstall plugin
       run: pip uninstall -y "ncrystal-plugin-${{ matrix.plugin }}"
 
@@ -329,7 +333,8 @@ jobs:
     #All plugins must build and pass close checks for the website of
     #ncrystal-datalib (licence, tests within 30s, no JavaScript, semgrep rules,
     #components adding up, ...). Done by devel/bin/ncrystal-ci there, which
-    #names each plugin and problem.
+    #names each plugin and problem. Checks not needing its WebAssembly build
+    #are also done in checkplugin above (devel/ci/plugin_checks.py).
     needs: [ preparations ]
     runs-on: ubuntu-latest
     timeout-minutes: 120
