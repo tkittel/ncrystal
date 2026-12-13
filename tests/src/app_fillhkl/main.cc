@@ -747,6 +747,75 @@ namespace test_estimate {
   }
 }
 
+////////////////////////////////////////////////////////////////////////////////
+// Estimated omitted Bragg fraction for a given dcutoff
+
+namespace test_omittedbragg {
+
+  //Fraction of sum(mult*d*fsquared) (the short wavelength limit of the Bragg
+  //cross section) carried by planes with d<dcutoff, from a list going much
+  //further down:
+  double actualFraction( const NC::Info& info, double dcutoff )
+  {
+    NC::FillHKLCfg cfg;
+    cfg.dcutoff = 0.5 * dcutoff;
+    double all = 0.0, omitted = 0.0;
+    for ( auto& e : NC::calculateHKLPlanes( info.getStructureInfo(),
+                                            info.getAtomInfos(), cfg ) ) {
+      const double c = e.multiplicity * e.dspacing * e.fsquared;
+      all += c;
+      if ( e.dspacing < dcutoff )
+        omitted += c;
+    }
+    return omitted / all;
+  }
+
+  //With anisotropic displacements, the estimate is conservative as it uses
+  //the least damped direction (so minratio is lower):
+  void test( const char * cfgstr, double minratio = 0.5 )
+  {
+    auto info = NC::FactImpl::createInfo( cfgstr );
+    for ( double eps : { 1e-2, 1e-3 } ) {
+      const auto& atoms = info->getAtomInfos();
+      const double dc = NC::dcutoffForOmittedBraggFraction( atoms, eps );
+      nc_assert_always( NC::floateq( NC::omittedBraggFraction( atoms, dc ),
+                                     eps, 1e-6, 0.0 ) );
+      const double ratio = actualFraction( *info, dc ) / eps;
+      std::cout << cfgstr << ": eps=" << eps << " -> dcutoff="
+                << std::lround( 1000 * dc ) << "mAa (actual/eps="
+                << 0.1 * std::lround( 10 * ratio ) << ")" << std::endl;
+      nc_assert_always( ratio > minratio && ratio < 1.25 );
+    }
+  }
+
+  void run()
+  {
+    //GaN with uij stretched along c (so the smallest principal msd is half
+    //the msd), as a more extreme version of the stdlib file:
+    std::string text = NC::FactImpl::createTextData(
+      "stdlib::GaN_sg186_GalliumNitride.ncmat" )->rawDataCopy();
+    auto addUij = [&text]( const char * line )
+    {
+      const std::string l( line );
+      const auto pos = text.find( l + "\n" );
+      nc_assert_always( pos != std::string::npos );
+      text.insert( pos + l.size(), " uij 1 1 4 0.5 0 0" );
+    };
+    addUij( "  Ga 1/3 2/3 1/2" );
+    addUij( "  N 1/3 2/3 7/8" );
+    NC::DataSources::registerInMemoryFileData( "fillhkl_ganuij.ncmat",
+                                               std::move( text ) );
+    test( "stdlib::Al_sg225.ncmat" );
+    test( "stdlib::C_sg227_Diamond.ncmat" );
+    test( "stdlib::Y3Al5O12_sg230_YAG.ncmat" );
+    test( "stdlib::GaN_sg186_GalliumNitride.ncmat" );
+    //Atoms with very different msd (H and Ca):
+    test( "stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat" );
+    test( "stdlib::CaH2_sg62_CalciumHydride.ncmat" );
+    test( "fillhkl_ganuij.ncmat", 0.1 );
+  }
+}
+
 int main()
 {
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
@@ -763,5 +832,7 @@ int main()
   test_fsq::run();
   std::cout << "==== Estimated size and cost ====" << std::endl;
   test_estimate::run();
+  std::cout << "==== Estimated omitted Bragg fraction ====" << std::endl;
+  test_omittedbragg::run();
   return 0;
 }

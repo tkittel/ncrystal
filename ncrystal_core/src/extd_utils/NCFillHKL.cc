@@ -1088,3 +1088,77 @@ NC::HKLListEstimate NC::estimateHKLList( const StructureInfo& si,
   res.seconds = 6e-9 * npts + 1.5e-9 * si.n_positions * res.nfamilies;
   return res;
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //(weight w_i/u_i, smallest principal msd u_i) of each coherently
+    //scattering atom, as described for dcutoffForOmittedBraggFraction:
+    SmallVector<PairDD,8> omittedBraggWeights( const AtomInfoList& atomList )
+    {
+      SmallVector<PairDD,8> wu;
+      for ( auto& ai : atomList ) {
+        const double b = ai.atomData().coherentScatLen() * ai.occupancy();
+        const double w = static_cast<double>( ai.unitCellPositions().size() )
+          * b * b;
+        if ( !( w > 0.0 ) )
+          continue;
+        nc_assert_always( ai.msd().has_value() );
+        double u = ai.msd().value();
+        for ( auto& site : ai.sites() )
+          if ( site.uijEigenvalues.has_value() )
+            u = ncmin( u, site.uijEigenvalues.value()[0] );
+        nc_assert_always( u > 0.0 );
+        wu.emplace_back( w / u, u );
+      }
+      return wu;
+    }
+
+    double omittedBraggFractionImpl( const SmallVector<PairDD,8>& wu,
+                                  double dcutoff )
+    {
+      const double qsq = k4PiSq / ( dcutoff * dcutoff );
+      double s = 0.0, wsum = 0.0;
+      for ( auto& e : wu ) {
+        s += e.first * std::exp( - e.second * qsq );
+        wsum += e.first;
+      }
+      return wsum > 0.0 ? s / wsum : 0.0;
+    }
+  }
+}
+
+double NC::omittedBraggFraction( const AtomInfoList& atomList, double dcutoff )
+{
+#ifndef NDEBUG
+  nc_assert_always( dcutoff > 0.0 );
+#endif
+  return omittedBraggFractionImpl( omittedBraggWeights( atomList ), dcutoff );
+}
+
+double NC::dcutoffForOmittedBraggFraction( const AtomInfoList& atomList, double eps )
+{
+#ifndef NDEBUG
+  nc_assert_always( eps > 0.0 && eps < 1.0 );
+#endif
+  const auto wu = omittedBraggWeights( atomList );
+  if ( wu.empty() )
+    return kInfinity;
+  auto fraction = [&wu]( double d )
+  {
+    return omittedBraggFractionImpl( wu, d );
+  };
+  //The fraction increases with d, so bisect (in log space):
+  double dlow = 1e-4, dhigh = 1e4;
+  if ( fraction( dlow ) >= eps )
+    return dlow;
+  if ( fraction( dhigh ) <= eps )
+    return dhigh;
+  for ( int i = 0; i < 100; ++i ) {
+    const double dmid = std::sqrt( dlow * dhigh );
+    if ( fraction( dmid ) > eps )
+      dhigh = dmid;
+    else
+      dlow = dmid;
+  }
+  return dlow;
+}
