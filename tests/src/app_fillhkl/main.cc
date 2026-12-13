@@ -668,8 +668,43 @@ namespace test_estimate {
     nc_assert_always( ratio > 0.8 && ratio < maxratio );
   }
 
+  //Lists exceeding the memory limit are refused (without space group, the
+  //explicit members count too):
+  void testLimit( const char * cfgstr, bool dropsg )
+  {
+    auto info = NC::FactImpl::createInfo( cfgstr );
+    NC::StructureInfo si = info->getStructureInfo();
+    if ( dropsg )
+      si.spacegroup = 0;
+    NC::FillHKLCfg cfg;
+    cfg.dcutoff = info->hklDLower();
+    const auto l = NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+    std::size_t nmembers = 0;
+    if ( dropsg )
+      for ( auto i : NC::ncrange( l.size() ) )
+        nmembers += l[i].multiplicity / 2;
+    //(without space group, the memory used while filling is counted):
+    const double bytes = ( dropsg ? 96.0 : 48.0 ) * l.size() + 16.0 * nmembers;
+    cfg.max_bytes = bytes;
+    nc_assert_always( NC::calculateHKLPlanes( si, info->getAtomInfos(),
+                                              cfg ).size() == l.size() );
+    cfg.max_bytes = bytes - 1.0;
+    bool caught = false;
+    try {
+      NC::calculateHKLPlanes( si, info->getAtomInfos(), cfg );
+    } catch ( NC::Error::CalcError& e ) {
+      caught = true;
+      std::cout << cfgstr << ( dropsg ? " (without space group)" : "" )
+                << ", limit " << cfg.max_bytes << " bytes: "
+                << e.what() << std::endl;
+    }
+    nc_assert_always( caught );
+  }
+
   void run()
   {
+    testLimit( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.5", false );
+    testLimit( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.5", true );
     test( "fillhkl_p1.ncmat;dcutoff=0.8", 1.05 );
     test( "stdlib::Y2O3_sg206_Yttrium_Oxide.ncmat;dcutoff=0.2", 1.2 );
     test( "stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.2", 1.6 );

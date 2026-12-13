@@ -53,6 +53,12 @@ namespace NCRYSTAL_NAMESPACE {
                              // reflections). NB: The value of 1e-5 is also used
                              // (hardcoded) in the .nxs factory.
 
+    double max_bytes = 48e6;// Memory limit (bytes, as in estimateHKLList
+                            // below) for the list (without space group,
+                            // while filling it). A CalcError is thrown as
+                            // soon as it is exceeded. The default allows
+                            // about a million families.
+
     //For usage only when a spacegroup number is NOT available:
 
     double merge_tolerance = 1e-6;// Relative tolerance for Fsquare & dspacing
@@ -85,12 +91,14 @@ namespace NCRYSTAL_NAMESPACE {
   //Estimates for calculateHKLPlanes with the given structure and d-spacing
   //range: the number of families, the time needed (a rough rule of thumb for
   //a single core of a typical machine, usually within a factor of 2), and the
-  //memory retained by the list and the powder Bragg model. The family count
-  //is based on the number of reciprocal lattice points, and the centring and
-  //point group of any space group. It ignores the fsquared cut and absences
-  //from special positions, so it is usually somewhat high (much higher for
-  //small cells, or without a space group if the structure is symmetric),
-  //although it can be somewhat low for high symmetry and few families:
+  //memory used (as counted by FillHKLCfg::max_bytes: by the list and the
+  //powder Bragg model, or without space group, while filling the list). The
+  //family count is based on the number of reciprocal lattice points, and the
+  //centring and point group of any space group. It ignores the fsquared cut
+  //and absences from special positions, so it is usually somewhat high (much
+  //higher for small cells, or without a space group if the structure is
+  //symmetric), although it can be somewhat low for high symmetry and few
+  //families:
   struct HKLListEstimate final {
     double nfamilies = 0.0;
     double seconds = 0.0;
