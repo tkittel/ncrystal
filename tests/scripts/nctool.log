@@ -722,7 +722,7 @@ NCMAT v5
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
-                              |-- PowderBragg(nplanes=169;2dmax=4.67605Aa;max_contrib=1.67034barn)
+                              |-- PowderBragg(nplanes=121;2dmax=4.67605Aa;max_contrib=1.67034barn)
                               \-- SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=300K;M=26.9815u;extend=sct;sigma_free=1.39667barn)
 ===========================================
 ============= CLI >>'missing.ncmat;temp=300K' --cfg<< ====================
@@ -890,7 +890,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
-                              |-- PowderBragg(nplanes=53;2dmax=4.67605Aa;max_contrib=1.39782barn)
+                              |-- PowderBragg(nplanes=38;2dmax=4.67605Aa;max_contrib=1.39782barn)
                               \-- SABScatter(nalpha=110;nbeta=240;Emax=5eV;T=1000K;M=26.9815u;extend=sct;sigma_free=1.39667barn)
 Caught expected RuntimeError('Currently we do not support switching back and forth between pdf plotting in the same process (see also https://github.com/mctools/ncrystal/issues/202)')
 ============= CLI >>--cfg 'phases<0.65*Al_sg225.ncmat&0.35*MgO_sg225_Periclase.ncmat>;temp=100K'<< ====================
@@ -901,7 +901,7 @@ Caught expected RuntimeError('Currently we do not support switching back and for
 ==> Scattering process (code level objects):
                            ProcComposition(5 components, isotropic)
                               |-- ElIncScatter(nelements=3;max_contrib=0.0239527barn)
-                              |-- PowderBragg(nplanes=969;2dmax=4.86244Aa;max_contrib=2.6496barn)
+                              |-- PowderBragg(nplanes=674;2dmax=4.86244Aa;max_contrib=2.6496barn)
                               |-- 0.244607 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
                               |-- 0.244607 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=24.3051u;extend=sct;sigma_free=3.42069barn)
                               \-- 0.510787 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=26.9815u;extend=sct;sigma_free=1.39667barn)
@@ -914,7 +914,7 @@ Caught expected RuntimeError('Currently we do not support switching back and for
 ==> Scattering process (code level objects):
                            ProcComposition(5 components, isotropic)
                               |-- ElIncScatter(nelements=3;max_contrib=0.0239527barn)
-                              |-- PowderBragg(nplanes=969;2dmax=4.86244Aa;max_contrib=2.6496barn)
+                              |-- PowderBragg(nplanes=674;2dmax=4.86244Aa;max_contrib=2.6496barn)
                               |-- 0.244607 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
                               |-- 0.244607 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=24.3051u;extend=sct;sigma_free=3.42069barn)
                               \-- 0.510787 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=100K;M=26.9815u;extend=sct;sigma_free=1.39667barn)

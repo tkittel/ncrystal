@@ -91,7 +91,7 @@ HKL planes (d_lower = 0.1 Aa, d_upper = inf Aa):
 
 ProcComposition(3 components, isotropic)
    |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
-   |-- PowderBragg(nplanes=94;2dmax=4.67654Aa;max_contrib=1.56417barn)
+   |-- PowderBragg(nplanes=68;2dmax=4.67654Aa;max_contrib=1.56417barn)
    \-- VDOSDebyeGroupScatter(n=1;nclusters=1;TDebye=300K;T=293.15K;M=26.9815u;sigma_free=1.39667barn)
 
 >>> Absorption process (object tree):
@@ -256,7 +256,7 @@ Multi-phase material with 2 phases:
 
 ProcComposition(4 components, isotropic)
    |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
-   |-- PowderBragg(nplanes=171;2dmax=4.67605Aa;max_contrib=1.67315barn)
+   |-- PowderBragg(nplanes=124;2dmax=4.67605Aa;max_contrib=1.67315barn)
    |-- SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=26.9815u;extend=sct;sigma_free=1.39667barn)
    \-- SANSSphereScatter(radius=50Aa;xs@10Aa=0.542666barn)
 
@@ -335,7 +335,7 @@ P1 primitive cell: 6 sites
 @ATOMSITES
   O 1/2 .91 1/4 uij 0.02 0.014 0.017 0 0.004 0
   Si .61 .73 .37 uij 0.012 0.016 0.01 0.002 0.003 -0.0015
-Bragg reflections identical to direct C2/c: 1857 families
+Bragg reflections identical to direct C2/c: 1732 families
 NCrystal: Unit cell was transformed to the standard setting by spglib
 NCrystal: Self-consistency of structure was verified by spglib
 NCrystal WARNING: The anisotropic displacements of the sites "Si" were discarded by the structure refinement with spglib, since those of symmetry equivalent sites are not symmetry images of each other, or the change of basis could not be followed

@@ -47,17 +47,22 @@ namespace NCRYSTAL_NAMESPACE {
 
     double dcutoffup = kInfinity; //Angstrom. Same meaning as in NCMatCfg.hh.
 
-    double fsquarecut = 1e-5;// Barn. A cutoff value in barn. HKL reflections
-                             // with contribution below this will be skipped
-                             // (used to skip weak and impossible
-                             // reflections). NB: The value of 1e-5 is also used
-                             // (hardcoded) in the .nxs factory.
+    double fsqcut_fraction = 2e-4;// The weakest planes are omitted, as long
+                                  // as their share of the sum of
+                                  // mult*d*|F|^2 over all planes in the
+                                  // d-spacing range (the Bragg cross section
+                                  // at short wavelengths) stays below this
+                                  // value. Planes with |F|^2 below 1e-8
+                                  // times sum(b^2) over the cell are skipped
+                                  // already while filling (counted in the
+                                  // share). A value of 0 keeps all planes,
+                                  // except those with |F|^2 below 1e-300 barn.
 
     double max_bytes = 48e6;// Memory limit (bytes, as in estimateHKLList
-                            // below) for the list (without space group,
-                            // while filling it). A CalcError is thrown as
-                            // soon as it is exceeded. The default allows
-                            // about a million families.
+                            // below) for the list while filling it (before
+                            // the final fsqcut_fraction cut). A CalcError is
+                            // thrown as soon as it is exceeded. The default
+                            // allows about a million families.
 
     //For usage only when a spacegroup number is NOT available:
 
@@ -66,7 +71,7 @@ namespace NCRYSTAL_NAMESPACE {
                                   // (this is only used when a space group
                                   // number is NOT available).
     // Why 1e-6: Rounding noise between symmetry-equivalent planes reaches
-    // ~4e-11 (relative) in F2 for weak reflections near fsquarecut (d agrees
+    // ~4e-11 (relative) in F2 for weak reflections near the F2 cut (d agrees
     // to ~1e-16), so 1e-12 splits true families in 25 stdlib materials.
     // Lower values gain almost nothing (1e-10 separates only ~30 accidental
     // near-coincidences in the whole stdlib, with no CPU or memory effect),
@@ -94,8 +99,8 @@ namespace NCRYSTAL_NAMESPACE {
   //memory used (as counted by FillHKLCfg::max_bytes: by the list and the
   //powder Bragg model, or without space group, while filling the list). The
   //family count is based on the number of reciprocal lattice points, and the
-  //centring and point group of any space group. It ignores the fsquared cut
-  //and absences from special positions, so it is usually somewhat high (much
+  //centring and point group of any space group. It ignores the |F|^2 cut and
+  //absences from special positions, so it is usually somewhat high (much
   //higher for small cells, or without a space group if the structure is
   //symmetric), although it can be somewhat low for high symmetry and few
   //families:

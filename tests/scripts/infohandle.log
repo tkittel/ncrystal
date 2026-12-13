@@ -111,7 +111,7 @@ Al without spacegroup: {dlower: 0.5, dupper: inf, infotype: explicithkls, ngroup
    hkl count only: {ngroups: 22, groups: []}
    hklindices no arguments: NCBadInput: Invalid Info JSON query ("hklindices" needs 2 arguments)
 hklList slices and chunks for Al_sg225.ncmat;dcutoff=0.5 (26 groups): True
-hklList slices and chunks for Al2O3_sg167_Corundum.ncmat;dcutoff=0.5 (241 groups): True
+hklList slices and chunks for Al2O3_sg167_Corundum.ncmat;dcutoff=0.5 (233 groups): True
 NCrystal WARNING: Loading NCMAT data which has @CUSTOM_ section(s). This is OK if intended.
 NCrystal WARNING: Loading NCMAT data which has @CUSTOM_ section(s). This is OK if intended.
 customsections: [['HELLO', 2], ['EMPTY', 0], ['HELLO', 1]]

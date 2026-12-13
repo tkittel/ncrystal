@@ -28,6 +28,7 @@
 #include "NCrystal/internal/extd_utils/NCInfoUtils.hh"
 #include "NCrystal/internal/phys_utils/NCUijUtils.hh"
 #include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
+#include "NCrystal/internal/utils/NCMsg.hh"
 
 namespace NC = NCrystal;
 
@@ -67,6 +68,84 @@ namespace NCRYSTAL_NAMESPACE {
 namespace NCRYSTAL_NAMESPACE {
   namespace {
     constexpr const double fsquarecut_lowest_possible_value = 1.0e-300;
+
+    //While filling, planes with |F|^2 below this value times sum(b^2) over
+    //the unit cell (the typical |F|^2 at low q) are always skipped. This
+    //removes impossible reflections, and bounds the memory used before the
+    //final cut, at a negligible cost of its budget:
+    constexpr double fsquared_precut = 1e-8;
+
+    //Contributions mult*d*|F|^2 of the planes, binned in |F|^2 by binary
+    //exponent and mantissa (exact, so the bins and thus the final |F|^2 cut
+    //are identical on all platforms), with 4 bins per factor of 2:
+    class FSqCutHistogram final {
+    public:
+      void add( double fsq, double contrib )
+      {
+        nc_assert( fsq > 0.0 && contrib >= 0.0 );
+        int e;
+        const double m = std::frexp( fsq, &e );//m in [0.5,1)
+        const int j = ( m < kEdges[1] ? 0
+                        : ( m < kEdges[2] ? 1 : ( m < kEdges[3] ? 2 : 3 ) ) );
+        const std::size_t ibin = static_cast<std::size_t>( 4 * ( e - kEMin )
+                                                           + j );
+        nc_assert_always( e >= kEMin && ibin < m_bins.size() );
+        m_bins[ibin] += contrib;
+        m_total += contrib;
+      }
+
+      double total() const { return m_total; }
+
+      //Largest bin edge t for which the planes with |F|^2<t contribute at
+      //most maxcontrib in total (the edge of the lowest non-empty bin, which
+      //cuts nothing, if not even that bin fits):
+      double threshold( double maxcontrib ) const
+      {
+        double cum = 0.0;
+        for ( auto i : ncrange( m_bins.size() ) ) {
+          if ( !m_bins[i] )
+            continue;
+          if ( cum + m_bins[i] > maxcontrib )
+            return lowerEdge( i );
+          cum += m_bins[i];
+        }
+        return kInfinity;
+      }
+
+    private:
+      //Mantissa edges 2^(-1+j/4) (rounded, which keeps the bins exact):
+      static constexpr double kEdges[4] = { 0.5, 0.5946035575013605,
+                                            0.7071067811865476,
+                                            0.8408964152537145 };
+      static constexpr int kEMin = -1100;//below the smallest denormal
+      static constexpr int kEMax = 1100;
+      std::vector<double> m_bins = std::vector<double>( 4 * ( kEMax - kEMin ),
+                                                        0.0 );
+      double m_total = 0.0;
+      static double lowerEdge( std::size_t ibin )
+      {
+        const int e = static_cast<int>( ibin / 4 ) + kEMin;
+        return std::ldexp( kEdges[ibin % 4], e );
+      }
+    };
+
+    //The |F|^2 threshold for the final cut, given the histogram of the
+    //planes kept while filling. The planes skipped by the pre-cut contribute
+    //at most precut*sum(d) over all hkl points in the d-spacing range, i.e.
+    //precut*2pi*V*(kmax^2-kmin^2) with k=1/d (V points per unit k-volume):
+    double finalFSquaredCut( const FSqCutHistogram& hist,
+                             const StructureInfo& si, const FillHKLCfg& cfg,
+                             double precut )
+    {
+      if ( !( cfg.fsqcut_fraction > 0.0 ) )
+        return 0.0;
+      const double kmin = 1.0 / cfg.dcutoffup;
+      const double kmax = 1.0 / cfg.dcutoff;
+      const double precut_contrib = ( precut * k2Pi * si.volume
+                                      * ( kmax * kmax - kmin * kmin ) );
+      const double budget = cfg.fsqcut_fraction * hist.total() - precut_contrib;
+      return budget > 0.0 ? hist.threshold( budget ) : 0.0;
+    }
 
     //Memory per family kept by the list (HKLInfo) and by the powder Bragg
     //model (two doubles per distinct d-spacing). Fixed values (those of 64
@@ -135,7 +214,8 @@ namespace NCRYSTAL_NAMESPACE {
       NCRYSTAL_THROW2(CalcError,"The list of HKL planes would need more than"
                       " the allowed "<<fmt(cfg.max_bytes*1e-6)<<" MB of"
                       " memory to reach dcutoff = "<<fmt(cfg.dcutoff)
-                      <<" Aa (try a larger dcutoff value).");
+                      <<" Aa (try a larger dcutoff value or, if applicable, a"
+                      " higher elaslux value).");
     }
 
     //For validation plots, a single plane can be selected via the env var
@@ -197,7 +277,7 @@ namespace NCRYSTAL_NAMESPACE {
       NCRYSTAL_THROW2(CalcError,"The plane ("<<sel.h<<","<<sel.k<<","<<sel.l
                       <<") selected via the environment variable "
                       <<ncgetenv_varname("FILLHKL_SELECTHKL")<<" is not present"
-                      " (|F|^2 is below fsquarecut, e.g. due to systematic"
+                      " (|F|^2 is below the cut, e.g. due to systematic"
                       " absence).");
     }
 
@@ -221,6 +301,7 @@ namespace NCRYSTAL_NAMESPACE {
       int max_h, max_k, max_l;
       PairDD ksq_preselect_interval;
       PairDD dcut_interval;
+      double fsquarecut;//absolute pre-cut (barn)
     };
 
     //Anisotropic displacements (Ustar) at the unit cell positions
@@ -297,6 +378,17 @@ namespace NCRYSTAL_NAMESPACE {
 
       nc_assert_always(res.msd.size()==res.atomic_pos.size());
       nc_assert_always(res.msd.size()==res.csl.size());
+
+      //Absolute fsquared pre-cut, relative to sum(b^2) over the cell:
+      {
+        double sumb2 = 0.0;
+        for ( auto i : ncrange( res.csl.size() ) )
+          sumb2 += ( static_cast<double>( res.atomic_pos[i].size() )
+                     * ncsquare( res.csl[i] ) );
+        res.fsquarecut = ncmax( cfg.fsqcut_fraction > 0.0
+                                ? fsquared_precut * sumb2 : 0.0,
+                                fsquarecut_lowest_possible_value );
+      }
 
       auto clampNormal = [](double x)
       {
@@ -491,7 +583,7 @@ namespace NCRYSTAL_NAMESPACE {
       auto precalc = fillHKLPreCalc( structureInfo, atomList, cfg );
       if ( selected_hkl.has_value() )
         reduceLoopRangeForSelection( precalc, selected_hkl.value() );
-      FSquaredCalc fsqcalc( precalc, cfg.fsquarecut,
+      FSquaredCalc fsqcalc( precalc, precalc.fsquarecut,
                             no_forceunitdebyewallerfactor );
 
       if ( fsqcalc.empty() )
@@ -644,7 +736,7 @@ namespace NCRYSTAL_NAMESPACE {
             const double FSquared = fsqcalc.calc( loop_h, loop_k, loop_l );
 
             //skip weak or impossible reflections:
-            if(FSquared<cfg.fsquarecut)
+            if(FSquared<precalc.fsquarecut)
               continue;
 
             //Calculate d-spacing and recheck cut:
@@ -675,6 +767,18 @@ namespace NCRYSTAL_NAMESPACE {
       }
       famdevsums.clear();
 
+      //Final |F|^2 cut:
+      double fsqcut;
+      {
+        FSqCutHistogram hist;
+        for ( auto i : ncrange( fams.size() ) ) {
+          const HKLInfo& hi = fams[i];
+          hist.add( hi.fsquared, hi.multiplicity * hi.dspacing * hi.fsquared );
+        }
+        fsqcut = finalFSquaredCut( hist, structureInfo, cfg,
+                                   precalc.fsquarecut );
+      }
+
       //Group the members by family (counting sort, releasing the input as we
       //go), and move the families to the list with sorted members, using the
       //first as representative:
@@ -703,10 +807,12 @@ namespace NCRYSTAL_NAMESPACE {
           fammembers.push_back( flat.front() );
           flat.pop_front();
         }
-        std::sort( fammembers.begin(), fammembers.end() );
         HKLInfo& hi = fams.front();
-        hi.hkl = fammembers.front();
-        hkllist.push_back( hi, fammembers.data() );
+        if ( !( hi.fsquared < fsqcut ) ) {
+          std::sort( fammembers.begin(), fammembers.end() );
+          hi.hkl = fammembers.front();
+          hkllist.push_back( hi, fammembers.data() );
+        }
         fams.pop_front();
       }
 
@@ -744,9 +850,8 @@ namespace NCRYSTAL_NAMESPACE {
                                              const Optional<HKL>& selected_hkl )
     {
       nc_assert_always(structureInfo.spacegroup!=0);
-      //Caller sets fsquarecut to 0.0 and then clamps it:
-      nc_assert( !env_ignorefsqcut
-                 || cfg.fsquarecut <= fsquarecut_lowest_possible_value );
+      //Caller sets fsqcut_fraction to 0.0 if env_ignorefsqcut:
+      nc_assert( !env_ignorefsqcut || cfg.fsqcut_fraction == 0.0 );
 
       const KSqCalc rec_lat = getKSqCalc( structureInfo );
       const RotMatrix rec_lat_approx = getReciprocalLatticeRot( structureInfo );
@@ -764,19 +869,22 @@ namespace NCRYSTAL_NAMESPACE {
         reduceLoopRangeForSelection( precalc,
                                      sym_findrepval( sel.h, sel.k, sel.l ) );
       }
-      FSquaredCalc fsqcalc( precalc, cfg.fsquarecut,
+      FSquaredCalc fsqcalc( precalc, precalc.fsquarecut,
                             no_forceunitdebyewallerfactor );
 
       HKLList hkllist;
       if ( fsqcalc.empty() )
         return hkllist;//all elements have bcoh=0?
+      FSqCutHistogram hist;
 
       //Self-check that the structure has the symmetry assumed by EqRefl for
       //the space group, by calculating F2 for all planes of groups with low
       //hkl indices. Differences above 1% (or tiny F2) indicate e.g. a wrong
-      //space group:
+      //space group. Very weak planes (e.g. near absences) are not checked,
+      //since tiny deviations of atom positions affect them too much:
       const double f2max = fsqcalc.fsquaredUpperLimit();
       constexpr int symcheck_maxhkl = 4;
+      constexpr double symcheck_minrelfsq = 5e-6;
 
       //We now conduct a brute-force loop over h,k,l indices, adding calculated
       //info in the following containers along the way. For reasons of symmetry
@@ -824,7 +932,7 @@ namespace NCRYSTAL_NAMESPACE {
                                                   sym_key.l );
 
             //skip weak or impossible reflections:
-            if(FSquared<cfg.fsquarecut)
+            if(FSquared<precalc.fsquarecut)
               continue;
 
             //Calculate d-spacing and recheck cut:
@@ -845,7 +953,8 @@ namespace NCRYSTAL_NAMESPACE {
             entry.multiplicity = sym_list.size() * 2;
             if ( std::abs(sym_key.h) <= symcheck_maxhkl
                  && std::abs(sym_key.k) <= symcheck_maxhkl
-                 && std::abs(sym_key.l) <= symcheck_maxhkl ) {
+                 && std::abs(sym_key.l) <= symcheck_maxhkl
+                 && FSquared >= symcheck_minrelfsq * f2max ) {
               for ( auto& e : sym_list ) {
                 const double f2 = fsqcalc.calc( e.h, e.k, e.l );
                 if ( ncabs( f2 - FSquared ) > 0.01*ncmax( FSquared, 1e-4*f2max ) )
@@ -859,9 +968,18 @@ namespace NCRYSTAL_NAMESPACE {
               }
             }
             hkllist.push_back( entry );
+            hist.add( FSquared, entry.multiplicity * dspacing * FSquared );
           }//loop_l
         }//loop_k
       }//loop_h
+
+      //Final |F|^2 cut:
+      {
+        const double fsqcut = finalFSquaredCut( hist, structureInfo, cfg,
+                                                precalc.fsquarecut );
+        hkllist.eraseFamiliesIf( [fsqcut]( const HKLInfo& hi )
+                                 { return hi.fsquared < fsqcut; } );
+      }
 
       if ( selected_hkl.has_value() ) {
         const HKL& sel = selected_hkl.value();
@@ -907,10 +1025,11 @@ NC::HKLList NC::calculateHKLPlanes( const StructureInfo& structureInfo,
 
   const bool env_ignorefsqcut = ncgetenv_bool("FILLHKL_IGNOREFSQCUT");
   if (env_ignorefsqcut)
-    cfg.fsquarecut = 0.0;
+    cfg.fsqcut_fraction = 0.0;
 
-  if ( cfg.fsquarecut>=0.0 )
-    cfg.fsquarecut = ncmax(cfg.fsquarecut,fsquarecut_lowest_possible_value);
+  if ( !( cfg.fsqcut_fraction >= 0.0 && cfg.fsqcut_fraction < 1.0 ) )
+    NCRYSTAL_THROW(BadInput,"calculateHKLPlanes needs fsqcut_fraction in"
+                   " [0,1)");
 
   bool no_forceunitdebyewallerfactor;
   if ( cfg.use_unit_debye_waller_factor.has_value() ) {
