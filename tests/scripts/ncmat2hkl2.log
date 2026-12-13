@@ -420,9 +420,6 @@ Space group setting preserved by laz: 2
 #
 # orighdr : Original file had the following comments at the top:
 # orighdr :
-# orighdr : (note the ncrystalmatcfg statement is disabled in this
-# orighdr :  reproduction by adding "<disable>" around it)
-# orighdr :
 # orighdr : #
 # orighdr : # Wollastonite (CaSiO3, triclinic, SG-2 / P-1)
 # orighdr : #
@@ -447,9 +444,6 @@ Space group setting preserved by laz: 2
 # orighdr : #   "Debye temperatures of selected silicate minerals."
 # orighdr : #   Robie, Richard A., Department of the Interior,
 # orighdr : #   Geological Survey, 1988.
-# orighdr : #
-# orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-# orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 # orighdr : #
 #
 #
@@ -814,9 +808,6 @@ Space group setting preserved by laz: 15:b1
 #
 # orighdr : Original file had the following comments at the top:
 # orighdr :
-# orighdr : (note the ncrystalmatcfg statement is disabled in this
-# orighdr :  reproduction by adding "<disable>" around it)
-# orighdr :
 # orighdr : #
 # orighdr : # Y2SiO5 (YSO scintillator, monoclinic, SG-15 / C2/c)
 # orighdr : #
@@ -844,9 +835,6 @@ Space group setting preserved by laz: 15:b1
 # orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 # orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 # orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-# orighdr : #
-# orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-# orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 # orighdr : #
 #
 #
@@ -1277,9 +1265,6 @@ Space group setting preserved by lau: 15:b1
 #
 # orighdr : Original file had the following comments at the top:
 # orighdr :
-# orighdr : (note the ncrystalmatcfg statement is disabled in this
-# orighdr :  reproduction by adding "<disable>" around it)
-# orighdr :
 # orighdr : #
 # orighdr : # Y2SiO5 (YSO scintillator, monoclinic, SG-15 / C2/c)
 # orighdr : #
@@ -1307,9 +1292,6 @@ Space group setting preserved by lau: 15:b1
 # orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 # orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 # orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-# orighdr : #
-# orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-# orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 # orighdr : #
 #
 #
@@ -1367,7 +1349,13 @@ Space group setting preserved by lau: 15:b1
     1   1   1  1       4.46602879      1.266559704
    -1  -1  -1  1       4.46602879      1.266559704
     1  -1   1  1       4.46602879      1.266559704
-    <<<SNIPPED 137 LINES, MD5=fa444c829a53dbfb0e9214f73eccc6c3>>>
+   -1   1  -1  1       4.46602879      1.266559704
+    3   1  -1  1      3.948574776      27.40506093
+   -3  -1   1  1      3.948574776      27.40506093
+    3  -1  -1  1      3.948574776      27.40506093
+   -3   1   1  1      3.948574776      27.40506093
+    3   1  -2  1      3.707969124      51.59640684
+    <<<SNIPPED 131 LINES, MD5=c9ac672da899e5ea952ed55ff0267392>>>
     1  -3  -1  1      2.224611244      227.0552981
    -1   3   1  1      2.224611244      227.0552981
     6   0  -4  1      2.206921334      408.7512942
@@ -1746,9 +1734,6 @@ Space group setting preserved by laz: 62:abc
 #
 # orighdr : Original file had the following comments at the top:
 # orighdr :
-# orighdr : (note the ncrystalmatcfg statement is disabled in this
-# orighdr :  reproduction by adding "<disable>" around it)
-# orighdr :
 # orighdr : #
 # orighdr : # Magnesium silicate (Mg2SiO4, orthorhombic, SG-62 / Pnma)
 # orighdr : #
@@ -1778,9 +1763,6 @@ Space group setting preserved by laz: 62:abc
 # orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 # orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 # orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-# orighdr : #
-# orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-# orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.2]
 # orighdr : #
 #
 #

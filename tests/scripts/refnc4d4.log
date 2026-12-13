@@ -24,7 +24,7 @@ CaF2_sg225_CalciumFlouride.ncmat: identical
 CaH2_sg62_CalciumHydride.ncmat: identical
 CaO2H2_sg164_CalciumHydroxide.ncmat: identical
 CaO_sg225_CalciumOxide.ncmat: identical
-CaSiO3_sg2_Wollastonite.ncmat: identical
+CaSiO3_sg2_Wollastonite.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 Ca_sg225.ncmat: identical
 Ca_sg229_Calcium-gamma.ncmat: identical (incl. inelastic)
 CeO2_sg225_CeriumOxide.ncmat: identical
@@ -40,7 +40,7 @@ GaSe_sg194_GalliumSelenide.ncmat: identical
 Ge3Bi4O12_sg220_BismuthGermanate.ncmat: identical
 Ge_sg227.ncmat: identical
 He_Gas_STP.ncmat: identical
-HfO2_sg14_HafniumOxide.ncmat: identical
+HfO2_sg14_HafniumOxide.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 Ho2O3_sg206_HolmiumOxide.ncmat: identical
 KBr_sg225_PotassiumBromide.ncmat: identical
 KF_sg225_PotassiumFlouride.ncmat: identical
@@ -54,8 +54,8 @@ Li3N_sg191_LithiumNitride.ncmat: identical
 LiF_sg225_LithiumFlouride.ncmat: identical
 LiH_sg225_LithiumHydride.ncmat: identical
 Lu2O3_sg206_LutetiumOxide.ncmat: identical
-Lu2SiO5_sg15.ncmat: identical
-Mg2SiO4_sg62_MagnesiumSilicate.ncmat: identical
+Lu2SiO5_sg15.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
+Mg2SiO4_sg62_MagnesiumSilicate.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 MgAl2O4_sg227_MAS.ncmat: identical
 MgCO3_sg167_MagnesiumCarbonate.ncmat: identical
 MgD2_sg136_MagnesiumDeuteride.ncmat: identical (incl. inelastic)
@@ -118,16 +118,16 @@ V_sg229.ncmat: identical
 W_sg229.ncmat: identical
 Xe_Gas_STP.ncmat: identical
 Y2O3_sg206_Yttrium_Oxide.ncmat: identical
-Y2SiO5_sg15_YSO.ncmat: identical
+Y2SiO5_sg15_YSO.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 Y3Al5O12_sg230_YAG.ncmat: identical
 Y_sg194.ncmat: identical
 ZnF2_sg136_ZincFlouride.ncmat: identical
 ZnO_sg186_ZincOxide.ncmat: identical
 ZnS_sg216_Sphalerite.ncmat: identical
 Zn_sg194.ncmat: identical
-ZrF4-beta_sg84.ncmat: identical
+ZrF4-beta_sg84.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 ZrO2_sg137_Zirconia.ncmat: identical
-ZrO2_sg14_Zirconia.ncmat: identical
+ZrO2_sg14_Zirconia.ncmat: excluded (embedded dcutoff removed for release 5.0.0)
 Zr_sg194.ncmat: identical
 void.ncmat: excluded (state of matter (gas) declared for release 5.0.0)
-All 130 compared files identical.
+All 123 compared files identical.
