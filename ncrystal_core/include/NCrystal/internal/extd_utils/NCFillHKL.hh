@@ -113,6 +113,22 @@ namespace NCRYSTAL_NAMESPACE {
                                    double dcutoff,
                                    double dcutoffup = kInfinity );
 
+  //Estimated largest dcutoff for which the planes with smaller d-spacings
+  //carry at most a fraction eps of the coherent elastic (Bragg) cross section
+  //at short wavelengths, i.e. of the sum of mult*d*|F|^2 over all planes.
+  //Averaged over many planes, |F|^2 is sum_i w_i*exp(-u_i*q^2) with q=2pi/d,
+  //w_i=n_i*(occ_i*b_i)^2 for the n_i positions of atom i, and u_i its msd (or
+  //with anisotropic displacements, the smallest principal msd of its sites).
+  //Summing over all planes, atom i thus contributes in proportion to
+  //w_i/u_i, of which planes with q>Q carry the fraction exp(-u_i*Q^2). The
+  //fraction is then sum_i (w_i/u_i)*exp(-u_i*Q^2)/sum_i (w_i/u_i) with
+  //Q=2pi/dcutoff. Returns kInfinity if no atom scatters coherently:
+  double dcutoffForOmittedBraggFraction( const AtomInfoList&, double eps );
+
+  //The fraction itself, for a given dcutoff (0 if no atom scatters
+  //coherently):
+  double omittedBraggFraction( const AtomInfoList&, double dcutoff );
+
 }
 
 #endif
