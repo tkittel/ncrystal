@@ -454,9 +454,6 @@ res># ncmat2hklversion 3
 res>#
 res># orighdr : Original file had the following comments at the top:
 res># orighdr :
-res># orighdr : (note the ncrystalmatcfg statement is disabled in this
-res># orighdr :  reproduction by adding "<disable>" around it)
-res># orighdr :
 res># orighdr : #
 res># orighdr : # Wollastonite (CaSiO3, triclinic, SG-2 / P-1)
 res># orighdr : #
@@ -481,9 +478,6 @@ res># orighdr : #
 res># orighdr : #   "Debye temperatures of selected silicate minerals."
 res># orighdr : #   Robie, Richard A., Department of the Interior,
 res># orighdr : #   Geological Survey, 1988.
-res># orighdr : #
-res># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-res># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 res># orighdr : #
 res>#
 res>#
@@ -662,9 +656,6 @@ res># ncmat2hklversion 3
 res>#
 res># orighdr : Original file had the following comments at the top:
 res># orighdr :
-res># orighdr : (note the ncrystalmatcfg statement is disabled in this
-res># orighdr :  reproduction by adding "<disable>" around it)
-res># orighdr :
 res># orighdr : #
 res># orighdr : # Wollastonite (CaSiO3, triclinic, SG-2 / P-1)
 res># orighdr : #
@@ -689,9 +680,6 @@ res># orighdr : #
 res># orighdr : #   "Debye temperatures of selected silicate minerals."
 res># orighdr : #   Robie, Richard A., Department of the Interior,
 res># orighdr : #   Geological Survey, 1988.
-res># orighdr : #
-res># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-res># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 res># orighdr : #
 res>#
 res>#
@@ -893,9 +881,6 @@ OUTFILE># ncmat2hklversion 3
 OUTFILE>#
 OUTFILE># orighdr : Original file had the following comments at the top:
 OUTFILE># orighdr :
-OUTFILE># orighdr : (note the ncrystalmatcfg statement is disabled in this
-OUTFILE># orighdr :  reproduction by adding "<disable>" around it)
-OUTFILE># orighdr :
 OUTFILE># orighdr : #
 OUTFILE># orighdr : # Y2SiO5 (YSO scintillator, monoclinic, SG-15 / C2/c)
 OUTFILE># orighdr : #
@@ -923,9 +908,6 @@ OUTFILE># orighdr : #       http://phonondb.mtl.kyoto-u.ac.jp/ph20180417/d003/mp
 OUTFILE># orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 OUTFILE># orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 OUTFILE># orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-OUTFILE># orighdr : #
-OUTFILE># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-OUTFILE># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 OUTFILE># orighdr : #
 OUTFILE>#
 OUTFILE>#
@@ -1134,9 +1116,6 @@ OUTFILE># ncmat2hklversion 3
 OUTFILE>#
 OUTFILE># orighdr : Original file had the following comments at the top:
 OUTFILE># orighdr :
-OUTFILE># orighdr : (note the ncrystalmatcfg statement is disabled in this
-OUTFILE># orighdr :  reproduction by adding "<disable>" around it)
-OUTFILE># orighdr :
 OUTFILE># orighdr : #
 OUTFILE># orighdr : # Y2SiO5 (YSO scintillator, monoclinic, SG-15 / C2/c)
 OUTFILE># orighdr : #
@@ -1164,9 +1143,6 @@ OUTFILE># orighdr : #       http://phonondb.mtl.kyoto-u.ac.jp/ph20180417/d003/mp
 OUTFILE># orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 OUTFILE># orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 OUTFILE># orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-OUTFILE># orighdr : #
-OUTFILE># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-OUTFILE># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.3]
 OUTFILE># orighdr : #
 OUTFILE>#
 OUTFILE>#
@@ -1224,7 +1200,13 @@ OUTFILE>    0   0  -2  1        4.4699505      2.842139941
 OUTFILE>    1   1   1  1       4.46602879      1.266559704
 OUTFILE>   -1  -1  -1  1       4.46602879      1.266559704
 OUTFILE>    1  -1   1  1       4.46602879      1.266559704
-OUTFILE>    <<<SNIPPED 173 LINES, MD5=57aac1906ebecc7fb2cf2c2587d118da>>>
+OUTFILE>   -1   1  -1  1       4.46602879      1.266559704
+OUTFILE>    3   1  -1  1      3.948574776      27.40506093
+OUTFILE>   -3  -1   1  1      3.948574776      27.40506093
+OUTFILE>    3  -1  -1  1      3.948574776      27.40506093
+OUTFILE>   -3   1   1  1      3.948574776      27.40506093
+OUTFILE>    3   1  -2  1      3.707969124      51.59640684
+OUTFILE>    <<<SNIPPED 167 LINES, MD5=ea4daa5a885d126cf467814344856662>>>
 OUTFILE>    3   1  -5  1      2.005379573      19.06392835
 OUTFILE>   -3  -1   5  1      2.005379573      19.06392835
 OUTFILE>    3  -1  -5  1      2.005379573      19.06392835
@@ -1341,9 +1323,6 @@ res># ncmat2hklversion 3
 res>#
 res># orighdr : Original file had the following comments at the top:
 res># orighdr :
-res># orighdr : (note the ncrystalmatcfg statement is disabled in this
-res># orighdr :  reproduction by adding "<disable>" around it)
-res># orighdr :
 res># orighdr : #
 res># orighdr : # Magnesium silicate (Mg2SiO4, orthorhombic, SG-62 / Pnma)
 res># orighdr : #
@@ -1373,9 +1352,6 @@ res># orighdr : #       http://phonondb.mtl.kyoto-u.ac.jp/ph20180417/d002/mp-289
 res># orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 res># orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 res># orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-res># orighdr : #
-res># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-res># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.2]
 res># orighdr : #
 res>#
 res>#
@@ -1431,7 +1407,13 @@ res>    1   2   1  8      2.457689682      12.62794458
 res>    0   0   2  2          2.37767      11.94120634
 res>    4   1   0  4      2.346126227      1.466310473
 res>    1   0   2  4      2.315606518      4.967867078
-res>    <<<SNIPPED 75 LINES, MD5=3e41fe831f058d1cffc69c1206f5ab10>>>
+res>    2   2   1  8      2.268142505      39.23098392
+res>    4   0   1  4      2.247523919      48.24227513
+res>    1   1   2  8      2.159531145      5.401472528
+res>    2   0   2  4      2.155034777    0.05731916371
+res>    4   1   1  8      2.103991983      0.830158574
+res>    3   2   1  8      2.030991252      3.105484678
+res>    <<<SNIPPED 69 LINES, MD5=5bf6e5f6bb5dc97ed2d64d62a45648d0>>>
 res>    5   3   2  8      1.223068405      4.324201122
 res>    7   1   2  8      1.216565473     0.9439334048
 res>    8   1   1  8      1.206368988      2.943245747
@@ -1548,9 +1530,6 @@ res># ncmat2hklversion 3
 res>#
 res># orighdr : Original file had the following comments at the top:
 res># orighdr :
-res># orighdr : (note the ncrystalmatcfg statement is disabled in this
-res># orighdr :  reproduction by adding "<disable>" around it)
-res># orighdr :
 res># orighdr : #
 res># orighdr : # Magnesium silicate (Mg2SiO4, orthorhombic, SG-62 / Pnma)
 res># orighdr : #
@@ -1580,9 +1559,6 @@ res># orighdr : #       http://phonondb.mtl.kyoto-u.ac.jp/ph20180417/d002/mp-289
 res># orighdr : #  [3]: Cheng, Y. Q.; Kolesnikov, A. I.; Ramirez-Cuesta, A. J., "Calculation
 res># orighdr : #       of the Thermal Neutron Scattering Cross-Section of Solids Using OCLIMAX".
 res># orighdr : #       Journal of Chemical Theory and Computation 2020, 16 (8), 5212-5217.
-res># orighdr : #
-res># orighdr : # Due to the low symmetry, we increase the dcutoff value slightly to keep the
-res># orighdr : # number of hkl families more manageable: NCRYSTAL<disable>MATCFG[dcutoff=0.2]
 res># orighdr : #
 res>#
 res>#
@@ -1638,7 +1614,13 @@ res>   -1  -1  -1  1      3.497225064      1.829693115
 res>    1   1  -1  1      3.497225064      1.829693115
 res>   -1  -1   1  1      3.497225064      1.829693115
 res>    1  -1   1  1      3.497225064      1.829693115
-res>    <<<SNIPPED 551 LINES, MD5=8428771b2f84feb4bf5585f960727c84>>>
+res>   -1   1  -1  1      3.497225064      1.829693115
+res>    1  -1  -1  1      3.497225064      1.829693115
+res>   -1   1   1  1      3.497225064      1.829693115
+res>    2   0   1  1      3.478224712      1.832423829
+res>   -2   0  -1  1      3.478224712      1.832423829
+res>    2   0  -1  1      3.478224712      1.832423829
+res>    <<<SNIPPED 545 LINES, MD5=77b9b3f6237c28904ce5ee852fc245c0>>>
 res>    2  -3   3  1      1.205769094     0.5604266568
 res>   -2   3  -3  1      1.205769094     0.5604266568
 res>    2  -3  -3  1      1.205769094     0.5604266568

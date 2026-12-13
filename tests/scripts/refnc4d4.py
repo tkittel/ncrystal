@@ -37,6 +37,20 @@ excluded_files = {
     'O z-coordinates snapped to exact fractions for release 5.0.0',
     'void.ncmat':
     'state of matter (gas) declared for release 5.0.0',
+    'CaSiO3_sg2_Wollastonite.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'HfO2_sg14_HafniumOxide.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'Lu2SiO5_sg15.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'Mg2SiO4_sg62_MagnesiumSilicate.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'Y2SiO5_sg15_YSO.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'ZrF4-beta_sg84.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
+    'ZrO2_sg14_Zirconia.ncmat':
+    'embedded dcutoff removed for release 5.0.0',
 }
 
 #Stdlib files removed or renamed since 4.4.6 must be added here:

@@ -24,9 +24,6 @@ NCMAT v8
 #   Robie, Richard A., Department of the Interior,
 #   Geological Survey, 1988.
 #
-# Due to the low symmetry, we increase the dcutoff value slightly to keep the
-# number of hkl families more manageable: NCRYSTALMATCFG[dcutoff=0.3]
-#
 @CELL
   lengths 7.07 7.32 7.94
   angles 103.43 95.37 90.03
