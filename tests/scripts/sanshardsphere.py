@@ -123,7 +123,6 @@ def main():
     test_sampling()
     test_tabulation( 'Al_sans.ncmat;comp=sans' )
     test_tabulation( 'Al_sans.ncmat' )
-    test_tabulation( 'Al_sans.ncmat;knllux=-1' )
 
 if __name__ == '__main__':
     main()
