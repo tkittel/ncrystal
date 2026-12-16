@@ -7,6 +7,9 @@ the raw source notes behind the chapters in `docs/info/`, kept for reference
 while those are written. They are not reviewed, may contain mistakes, and
 are meant to be removed from the history before anything is merged into
 `develop` (they are in a single commit of their own for that reason).
+Since they were written, the `sablegacy` component and the 2.0.0-4.4.6
+inelastic algorithms (the legacy `vdoslux` values and `knllux=-1`) have
+been removed; the notes still describe them.
 
 | File | Covers |
 |---|---|

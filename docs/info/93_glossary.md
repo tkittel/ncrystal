@@ -47,8 +47,6 @@
   the VDOS expansion and the SAB configuration (chapters 31, 32).
 - **Kinematic region $D(E)$**: the accessible $(\alpha,\beta)$ area at
   energy $E$ (chapter 32).
-- **Legacy / next-gen**: the 2.0.0-4.4.6 inelastic algorithms versus the
-  5.0.0 ones (chapters 30-32).
 - **MiniMC**: NCrystal's Monte Carlo engine for single volumes (chapter
   61).
 - **msd**: mean-squared displacement along one axis, $U_{iso}$ (chapter
@@ -76,8 +74,6 @@
 - **suggestedEmax**: the energy up to which an expanded kernel is complete
   (chapter 31).
 - **Teff**: see effective temperature.
-- **ucnmode**: legacy UCN-production split of the inelastic process
-  (chapter 30).
 - **VDOS**: vibrational (phonon) density of states (chapter 31).
 - **Virtual file**: in-memory data registered under a file name (chapter
   52).

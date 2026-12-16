@@ -84,7 +84,7 @@ source, installed on disk or embedded in the library.
   quartz coordinates symmetrised to exact fractions.
 - The water files gain SCT extension with estimated effective temperatures
   (physics change above the kernel range), and all VDOS files get the 5.0.0
-  expansion and kernel processing (sub-percent changes where the legacy
+  expansion and kernel processing (sub-percent changes where the earlier
   processing had artefacts).
 - `ncrystal browse` and `NCrystal.browse` for finding materials by name,
   header text and physics properties (`docs/data_browsing.md`).

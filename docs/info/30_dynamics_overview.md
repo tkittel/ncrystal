@@ -128,26 +128,11 @@ components.
 Two integer parameters trade precision for resources: `vdoslux` controls
 the VDOS expansion and the size of the generated kernel (chapter 31),
 `knllux` the processing of any kernel into cross sections and samplers
-(chapter 32); both default to 3 on a scale of 0 to 6. Both exist in two
-generations: the algorithms of releases 2.0.0 to 4.4.6 ("legacy") and the
-5.0.0 algorithms, which are the 5.0.0 defaults and, together with the
-space-group symmetry work of chapters 10-12, one of the two headline
-features of the release (the SCT extension of chapter 33 and NCMAT v8 being
-the other major additions). At the time of writing the development branch still
-reaches the 5.0.0 algorithms through transitional values (`vdoslux`
-2000..2006, `knllux` 0..6 with the legacy ones at negative values); the
-chapters describe the 5.0.0 algorithms as the model and the legacy ones as
-the compatibility mode.
-
-### Ultra-cold neutrons
-
-The `ucnmode` parameter (`refine`, `only`, `remove`, with an optional
-threshold, default 300 neV) replaces the kernel treatment of events that
-leave the neutron below the threshold with a dedicated UCN-production
-process, which integrates the kernel exactly over the UCN part of phase
-space and supports biased simulations of UCN production (release 3.1.0). It
-is only available with the legacy kernel processing and is going to be
-removed in a release after 5.0.0.
+(chapter 32); both default to 3 on a scale of 0 to 6. The algorithms
+behind them are new in 5.0.0 and replace those of releases 2.0.0 to 4.4.6;
+together with the space-group symmetry work of chapters 10-12 they are one
+of the two headline features of the release (the SCT extension of chapter
+33 and NCMAT v8 being the other major additions).
 
 ## Implementation
 

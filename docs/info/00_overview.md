@@ -87,7 +87,7 @@ numerics in 70.
 `source::name`, a quick material, or `phases<...>`), then parameters:
 `temp`, `density`, `dcutoff`, `dcutoffup`, `mos`, `dir1`, `dir2`, `dirtol`,
 `rot`, `mosprec`, `lcaxis`, `lcmode`, `sccutoff`, `strain`, `coh_elas`,
-`incoh_elas`, `inelas`, `sans`, `vdoslux`, `knllux`, `atomdb`, `ucnmode`,
+`incoh_elas`, `inelas`, `sans`, `vdoslux`, `knllux`, `atomdb`,
 `infofactory`, `scatfactory`, `absnfactory`, and the pseudo-parameters
 `bragg`, `elas`, `comp`, `dir1avg` (alias `fibre`), `phasechoice`, `bkgd`
 (obsolete). Numbers are normalised in the stored text (e.g. `mos=30.000deg`

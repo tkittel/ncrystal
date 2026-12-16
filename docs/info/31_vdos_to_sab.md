@@ -249,10 +249,7 @@ covered energy is recorded with the kernel as its `suggestedEmax`.
   thinning never shift a grid by a fraction of a bin; together with the
   explicit floating-point measures of chapter 70 this makes the expansion
   bit-identical across platforms.
-- The legacy configuration reproduces the 2.x-4.x expansion (fixed point
-  counts instead of smoothness-gated thinning, no $G_1$ refinement, no
-  noise handling), and a direct $O(N^2)$ convolution exists as a reference
-  for tests.
+- A direct $O(N^2)$ convolution exists as a reference for tests.
 
 ### Evaluating the sum
 
@@ -275,7 +272,7 @@ $\sqrt{x}$ (since the $n$-phonon terms tend to Gaussians of width
 $\sqrt{n}$ in $x$, this gives uniform relative interpolation errors), and
 extra points along the line $\alpha = \beta$ onto which the kinematic region
 collapses as $E \to 0$. Both grids contain exactly zero and have exactly the
-requested size. The legacy grids used fixed region schemes instead.
+requested size.
 
 ### Luxury levels
 
@@ -289,14 +286,11 @@ requested size. The legacy grids used fixed region schemes instead.
 | 5 | 770 x 1770 | 1e-12 |
 | 6 | 2000 x 4000 | 1e-13 |
 
-(On the development branch these are reached as `vdoslux` 2000..2006, with
-0..5 still selecting the legacy expansion whose grids were
-$100\cdot 2^{lux} \times 50\cdot 2^{lux}$ and target energies 0.5-12 eV.)
 With anisotropic displacements, all sites of an element are treated
 together at levels 0 and 1, and each site by itself from level 2, with 3
 points for triaxial sites at level 2, 6 at levels 3-5, and 25 at level 6,
 where kernels of elements with a triaxial site use the expansions and grids
-of level 5 (tensors are not supported with the legacy expansion). The hidden levels 100..106 are like
+of level 5. The hidden levels 100..106 are like
 0..6 without shortcuts: no grouped treatment of Debye entries and no
 tensors taken as isotropic. Initialisation takes of the order of
 0.1 s per material at the default

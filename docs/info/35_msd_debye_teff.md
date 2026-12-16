@@ -74,7 +74,7 @@ any temperature.
 | Dynamics type | Displacement | $T_{eff}$ |
 |---|---|---|
 | `vdos` | from the VDOS at the material temperature (a @DEBYETEMPERATURE section in v4-v7 files takes precedence, with a warning) | from the VDOS |
-| `vdosdebye` | Debye model at the material temperature, from `debye_temp`, from `msd ... at_temperature` (v8), or from the @DEBYETEMPERATURE section (v1-v7) | not needed (legacy processing only) |
+| `vdosdebye` | Debye model at the material temperature, from `debye_temp`, from `msd ... at_temperature` (v8), or from the @DEBYETEMPERATURE section (v1-v7) | from the Debye model |
 | `scatknl` | v8 `msd` (transported to the kernel temperature if given at another) or `debye_temp`; otherwise estimated from the kernel for v8 files and non-NCMAT sources (chapter 33); none for pre-v8 files | v8 `effective_temperature`, else estimated from the kernel |
 | `freegas`, `sterile` | none (v8 forbids them in crystals; v1-v7 crystals took the @DEBYETEMPERATURE value) | none |
 

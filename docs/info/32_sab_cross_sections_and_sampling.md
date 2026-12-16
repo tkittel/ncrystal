@@ -16,13 +16,12 @@ and linear in $\beta$, tabulates the integral on an automatically determined
 energy grid with monotone cubic interpolation in between, and samples by
 picking a grid cell by its integral and a point within it, followed by the
 kinematic rejection (with dedicated, tighter overlays for the cells crossed
-by the kinematic boundary at very low energies). The 2.0.0-4.4.6 processing is kept as a compatibility
-mode. Above the last energy of the table the extension models of chapter 33
+by the kinematic boundary at very low energies). Above the last energy of the table the extension models of chapter 33
 take over.
 
 Code: `ncrystal_core/src/sab/` (`NCSABProcessor`, `NCSABSurveyor`,
-`NCSABCellSample`, `NCSABExtended`), `ncrystal_core/src/sabscatter/`, the
-legacy code in `ncrystal_core/src/sablegacy/`, kinematics in
+`NCSABCellSample`, `NCSABExtended`), `ncrystal_core/src/sabscatter/`,
+kinematics in
 `ncrystal_core/include/NCrystal/internal/phys_utils/NCKinUtils.hh`.
 
 ## Physics
@@ -73,8 +72,7 @@ in $\beta$. The $\alpha$ integral of a log-linear segment is analytic,
 $$\int_{\alpha_1}^{\alpha_2} S\,d\alpha = \frac{(\alpha_2-\alpha_1)(S_2-S_1)}{\ln(S_2/S_1)}$$
 
 (sampling paper eq. 14), and so is its inverse CDF, which the $\alpha$
-samplers use. The $\beta$ direction is integrated by Romberg quadrature
-(5.0.0) or the trapezoid rule (legacy).
+samplers use. The $\beta$ direction is integrated by Romberg quadrature.
 
 ## Inputs and configuration
 
@@ -91,14 +89,11 @@ samplers use. The $\beta$ direction is integrated by Romberg quadrature
   from 1e-3 at level 2 to 1e-12 at level 6; fixed low-order rules below),
   the nominal number of energy grid points (100, 140, 200, 300, 450, 600,
   2400; see below for the actual grid) and the size of the SCT lookup table
-  (chapter 33). On the development branch
-  the legacy processing is still reachable as negative values, and variants
-  with linear instead of cubic interpolation of $I(E)$ (100..106) or with
-  the free-gas instead of the SCT extender (200..206) exist for
-  comparisons.
-- `ucnmode` (legacy processing only; chapter 30).
+  (chapter 33). On the development branch, variants with linear instead
+  of cubic interpolation of $I(E)$ (100..106) or with the free-gas instead
+  of the SCT extender (200..206) exist for comparisons.
 
-## Implementation (5.0.0 processing)
+## Implementation
 
 ### Surveying the grid
 
@@ -198,24 +193,6 @@ kernels are cached on the kernel identity, energy grid, level and effective
 temperature, so a kernel shared between materials or phases is processed
 once.
 
-## Implementation (legacy, 2.0.0-4.4.6)
-
-The legacy processing is the one described in the sampling paper: at each
-of 300 geometric energy grid points, the table is integrated analytically
-along $\alpha$ within the accessible range of each $\beta$ row and by the
-trapezoid rule along $\beta$ (with a $\sqrt{x}$ treatment of the first bin
-above $-E/kT$, added in 3.1.0 after a study of low-energy artefacts), and
-the per-row conditional distributions are stored; cross sections are
-interpolated linearly in $E$. Sampling follows Algorithm 1 of the paper:
-sample $\beta$ from the distribution at the next-higher grid energy, sample
-$\alpha$ from the two bracketing row distributions with a common percentile
-and interpolate, accept if within $[\alpha_-,\alpha_+]$. Above $E_{max}$ the
-sampler mixes table and extender samples, correcting for the mismatch of
-their integrals at $E_{max}$, and fails if the mismatch is too large.
-`ucnmode` integrates the kernel exactly over the part of $D(E)$ leaving the
-neutron below the UCN threshold, giving a dedicated UCN-production process
-for biased simulations.
-
 ## Validation
 
 - The processor against independent references (cell integrals in mpmath,
@@ -224,11 +201,10 @@ for biased simulations.
   (`tests/scripts/sabcelleval.py`, `sabcellsample.py`, `sabsample.py`).
 - The `sabxs` reference cross sections over all levels for the stdlib and
   synthetic materials.
-- The published validation of the sampling method: total cross sections
-  within 0.05% (0.1 eV) and 0.2% (1 eV) of the analytic free gas,
-  statistically identical energy-transfer distributions, water-sphere
-  spectra within a fraction of a percent of MCNP6 (sampling paper); UCN
-  production cross sections in superfluid helium (3.1.0 release notes).
+- The published validation of the original (pre-5.0.0) processing: total
+  cross sections within 0.05% (0.1 eV) and 0.2% (1 eV) of the analytic free
+  gas, statistically identical energy-transfer distributions, water-sphere
+  spectra within a fraction of a percent of MCNP6 (sampling paper).
 
 ## Approximations and limitations
 
@@ -256,12 +232,13 @@ for biased simulations.
 Release 4.4.6 already provided exact-at-energy rejection sampling from
 kernels (Algorithm 1 since 2.0.0, the low-energy refinements and UCN
 production since 3.1.0, reference evaluators since 4.4.0). The 5.0.0
-processing, now the default, replaces the row-based Algorithm 1 with exact
-cell-wise phase-space integrals, automatic energy grids with monotone cubic
+processing replaces the row-based Algorithm 1 with exact cell-wise
+phase-space integrals, automatic energy grids with monotone cubic
 interpolation, and cell-based sampling, removing the interpolation and
-mismatch artefacts of the legacy scheme; it is faster in the hot paths and
-bit-reproducible across platforms (chapter 70). `ucnmode` remains available
-only with the legacy processing and is scheduled for removal after 5.0.0.
+mismatch artefacts of the old scheme; it is faster in the hot paths and
+bit-reproducible across platforms (chapter 70). The old processing (and with
+it the `knllux=-1` setting) and the UCN production process (`ucnmode`) were
+removed.
 
 ## References
 
@@ -269,6 +246,6 @@ only with the legacy processing and is scheduled for removal after 5.0.0.
   Phys. 380 (2019) 400, doi:10.1016/j.jcp.2018.11.043.
 - ENDF-6 Formats Manual (ENDF-102), File 7 interpolation rules for
   $S(\alpha,\beta)$.
-- NCrystal 3.1.0 release announcement (first-bin treatment, UCN process).
+- NCrystal 3.1.0 release announcement (first-bin treatment).
 - F. N. Fritsch, R. E. Carlson, "Monotone piecewise cubic interpolation",
   SIAM J. Numer. Anal. 17 (1980) 238 (PCHIP).

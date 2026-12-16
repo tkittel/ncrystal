@@ -162,8 +162,7 @@ are within about 1% for $T_{eff}$ and 5% for the displacement.
 
 - The SCT extension is used by the 5.0.0 kernel processing whenever an
   effective temperature is available (a variant with the free-gas extender
-  exists for comparisons); the legacy processing always extends with the
-  free gas at $T$.
+  exists for comparisons).
 - NCMAT v8 `scatknl` keywords (`docs/ncmat_doc.md`): `effective_temperature`
   (used directly for SCT), `msd` or `debye_temp` (used directly for the
   displacement). Without them the estimates from the kernel are used, with

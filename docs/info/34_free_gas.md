@@ -13,8 +13,8 @@ any energy, as elastic collisions with Maxwellian target atoms (equivalent to
 sampling $S$), at roughly ten million samples per second. It serves
 three purposes: the inelastic model for gases and for atoms declared as
 `freegas` (e.g. the oxygen of water), the extension model of tabulated
-kernels above their range in the legacy processing and as the
-$T_{eff} = T$ special case of the SCT model (chapter 33), and the building
+kernels above their range when no effective temperature is available, as
+the $T_{eff} = T$ special case of the SCT model (chapter 33), and the building
 block of the SCT sampler.
 
 Code: `ncrystal_core/src/phys_utils/NCFreeGasUtils.cc` (cross section),

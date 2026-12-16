@@ -85,9 +85,10 @@ chapters that carry the details. The curated changelog input is in
 - `DynamicInfo.extract_custom_knl` and ncmat2endf give the kernels the
   library uses, by default at the `vdoslux` of the Info object
   (`Info.cfgData`), and their effective temperatures (chapter 31).
-- Pending for the release: the switch of the default luxury values to the
-  new generation (decided); `ucnmode` only with legacy processing and
-  scheduled for removal afterwards; revisiting the free-gas sampler against
+- The inelastic algorithms of 2.0.0-4.4.6 (the old VDOS expansion and
+  kernel processing, selected by the old `vdoslux` values and
+  `knllux=-1` during development) and `ucnmode` are removed.
+- Pending for the release: revisiting the free-gas sampler against
   the OpenMC/Gelbard scheme; SANS and $S(q,\omega)$ in NCMAT.
 
 ## Numerics and performance (chapter 70)
@@ -125,7 +126,7 @@ chapters that carry the details. The curated changelog input is in
   pending discussion items (site occupancy, effective-temperature data on
   direct kernels, origin-shifted cells).
 - Obsolete and removed: global Debye temperature accessors, `packfact`,
-  `bkgd`; scheduled: `ucnmode`, the legacy luxury numbering.
+  `bkgd`, `ucnmode`, the 2.0.0-4.4.6 inelastic algorithms.
 
 ## Compatibility
 
@@ -133,7 +134,7 @@ All NCMAT v1-v7 files load with identical physics except where fixes
 apply (listed above: #383 densities, $\bar31m$ structure factors, damped
 species, beta quartz), and except for the inelastic physics, where the
 next-gen expansion and kernel processing are the 5.0.0 defaults (changes at
-the sub-percent level where the legacy processing had artefacts, documented
+the sub-percent level where the earlier processing had artefacts, documented
 by the `sabxs` reference values) and all kernels are extended above their
 energy range with the SCT model instead of the free gas at the material
 temperature (VDOS-expanded kernels always; direct kernels whenever an

@@ -56,8 +56,8 @@
 
 ## The test suite in numbers
 
-119 C++ test applications under `tests/src/` and 192 Python test scripts
-under `tests/scripts/` (30 of them `long_` tests enabled with `--long`),
+150 C++ test applications under `tests/src/` and 234 Python test scripts
+under `tests/scripts/` (46 of them `long_` tests enabled with `--long`),
 with shared utilities in `tests/pypath/NCTestUtils/` (reference samplers,
 mpmath contexts, histogram and statistics helpers, the `sabxs` driver, the
 MiniMC reference implementation, CIF generators). All C++ builds with
