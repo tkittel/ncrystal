@@ -39,8 +39,8 @@ from ._numpy import _np
 #since only groups of a single vdosdebye entry can occur here (several entries
 #with the same mass would be the same element with several dynamic roles,
 #which is refused), and their kernels are converted like those of any entry:
-allowed_scat_proc_names = {'ElIncScatter', 'PowderBragg', 'SABScatterLegacy',
-                           'SABScatter', 'VDOSDebyeGroupScatter'}
+allowed_scat_proc_names = {'ElIncScatter', 'PowderBragg', 'SABScatter',
+                           'VDOSDebyeGroupScatter'}
 
 mass_neutron = ( nc_constants.const_neutron_mass_amu*
                  nc_constants.constant_dalton2eVc2/
