@@ -229,8 +229,7 @@ once.
   selects bounded-cell sampling double-counts newly covered cells, so the
   selection condition can never be met and all grid points currently use
   full-cell sampling (exact, but with acceptance rates down to about 1% at
-  the lowest grid points for hydrogen in polyethylene); an explicit `egrid`
-  list currently needs more than 10 points.
+  the lowest grid points for hydrogen in polyethylene).
 - Direct kernels that end where $S$ is still large should carry an
   `egrid`, since the automatic $E_{max}$ then has to guess.
 
