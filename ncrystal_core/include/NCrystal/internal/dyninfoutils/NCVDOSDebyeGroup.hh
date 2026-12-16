@@ -181,9 +181,9 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Creates (or fetches from a cache, cleared by clearCaches) the data for
     //entries with the given temperature and mass. Scales must be positive,
-    //and only their ratios matter. Requires vdoslux.allowGrouping() and
-    //knllux!=-1. Throws CalcError where VDOSDebyeXS does not support the mass
-    //or temperature. Independent work is done as FactoryJobs:
+    //and only their ratios matter. Requires vdoslux.allowGrouping(). Throws
+    //CalcError where VDOSDebyeXS does not support the mass or temperature.
+    //Independent work is done as FactoryJobs:
     shared_obj<const VDOSDebyeGroupData>
     createVDOSDebyeGroupData( std::vector<DebyeTempAndScale>, Temperature,
                               AtomMass, VDOS::VDOSLux, int knllux );

@@ -34,11 +34,9 @@
 #include "NCrystal/internal/bkgdextcurve/NCBkgdExtCurve.hh"
 #include "NCrystal/internal/freegas/NCFreeGas.hh"
 #include "NCrystal/internal/elincscatter/NCElIncScatter.hh"
-#include "NCrystal/internal/sablegacy/NCSABScatterLegacy.hh"
 #include "NCrystal/internal/sabscatter/NCSABScatter.hh"
 #include "NCrystal/internal/sabscatter/NCVDOSDebyeGroupScatter.hh"
 #include "NCrystal/internal/sab/NCSABFactory.hh"
-#include "NCrystal/internal/sablegacy/NCSABLegacyFactory.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
@@ -104,7 +102,7 @@ namespace NCRYSTAL_NAMESPACE {
                                  std::vector<DebyeEntry>>;
 
     //Adds a VDOSDebyeGroupScatter component per group (see
-    //NCVDOSDebyeGroup.hh) if vdoslux and knllux allow grouping, except for
+    //NCVDOSDebyeGroup.hh) if vdoslux allows grouping, except for
     //groups with masses not supported by VDOSDebyeXS (with a warning). Throws
     //CalcError for T/TDebye beyond the supported maximum. Scales are
     //fraction*boundXS relative to the largest boundXS of the group, so they
@@ -116,7 +114,7 @@ namespace NCRYSTAL_NAMESPACE {
                                               int knllux )
     {
       std::set<const void*> handled;
-      if ( !vdosluxCfg.allowGrouping() || knllux == -1 )
+      if ( !vdosluxCfg.allowGrouping() )
         return handled;
       const auto massRange = VDOS::VDOSDebyeXS::massRange();
       for ( auto& g : groups ) {
@@ -499,7 +497,7 @@ namespace NCRYSTAL_NAMESPACE {
 
         if ( inelas != "freegas" ) {
           nc_assert_always( isOneOf(inelas,"dyninfo","vdosdebye" ) );
-          nc_assert_always( knllux >= -1 && knllux <= 6 );
+          nc_assert_always( knllux >= 0 && knllux <= 6 );
         }
 
         if ( inelas == "dyninfo" ) {
@@ -573,59 +571,32 @@ namespace NCRYSTAL_NAMESPACE {
             if ( inDebyeGroup.count( di.get() ) )
               continue;//handled above
             if (di_scatknl) {
-              if ( knllux == -1 ) {
-                //legacy:
-                components.addfct_cl([di_scatknl,vdosluxCfg,orderScaling]()
-                {
-                  ProcImpl::ProcComposition::ComponentList complist;
-                  const double scale = di_scatknl->fraction();
-
-                  auto sabdata = NCDI::extractSABDataFromDynInfo
-                    ( di_scatknl, kernelOptions( di_scatknl, vdosluxCfg,
-                                                 orderScaling ) );
-                  if ( !sabdata->boundXS() )
-                    return complist;
-
-                  const auto thickening
-                    = ( dynamic_cast<const DI_ScatKnlDirect*>( di_scatknl )
-                        ? SABLegacy::BetaThickening::IfSparse
-                        : SABLegacy::BetaThickening::Off );
-                  auto sabhelper
-                    = SABLegacy::createScatterHelperWithCache
-                    ( sabdata, di_scatknl->energyGrid(),
-                      SABLegacy::LegacySABAlgOpts::DEFAULT, thickening );
-                  complist.emplace_back(scale,makeSO<SABLegacy::SABScatterLegacy>( std::move(sabhelper) ));
-                  return complist;
-                });
-              } else {
-                components.addfct_cl([di_scatknl,vdosluxCfg,knllux,
-                                      orderScaling]()
-                {
-                  ProcImpl::ProcComposition::ComponentList complist;
-                  const double scale = di_scatknl->fraction();
-                  auto sabdata = NCDI::extractSABDataFromDynInfo
-                    ( di_scatknl, kernelOptions( di_scatknl, vdosluxCfg,
-                                                 orderScaling ) );
-                  if ( sabdata->boundXS() ) {
-                    nc_assert( knllux >= 0 && knllux <= 6 );
-                    //Effective temperature for the (default) SCT
-                    //extension model, available when the kernel derives
-                    //from a VDOS. Direct kernels provide none and fall
-                    //back to the free-gas extender for now:
-                    Optional<Temperature> teff
-                      = NCDI::extractTeffFromDynInfo( di_scatknl,
-                                                      vdosluxCfg );
-                    auto sabext =
-                      SAB::createSABExtendedWithCache(knllux, sabdata, teff,
-                                                      di_scatknl->energyGrid());
-                    auto scat = makeSO<SABScatter>(std::move(sabext),
-                                                   sabdata->boundXS());
-                    complist.emplace_back(scale,std::move(scat));
-                  }
-                  return complist;
-                });
-              }
-
+              components.addfct_cl([di_scatknl,vdosluxCfg,knllux,
+                                    orderScaling]()
+              {
+                ProcImpl::ProcComposition::ComponentList complist;
+                const double scale = di_scatknl->fraction();
+                auto sabdata = NCDI::extractSABDataFromDynInfo
+                  ( di_scatknl, kernelOptions( di_scatknl, vdosluxCfg,
+                                               orderScaling ) );
+                if ( sabdata->boundXS() ) {
+                  nc_assert( knllux >= 0 && knllux <= 6 );
+                  //Effective temperature for the (default) SCT
+                  //extension model, available when the kernel derives
+                  //from a VDOS. Direct kernels provide none and fall
+                  //back to the free-gas extender for now:
+                  Optional<Temperature> teff
+                    = NCDI::extractTeffFromDynInfo( di_scatknl,
+                                                    vdosluxCfg );
+                  auto sabext =
+                    SAB::createSABExtendedWithCache(knllux, sabdata, teff,
+                                                    di_scatknl->energyGrid());
+                  auto scat = makeSO<SABScatter>(std::move(sabext),
+                                                 sabdata->boundXS());
+                  complist.emplace_back(scale,std::move(scat));
+                }
+                return complist;
+              });
             } else if (dynamic_cast<const DI_Sterile*>(di.get())) {
               continue;//just skip past sterile components
             } else if (dynamic_cast<const DI_FreeGas*>(di.get())) {
@@ -692,12 +663,6 @@ namespace NCRYSTAL_NAMESPACE {
                                                                       vdosluxCfg, true,
                                                                       shapes );
               const double scale = ai.averageNumberOfAtoms() / ntot;
-              if ( knllux == -1 ) {
-                //legacy:
-                auto scathelper = SABLegacy::createScatterHelperWithCache( std::move(sabdata) );
-                complist.emplace_back(scale,makeSO<SABLegacy::SABScatterLegacy>(std::move(scathelper)));
-                return complist;
-              }
               const auto teff
                 = NCDI::calcDebyeModelEffectiveTemperature
                 ( ai.debyeTemp().value(), info.getTemperature(),
