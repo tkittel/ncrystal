@@ -33,8 +33,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     class VDOSLux final {
     public:
-      //Raw values: 0..6 (2000..2006 are synonyms), 1000..1005 (legacy
-      //expansion), and 100..106 (like 0..6, but without shortcuts: no
+      //Raw values: 0..6, and 100..106 (like 0..6, but without shortcuts: no
       //grouped treatment of VDOSDebye entries, cf. NCVDOSDebyeGroup.hh, and
       //no nearly isotropic displacement tensors taken as isotropic):
       explicit VDOSLux( int vdoslux_raw );
@@ -42,7 +41,6 @@ namespace NCRYSTAL_NAMESPACE {
       VDOSLux reduceLvl( unsigned ) const;
       int raw() const;
       unsigned lvl() const { return m_v & 127u; }
-      bool isLegacy() const { return static_cast<bool>(m_v & 128u); }
 
       //Whether VDOSDebye entries get the grouped treatment (0..5):
       bool allowGrouping() const { return m_v <= 5u; }
