@@ -236,12 +236,9 @@ namespace NCRYSTAL_NAMESPACE {
 
       //NB: Keep this carefully synchronised with implementation in NCVDOSLux.cc
 
-      //Values 0..6 select the VDOS expansion levels. Hidden developer-only
-      //values (not in the description or error messages): 1000..1005 select
-      //the legacy expansion (levels 0..5), 2000..2006 are synonyms of 0..6
-      //(normalised to 0..6), and 100..106 are like 0..6 but without
-      //shortcuts (cf. VDOSLux).
-      //Cf. VDOSLux.
+      //Values 0..6 select the VDOS expansion levels. The hidden
+      //developer-only values 100..106 (not in the description or error
+      //messages) are like 0..6 but without shortcuts (cf. VDOSLux).
 
       static constexpr auto name = "vdoslux";
       static constexpr auto group = VarGroupId::ScatterBase;
@@ -264,11 +261,8 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr value_type default_value() { return 3; }
       static value_type value_validate( value_type value )
       {
-        if ( 2000 <= value && value <= 2006 )
-          value -= 2000;
         if ( !( ( 0 <= value && value <= 6 )
-                || ( 100 <= value && value <= 106 )
-                || ( 1000 <= value && value <= 1005 ) ) ) {
+                || ( 100 <= value && value <= 106 ) ) ) {
           //Don't mention the hidden values:
           NCRYSTAL_THROW2(BadInput,
                           name<<" must be an integral value from 0 to 6");
