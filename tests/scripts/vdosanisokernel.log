@@ -12,7 +12,6 @@ vdosdebye (hydrogen, uij 0.02 0.02 0.01 0.01 0 0): grouped and separate cross se
 vdos at 20K, uzz/uxx=4: Anisotropic displacements (uij) of the element with mass 24.3051u can not be fully reproduced from its VDOS at 20K: in inelastic scattering the largest principal mean-squared displacement is X times the smallest instead of 4
 vdos at 20K, uzz/uxx=10: Anisotropic displacements (uij) of the element with mass 24.3051u can not be fully reproduced from its VDOS at 20K: in inelastic scattering the largest principal mean-squared displacement is X times the smallest instead of 10
 vdos, uzz/uxx=4: no warning at room temperature
-Legacy vdoslux: Anisotropic displacements are not supported with legacy vdoslux values.
 extract_custom_knl with site shapes OK
 extract_custom_knl with order weights OK
 vdosdebye vdoslux=1: kernel is isotropic (Teff 308.313K, isotropic 308.313K)

@@ -509,11 +509,10 @@ namespace {
   }
 
   void test_vdoslux_values() {
-    //Hidden vdoslux values: 1000..1005 (legacy) are kept, 2000..2006 are
-    //normalised to 0..6 (so they give identical cfg strings and results):
+    //Allowed vdoslux values are 0..6 and the hidden 100..106:
     using NC::Cfg::CfgManip;
-    for ( auto v : { "3", "2003", "2000", "2006", "1003", "1000", "1005",
-                     "7", "1006", "2007", "999", "-1" } ) {
+    for ( auto v : { "3", "0", "6", "103", "7", "107", "1006", "2007", "999",
+                     "-1" } ) {
       std::cout<<"vdoslux="<<v<<": ";
       try {
         auto l = NC::Cfg::CfgData();

@@ -107,7 +107,7 @@ def main():
                                  '@DENSITY\n  1.0 g_per_cm3\n@DYNINFO\n'
                                  '  element O\n  fraction 1\n'
                                  '  type vdosdebye\n  debye_temp 400\n' )
-    for lux in ( 0, 5, 6, 100, 105, 1003 ):
+    for lux in ( 0, 5, 6, 100, 105 ):
         sc = NC.createScatter( f'vdosdebyegroup_one.ncmat;vdoslux={lux};comp=inelas' )
         print( f'vdoslux={lux}:', sc.getSummary( short = False )['name'] )
 

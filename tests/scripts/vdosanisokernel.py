@@ -172,12 +172,6 @@ assert np.allclose( res[0][0], res[1][0], rtol = 1e-6, atol = 0.0 )
 assert not xs_and_warnings( 'ani4_vdos.ncmat;comp=inelas;vdoslux=1' )[1]
 print( 'vdos, uzz/uxx=4: no warning at room temperature' )
 
-#Anisotropic displacements are not supported with legacy vdoslux values:
-try:
-    NC.createScatter( 'ani_vdos.ncmat;comp=inelas;vdoslux=1003' )
-except NC.NCBadInput as e:
-    print( 'Legacy vdoslux:', e )
-
 #DynamicInfo.extract_custom_knl gives the kernels of the library:
 def kernel_arrays( k ):
     return [ np.asarray( k[e] ) for e in ( 'alpha', 'beta', 'sab' ) ]
