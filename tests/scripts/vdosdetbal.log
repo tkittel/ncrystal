@@ -1,5 +1,3 @@
-h_zrhvdos.ncmat vdoslux=1003 T=293.6K: detailed balance exact at all 158 mirror nodes
-h_zrhvdos.ncmat vdoslux=1003 T=1200.0K: detailed balance exact at all 332 mirror nodes
 vdoslux=0 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.1, maximum < 1.2 where S >= 1e-3 of its alpha row maximum
 vdoslux=1 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.02, maximum < 1.2 where S >= 1e-3 of its alpha row maximum
 vdoslux=2 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.007, maximum < 0.9 where S >= 1e-3 of its alpha row maximum
