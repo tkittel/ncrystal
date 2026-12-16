@@ -77,7 +77,7 @@ namespace NCRYSTAL_NAMESPACE {
       // Cfg options and Constructor: //
       //////////////////////////////////
 
-      enum class Cfg { Default, Legacy, MaxLux };
+      enum class Cfg { Default, MaxLux };
 
       //Initialise based on VDOS and cfg:
       VDOSGn( const VDOSEval&, Cfg = Cfg::Default );

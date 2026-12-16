@@ -63,8 +63,7 @@ namespace NCRYSTAL_NAMESPACE {
         //(0=always, -1=never)
         double truncationThreshold = 1e-13;//trim ranges to remove negligible
         //noise at edges (0 disables)
-        //fixme: wire MaxLux to vdoslux=2006 + merge the next two variables
-        bool legacyConvolve = false;
+        //fixme: wire MaxLux to a vdoslux value
         bool directConvolve = false;//use FastConvolve::convolveDirect
 
         double g1MaxBinWidthKT = 0.25;//Thicken G1 until its binwidth is at
@@ -87,19 +86,7 @@ namespace NCRYSTAL_NAMESPACE {
       };
       CfgDecoded decodeCfg( VDOSGn::Cfg choice ) {
         CfgDecoded res;
-        if (choice == VDOSGn::Cfg::Legacy) {
-          //NCrystal 2.x-4.x behaviour:
-          res.minThinOrder = res.minTruncOrder = 5;
-          res.thinNBins = res.thinAgressiveNBins = 1000;
-          res.minThinAgressiveOrder = 50000;
-          res.truncationThreshold = 1e-14;
-          res.legacyConvolve = true;
-          res.g1MaxBinWidthKT = 0.0;
-          res.g1InterpTol = 0.0;
-          res.minTemperature = 0.0;
-          res.thinSmoothTol = 0.0;
-          res.cubicThinned = false;
-        } else if (choice == VDOSGn::Cfg::MaxLux) {
+        if (choice == VDOSGn::Cfg::MaxLux) {
           res.directConvolve = true;
         } else {
           nc_assert( choice == VDOSGn::Cfg::Default );
@@ -231,10 +218,10 @@ namespace NCRYSTAL_NAMESPACE {
       public:
         //The egrid_lower value is the energy of the first point in the
         //spectrum, and startIdx is the integer number such that egrid_lower =
-        //startIdx*egrid_binwidth (only used in the non-legacy mode where this
-        //is how we ensure that the energy grids of all orders are on lattices
-        //which are anchored at energy=0, independently of rounding errors and
-        //where truncation happens to cut).
+        //startIdx*egrid_binwidth (this is how we ensure that the energy grids
+        //of all orders are on lattices which are anchored at energy=0,
+        //independently of rounding errors and where truncation happens to
+        //cut).
         //Fixme: Safer with std::int64_t for startIdx?
         VDOSGnData( const VectD &spec,
                     double egrid_lower,
@@ -311,8 +298,9 @@ NCV::VDOSGnData::VDOSGnData( const VectD &spec,
   m_specMaxVal = *std::max_element(m_spec.begin(),m_spec.end());
 
   //Thinned orders are interpolated with cubics (Hyman slopes, which keep the
-  //values in the range of the two nodes, so non-negative), except in legacy
-  //mode. Linear interpolation is not precise enough on the coarser grids.
+  //values in the range of the two nodes, so non-negative), unless disabled
+  //in the Cfg. Linear interpolation is not precise enough on the coarser
+  //grids.
   //Unthinned orders stay linear, since their kinks (inherited from the VDOS)
   //would make cubics ring:
   if ( cubicIfThinned && m_thinFactor > 1 )
@@ -544,7 +532,6 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
   //at each edge. This might in particular happen at very low energies where the
   //detailed balance factor can become numerically identical to zero for even
   //relatively small positive arguments:
-  double actual_edgelower = -gridinfo.emax;
   auto itB = G1spectrum.begin();
   auto itE = G1spectrum.end();
   auto itFirst = itB;
@@ -566,19 +553,13 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
 #endif
   const long g1StartIdx
     = ( static_cast<long>( distBF ) - static_cast<long>( nbins ) );
-  if ( itFirst != itB || itLast != std::prev(itE) ) {
-    actual_edgelower += std::distance( itB, itFirst ) * binwidth;
+  if ( itFirst != itB || itLast != std::prev(itE) )
     VectD( itFirst, std::next(itLast) ).swap( G1spectrum );
-  }
 
   //Place G1:
-  if ( m_cfg.legacyConvolve ) {
-    m_gndata.emplace_back( G1spectrum, actual_edgelower, binwidth, 1 );
-  } else {
-    m_gndata.emplace_back( G1spectrum,
-                           static_cast<double>(g1StartIdx) * binwidth,
-                           binwidth, 1, g1StartIdx );
-  }
+  m_gndata.emplace_back( G1spectrum,
+                         static_cast<double>(g1StartIdx) * binwidth,
+                         binwidth, 1, g1StartIdx );
 
   if (s_verbose_vdosgn())
     NCRYSTAL_MSG("VDOSGn constructed (input spectrum size: "<<G1spectrum.size()
@@ -589,7 +570,6 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
                  <<" and thinNBins="<<m_cfg.thinAgressiveNBins
                  <<", truncation with minOrder="<<m_cfg.minTruncOrder
                  <<" and truncationThreshold="<<m_cfg.truncationThreshold
-                 <<(m_cfg.legacyConvolve?", mode=legacy":"")
                  <<(m_cfg.directConvolve?", mode=directConvolve":"")
                  <<")");
 }
@@ -799,21 +779,7 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
   const auto& p1 = accessAtOrder(order1);
   const auto& p2 = accessAtOrder(order2);
 
-  //Function which can thin a vector (i.e. increase binwidth by merging bins),
-  //used two places below:
-  auto thinVector = [](unsigned thinFactor, const VectD& v)
-  {
-    nc_assert(thinFactor>1);
-    VectD vt;
-    auto newsize = ( v.size() + thinFactor - 1 ) / thinFactor;
-    vt.reserve( newsize );
-    for ( std::size_t i = 0; i<v.size(); i+= thinFactor )
-      vt.push_back(vectAt(v,i));
-    nc_assert_always( vt.size() == newsize  );
-    return vt;
-  };
-
-  //In non-legacy mode, all grids are anchored at energy 0. I.e. the energy of
+  //All grids are anchored at energy 0. I.e. the energy of
   //point j in a spectrum of G1 is (startIdx+j)*binwidth, with integer startIdx
   //(in units of the binwidth of that spectrum). Thinning then keeps the
   //points where startIdx+j is a multiple of the thinning factor, and
@@ -821,7 +787,6 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
   //independent of rounding errors, and of where truncation happens to cut
   //(which could otherwise shift the phase of a thinned grid by a fraction of
   //a bin, whenever tiny noise in the spectrum changed the cut by one bin).
-  const bool anchored = !m_cfg.legacyConvolve;
   auto thinVectorAnchored = [](unsigned long thinFactor, const VectD& v,
                                long& startIdx)
   {
@@ -870,9 +835,7 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
       unsigned long thinFactor = thinFactor1 / thinFactor2;
       mismatchFactor = thinFactor;
       nc_assert_always( floateq(dt,dt2*thinFactor) );
-      vtmp = ( anchored
-               ? projectOntoCoarserGrid(thinFactor,*input2_spec,startIdx2)
-               : thinVector(thinFactor,*input2_spec) );
+      vtmp = projectOntoCoarserGrid(thinFactor,*input2_spec,startIdx2);
       input2_spec = &vtmp;
       thinFactor2 *= thinFactor;
     } else {
@@ -881,9 +844,7 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
       unsigned long thinFactor = thinFactor2 / thinFactor1;
       mismatchFactor = thinFactor;
       nc_assert_always( floateq(dt,dt1*thinFactor) );
-      vtmp = ( anchored
-               ? projectOntoCoarserGrid(thinFactor,*input1_spec,startIdx1)
-               : thinVector(thinFactor,*input1_spec) );
+      vtmp = projectOntoCoarserGrid(thinFactor,*input1_spec,startIdx1);
       input1_spec = &vtmp;
       thinFactor1 *= thinFactor;
     }
@@ -892,14 +853,12 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
 
   VectD phonon_spe;
   double start_energy = p1.getEGridLower() + p2.getEGridLower();
-  long startIdx = startIdx1 + startIdx2;//(only used when anchored)
-  if ( m_cfg.legacyConvolve )
-    fastConvolve.convolveLegacy( *input1_spec, *input2_spec, phonon_spe, dt );
-  else if ( m_cfg.directConvolve )
+  long startIdx = startIdx1 + startIdx2;
+  if ( m_cfg.directConvolve )
     fastConvolve.convolveDirect( *input1_spec, *input2_spec, phonon_spe, dt );
   else
     fastConvolve.convolve( *input1_spec, *input2_spec, phonon_spe, dt );
-  if ( dt_mismatch && anchored )
+  if ( dt_mismatch )
     removeHatWidening( phonon_spe, mismatchFactor );
   auto orig_npts_result = phonon_spe.size();
 
@@ -930,8 +889,8 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
     //(applyCrossingTaper) before truncating a safe margin beyond, so a
     //near-tie cannot flip a discrete decision by more than a negligible,
     //already-tapered amount. Only done where the FFT noise floor is not
-    //safely below spec_cutoff, and never for legacy/direct convolution.
-    if ( iback > ifront && !m_cfg.legacyConvolve && !m_cfg.directConvolve ) {
+    //safely below spec_cutoff, and never for direct convolution.
+    if ( iback > ifront && !m_cfg.directConvolve ) {
       constexpr std::size_t crossingNExtra = 6;
       constexpr double noiseFloorGateFactor = 2.0;
       if ( noiseFloorGate > noiseFloorGateFactor*spec_cutoff ) {
@@ -967,12 +926,10 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
       truncated_spec.swap(phonon_spe);
     }
     //Snap tiny FFT noise to 0.0 (also internally, not just at the edges):
-    if ( !m_cfg.legacyConvolve ) {
-      for ( auto&e : phonon_spe) {
-        if ( e < cleanupThreshold ) {
-          nc_assert( e > -1e-12*spec_max );
-          e = 0.0;
-        }
+    for ( auto&e : phonon_spe) {
+      if ( e < cleanupThreshold ) {
+        nc_assert( e > -1e-12*spec_max );
+        e = 0.0;
       }
     }
     start_energy = equidistantGridPoint( start_energy, dt, ifront );
@@ -1005,24 +962,19 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
       extraThinFactor /= 2;
     }
     if ( m_cfg.thinSmoothTol > 0.0 ) {
-      nc_assert( anchored );
       extraThinFactor = maxSmoothThinFactor( phonon_spe, startIdx,
                                              extraThinFactor,
                                              m_cfg.thinSmoothTol,
                                              m_cfg.thinSmoothFloor );
     }
     if ( extraThinFactor > 1 ) {
-      if ( anchored )
-        phonon_spe = thinVectorAnchored( extraThinFactor,
-                                         phonon_spe, startIdx );
-      else
-        phonon_spe = thinVector( extraThinFactor, phonon_spe );
+      phonon_spe = thinVectorAnchored( extraThinFactor,
+                                       phonon_spe, startIdx );
       dt *= extraThinFactor;
     }
   }
 
-  if ( anchored )
-    start_energy = static_cast<double>(startIdx) * dt;
+  start_energy = static_cast<double>(startIdx) * dt;
 
   if (s_verbose_vdosgn()) {
     std::ostringstream msg;
