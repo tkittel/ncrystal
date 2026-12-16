@@ -20,8 +20,8 @@
 ################################################################################
 
 def extract_scathelper_uids( proc ):
-    #Search process for any SABScatterLegacy or SABScatter instances and
-    #return the UIDs of their SABScatterHelper or SABProcessor objects in a list.
+    #Search process for any SABScatter instances and return the UIDs of their
+    #SABProcessor objects in a list.
     if isinstance( proc, dict ):
         #already a summary dict
         s = proc
@@ -36,8 +36,6 @@ def extract_scathelper_uids( proc ):
     if s['name'] == 'ProcComposition':
         for frac, comp in s['specific']['components']:
             uids += extract_scathelper_uids( comp )
-    if s['name'] == 'SABScatterLegacy':
-        uids.append( s['specific']['sabhelper_uid'] )
     if s['name'] == 'SABScatter':
         uids.append( s['specific']['sabprocessor_uid'] )
     return uids
