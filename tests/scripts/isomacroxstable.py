@@ -174,15 +174,13 @@ def main():
   debye_temp 410
 """ )
     test('Al_sans.ncmat')
-    #Discontinuities which are not known in advance are detected (here by
-    #disabling the known ones). SABScatterLegacy (knllux=-1) provides no
-    #table, so the cross section is sampled. Currently (Nov 2026), this is the
-    #simplest way to test that code path with standard materials:
+    #Detection of unknown discontinuities (tested in detail in the
+    #app_isomacroxstable test with a dummy process), here the Bragg edges
+    #made unknown via the query option:
     with ensure_error(NCCalcError,'IsoMacroXSTable: the cross section has an'
                       ' unexpected discontinuity (or an extremely sharp'
                       ' feature) at wavelength 1.65323 Aa'):
-        ncquery(['isomacroxstable','stdlib::Al_sg225.ncmat;knllux=-1',
-                 'discontinuities=0'])
+        ncquery(['isomacroxstable','Al_sans.ncmat','discontinuities=0'])
     with ensure_error(NCBadInput,'IsoMacroXSTable: invalid tolerance 0 (must be'
                       ' in the range (0,1))'):
         ncquery(base+['tol=0'])
