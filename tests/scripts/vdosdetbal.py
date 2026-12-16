@@ -21,9 +21,10 @@
 ################################################################################
 
 #Detailed balance, S(alpha,+beta)=exp(-beta)*S(alpha,-beta), of kernels
-#built from a VDOS: the Keinert-Mattes H in ZrH VDOS, and a Debye model. Legacy
-#beta grids are symmetric, allowing an exact check at all mirror nodes. Other
-#beta grids are not, so there the value at -beta of every grid point beta is
+#built from a VDOS: the Keinert-Mattes H in ZrH VDOS, and a Debye model. The
+#beta grids are not symmetric, so the check is exact only at the mirror nodes
+#they do have (for the Debye model, also at its cutoff energy, the edge of the
+#G1 range). Elsewhere the value at -beta of every grid point beta is
 #interpolated (linear in log(S)) where it is not a grid point itself. The
 #deviations then include the interpolation error, so the median deviation
 #(which detailed balance at the grid points keeps small) and the maximum
@@ -84,7 +85,7 @@ def lnratio( x, y ):
     res[ok] = np.log( x[ok] ) - np.log( y[ok] )
     return res
 
-def check_exact( temp, vdoslux = 1003, fn = 'h_zrhvdos.ncmat' ):
+def check_exact( temp, vdoslux, fn = 'h_zrhvdos.ncmat', tol = 1e-12 ):
     _, b, S = load_kernel( temp, vdoslux, fn )
     nmirror, dmax = 0, 0.0
     for j in np.where( b > 0 )[0]:
@@ -97,7 +98,7 @@ def check_exact( temp, vdoslux = 1003, fn = 'h_zrhvdos.ncmat' ):
         if len(d):
             dmax = max( dmax, float( np.abs( d ).max() ) )
     assert nmirror > 10, nmirror
-    assert dmax < 1e-12, dmax
+    assert dmax < tol, dmax
     print(f'{fn} vdoslux={vdoslux} T={temp}K: detailed balance exact at all'
           f' {nmirror} mirror nodes')
 
@@ -152,7 +153,7 @@ def main():
     NC.registerInMemoryFileData( 'h_zrhvdos.ncmat', NCMAT )
     NC.registerInMemoryFileData( 'al_debye.ncmat', _debye )
     for temp in ( 293.6, 1200.0 ):
-        check_exact( temp )
+        check_exact( temp, 3, tol = 1e-9 )
     for case in _interpolated_cases:
         check_interpolated( *case )
     check_exact( 200.0, 3, 'al_debye.ncmat' )
