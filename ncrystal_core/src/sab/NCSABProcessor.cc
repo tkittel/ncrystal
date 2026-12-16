@@ -1555,7 +1555,7 @@ NC::CrossSect
 NCS::SABProcessor::crossSectionUnitSigmaBound( NeutronEnergy ekin ) const
 {
   //Fixme: optimise (most likely by caching in new vector in which we can
-  //directly interpolate results as per the old SABXSProvider?)
+  //directly interpolate results?)
   //fixme: keep synchronized with getEMaxInfo()
   auto sp = sp_cimpl(m_impl);
   if ( !( ekin.dbl() * sp->m_invkT > sp->m_eGrid.front() ) ) {
