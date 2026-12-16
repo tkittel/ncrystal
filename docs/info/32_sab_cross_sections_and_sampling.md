@@ -89,9 +89,8 @@ samplers use. The $\beta$ direction is integrated by Romberg quadrature.
   from 1e-3 at level 2 to 1e-12 at level 6; fixed low-order rules below),
   the nominal number of energy grid points (100, 140, 200, 300, 450, 600,
   2400; see below for the actual grid) and the size of the SCT lookup table
-  (chapter 33). On the development branch, variants with linear instead
-  of cubic interpolation of $I(E)$ (100..106) or with the free-gas instead
-  of the SCT extender (200..206) exist for comparisons.
+  (chapter 33). For comparisons, the `["sab","xs",...]` query can use the
+  free-gas instead of the SCT extender.
 
 ## Implementation
 
