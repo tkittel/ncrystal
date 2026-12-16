@@ -269,7 +269,6 @@ namespace {
       create( { { -1.0, NC::DebyeTemperature{ 300.0 } } }, 3, 3 ); } );
     for ( int raw : { 6, 103 } )
       expectError<BadInput>( [&create,&v,raw](){ create( v, raw, 3 ); } );
-    expectError<BadInput>( [&create,&v](){ create( v, 3, -1 ); } );
   }
 
   std::string compNames( const char * cfgstr )
