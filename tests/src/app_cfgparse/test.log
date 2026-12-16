@@ -656,6 +656,12 @@ sccutoff  ->  20  ->  sccutoff
   => cfgstr: elaslux=4;knllux=4;temp=500;vdoslux=4
   => .get_temp(): 500K
 
+------> Parsing "knllux=-1":
+  => Got expected ERROR: NC::BadInput: knllux must be an integral value from 0 to 6
+
+------> Parsing "knllux=7":
+  => Got expected ERROR: NC::BadInput: knllux must be an integral value from 0 to 6
+
 ------> Parsing "lux=7":
   => Got expected ERROR: NC::BadInput: lux must be an integral value from 0 to 6 (got "7")
 
