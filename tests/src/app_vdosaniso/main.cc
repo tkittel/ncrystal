@@ -1154,7 +1154,6 @@ namespace {
       REQUIRE( NCV::VDOSLux( lux ).allowIsotropicApproximation() );
       REQUIRE( !NCV::VDOSLux( lux + 100 ).allowIsotropicApproximation() );
     }
-    REQUIRE( !NCV::VDOSLux( 1003 ).allowIsotropicApproximation() );
 
     //Debye model, Mg with uzz/uxx=2 at T=TDebye (estimated change 0.046):
     auto prep = [&mMg]( int lux )

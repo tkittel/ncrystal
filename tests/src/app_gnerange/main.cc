@@ -306,8 +306,8 @@ namespace {
 
   void debyeSweep()
   {
-    //vdoslux 0..6 (non-legacy) span relcontriblvl 1e-6..1e-13; legacy spans
-    //1e-3..1e-13. Orders from 1 (barely-convolved: for a Debye model this is
+    //vdoslux 0..6 span relcontriblvl 1e-6..1e-13 (1e-3 is an extra crude
+    //level). Orders from 1 (barely-convolved: for a Debye model this is
     //where the input's own hard cutoff at the Debye energy is most directly
     //visible) up through orders high enough that the central-limit-theorem
     //Gaussian shape dominates:

@@ -88,11 +88,10 @@ namespace {
 
   void testSettings()
   {
-    for ( int raw : { 0, 1, 2, 3, 4, 5, 6, 100, 103, 106,
-                      1000, 1003, 1005, 2000, 2005, 2006 } ) {
+    for ( int raw : { 0, 1, 2, 3, 4, 5, 6, 100, 103, 106 } ) {
       const NC::VDOS::VDOSLux vl( raw );
-      std::cout << "vdoslux=" << raw << ": lvl=" << vl.lvl() << " legacy="
-                << vl.isLegacy() << " allowGrouping=" << vl.allowGrouping()
+      std::cout << "vdoslux=" << raw << ": lvl=" << vl.lvl()
+                << " allowGrouping=" << vl.allowGrouping()
                 << " tolerance(neff=1,3,4,10,100)=" << GD::tolerance( vl, 1.0 )
                 << "," << GD::tolerance( vl, 3.0 ) << ","
                 << GD::tolerance( vl, 4.0 ) << ","
