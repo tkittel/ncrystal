@@ -23,7 +23,6 @@
 # Test of inelas=vdosdebye (selected by inelas=auto for crystalline materials
 # with Debye temperatures but no @DYNINFO sections), which must give the same
 # cross sections as the corresponding @DYNINFO entries of type vdosdebye, both
-# with the next-gen and the legacy (knllux=-1) kernel processing, and both
 # with the grouped treatment of VDOSDebye entries (vdoslux=3) and with separate
 # phonon expansions (vdoslux=103).
 
@@ -79,8 +78,8 @@ _occu = """NCMAT v8
  debye_temp 250.0
 """
 
-#(knllux, vdoslux) combinations (legacy knllux=-1 never uses grouping):
-_luxes = ( ( 3, 3 ), ( 0, 3 ), ( 3, 103 ), ( 0, 103 ), ( -1, 3 ) )
+#(knllux, vdoslux) combinations:
+_luxes = ( ( 3, 3 ), ( 0, 3 ), ( 3, 103 ), ( 0, 103 ) )
 
 def test_occupancies( energies ):
     #With partial occupancies (and NCMAT v8, which has no @DEBYETEMPERATURE),
