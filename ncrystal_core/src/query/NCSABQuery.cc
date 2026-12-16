@@ -28,8 +28,6 @@
 #include "NCrystal/internal/sab/NCSABExtender.hh"
 #include "NCrystal/internal/extd_utils/NCSABAnalyser.hh"
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
-#include "NCrystal/internal/sablegacy/NCSABLegacyFactory.hh"
-#include "NCrystal/internal/sablegacy/NCSABIntegrator.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCrystal/internal/extd_utils/NCInfoUtils.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
@@ -57,8 +55,6 @@ namespace NCRYSTAL_NAMESPACE {
         //Energy grid and fraction of the atom in the material:
         DI_ScatKnl::EGridShPtr egrid;
         double fraction;
-        //Whether the kernel is given directly (not expanded from a VDOS):
-        bool isDirect;
       };
 
       ExtractedSabData
@@ -94,8 +90,7 @@ namespace NCRYSTAL_NAMESPACE {
                  teff_vdos,
                  msd_vdos,
                  di_knl->energyGrid(),
-                 di_knl->fraction(),
-                 dynamic_cast<const DI_ScatKnlDirect*>( di_knl ) != nullptr };
+                 di_knl->fraction() };
       }
 
       struct SampleResult {
@@ -262,8 +257,6 @@ namespace NCRYSTAL_NAMESPACE {
       {
         //The cross section contributed to the material, like the factories
         //would provide it, but with the given extender:
-        if ( knllux < 0 )
-          knllux = SABCfg::sablux_default_luxury;
         auto cfg = SABCfg::createConfig(knllux);
         cfg.extender_model = extender;
         if ( extender == SABCfg::ExtenderModel::SCT && !xd.teff.has_value() )
@@ -293,8 +286,6 @@ namespace NCRYSTAL_NAMESPACE {
                             const std::vector<NeutronEnergy>& sample_ekins,
                             int knllux )
       {
-        if ( knllux < 0 )
-          knllux = SABCfg::sablux_default_luxury;
         const auto cfg = SABCfg::createConfig(knllux);
 
         //Create with diagnostics:
@@ -357,8 +348,6 @@ namespace NCRYSTAL_NAMESPACE {
                                  std::uint64_t seed,
                                  int knllux )
       {
-        if ( knllux < 0 )
-          knllux = SABCfg::sablux_default_luxury;
         SABProcessor sp( SABCfg::createConfig(knllux), std::move(sab),
                          std::make_shared<VectD>(),
                          SABProcessor::SampleSupport::YES,
@@ -390,8 +379,6 @@ namespace NCRYSTAL_NAMESPACE {
       {
         //Extend beyond Emax per cfg, like the actual factories (the
         //default RefSampleExtension extender is free-gas):
-        if ( knllux < 0 )
-          knllux = SABCfg::sablux_default_luxury;
         const auto cfg = SABCfg::createConfig(knllux);
         SABRef::RefSampleExtension ext;
         const bool use_sct
@@ -439,51 +426,6 @@ namespace NCRYSTAL_NAMESPACE {
           os << ']';
         os << '}';
       }
-
-      void query_impl_legacysample( std::ostream& os,
-                                    shared_obj<const SABData> sab,
-                                    std::uint64_t nsample,
-                                    std::uint64_t seed,
-                                    NeutronEnergy sample_ekin,
-                                    bool legacy_oversample,
-                                    bool isDirect )
-      {
-        auto rng = createBuiltinRNG( seed );
-        auto scathelper = SABLegacy::
-          createScatterHelperWithCache( sab, nullptr,
-                                        ( legacy_oversample
-                                          ? SABLegacy::LegacySABAlgOpts::OVERSAMPLE10
-                                          : SABLegacy::LegacySABAlgOpts::DEFAULT ),
-                                        ( isDirect
-                                          ? SABLegacy::BetaThickening::IfSparse
-                                          : SABLegacy::BetaThickening::Off ) );
-        auto& sampler = scathelper->sampler;
-        const double E_div_kT = sample_ekin.dbl() / sab->temperature().kT();
-        VectD alpha, beta;
-        alpha.reserve( countToSizeT( nsample ) );
-        beta.reserve( countToSizeT( nsample ) );
-        for ( std::uint64_t i = 0; i < nsample; ++i ) {
-          auto ab = sampler.sampleAlphaBeta( sample_ekin, rng );
-          alpha.push_back( ab.first );
-          beta.push_back( ab.second );
-        }
-        os << "{\"legacysample\":{\"E\":";
-        streamJSON(os,sample_ekin);
-        os << ",\"E_div_kT\":";
-        streamJSON(os,E_div_kT);
-        os << ",\"kT\":";
-        streamJSON(os,sab->temperature().kT());
-        os << ",\"seed\":";
-        streamJSON(os,seed);
-        os << ",\"nsample\":";
-        streamJSON(os,nsample);
-        os << ",\"alpha\":";
-        streamJSONHugeDblVect(os,std::move(alpha));
-        os << ",\"beta\":";
-        streamJSONHugeDblVect(os,std::move(beta));
-        os << "}}";
-      }
-
 
       void query_impl_sglcell( std::ostream& os, EDivKT e,
                                double a1, double a2, double b1, double b2,
@@ -863,9 +805,8 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
               " separated list, and the ATOMDISPLAYLABEL can"
               " be left as an empty string for monoatomic materials)" )
           : ( "correct usage: [\"sab\",\"refsample\",MATCFGSTR,"
-              "ATOMDISPLAYLABEL,NSAMPLE,SEED,SAMPLE_EVAL,TYPE] where TYPE is one"
-              " of \"legacy\", \"legacy_oversample\", and \"ref\" (SAMPLE_EVAL"
-              " can be a comma separated list for \"ref\", and the"
+              "ATOMDISPLAYLABEL,NSAMPLE,SEED,SAMPLE_EVAL,TYPE] where TYPE must"
+              " be \"ref\" (SAMPLE_EVAL can be a comma separated list, and the"
               " ATOMDISPLAYLABEL can be left as an empty string for monoatomic"
               " materials)" ) );
     if ( nargs < 5 )
@@ -898,22 +839,9 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
     if ( sample_ekins.empty() )
       invalid(usage);
     VectD egrid;
-    bool refsample_type_is_legacy(false);
-    bool legacy_oversample(false);
     if ( !is_proc ) {
-      if ( nargs != 6 )
+      if ( nargs != 6 || arg(5) != "ref" )
         invalid(usage);
-      //parse TYPE
-      if ( arg(5) == "ref" ) {
-        refsample_type_is_legacy = false;
-      } else if ( arg(5) == "legacy" ) {
-        refsample_type_is_legacy = true;
-      } else if ( arg(5) == "legacy_oversample" ) {
-        refsample_type_is_legacy = true;
-        legacy_oversample = true;
-      } else {
-        invalid(usage);
-      }
     } else if ( nargs > 5 ) {
       if (!is_proc)
         invalid(usage);
@@ -929,16 +857,8 @@ void NC::SAB::JSONQuery( std::ostream& os, const Query& query )
       query_impl_proc( os, std::move(sabdata), teff, std::move(egrid),
                        nsample, seed, sample_ekins, knllux );
     } else {
-      if ( refsample_type_is_legacy ) {
-        if ( sample_ekins.size() != 1 )
-          invalid(usage);
-        query_impl_legacysample( os, std::move(sabdata), nsample, seed,
-                                 sample_ekins.front(), legacy_oversample,
-                                 extracted.isDirect );
-      } else {
-        query_impl_refsample( os, std::move(sabdata), teff, nsample, seed,
-                              sample_ekins, knllux );
-      }
+      query_impl_refsample( os, std::move(sabdata), teff, nsample, seed,
+                            sample_ekins, knllux );
     }
   } else if ( key == sv_proctries ) {
     const char * usage
