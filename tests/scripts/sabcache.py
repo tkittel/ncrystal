@@ -21,7 +21,7 @@
 ################################################################################
 
 # Verify that loading the same VDOS in different contexts will ultimately result
-# in the same SABScatterHelper being used below the hood.
+# in the same SABProcessor being used below the hood.
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev.core as nccore
