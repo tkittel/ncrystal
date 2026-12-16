@@ -226,8 +226,7 @@ namespace NCRYSTAL_NAMESPACE {
     void applySwaps( const SwapPatternCache&,
                      std::vector<std::complex<double>>& ) const;
     void convolve( const VectD& a1, const VectD& a2,
-                   VectD& y, double dt,
-                   bool useLegacyBehaviour );
+                   VectD& y, double dt );
 
   };
 }
@@ -305,13 +304,7 @@ void NC::FastConvolve::trimCaches( std::size_t max_bytes )
 void NC::FastConvolve::convolve( const VectD& a1, const VectD& a2,
                                  VectD& y, double dt )
 {
-  m_impl->convolve(a1,a2,y,dt,false);
-}
-
-void NC::FastConvolve::convolveLegacy( const VectD& a1, const VectD& a2,
-                                       VectD& y, double dt )
-{
-  m_impl->convolve(a1,a2,y,dt,true);
+  m_impl->convolve(a1,a2,y,dt);
 }
 
 void NC::FastConvolve::convolveDirect( const VectD& a1, const VectD& a2,
@@ -333,27 +326,8 @@ void NC::FastConvolve::convolveDirect( const VectD& a1, const VectD& a2,
     e *= dt;
 }
 
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
-
-    //Similar to fastConvolveSpectralMultiply (which since moved to
-    //NCFastConvolve_FMA.hh), but for the legacy path.
-    NCRYSTAL_FMADISPATCH_ATTR
-    void fastConvolveMagSquared( double* out, const double* data,
-                                 std::size_t n )
-    {
-      for ( std::size_t i = 0; i < n; ++i ) {
-        const double a = data[2*i], b = data[2*i+1];
-        out[i] = ncfma( a, a, b*b );
-      }
-    }
-
-  }
-}
-
 void NC::FastConvolve::Impl::convolve( const VectD& a1, const VectD& a2,
-                                       VectD& y, double dt,
-                                       bool useLegacyBehaviour )
+                                       VectD& y, double dt )
 {
   nc_assert( !a1.empty() && !a2.empty() );
   nc_assert( a1.size() + a2.size() - 1
@@ -383,30 +357,12 @@ void NC::FastConvolve::Impl::convolve( const VectD& a1, const VectD& a2,
   VectD::iterator ity(y.begin()), ityE(y.end());
   std::vector<std::complex<double> >::iterator itb1(b1.begin());
 
-  //LegacyBehaviour: Wrongly used std::abs. However, result is supposed to be
-  //real already, with only tiny numerical fluctuations in the imaginary
-  //component. Correct behaviour is instead take the real part of result.
-  //
-  //For a use case like VDOS convolutions where we expect output to be purely
-  //positive, the calling code should itself clamp output to positive values if
-  //needed.
-
-  if ( useLegacyBehaviour ) {
-    //Wrongly used std::abs. However, result is supposed to be real already,
-    //with only tiny numerical fluctuations in the imaginary component.
-    //Naive and simple, avoids std::hypot, more easily vectorisable:
-    fastConvolveMagSquared( y.data(),
-                            reinterpret_cast<const double*>( b1.data() ),
-                            y.size() );
-    for(ity = y.begin();ity!=ityE;++ity)
-      *ity = std::sqrt(*ity);
-    for(ity = y.begin();ity!=ityE;++ity)
-      *ity *= k;
-  } else {
-    //Result is the real part of the calculations:
-    for(;ity!=ityE;++ity,++itb1)
-      *ity = k * itb1->real();
-  }
+  //The result is the real part of the calculations (the imaginary part only
+  //has tiny numerical fluctuations). For a use case like VDOS convolutions
+  //where we expect output to be purely positive, the calling code should
+  //itself clamp output to positive values if needed:
+  for(;ity!=ityE;++ity,++itb1)
+    *ity = k * itb1->real();
 }
 
 void NC::FastConvolveCacheMgr::initSwapPattern( int output_log_size, SwapPatternCache& swap_cache ) const
