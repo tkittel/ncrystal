@@ -5,7 +5,6 @@ nclerp ok
 stable sums ok
 convolve: y[0]=0.005936666667 y[50]=0.08231106908 y[175]=9.861042038e-05
 convolve bit-hash:       202c09da4f2fb425
-convolveLegacy bit-hash: 202c09da4f2fb425
 convolve (large) bit-hash: dd0897756bb10d3f
 reducePts(20) kept indices: 0 16 32 48 64 74 86 95 100 106 122 130 133 138 142 152 160 168 184 200
 reducePts(40) kept indices: 0 8 16 24 32 40 48 56 64 68 73 77 83 87 91 95 97 100 104 108 113 119 123 127 131 133 138 140 142 144 148 152 156 160 164 168 176 184 192 200
