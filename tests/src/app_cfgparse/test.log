@@ -1077,7 +1077,11 @@ vdoslux=6: get_vdoslux()=6 cfgstr="vdoslux=6"
 vdoslux=103: get_vdoslux()=103 cfgstr="vdoslux=103"
 vdoslux=7: BadInput: vdoslux must be an integral value from 0 to 6
 vdoslux=107: BadInput: vdoslux must be an integral value from 0 to 6
+vdoslux=1000: BadInput: vdoslux must be an integral value from 0 to 6
+vdoslux=1003: BadInput: vdoslux must be an integral value from 0 to 6
 vdoslux=1006: BadInput: vdoslux must be an integral value from 0 to 6
+vdoslux=2000: BadInput: vdoslux must be an integral value from 0 to 6
+vdoslux=2003: BadInput: vdoslux must be an integral value from 0 to 6
 vdoslux=2007: BadInput: vdoslux must be an integral value from 0 to 6
 vdoslux=999: BadInput: vdoslux must be an integral value from 0 to 6
 vdoslux=-1: BadInput: vdoslux must be an integral value from 0 to 6

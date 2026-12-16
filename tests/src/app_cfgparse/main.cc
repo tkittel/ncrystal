@@ -513,8 +513,8 @@ namespace {
   void test_vdoslux_values() {
     //Allowed vdoslux values are 0..6 and the hidden 100..106:
     using NC::Cfg::CfgManip;
-    for ( auto v : { "3", "0", "6", "103", "7", "107", "1006", "2007", "999",
-                     "-1" } ) {
+    for ( auto v : { "3", "0", "6", "103", "7", "107", "1000", "1003", "1006",
+                     "2000", "2003", "2007", "999", "-1" } ) {
       std::cout<<"vdoslux="<<v<<": ";
       try {
         auto l = NC::Cfg::CfgData();
