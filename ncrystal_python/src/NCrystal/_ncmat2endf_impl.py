@@ -35,9 +35,12 @@ from ._common import write_text as ncwrite_text
 from ._numpy import _np
 
 #Materials with other processes than the following must be validated by experts
-#before conversion to ENDF can be supported:
+#before conversion to ENDF can be supported. VDOSDebyeGroupScatter is allowed
+#since only groups of a single vdosdebye entry can occur here (several entries
+#with the same mass would be the same element with several dynamic roles,
+#which is refused), and their kernels are converted like those of any entry:
 allowed_scat_proc_names = {'ElIncScatter', 'PowderBragg', 'SABScatterLegacy',
-                           'SABScatter'}
+                           'SABScatter', 'VDOSDebyeGroupScatter'}
 
 mass_neutron = ( nc_constants.const_neutron_mass_amu*
                  nc_constants.constant_dalton2eVc2/
