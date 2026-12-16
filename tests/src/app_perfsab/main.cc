@@ -21,8 +21,8 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Self-timed benchmark of the *simulation-time* SAB cross-section/scattering  //
 // hot path, as opposed to app_perfvdos which only times one-time VDOS->SAB    //
-// kernel *construction* at material load. Uses a vdoslux>=2000 ("next-gen")   //
-// material, whose crossSectionIsotropic/sampleScatterIsotropic calls run     //
+// kernel *construction* at material load. Uses a vdoslux=0 material, whose    //
+// crossSectionIsotropic/sampleScatterIsotropic calls run                      //
 // through NCSABScatter.cc -> NCSABProcessor.cc -> NCSABCellInteg.cc's         //
 // StdLogLinCellIntegrator, exercising exactly the on-demand SAB cell-        //
 // integration cost paid throughout an actual simulation, not just at setup.  //
@@ -129,9 +129,9 @@ int main()
   //matters on Windows specifically (lost output on a hard crash/hang):
   std::setvbuf(stdout, nullptr, _IONBF, 0);
 
-  //vdoslux=2000 selects the "next-gen" SAB expansion, whose cross-section/
-  //sampling path runs through NCSABCellInteg.cc's StdLogLinCellIntegrator:
-  const std::string cfgstr = "Al_sg225.ncmat;vdoslux=2000";
+  //The cross-section/sampling path runs through NCSABCellInteg.cc's
+  //StdLogLinCellIntegrator:
+  const std::string cfgstr = "Al_sg225.ncmat;vdoslux=0";
   constexpr double ekin_lo = 1e-5;//eV
   constexpr double ekin_hi = 5.0;//eV
   constexpr unsigned nreps = 5;
