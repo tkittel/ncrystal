@@ -39,13 +39,6 @@ namespace NCRYSTAL_NAMESPACE {
 
       using VDOSLux = VDOS::VDOSLux;
 
-      inline VDOSLux vdoslux_reduced_for_debye( const VDOSLux& v )
-      {
-        //Legacy reduces 3 levels, but this was too confusing and erratic and
-        //was abandoned for nextgen.
-        return v.reduceLvl( v.isLegacy() ? 3u : 0u );
-      }
-
       using VDOSDebyeKey
       = std::tuple<VDOSLux,uint64_t,uint64_t,uint64_t,uint64_t>;
 
@@ -61,7 +54,7 @@ namespace NCRYSTAL_NAMESPACE {
         SigmaBound boundXS;
       };
 
-      VDOSDebyeKey getDebyeKey( VDOSLux vdoslux_orig,
+      VDOSDebyeKey getDebyeKey( VDOSLux vdoslux,
                                 Temperature t,
                                 DebyeTemperature dt,
                                 SigmaBound sb,
@@ -78,7 +71,6 @@ namespace NCRYSTAL_NAMESPACE {
           nc_assert_always(x>0.0&&x<1.0e11);
           return static_cast<uint64_t>(1e7*x+0.5);
         };
-        const auto vdoslux = vdoslux_reduced_for_debye(vdoslux_orig);
         return VDOSDebyeKey( vdoslux,
                              roundFct(mass.get()),
                              //sb might be zero in rare corner cases:

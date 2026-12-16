@@ -32,11 +32,10 @@ namespace NCRYSTAL_NAMESPACE {
   namespace DynInfoUtils {
 
     //Options for kernels expanded from a phonon spectrum (VDOS or Debye
-    //model): vdoslux as described in NCMatCfg.hh (for VDOSDebye entries with
-    //a legacy vdoslux value, the level is reduced by 3 for backwards
-    //compatibility), scale factors for the phonon orders, and the maximum
-    //neutron energy targeted by the expansion (otherwise the upper end of the
-    //energy grid of a VDOS entry, if any, or a default from vdoslux):
+    //model): vdoslux as described in NCMatCfg.hh, scale factors for the
+    //phonon orders, and the maximum neutron energy targeted by the expansion
+    //(otherwise the upper end of the energy grid of a VDOS entry, if any, or
+    //a default from vdoslux):
     struct KernelOptions {
       KernelOptions() = default;
       KernelOptions( VDOS::VDOSLux l ) : vdoslux( l ) {}
