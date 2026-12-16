@@ -299,9 +299,7 @@ namespace NCRYSTAL_NAMESPACE {
     };
 
     struct vardef_knllux final : public ValInt<vardef_knllux> {
-      //Values 0..6 select the luxury level of the kernel processing. The
-      //hidden developer-only value -1 (not in the description or error
-      //messages) selects the legacy kernel integration and sampling.
+      //Values 0..6 select the luxury level of the kernel processing.
       static constexpr auto name = "knllux";
       static constexpr auto group = VarGroupId::ScatterBase;
       static constexpr auto description =
@@ -315,7 +313,7 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr value_type default_value() { return 3; }
       static value_type value_validate( value_type value )
       {
-        if ( ! ( value>=-1 && value <= 6 ) )
+        if ( ! ( value >= 0 && value <= 6 ) )
           NCRYSTAL_THROW2(BadInput,name<<" must be an integral value"
                           " from 0 to 6");
         return value;
