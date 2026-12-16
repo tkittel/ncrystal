@@ -29,6 +29,7 @@ from NCrystalDev.misc import evaluate_query as ncquery
 from NCTestUtils.sabsampleutils import Samples, onedim_projections
 from NCTestUtils.sabchecks import pval_from_samples
 from NCTestUtils import sabsampleutils
+import NCrystalDev as NC
 from dataclasses import dataclass
 from typing import Optional
 import numpy as np
@@ -47,7 +48,7 @@ class SampleResults:
     beta: np.ndarray
     egrid_div_kT : Optional[np.ndarray] = None # noqa FA100
 
-sample_methods =  ['ref','std','legacy','legacy_oversample','highvdoslux']
+sample_methods =  ['ref','std','highvdoslux']
 def dosample_query( method, ekin, nsamples, cfgstr, atomlbl, egrid = None ):
     assert egrid is None, "not implemented"#fixme: implement and use!
     assert method in sample_methods
@@ -61,10 +62,10 @@ def dosample_query( method, ekin, nsamples, cfgstr, atomlbl, egrid = None ):
                   str(nsamples), seedstr, str(ekin) ]
         reskey = 'sample'
     else:
-        assert method in ['ref','legacy','legacy_oversample']
+        assert method == 'ref'
         query = ["sab","refsample", cfgstr, atomlbl,
                  str(nsamples), seedstr, str(ekin), method ]
-        reskey = 'refsample' if method=='ref' else 'legacysample'
+        reskey = 'refsample'
 
     r = ncquery( query, huge_arrays=True)
     egrid_div_kT = None
@@ -87,8 +88,55 @@ def sample(template = None, get_egrid = False, **kwargs):
     s.add_data( avals = sr.alpha, bvals = sr.beta, keepdata = True )
     return ( s, sr.egrid_div_kT ) if get_egrid else s
 
-def test( *,cfgstr,ekin, atomlbl='',
+_coarse_steps = ( 1, 3, 2, 4 )
+def _coarse_idx( n ):
+    #Irregularly spaced subset of range(n), incl. both ends:
+    idx, i = [], 0
+    while i < n - 1:
+        idx.append( i )
+        i += _coarse_steps[ len(idx) % len(_coarse_steps) ]
+    return idx + [ n - 1 ]
+
+def coarsen( cfgstr, atomlbl ):
+    #Replaces the kernel of the atom with the next-gen kernel at the given
+    #vdoslux, but only keeping an irregularly spaced subset of its alpha and
+    #beta grid points. Such non-optimal grids leave lots of room for sampling
+    #artifacts to show themselves. Returns the cfgstr of the resulting
+    #material, with any remaining (non-temp/vdoslux) parameters.
+    pars = cfgstr.split(';')[1:]
+    info = NC.createInfo( cfgstr )
+    dis = [ d for d in info.dyninfos if d.atomData.displayLabel() == atomlbl ]
+    di = dis[0] if atomlbl else info.dyninfos[0]
+    assert len(dis)==1 if atomlbl else len(info.dyninfos)==1
+    k = di.loadKernel( vdoslux = NC.cfgstr.decodecfg_vdoslux( cfgstr ) )
+    a, b = k['alpha'], k['beta']
+    sab = k['sab'].reshape( len(b), len(a) )
+    ia, ib = _coarse_idx( len(a) ), _coarse_idx( len(b) )
+    #Non-crystalline, since only the inelastic physics is of interest here:
+    c = NC.NCMATComposer()
+    c.set_density( info.density )
+    c.set_state_of_matter( 'solid' )
+    for d in info.dyninfos:
+        if d is not di:
+            c.set_dyninfo_from_object( d.atomData.displayLabel(), d,
+                                       fraction = d.fraction )
+    c.set_dyninfo_scatknl( di.atomData.displayLabel(),
+                           alphagrid = a[ia], betagrid = b[ib],
+                           temperature = di.temperature,
+                           sab = sab[ np.ix_( ib, ia ) ].flatten(),
+                           egrid = k['egrid'], fraction = di.fraction )
+    newfn = f'coarse{_coarse_count[0]}.ncmat'
+    _coarse_count[0] += 1
+    NC.registerInMemoryFileData( newfn, c.create_ncmat() )
+    return ';'.join( [ newfn ] + [ e for e in pars
+                                   if e.split('=')[0] not in ('temp',
+                                                              'vdoslux') ] )
+_coarse_count = [0]
+
+def test( *,cfgstr,ekin, atomlbl='', coarse=False,
           do_plot=False, luxlvl=0, verbose=True ):
+    if coarse:
+        cfgstr = coarsen( cfgstr, atomlbl )
 
     nsamples = int( 1e5 * ( 10**luxlvl ) )
     #def dosample( method, ekin, nsamples, cfgstr, atomlbl, egrid = None ):
@@ -240,8 +288,6 @@ def test( *,cfgstr,ekin, atomlbl='',
                       error_bands=True,
                       **pctx.kwargs_subcontext())
             colors={ 'ref' : 'blue',
-                     'legacy':'orange',
-                     'legacy_oversample':'purple',
                      'highvdoslux':'red',
                      'std':'none' }
             assert set(colors.keys()) == set(sample_methods)
@@ -276,39 +322,39 @@ def main(do_plot,luxlvl,test_select):
         ncsetenv('FAKEPYPLOT','1')
 
     testpts = [
-        # IMPORTANT NOTE: Keep a lot of tests with the legacy vdoslux (100x)
-        # since it "nicely" provided non-optimal alpha beta grids with lots of
-        # room for interesting sampling artifacts to show themselves.
+        # IMPORTANT NOTE: Keep a lot of tests with coarse kernels (see the
+        # coarsen function), since their non-optimal alpha beta grids leave
+        # lots of room for interesting sampling artifacts to show themselves.
 
-        { 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=1002;knllux=1',
+        { 'coarse': True, 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=2;knllux=1',
           'atomlbl': 'H',
           'ekin': '0.0016694736654149164'#7Aa
          },
 
-        { 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=1002',
+        { 'coarse': True, 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=2',
           'atomlbl': 'H',
           'ekin': '0.0016694736654149164'#7Aa
          },
-        { 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=1002',
+        { 'coarse': True, 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=2',
           'atomlbl': 'Ca',
           'ekin': '0.0016694736654149164'#7A
          },
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=1000;temp=500', 'ekin': '0.025' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=0;temp=500', 'ekin': '0.025' },
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=1003', 'ekin': '0.025' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=3', 'ekin': '0.025' },
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;knllux=2;vdoslux=1003','ekin': '1000.5'},
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;knllux=2;vdoslux=3','ekin': '1000.5'},
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=1003', 'ekin': '0.0025' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=3', 'ekin': '0.0025' },
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=1003', 'ekin': '25e-10' },#fixme: slow, but perhaps we could just use the limiting E->0 beta dist and speed up??
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=3', 'ekin': '25e-10' },#fixme: slow, but perhaps we could just use the limiting E->0 beta dist and speed up??
 
-        { 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=1003', 'ekin': '15' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Al_sg225.ncmat;vdoslux=3', 'ekin': '15' },
 
-        { 'cfgstr': 'solid::H/1gcm3;vdoslux=1005', 'ekin': '15' },
+        { 'coarse': True, 'cfgstr': 'solid::H/1gcm3;vdoslux=5', 'ekin': '15' },
 
-        { 'cfgstr': 'solid::H/1gcm3;vdoslux=1000', 'ekin': '2' },
+        { 'coarse': True, 'cfgstr': 'solid::H/1gcm3;vdoslux=0', 'ekin': '2' },
 
         { 'cfgstr': 'stdlib::Polyethylene_CH2.ncmat;knllux=4;vdoslux=3','atomlbl': 'H',
           'ekin': '15' },
@@ -322,17 +368,17 @@ def main(do_plot,luxlvl,test_select):
         { 'cfgstr': 'stdlib::Polyethylene_CH2.ncmat;knllux=4;vdoslux=3','atomlbl': 'C',
           'ekin': '10000' },
 
-        { 'cfgstr': 'stdlib::Be_sg194.ncmat;vdoslux=1003', 'ekin': '10' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Be_sg194.ncmat;vdoslux=3', 'ekin': '10' },
 
-        { 'cfgstr': 'stdlib::Ca_sg229_Calcium-gamma.ncmat;vdoslux=1000;temp=800', 'ekin': '0.04' },
+        { 'coarse': True, 'cfgstr': 'stdlib::Ca_sg229_Calcium-gamma.ncmat;vdoslux=0;temp=800', 'ekin': '0.04' },
 
-        #Cryogenic sampling just above the kernel Emax (~3eV): with
+        #Cryogenic sampling just above the kernel Emax (5eV): with
         #Teff/T~32 the (default) SCT extension differs strongly from
         #free-gas here (a forced model mismatch gives KS pval ~0), so
         #this guards that the std and reference samplers agree on the
         #extension model:
-        { 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=1002',
-          'atomlbl': 'H', 'ekin': '4.5' },
+        { 'cfgstr': 'stdlib::CaH2_sg62_CalciumHydride.ncmat;temp=20;vdoslux=2',
+          'atomlbl': 'H', 'ekin': '6.0' },
 
         #Direct-kernel material above its Emax (~4eV): a wiring and
         #region-mixing test, NOT sampler validation (the extension
