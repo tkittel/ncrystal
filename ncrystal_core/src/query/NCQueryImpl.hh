@@ -61,7 +61,7 @@ namespace NCRYSTAL_NAMESPACE {
     };
     std::string addHandle( shared_obj<const HandleBase> );
     template<class T>
-    const T& getHandle( StrView id );
+    const T& getHandle( const StrView& id );
     void releaseHandle( StrView id );
     std::size_t handleCount();//number of handles not released
 
@@ -81,7 +81,7 @@ namespace NCRYSTAL_NAMESPACE {
 namespace NCRYSTAL_NAMESPACE {
   namespace QueryImpl {
     template<class T>
-    inline const T& getHandle( StrView id )
+    inline const T& getHandle( const StrView& id )
     {
       auto t = dynamic_cast<const T*>( &getHandleBase( id ) );
       if ( !t )

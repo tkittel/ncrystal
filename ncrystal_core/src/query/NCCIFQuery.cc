@@ -310,7 +310,10 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     return;
   }
   const auto& key = query.at(1).trimmed();
-  auto arg = [&query]( std::size_t i ) { return query.at(i+2); };
+  auto arg = [&query]( std::size_t i ) -> const StrView&
+  {
+    return query.at(i+2);
+  };
   const std::size_t nargs = static_cast<std::size_t>(query.size()-2);
   //Option argument i: "_"+VALUE, or empty for no value (the default of the
   //variable):
@@ -505,11 +508,10 @@ void NC::CIFQuery::JSONQuery( std::ostream& os, const Query& query )
     cfg.quiet = ( arg(0) == "1" );
     cfg.database_id = arg(1).trimmed().to_string();
     const auto id = loadCIF( arg( 14 ), arg( 15 ), std::move( cfg ) );
-    const auto& loaded = QueryImpl::getHandle<LoadedCIF>( id );
     os << "{\"handle\":";
     streamJSON( os, id );
     os << ",\"warnings\":";
-    streamJSON( os, loaded.spec.warnings );
+    streamJSON( os, QueryImpl::getHandle<LoadedCIF>( id ).spec.warnings );
     os << '}';
   } else if ( isOneOf( key, sv_crystal, sv_composerstate, sv_ncmatfile ) ) {
     //["cif","crystal",ID]: the crystal of query handle ID (cf. "load") as
