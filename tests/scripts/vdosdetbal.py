@@ -23,9 +23,13 @@
 #Detailed balance, S(alpha,+beta)=exp(-beta)*S(alpha,-beta), of kernels
 #built from a VDOS: the Keinert-Mattes H in ZrH VDOS, and a Debye model. Legacy
 #beta grids are symmetric, allowing an exact check at all mirror nodes. Other
-#beta grids are not, so there the mirror value is interpolated (linear in
-#log(S)), except for the mirror nodes they do have (for the Debye model, also
-#at its cutoff energy, the edge of the G1 range).
+#beta grids are not, so there the value at -beta of every grid point beta is
+#interpolated (linear in log(S)) where it is not a grid point itself. The
+#deviations then include the interpolation error, so the median deviation
+#(which detailed balance at the grid points keeps small) and the maximum
+#deviation where S is not tiny are bounded per case, at about 3 and 2 times
+#their values when the test was written (medians at the level of rounding
+#errors are bounded by 1e-9).
 
 # NEEDS: numpy
 
@@ -97,31 +101,60 @@ def check_exact( temp, vdoslux = 1003, fn = 'h_zrhvdos.ncmat' ):
     print(f'{fn} vdoslux={vdoslux} T={temp}K: detailed balance exact at all'
           f' {nmirror} mirror nodes')
 
-def check_interpolated( temp ):
-    a, b, S = load_kernel( temp, 3 )
-    bl = -b[ b < 0 ][::-1]
-    Sl = S[ :, b < 0 ][ :, ::-1 ]
-    sel = a >= 100
-    ds = []
-    for j in np.where( ( b >= 5 ) & ( b < bl[-1] ) )[0]:
-        m = int( np.searchsorted( bl, b[j] ) )
-        t = ( b[j] - bl[m-1] ) / ( bl[m] - bl[m-1] )
-        s0, s1 = Sl[sel,m-1], Sl[sel,m]
-        ok = ( s0 > 0 ) & ( s1 > 0 ) & ( S[sel,j] > 0 )
-        lnmirror = ( 1 - t ) * np.log( s0[ok] ) + t * np.log( s1[ok] )
-        ds.append( np.log( S[sel,j][ok] ) - ( lnmirror - b[j] ) )
-    d = np.concatenate( ds )
+def check_interpolated( temp, vdoslux, maxmedian, maxdev ):
+    a, b, S = load_kernel( temp, vdoslux )
+    order = np.argsort( b )
+    b, S = b[order], S[:,order]
+    rowmax = S.max( axis = 1 )
+    ds, rels = [], []
+    for j in np.where( ( b != 0.0 ) & ( -b >= b[0] ) & ( -b <= b[-1] ) )[0]:
+        m = int( np.searchsorted( b, -b[j] ) )
+        if b[m] == -b[j]:
+            smirror = S[:,m]
+        else:
+            t = ( -b[j] - b[m-1] ) / ( b[m] - b[m-1] )
+            s0, s1 = S[:,m-1], S[:,m]
+            smirror = np.zeros( len(a) )
+            ok = ( s0 > 0 ) & ( s1 > 0 )
+            smirror[ok] = np.exp( ( 1 - t ) * np.log( s0[ok] )
+                                  + t * np.log( s1[ok] ) )
+        splus, sminus = ( S[:,j], smirror ) if b[j] > 0 else ( smirror, S[:,j] )
+        ok = ( splus > 0 ) & ( sminus > 0 )
+        ds.append( np.abs( np.log( splus[ok] )
+                           - ( np.log( sminus[ok] ) - abs( b[j] ) ) ) )
+        rels.append( np.maximum( splus[ok], sminus[ok] ) / rowmax[ok] )
+    d, rel = np.concatenate( ds ), np.concatenate( rels )
     assert len(d) > 1000
-    assert np.median( np.abs( d ) ) < 0.01, np.median( np.abs( d ) )
-    print(f'vdoslux=3 T={temp}K: detailed balance holds at alpha>=100,'
-          ' beta>=5 (median over interpolated mirrors)')
+    assert np.median( d ) < maxmedian, np.median( d )
+    assert d[ rel >= 1e-3 ].max() < maxdev, d[ rel >= 1e-3 ].max()
+    print(f'vdoslux={vdoslux} T={temp}K: detailed balance via interpolated'
+          f' mirrors, median deviation < {maxmedian:g}, maximum < {maxdev:g}'
+          ' where S >= 1e-3 of its alpha row maximum')
+
+#(temp, vdoslux, maxmedian, maxdev) for check_interpolated:
+_interpolated_cases = [
+    ( 293.6, 0, 0.1, 1.2 ),
+    ( 293.6, 1, 0.02, 1.2 ),
+    ( 293.6, 2, 0.007, 0.9 ),
+    ( 293.6, 3, 0.0035, 0.8 ),
+    ( 293.6, 4, 1e-3, 0.45 ),
+    ( 293.6, 5, 3e-4, 0.7 ),
+    ( 293.6, 6, 1e-9, 0.015 ),
+    ( 1200.0, 0, 0.035, 6.5 ),
+    ( 1200.0, 1, 2e-3, 2.1 ),
+    ( 1200.0, 2, 3e-4, 1.5 ),
+    ( 1200.0, 3, 7e-5, 0.75 ),
+    ( 1200.0, 4, 1.5e-6, 0.75 ),
+    ( 1200.0, 5, 1e-9, 0.45 ),
+]
 
 def main():
     NC.registerInMemoryFileData( 'h_zrhvdos.ncmat', NCMAT )
     NC.registerInMemoryFileData( 'al_debye.ncmat', _debye )
     for temp in ( 293.6, 1200.0 ):
         check_exact( temp )
-        check_interpolated( temp )
+    for case in _interpolated_cases:
+        check_interpolated( *case )
     check_exact( 200.0, 3, 'al_debye.ncmat' )
 
 if __name__ == '__main__':
