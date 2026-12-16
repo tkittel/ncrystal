@@ -789,9 +789,9 @@ NCDI::createVDOSDebyeGroupData( std::vector<DebyeTempAndScale> entries,
                                 VDOS::VDOSLux vdoslux, int knllux )
 {
   validateEntries( entries, temp, mass );
-  if ( !vdoslux.allowGrouping() || knllux == -1 )
+  if ( !vdoslux.allowGrouping() )
     NCRYSTAL_THROW2( BadInput, "VDOSDebyeGroupData: not supported for vdoslux="
-                     << vdoslux.raw() << " and knllux=" << knllux );
+                     << vdoslux.raw() );
   //Canonical key: sorted entries, scales normalised:
   //(sorting indices, since sorting the entries themselves triggers a false
   //-Wmaybe-uninitialized from GCC 12-13 when moving the Optional shapes)
