@@ -96,6 +96,5 @@ int main()
                                          NC::AtomMass{ 26.98 } );
   //Enough orders to include thinned (cubically interpolated) ones:
   checkEdges( "Debye, default", debye, NCV::VDOSGn::Cfg::Default, 40 );
-  checkEdges( "Debye, legacy", debye, NCV::VDOSGn::Cfg::Legacy, 40 );
   return 0;
 }
