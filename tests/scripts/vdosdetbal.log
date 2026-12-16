@@ -1,5 +1,16 @@
 h_zrhvdos.ncmat vdoslux=1003 T=293.6K: detailed balance exact at all 158 mirror nodes
-vdoslux=3 T=293.6K: detailed balance holds at alpha>=100, beta>=5 (median over interpolated mirrors)
 h_zrhvdos.ncmat vdoslux=1003 T=1200.0K: detailed balance exact at all 332 mirror nodes
-vdoslux=3 T=1200.0K: detailed balance holds at alpha>=100, beta>=5 (median over interpolated mirrors)
+vdoslux=0 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.1, maximum < 1.2 where S >= 1e-3 of its alpha row maximum
+vdoslux=1 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.02, maximum < 1.2 where S >= 1e-3 of its alpha row maximum
+vdoslux=2 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.007, maximum < 0.9 where S >= 1e-3 of its alpha row maximum
+vdoslux=3 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.0035, maximum < 0.8 where S >= 1e-3 of its alpha row maximum
+vdoslux=4 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.001, maximum < 0.45 where S >= 1e-3 of its alpha row maximum
+vdoslux=5 T=293.6K: detailed balance via interpolated mirrors, median deviation < 0.0003, maximum < 0.7 where S >= 1e-3 of its alpha row maximum
+vdoslux=6 T=293.6K: detailed balance via interpolated mirrors, median deviation < 1e-09, maximum < 0.015 where S >= 1e-3 of its alpha row maximum
+vdoslux=0 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 0.035, maximum < 6.5 where S >= 1e-3 of its alpha row maximum
+vdoslux=1 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 0.002, maximum < 2.1 where S >= 1e-3 of its alpha row maximum
+vdoslux=2 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 0.0003, maximum < 1.5 where S >= 1e-3 of its alpha row maximum
+vdoslux=3 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 7e-05, maximum < 0.75 where S >= 1e-3 of its alpha row maximum
+vdoslux=4 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 1.5e-06, maximum < 0.75 where S >= 1e-3 of its alpha row maximum
+vdoslux=5 T=1200.0K: detailed balance via interpolated mirrors, median deviation < 1e-09, maximum < 0.45 where S >= 1e-3 of its alpha row maximum
 al_debye.ncmat vdoslux=3 T=200.0K: detailed balance exact at all 45 mirror nodes
