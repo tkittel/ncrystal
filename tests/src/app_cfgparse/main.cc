@@ -276,6 +276,8 @@ namespace {
     doTest("lux=5");
     doTest("lux=5;vdoslux=2");
     doTest("knllux=1;lux=4");
+    doTestBad("knllux=-1");
+    doTestBad("knllux=7");
     doTestBad("lux=7");
     doTestBad("lux=1005");
     doTestBad("lux=bla");
