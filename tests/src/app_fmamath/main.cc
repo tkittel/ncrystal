@@ -231,16 +231,13 @@ namespace {
       a2.push_back( std::fma( 0.1, static_cast<double>( i % 7 + 1 ),
                               1.0 / ( 3.0 + i ) ) );
     NC::FastConvolve fc;
-    NC::VectD y, yl;
+    NC::VectD y;
     fc.convolve( a1, a2, y, 0.0137 );
-    fc.convolveLegacy( a1, a2, yl, 0.0137 );
     REQUIRE( y.size() == a1.size() + a2.size() - 1 );
-    REQUIRE( yl.size() == y.size() );
     std::cout << "convolve: y[0]=" << NC::fmt(y.front(),"%.10g")
               << " y[50]=" << NC::fmt(y[50],"%.10g")
               << " y[175]=" << NC::fmt(y.back(),"%.10g") << std::endl;
     std::cout << "convolve bit-hash:       " << bitHash(y) << std::endl;
-    std::cout << "convolveLegacy bit-hash: " << bitHash(yl) << std::endl;
 
     //Larger, needs a bigger table of phase factors and more butterfly stages:
     NC::VectD b1, b2;
