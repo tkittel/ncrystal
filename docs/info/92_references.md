@@ -84,8 +84,10 @@
 ## Numerics
 
 - F. N. Fritsch, R. E. Carlson, SIAM J. Numer. Anal. 17 (1980) 238
-  (PCHIP); W. J. Cody, W. Waite (1980) (range reduction); Blackman and
-  Vigna, xoroshiro128+; NIST DLMF 5.11 (Stirling series).
+  (PCHIP); J. M. Hyman, SIAM J. Sci. Stat. Comput. 4 (1983) 645
+  (monotone cubic interpolation); W. J. Cody, W. Waite (1980) (range
+  reduction); Blackman and Vigna, xoroshiro128+; NIST DLMF 5.11 (Stirling
+  series).
 
 ## NCrystal documentation and resources
 

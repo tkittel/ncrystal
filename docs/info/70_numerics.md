@@ -52,7 +52,8 @@ integrals and composition averages) and double-double arithmetic where
 extra precision matters; fixed and adaptive Romberg and Simpson quadrature,
 and Gauss-Legendre rules with 6-24 points (`NCGaussLegendre.hh`, also over
 several segments);
-monotone cubic (PCHIP) and natural cubic spline interpolation; branchless
+monotone cubic (PCHIP, and Hyman's fourth-order variant) and natural cubic
+spline interpolation; branchless
 binary searches on sorted grids (3-5 times faster than the standard
 library, up to 24% faster Bragg sampling and 15% faster kernel sampling);
 FFT convolutions with calibrated noise floors; noise-tolerant point

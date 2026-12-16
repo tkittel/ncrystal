@@ -84,12 +84,13 @@ samplers use. The $\beta$ direction is integrated by Romberg quadrature.
   a single upper value (which for VDOS dynamics also sets the target
   $E_{max}$ of the expansion). Most data files leave it unset and get the
   automatic grid.
-- `knllux` 0..6 (default 3): the luxury level of the processing. It sets the
-  precision of the quadratures (adaptive Romberg with target precisions
-  from 1e-3 at level 2 to 1e-12 at level 6; fixed low-order rules below),
-  the nominal number of energy grid points (100, 140, 200, 300, 450, 600,
-  2400; see below for the actual grid) and the size of the SCT lookup table
-  (chapter 33). For comparisons, the `["sab","xs",...]` query can use the
+- `knllux` 0..6 (default 3): the luxury level of the processing. It sets
+  the quadrature of the crossed cells (Romberg with 5, 9 or 17 points,
+  switching to adaptive Romberg where needed, at levels 0-2, 3 and 4-5;
+  always adaptive with 33 points at level 6; target precisions 2e-4, 2e-5,
+  2e-7 and 2e-9), the target precision of the energy grid (3e-2, 1e-2,
+  1e-3, 1e-4, 1e-5, 1e-6, 1e-8; see below), the accuracy of $E_{min}$, and
+  the size of the SCT lookup table (40 to 1000 points; chapter 33). For comparisons, the `["sab","xs",...]` query can use the
   free-gas instead of the SCT extender.
 
 ## Implementation
@@ -123,20 +124,27 @@ Grids are limited to 65534 points per axis.
 - $E_{min}$ is the energy below which $I(E)/\sqrt{E}$ is constant to within a
   small fraction of its overall variation, i.e. where the $1/v$ law has set
   in, found by a root search to a level-dependent accuracy.
-- The grid has 43 points geometrically spaced over the four decades below
-  $E_{min}$ (a ratio of about 1.24 between neighbours, so that the
-  $\sqrt{E}$ growth of $I$ keeps the sampling acceptance rate between
-  neighbouring points near 0.9), followed by points geometrically spaced
-  from $E_{min}$ to $E_{max}$, in total one fewer than the level's nominal
-  number (an explicit `N` below 80 is raised to 80; FIXME: the "one
-  fewer" is an off-by-one in the construction, to be fixed). Below the first
-  point
-  $I(E) \propto \sqrt{E}$, so $\sigma \propto 1/\sqrt{E}$; above the last
-  point the extension of chapter 33 applies; in between $I(E)$ is
-  interpolated with a monotone cubic (PCHIP) spline. The spline determines
-  its own end slopes; the slope at the low end is checked against the
-  $\sqrt{E}$ form (a kernel failing this check is rejected), while values
-  above $E_{max}$ never use the spline.
+- The grid spans $10^{-4} E_{min}$ to $E_{max}$ and is adaptive: it starts
+  from 30 to 2000 geometrically spaced points (by level) and refines, in
+  passes, every interval where the interpolation misses a check point (the
+  geometric midpoint, or two points at level 6) or disagrees with a local
+  cubic in $\log E$ by more than a third of the level's target precision,
+  and every interval where $I$ grows by more than a factor 1/0.8 (so that
+  the sampling acceptance rate between neighbouring points stays above
+  0.8). A grid needing more points than a level-dependent limit (700 to
+  72000) is an error. An explicit `N` in `egrid` instead gives a fixed grid
+  of $N$ points (at least 80): 43 geometrically spaced over the four
+  decades below $E_{min}$ (a ratio of about 1.24, for an acceptance rate
+  near 0.9), and the rest geometrically spaced from $E_{min}$ to
+  $E_{max}$.
+- Below the first point $I(E) \propto \sqrt{E}$, so
+  $\sigma \propto 1/\sqrt{E}$; above the last point the extension of
+  chapter 33 applies; in between $I(E)/\sqrt{E}$, which is nearly constant
+  at low $E$, is interpolated with a monotone cubic (Hyman's fourth-order
+  slopes, without overshoot where the data are monotone). The slope at the
+  low end is checked against the $\sqrt{E}$ form (a kernel failing this
+  check is rejected), while values above $E_{max}$ never use the
+  interpolation.
 
 ### Sampling
 
@@ -246,5 +254,5 @@ removed.
 - ENDF-6 Formats Manual (ENDF-102), File 7 interpolation rules for
   $S(\alpha,\beta)$.
 - NCrystal 3.1.0 release announcement (first-bin treatment).
-- F. N. Fritsch, R. E. Carlson, "Monotone piecewise cubic interpolation",
-  SIAM J. Numer. Anal. 17 (1980) 238 (PCHIP).
+- J. M. Hyman, "Accurate monotonicity preserving cubic interpolation",
+  SIAM J. Sci. Stat. Comput. 4 (1983) 645, doi:10.1137/0904045.
