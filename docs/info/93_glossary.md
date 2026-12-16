@@ -7,13 +7,6 @@
   expansion, $2m_n kT\langle u^2\rangle/\hbar^2$ (chapter 31).
 - **Analyser (SABAnalyser)**: estimator of effective temperature and
   displacement from a tabulated kernel (chapter 33).
-- **Bounded-cell / full-cell sampling**: the two sampling recipes of the
-  next-gen kernel processing (chapter 32). Full-cell sampling picks a
-  touched grid cell by its full integral and draws in the whole cell; it is
-  used wherever its acceptance rate is at least 0.15. Bounded-cell sampling,
-  for very low energies, picks cells by their integral within the
-  kinematically accessible region and uses overlays restricted to that
-  region for the cells it crosses.
 - **Bragg threshold / cut-off**: the longest wavelength $2d_{max}$ at which
   Bragg diffraction occurs (chapter 20).
 - **cfg-string**: `"<data>;par=val;..."` material configuration (chapter
@@ -37,6 +30,12 @@
   kernel's energy range (chapter 33).
 - **Filter table**: piecewise-linear total cross-section table for
   attenuation-only components (chapter 61).
+- **Full-cell / $\beta$-strip sampling**: the two sampling recipes of the
+  5.0.0 kernel processing (chapter 32). Full-cell sampling picks a touched
+  grid cell by its full integral and draws in the whole cell. $\beta$-strip
+  sampling, for very low energies, draws from narrow $\beta$ strips cut to
+  fit the kinematically accessible region, and is used wherever it needs
+  fewer expected tries.
 - **$G_n$**: Sjolander's $n$-phonon energy-transfer functions (chapter 31).
 - **Incoherent approximation**: using the incoherent (self) scattering
   function for coherent inelastic scattering too (chapter 30), and, for

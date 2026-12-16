@@ -15,12 +15,13 @@ exactly cell by cell with the standard log-linear interpolation in $\alpha$
 and linear in $\beta$, tabulates the integral on an automatically determined
 energy grid with monotone cubic interpolation in between, and samples by
 picking a grid cell by its integral and a point within it, followed by the
-kinematic rejection (with dedicated, tighter overlays for the cells crossed
-by the kinematic boundary at very low energies). Above the last energy of the table the extension models of chapter 33
-take over.
+kinematic rejection (at very low energies, where that is inefficient, from
+narrow $\beta$ strips fitted to the kinematic region instead). Above the
+last energy of the table the extension models of chapter 33 take over.
 
 Code: `ncrystal_core/src/sab/` (`NCSABProcessor`, `NCSABSurveyor`,
-`NCSABCellSample`, `NCSABExtended`), `ncrystal_core/src/sabscatter/`,
+`NCSABCellSample`, `NCSABBetaStripSampler`, `NCSABExtended`),
+`ncrystal_core/src/sabscatter/`,
 kinematics in
 `ncrystal_core/include/NCrystal/internal/phys_utils/NCKinUtils.hh`.
 
@@ -59,8 +60,8 @@ $D(E_l)$ is therefore an exact sample at $E_l$; the acceptance rate is
 $\sigma(E_l)E_l/(\sigma(E_h)E_h) = I(E_l)/I(E_h)$, which in the $1/v$ region
 is $\sqrt{E_l/E_h}$ (sampling paper eqs. 9-11). Any overlay distribution
 that is proportional to $S$ on $D(E_l)$ and known on a superset of it works
-the same way; the 5.0.0 processing uses cell-wise overlays rather than a
-full distribution at $E_h$.
+the same way; the 5.0.0 processing uses overlays built from the grid cells
+or from $\beta$ strips rather than a full distribution at $E_h$.
 
 ### Interpolation of $S$ within a grid cell
 
@@ -149,44 +150,52 @@ Grids are limited to 65534 points per axis.
 ### Sampling
 
 Each energy grid point $E_h$ carries a sampling recipe, and a neutron at $E$
-uses the recipe of the first grid point $E_h \ge E$ (below the lowest grid
-point that of the lowest one; above $E_{max}$ the extension of chapter 33
-takes over). A point is drawn from the interpolated $S$
-within a cell exactly: one of the two $\beta$ edges is picked in proportion
-to its $\alpha$ integral, $\alpha$ is drawn from the log-linear profile
-along that edge, and $\beta$ from a linear density that is maximal at the
-picked edge and zero at the other (the bilinear-in-$\beta$ interpolation is
-the sum of these two terms). The final candidate is accepted iff
-$(\alpha-\beta)^2 \le 4\alpha E/kT$, which makes the result exact at $E$
-whatever the overlay. Which of two recipes a grid point uses depends on the
-full-cell acceptance rate $I(E_h)$ divided by the summed full integrals of
-all cells touched at $E_h$:
+uses the recipe of the first grid point $E_h \ge E$ (above $E_{max}$ the
+extension of chapter 33 takes over). Every recipe draws from an overlay
+covering $D(E_h)$ and ends with the kinematic rejection: the candidate is
+accepted iff $(\alpha-\beta)^2 \le 4\alpha E/kT$, which makes the result
+exact at $E$ whatever the overlay. There are two recipes:
 
-- *Full-cell sampling* (acceptance rate at least 0.15): a cell is picked
-  among the touched cells in proportion to its full integral, a point is
-  drawn in the whole cell, and it is kept if inside $D(E)$, otherwise the
-  cell is picked anew. Covered cells dominate, so this is efficient over
-  almost the whole grid. How far down it stays efficient depends on the
-  size of the kernel's grid cells near $\alpha=\beta=0$, and so on the
-  material, the temperature and, for VDOS-derived kernels, `vdoslux`: at
-  $E = 10^{-3}\,kT$ the acceptance rate is about 0.2-0.3 at vdoslux 1,
-  0.4-0.6 at vdoslux 3 and 0.65-0.85 at vdoslux 5 for hydrogen in
-  polyethylene and for aluminium.
-- *Bounded-cell sampling* (lower acceptance rates, i.e. at very low
-  energies, where $D(E_h)$ is a thin sliver along $\alpha \approx \beta$
-  and crosses cells much larger than the part of them inside it; for the
-  same two materials below about $3\times10^{-4}\,kT$ at vdoslux 1,
-  $5\times10^{-5}\,kT$ at vdoslux 3 and $5\times10^{-6}\,kT$ at vdoslux 5):
-  a cell is picked in proportion to its integral within
-  $D(E_h)$, and points are drawn in that cell until one falls inside
-  $D(E_h)$, which makes the pair of steps an exact draw from $S$ on
-  $D(E_h)$; the result is then kept if also inside $D(E)$, otherwise both
-  steps are repeated. Covered cells, and crossed cells of which at least a
-  fifth of the integral lies within $D(E_h)$, are drawn in the whole cell;
-  the other crossed cells use an overlay restricted to the $\alpha$ range
-  that $D(E_h)$ cuts out of the cell along each $\beta$ edge, precomputed
-  and stored compactly per grid point. Cells whose possible contribution is
-  negligible (the tapered shortcut above) are left out.
+- *Full-cell sampling*: a cell is picked among the cells touched at $E_h$
+  in proportion to its full integral, and a point is drawn from the
+  interpolated $S$ within the whole cell exactly: one of the two $\beta$
+  edges is picked in proportion to its $\alpha$ integral, $\alpha$ is
+  drawn from the log-linear profile along that edge, and $\beta$ from a
+  linear density that is maximal at the picked edge and zero at the other
+  (the bilinear-in-$\beta$ interpolation is the sum of these two terms). A
+  rejected candidate means picking a cell anew. The acceptance rate is
+  $I(E)$ divided by the summed full integrals of the touched cells.
+  Covered cells dominate, so this is efficient over almost the whole grid.
+  How far down it stays efficient depends on the size of the kernel's grid
+  cells near $\alpha=\beta=0$, and so on the material, the temperature
+  and, for VDOS-derived kernels, `vdoslux`: at $E = 10^{-3}\,kT$ the
+  acceptance rate is about 0.2-0.3 at vdoslux 1, 0.4-0.6 at vdoslux 3 and
+  0.65-0.85 at vdoslux 5 for hydrogen in polyethylene and for aluminium.
+- *$\beta$-strip sampling*, at very low energies, where $D(E)$ is a thin
+  sliver along $\alpha \approx \beta$ and crosses cells much larger than
+  the part of them inside it. A strip sampler is built for an energy $E_s$:
+  each $\beta$ cell of the kernel is split into four strips, each strip is
+  cut along $\alpha$ to the smallest rectangle containing its part of
+  $D(E_s)$, and $S$ is bounded within that rectangle. A strip is picked by a
+  weight combining that bound and the $\alpha$ width of $D(E_s)$ across
+  it, $\beta$ is drawn uniformly in the strip and $\alpha$ uniformly within
+  $D(E)$, and the point is accepted with probability $S$ over the bound,
+  times a factor correcting for the varying $\alpha$ width of $D(E)$ across
+  the strip. The result is exact at all $E \le E_s$, but the expected
+  number of tries grows as $E$ falls below $E_s$. Walking up from the
+  lowest grid point, each strip sampler is built at the highest grid point
+  for which its expected tries at the lowest point it serves are at most
+  1.2 times those of a sampler built there, and is used at the grid points
+  where it needs fewer expected tries than full-cell sampling. The walk
+  stops at the first grid point where full-cell sampling is better.
+
+Below the lowest grid point, a strip sampler built at that point is used
+directly at $E$ (there, its expected tries do not depend on $E$). Below
+$E/kT = 10^{-16}$, $\beta$ is drawn at $E/kT = 10^{-16}$ (and redrawn in the
+rare case $\beta < -E/kT$) and $\alpha$ uniformly within $D(E)$, so the
+scattering angle is isotropic; both are exact to about $10^{-8}$, whereas
+the angle computed from $\alpha$ would lose precision as
+$\epsilon/\sqrt{E/kT}$.
 
 Slow reference samplers exist for tests and are exposed through the JSON
 query `["sab","refsample",...]`.
@@ -205,7 +214,9 @@ once.
 - The processor against independent references (cell integrals in mpmath,
   reference samplers) at every grid energy and in between, including sampled
   distributions
-  (`tests/scripts/sabcelleval.py`, `sabcellsample.py`, `sabsample.py`).
+  (`tests/scripts/sabcelleval.py`, `sabcellsample.py`, `sabsample.py`), and
+  the strips of the $\beta$-strip sampler against independently computed
+  bounds (`tests/src/app_sabbetastripsampler`).
 - The `sabxs` reference cross sections over all levels for the stdlib and
   synthetic materials.
 - The published validation of the original (pre-5.0.0) processing: total
@@ -221,15 +232,10 @@ once.
 - The interpolation of $I(E)$ between energy grid points is the only
   approximation in the cross section; it is monitored by the `sabxs` tests
   at the 1e-4 to 1e-6 level depending on the level.
-- Sampling is less efficient at very low energies ($E \ll kT$), where
-  $D(E)$ is thin, although the bounded-cell overlays limit the cost. Below
-  the lowest grid point ($10^{-4} E_{min}$) the recipe of that point is
-  used, so the acceptance rate there falls off as $\sqrt{E/E_{\rm lowest}}$.
-- FIXME (development state, to be removed once fixed): the bookkeeping that
-  selects bounded-cell sampling double-counts newly covered cells, so the
-  selection condition can never be met and all grid points currently use
-  full-cell sampling (exact, but with acceptance rates down to about 1% at
-  the lowest grid points for hydrogen in polyethylene).
+- At very low energies ($E \ll kT$) sampling relies on the $\beta$-strip
+  samplers, whose cost at each grid point is at most 1.2 times that of a
+  strip sampler built for that point, and does not grow below the energy
+  grid.
 - Direct kernels that end where $S$ is still large should carry an
   `egrid`, since the automatic $E_{max}$ then has to guess.
 
