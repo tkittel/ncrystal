@@ -271,12 +271,11 @@ CHANGELOG at release time, after which both files are dropped).
        default 3. Kernels cover energies up to 5eV, beyond which they
        are extended with the short-collision-time model, and there is
        no longer a lower level for Debye-model VDOS. The legacy
-       expansion remains available via the hidden values 1000..1005,
-       and 2000..2006 are accepted as synonyms of 0..6.
+       expansion (NCrystal 2.0.0-4.4.6) is removed.
      * knllux now defaults to 3 (next-gen kernel integration and
-       sampling, levels 0..6). The legacy processing remains available
-       via the hidden value -1. The values 200..206 and -2..-6 are no
-       longer supported.
+       sampling, levels 0..6). The legacy kernel integration and sampling
+       (NCrystal 2.0.0-4.4.6) is removed. The values 200..206 and -2..-6
+       are no longer supported.
      * The ucnmode cfg parameter and the UCN processes are removed
        (ABI break); using ucnmode gives a clear error.
      * SABAnalyser (Teff and msd estimates for direct kernels): row
@@ -289,8 +288,7 @@ CHANGELOG at release time, after which both files are dropped).
        (unreliable for kernel cells crossed by the kinematic boundary).
        SAB::evalSABOneShot evaluates S(alpha,beta) at any point.
      * Process names: SABScatter is now the next-gen kernel process
-       (formerly SABScatterNG), and the legacy one (knllux=-1) is
-       SABScatterLegacy.
+       (formerly SABScatterNG).
      * VDOS-based kernels: the up-scattering side (beta>0) is again
        computed from the down-scattering side via detailed balance, now on
        the asymmetric beta grids. Exported kernels satisfy detailed balance
@@ -317,6 +315,8 @@ CHANGELOG at release time, after which both files are dropped).
        implementation, probing the inelas component with vdoslux at most 2
        (never above the material's own) instead of 0, with a fallback to
        the material's own settings, which cfgstr_detect_components lacked.
+     * The ["sab","refsample",..] query only supports the TYPE "ref" (the
+       types "legacy" and "legacy_oversample" are removed).
      * New JSON query category ["test",...] for queries only used by tests.
        The ["util","wl2ekin",...] and ["util","ekin2wl",...] queries moved
        there (use the Python or C API functions instead).

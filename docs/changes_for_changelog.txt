@@ -39,9 +39,9 @@ CHANGELOG at release time.
        spline table. A thin SABSCTExtender exposes it through the
        SABExtender interface, validated in tests/src/app_sctext.
      * Direct-kernel (scatknl) materials now get the SCT extension model
-       by default in next-gen (knllux>=0) configs, with Teff estimated by
-       SABAnalyser (e.g. stdlib liquid water/heavy water H kernels are
-       extended with SCT at Teff~1100K rather than free gas at T). In
+       by default, with Teff estimated by SABAnalyser (e.g. stdlib liquid
+       water/heavy water H kernels are extended with SCT at Teff~1100K
+       rather than free gas at T). In
        practice only the sampling above Emax is affected; the total xs
        there is continuity-anchored at Emax.
      * Solid (declared via @STATEOFMATTER) non-crystalline direct-kernel
@@ -52,9 +52,9 @@ CHANGELOG at release time.
        whose msd is not confidently extractable (e.g. liquid-like), and
        files without a declared solid state, are unaffected.
 
-### VDOS expansion (next-gen, vdoslux 2000..2006)
+### VDOS expansion (next-gen)
 
-     * Non-legacy VDOS expansion now samples the G1 function with bins of
+     * The VDOS expansion now samples the G1 function with bins of
        at most 0.25*kT, further reduced if needed for linear interpolation
        between the points to reproduce G1 (which can have structure narrow
        compared to both kT and the VDOS grid). Coarse sampling previously
@@ -63,12 +63,12 @@ CHANGELOG at release time.
        for a VDOS not falling off like E^2 at low energies were 4% too
        high). Temperatures below 0.1K are now rejected, and a CalcError is
        raised if G1 would need >1e6 bins.
-     * Non-legacy VDOS expansion now only thins Gn spectra (i.e. increases
+     * The VDOS expansion now only thins Gn spectra (i.e. increases
        their binwidth) as long as they are smooth on the scale of the new
        binwidth, rather than just based on their number of points. This
        fixes cross sections being wrong by up to 50% for VDOS curves with
        narrow features but wide range, at low temperatures.
-     * Non-legacy VDOS expansion no longer has fixed limits of 1000 or
+     * The VDOS expansion no longer has fixed limits of 1000 or
        10000 phonon orders. Instead orders are added until the Gn spectra
        hold 1e6, 2e6, 3e6, 5e6, 1e7, 3e7 or 1e8 points (for levels 0..6), a
        single convolution would need more than 5e6 points, or 60000 orders
@@ -164,7 +164,7 @@ CHANGELOG at release time.
        numpy-version-dependent noise. May shift some VDOS-derived results
        in the last few significant digits.
      * The sabxs reproducibility test tolerance now depends on vdoslux
-       (1e-4/1e-5/1e-6 for 2000/2001/>=2002).
+       (1e-4/1e-5/1e-6 for vdoslux 0/1/>=2).
 
 ### Performance
 

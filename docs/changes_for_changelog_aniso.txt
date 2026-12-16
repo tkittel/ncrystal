@@ -28,8 +28,7 @@ CHANGELOG at release time, after which this file is dropped).
        than the spectrum allows at the temperature, the inelastic model is
        less anisotropic, with a warning (at vdoslux 0-1, for atoms with a
        triaxial site or several site shapes, adding that a higher vdoslux
-       might help). Tensors are not
-       supported with legacy vdoslux values.
+       might help).
      * VDOSDebye entries with tensors follow one Debye spectrum per principal
        axis (with the Debye temperature giving the msd of the axis), and take
        part in the grouped treatment as one entry per axis: one-phonon cross
