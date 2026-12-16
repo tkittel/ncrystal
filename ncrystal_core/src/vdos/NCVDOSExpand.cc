@@ -123,20 +123,8 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
                     " requested: "<<targetEmax_requested.value());
   }
 
-  NeutronEnergy targetEmax;
-  if ( targetEmax_requested.has_value() ) {
-    targetEmax = targetEmax_requested.value();
-  } else {
-    if ( vdoslux.isLegacy() ) {
-      //used to depend on vdoslux.
-      nc_assert_always( vdoslux.lvl() <= 5u );
-      double legacy_lux2emax[6] = { 0.5, 1.0, 3.0, 5.0, 8.0, 12.0 };
-      targetEmax = NeutronEnergy{ legacy_lux2emax[vdoslux.lvl()] };
-    } else {
-      //always exactly 5.0 eV now.
-      targetEmax = NeutronEnergy{ 5.0 };
-    }
-  }
+  NeutronEnergy targetEmax
+    = targetEmax_requested.value_or( NeutronEnergy{ 5.0 } );
 
   if ( s_verbose )
     NCRYSTAL_MSG("VDOS expansion initialising with T="<<vdosdata.temperature()
@@ -154,51 +142,33 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
   const double msd = vdoseval.getMSD( gamma0 );
   EDivKT targetEmax_div_kT{ targetEmax.dbl()*invkT };
   unsigned max_phonon_order = 1;
-  auto vdosgn_cfg = ( vdoslux.isLegacy()
-                      ? VDOSGn::Cfg::Legacy
-                      : VDOSGn::Cfg::Default );
 
   constexpr double alpha2x_factor = ( 2.0*const_neutron_mass_evc2
                                       /(constant_hbar*constant_hbar) );
   const double alpha2x = alpha2x_factor*kT*msd;
   nc_assert_always( floateq( msd, alpha2x/(alpha2x_factor*kT) ) );
 
-  GnExpansion res{ VDOSGn(vdoseval,vdosgn_cfg), alpha2x,
+  GnExpansion res{ VDOSGn(vdoseval,VDOSGn::Cfg::Default), alpha2x,
                    NeutronEnergy{0.0}, Rectangle(), {},
                    createConfig( vdoslux ), std::move( shapes ) };
   auto& Gn_asym = res.Gn;
 
   Gn_asym.growMaxOrder(max_phonon_order);
 
-  //What are the highest phonon order we allow?
-  unsigned order_limit;
-  if ( vdoslux.isLegacy() ) {
-    order_limit = 1000;
-    if ( targetEmax_requested.has_value() || vdoslux.lvl() == 5 )
-      order_limit *= 10;
-    if ( vdoslux.lvl()==0 )
-      order_limit /= 10;
-  } else {
-    //For next-gen the main resource limiter is max_gn_npts, so we set
-    //order_limit extremely high:
-    order_limit = 60000;
-  }
+  //The highest phonon order we allow (the main resource limiter is
+  //max_gn_npts, so it is extremely high):
+  constexpr unsigned order_limit = 60000;
 
   //If running out of resources before reaching targetEmax, we reduce targetEmax
   //(as little as possible of course).
   //FIXME: The value of 0.1eV is just a first guess. Investigate to find the
   //best value (which might depend on VDOS, temperature or mass).
   const NeutronEnergy emax_lowest_allowed
-    = targetEmax_requested.value_or( vdoslux.isLegacy()
-                                     ? lowestEmaxPossible
-                                     : NeutronEnergy{ 0.1 } );
+    = targetEmax_requested.value_or( NeutronEnergy{ 0.1 } );
 
   //Now increase order dynamically until the last order only has contributions
   //to S(alpha,beta) outside the kinematic reach of Emax:
-  //Legacy: e.g. 1e-3 for vdoslux 0, 1e-9 for vdoslux 3, 1e-13 for vdoslux 5.
-  const double relcontriblvl
-    = ( vdoslux.isLegacy() ? std::pow(10.0,-(3.0+2.0*vdoslux.lvl()))
-        : res.cfg.relcontriblvl );
+  const double relcontriblvl = res.cfg.relcontriblvl;
 
   const double x2alpha = 1.0 / res.alpha2x;
   const double range_accuracy = res.cfg.range_accuracy;
@@ -237,7 +207,7 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
     //Must add another order (could consider larger stepsize, but need to
     //carefully check usage in the following), unless a limit was reached:
     bool limit_reached = ( max_phonon_order >= order_limit );
-    if ( !limit_reached && !vdoslux.isLegacy() ) {
+    if ( !limit_reached ) {
       for ( ; gn_npts_norders < max_phonon_order; ++gn_npts_norders )
         gn_npts += Gn_asym.getRawSpectrum( gn_npts_norders + 1 ).size();
       //Next order is produced as G(nnext-nnext/2) x G(nnext/2):
@@ -262,13 +232,6 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
     do {
       targetEmax_reduced.dbl() *= 0.99;
       if ( targetEmax_reduced < emax_lowest_allowed ) {
-        if ( vdoslux.isLegacy() )
-          NCRYSTAL_THROW2(CalcError,"VDOS expansion too slow - can not reach E="
-                          <<emax_lowest_allowed<<" after "<<order_limit
-                          <<" phonon convolutions (likely causes: either"
-                          " the target energy value is too high, vdoslux too"
-                          " low, the temperature too high, or the VDOS is"
-                          " very unusual).");
         NCRYSTAL_THROW2(CalcError,"VDOS expansion would require excessive"
                         " resources to reach E="<<emax_lowest_allowed
                         <<" (stopped after "<<max_phonon_order<<" phonon"
@@ -281,17 +244,14 @@ NC::VDOS::expandVDOSToGnFcts( const VDOSData& vdosdata,
              .isEmpty());
 
     if ( s_verbose
-         || ( !vdoslux.isLegacy()
-              && ( vdoslux.lvl() > 0
-                   || targetEmax_requested.has_value()
-                   || targetEmax_reduced.dbl() < 0.1 * targetEmax.dbl() ) ) ) {
+         || vdoslux.lvl() > 0
+         || targetEmax_requested.has_value()
+         || targetEmax_reduced.dbl() < 0.1 * targetEmax.dbl() ) {
       NCRYSTAL_WARN("VDOS expansion could only reach Emax="<<targetEmax_reduced
                     <<" and not the target Emax="<<targetEmax);
     }
     targetEmax = targetEmax_reduced;
     targetEmax_div_kT = EDivKT{ targetEmax.dbl() * invkT };
-    if ( vdoslux.isLegacy() )
-      ++max_phonon_order;//legacy behaviour adds one more order
     break;
   }
   Gn_asym.growMaxOrder(max_phonon_order);

@@ -37,9 +37,6 @@ namespace NCRYSTAL_NAMESPACE {
       //(cf. rangeXNexpMX in NCVDOSAniso.hh). Must be in [1e-13,1e-5].
       double range_accuracy = 1e-13;
 
-      //The remaining fields are only used for next-gen expansions (legacy
-      //mode uses hardwired values):
-
       //Orders are added until the part of the last order above relcontriblvl
       //times its peak is outside the kinematic reach of the target Emax:
       double relcontriblvl = 1e-9;
