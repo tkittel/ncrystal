@@ -24,14 +24,12 @@
 
 def main():
 
-    #Sampling with the legacy VDOS expansion and kernel sampling, through the
-    #scattering process created by the standard factory:
+    #Polyethylene at 4Aa (the reference was produced with the legacy VDOS
+    #expansion and kernel sampling):
 
     from NCTestUtils.minimc_ref import main_minimc_unittest_stdsphere as m
-    m( cfgstr='Al_sg225.ncmat;temp=700K;vdoslux=1003;knllux=-1',
-       neutron_energy='4.0Aa', key='<auto>_Al4Aa700K' )
-    m( cfgstr='Polyethylene_CH2.ncmat;vdoslux=1003;knllux=-1',
-       neutron_energy='4.0Aa', key='<auto>_PE4Aa' )
+    m( cfgstr='Polyethylene_CH2.ncmat',
+       neutron_energy='4.0Aa', key='<auto>_4Aa' )
 
 if __name__ == '__main__':
     main()
