@@ -322,6 +322,20 @@ int main()
                                          NCX::IsoMacroXSTableParams() );
     std::cout << "Al_testflat.ncmat: table with " << t.n() << " points"
               << std::endl;
+    //Discontinuities which are not known in advance (here the Bragg edges,
+    //made unknown by disabling the known ones) are detected when sampling
+    //materials with processes without a table:
+    NCX::IsoMacroXSTableParams params;
+    params.discontinuities = false;
+    bool gotError = false;
+    try {
+      NCX::createIsoMacroXSTable( NC::MatCfg( "Al_testflat.ncmat" ), params );
+    } catch ( NC::Error::CalcError& e ) {
+      std::cout << "Al_testflat.ncmat without known discontinuities: got"
+                " expected exception: " << e.what() << std::endl;
+      gotError = true;
+    }
+    nc_assert_always( gotError );
   }
   return 0;
 }
