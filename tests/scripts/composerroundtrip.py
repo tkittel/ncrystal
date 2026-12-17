@@ -25,6 +25,7 @@
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
+from NCTestUtils.dirs import test_data_dir
 
 def nacl( extra_cl = '' ):
     return f"""NCMAT v8
@@ -88,6 +89,20 @@ def main():
     print('All stdlib files round trip')
     check( 'NaCl with occupancy', load_text( nacl() ) )
     print('NaCl with occupancy round trips')
+    check( 'NaCl with occupancy and uij',
+           load_text( nacl( ' uij 0.012 0.012 0.012 0 0 0' ) ) )
+    print('NaCl with occupancy and uij round trips')
+    #Sites set after from_info, in a space group with several settings:
+    c = NC.NCMATComposer.from_info( NC.createInfo( 'stdlib::Sn_sg141.ncmat' ) )
+    c.set_atomsites( [ ( 'Sn', 0, 0, 0, [ 0.01, 0.01, 0.008, 0, 0, 0 ] ) ] )
+    info = c.loadInfo()
+    assert info.structure_info['spacegroup_setting'] == '141:1'
+    assert all( s['uij'] for ai in info.atominfos for s in ai.sites )
+    print('Sn_sg141.ncmat takes sites with uij after from_info')
+    for fn in ( 'uij_YAG.ncmat', 'uij_CalciumHydroxide.ncmat',
+                'uij_AlphaQuartz.ncmat' ):
+        check( fn, load_text( ( test_data_dir / fn ).read_text() ) )
+        print(f'{fn} round trips')
 
 if __name__ == '__main__':
     main()

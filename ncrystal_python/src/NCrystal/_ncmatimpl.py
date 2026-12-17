@@ -1652,10 +1652,15 @@ def _composerimpl_from_info( infoobj ):
     if i.isCrystalline():
         si = i.structure_info
         si_npositions = si['n_positions']
+        #Anisotropic displacements need the sites:
+        with_uij = any( s['uij'] is not None
+                        for ai in i.atominfos for s in ( ai.sites or [] ) )
+        #Always the setting, as sites might also be set later:
         o.set_cellsg( a = si['a'], b = si['b'], c = si['c'],
                       alpha = si['alpha'], beta = si['beta'], gamma = si['gamma'],
-                      spacegroup = ( si['spacegroup'] or None ) )
-        all_atompos = []
+                      spacegroup = ( si['spacegroup_setting']
+                                     or si['spacegroup'] or None ) )
+        all_atompos, all_sites = [], []
         for ai in i.atominfos:
             ad = ai.atomData
             top_atomdata.append(ad)
@@ -1664,9 +1669,15 @@ def _composerimpl_from_info( infoobj ):
             o.set_dyninfo_from_object( lbl, di )
             for x,y,z in ai.positions:
                 all_atompos.append( (lbl,x,y,z,ai.occupancy) )
+            for s in ( ai.sites if with_uij else [] ):
+                all_sites.append( ( lbl, *s['position'], ai.occupancy )
+                                  + ( ( s['uij'], ) if s['uij'] else () ) )
         from .exceptions import nc_assert
         nc_assert(len(all_atompos)==si_npositions)
-        o.set_atompos( all_atompos )
+        if with_uij:
+            o.set_atomsites( all_sites )
+        else:
+            o.set_atompos( all_atompos )
     else:
         o.set_density( i.density, unit='g/cm3' )
         if i.stateOfMatter() == _nc_core.StateOfMatter.Solid:
