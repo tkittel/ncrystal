@@ -30,6 +30,7 @@
 #include "NCrystal/internal/phys_utils/NCUijUtils.hh"
 #include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
+#include "NCrystal/internal/utils/NCGaussLegendre.hh"
 
 namespace NC = NCrystal;
 
@@ -1092,24 +1093,57 @@ NC::HKLListEstimate NC::estimateHKLList( const StructureInfo& si,
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    //(weight w_i/u_i, smallest principal msd u_i) of each coherently
-    //scattering atom, as described for dcutoffForOmittedBraggFraction:
+    //Pairs (w/u,u) of the sums described for dcutoffForOmittedBraggFraction:
+    //one per coherently scattering site (or atom, if its sites are unknown)
+    //without anisotropic displacements, with u its msd, and for sites with
+    //them, one per direction of an 8x8 Gauss-Legendre product rule in
+    //cos(theta) and phi over an octant, with u=u(n) and w scaled by the
+    //weight of the direction:
     SmallVector<PairDD,8> omittedBraggWeights( const AtomInfoList& atomList )
     {
+      //8-point rule on [0,1] (points and weights summing to 1):
+      SmallVector<PairDD,8> gl01;
+      {
+        const auto gl = gaussLegendreRule( 8 );
+        for ( auto i : ncrange( gl.nhalf ) ) {
+          gl01.emplace_back( 0.5 - 0.5 * gl.x[i], 0.5 * gl.w[i] );
+          gl01.emplace_back( 0.5 + 0.5 * gl.x[i], 0.5 * gl.w[i] );
+        }
+      }
       SmallVector<PairDD,8> wu;
-      for ( auto& ai : atomList ) {
-        const double b = ai.atomData().coherentScatLen() * ai.occupancy();
-        const double w = static_cast<double>( ai.unitCellPositions().size() )
-          * b * b;
-        if ( !( w > 0.0 ) )
-          continue;
-        nc_assert_always( ai.msd().has_value() );
-        double u = ai.msd().value();
-        for ( auto& site : ai.sites() )
-          if ( site.uijEigenvalues.has_value() )
-            u = ncmin( u, site.uijEigenvalues.value()[0] );
+      auto add = [&wu]( double w, double u )
+      {
         nc_assert_always( u > 0.0 );
         wu.emplace_back( w / u, u );
+      };
+      for ( auto& ai : atomList ) {
+        const double b = ai.atomData().coherentScatLen() * ai.occupancy();
+        if ( !( b * b > 0.0 ) )
+          continue;
+        nc_assert_always( ai.msd().has_value() );
+        const double msd = ai.msd().value();
+        if ( ai.sites().empty() ) {
+          add( ai.unitCellPositions().size() * b * b, msd );
+          continue;
+        }
+        for ( auto& site : ai.sites() ) {
+          const double w = site.multiplicity * b * b;
+          if ( !site.uijEigenvalues.has_value() ) {
+            add( w, msd );
+            continue;
+          }
+          const auto& l = site.uijEigenvalues.value();
+          for ( auto& c : gl01 ) {
+            const double csq = c.first * c.first;
+            for ( auto& p : gl01 ) {
+              const double s = std::sin( kPiHalf * p.first );
+              const double ssq = s * s;
+              add( w * c.second * p.second,
+                   ( 1.0 - csq ) * ( ( 1.0 - ssq ) * l[0] + ssq * l[1] )
+                   + csq * l[2] );
+            }
+          }
+        }
       }
       return wu;
     }

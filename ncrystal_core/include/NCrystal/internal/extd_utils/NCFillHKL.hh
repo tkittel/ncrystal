@@ -117,12 +117,13 @@ namespace NCRYSTAL_NAMESPACE {
   //carry at most a fraction eps of the coherent elastic (Bragg) cross section
   //at short wavelengths, i.e. of the sum of mult*d*|F|^2 over all planes.
   //Averaged over many planes, |F|^2 is sum_i w_i*exp(-u_i*q^2) with q=2pi/d,
-  //w_i=n_i*(occ_i*b_i)^2 for the n_i positions of atom i, and u_i its msd (or
-  //with anisotropic displacements, the smallest principal msd of its sites).
+  //w_i=n_i*(occ_i*b_i)^2 for the n_i positions of atom i, and u_i its msd.
   //Summing over all planes, atom i thus contributes in proportion to
   //w_i/u_i, of which planes with q>Q carry the fraction exp(-u_i*Q^2). The
   //fraction is then sum_i (w_i/u_i)*exp(-u_i*Q^2)/sum_i (w_i/u_i) with
-  //Q=2pi/dcutoff. Returns kInfinity if no atom scatters coherently:
+  //Q=2pi/dcutoff. With anisotropic displacements, u_i is the msd along q
+  //(depending on the site), and both sums are averaged over the directions
+  //of q. Returns kInfinity if no atom scatters coherently:
   double dcutoffForOmittedBraggFraction( const AtomInfoList&, double eps );
 
   //The fraction itself, for a given dcutoff (0 if no atom scatters

@@ -785,9 +785,7 @@ namespace test_omittedbragg {
     return omitted / all;
   }
 
-  //With anisotropic displacements, the estimate is conservative as it uses
-  //the least damped direction (so minratio is lower):
-  void test( const char * cfgstr, double minratio = 0.5 )
+  void test( const char * cfgstr )
   {
     auto info = NC::FactImpl::createInfo( cfgstr );
     for ( double eps : { 1e-2, 1e-3 } ) {
@@ -799,7 +797,7 @@ namespace test_omittedbragg {
       std::cout << cfgstr << ": eps=" << eps << " -> dcutoff="
                 << std::lround( 1000 * dc ) << "mAa (actual/eps="
                 << 0.1 * std::lround( 10 * ratio ) << ")" << std::endl;
-      nc_assert_always( ratio > minratio && ratio < 1.25 );
+      nc_assert_always( ratio > 0.5 && ratio < 1.25 );
     }
   }
 
@@ -827,11 +825,11 @@ namespace test_omittedbragg {
     //Atoms with very different msd (H and Ca):
     test( "stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat" );
     test( "stdlib::CaH2_sg62_CalciumHydride.ncmat" );
-    test( "fillhkl_ganuij.ncmat", 0.1 );
+    test( "fillhkl_ganuij.ncmat" );
     //Stdlib files with uij added:
-    test( "uij_YAG.ncmat", 0.05 );
-    test( "uij_CalciumHydroxide.ncmat", 0.05 );
-    test( "uij_AlphaQuartz.ncmat", 0.05 );
+    test( "uij_YAG.ncmat" );
+    test( "uij_CalciumHydroxide.ncmat" );
+    test( "uij_AlphaQuartz.ncmat" );
   }
 }
 
