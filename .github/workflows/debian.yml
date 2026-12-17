@@ -3,6 +3,8 @@ name: debian
 #Builds Debian packages from devel/packaging/debian (via prepare-debian), checks
 #them with lintian, installs them and runs the package tests (debian/tests) via
 #autopkgtest. Also for Ubuntu 24.04, with devel/packaging/ubuntu2404.patch.
+#Images come from AWS's mirror of the Docker official images, as Docker Hub
+#sometimes refuses pulls from GitHub runners.
 
 on:
   push:
@@ -14,12 +16,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest,    arch: amd64, image: 'debian:trixie', dist: trixie }
-          - { os: ubuntu-24.04-arm, arch: arm64, image: 'debian:trixie', dist: trixie }
-          - { os: ubuntu-latest,    arch: amd64, image: 'ubuntu:26.04',  dist: ubuntu2604 }
-          - { os: ubuntu-24.04-arm, arch: arm64, image: 'ubuntu:26.04',  dist: ubuntu2604 }
-          - { os: ubuntu-latest,    arch: amd64, image: 'ubuntu:24.04',  dist: ubuntu2404 }
-          - { os: ubuntu-24.04-arm, arch: arm64, image: 'ubuntu:24.04',  dist: ubuntu2404 }
+          - { os: ubuntu-latest,    arch: amd64, image: 'public.ecr.aws/docker/library/debian:trixie', dist: trixie }
+          - { os: ubuntu-24.04-arm, arch: arm64, image: 'public.ecr.aws/docker/library/debian:trixie', dist: trixie }
+          - { os: ubuntu-latest,    arch: amd64, image: 'public.ecr.aws/docker/library/ubuntu:26.04',  dist: ubuntu2604 }
+          - { os: ubuntu-24.04-arm, arch: arm64, image: 'public.ecr.aws/docker/library/ubuntu:26.04',  dist: ubuntu2604 }
+          - { os: ubuntu-latest,    arch: amd64, image: 'public.ecr.aws/docker/library/ubuntu:24.04',  dist: ubuntu2404 }
+          - { os: ubuntu-24.04-arm, arch: arm64, image: 'public.ecr.aws/docker/library/ubuntu:24.04',  dist: ubuntu2404 }
     name: ${{ matrix.dist }}-${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.image }}
