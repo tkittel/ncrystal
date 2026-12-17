@@ -3,5 +3,8 @@ NaCl with occupancy round trips
 NaCl with occupancy and uij round trips
 Sn_sg141.ncmat takes sites with uij after from_info
 uij_YAG.ncmat round trips
+uij_YAG.ncmat round trips with make_dynamics_isotropic()
 uij_CalciumHydroxide.ncmat round trips
+uij_CalciumHydroxide.ncmat round trips with make_dynamics_isotropic()
 uij_AlphaQuartz.ncmat round trips
+uij_AlphaQuartz.ncmat round trips with make_dynamics_isotropic()
