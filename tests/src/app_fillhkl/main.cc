@@ -30,12 +30,26 @@
 #include "NCrystal/internal/utils/NCLatticeUtils.hh"
 #include "NCrystal/internal/utils/NCRotMatrix.hh"
 #include "NCrystal/internal/utils/NCVector.hh"
+#include "NCTestUtils/NCTestFindData.hh"
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <set>
 #include <sstream>
 
 namespace NC = NCrystal;
+
+namespace {
+  //Makes a file in tests/data available under its own name:
+  void registerTestDataFile( const char * name )
+  {
+    std::ifstream f( nctest::find_test_data( name ) );
+    nc_assert_always( f.good() );
+    std::ostringstream ss;
+    ss << f.rdbuf();
+    NC::DataSources::registerInMemoryFileData( name, ss.str() );
+  }
+}
 
 ////////////////////////////////////////////////////////////////////////////////
 // Bragg threshold and partial HKL lists
@@ -814,6 +828,10 @@ namespace test_omittedbragg {
     test( "stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat" );
     test( "stdlib::CaH2_sg62_CalciumHydride.ncmat" );
     test( "fillhkl_ganuij.ncmat", 0.1 );
+    //Stdlib files with uij added:
+    test( "uij_YAG.ncmat", 0.05 );
+    test( "uij_CalciumHydroxide.ncmat", 0.05 );
+    test( "uij_AlphaQuartz.ncmat", 0.05 );
   }
 }
 
@@ -897,6 +915,9 @@ namespace test_elaslux {
 
 int main()
 {
+  for ( auto fn : { "uij_YAG.ncmat", "uij_CalciumHydroxide.ncmat",
+                    "uij_AlphaQuartz.ncmat" } )
+    registerTestDataFile( fn );
   std::cout << "==== Bragg threshold and partial HKL lists ====" << std::endl;
   test_partial::run();
   std::cout << "==== HKL families without space group ====" << std::endl;
