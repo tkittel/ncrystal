@@ -414,6 +414,13 @@ class NCMATComposer:
         """
         return self.__impl.allow_fallback_dyninfo( debye_temp = debye_temp )
 
+    def make_dynamics_isotropic( self ):
+        """Make the dynamics of all atoms isotropic, by removing any
+        anisotropic displacements (uij) of the sites. The mean-squared
+        displacements, which come from the dynamic info, are unchanged.
+        """
+        return self.__impl.make_dynamics_isotropic()
+
     def set_dyninfo_vdos( self, label, vdos_egrid, vdos,
                           *, fraction = None, comment = None ):
         """Set dynamics of component to be modelled by a 1D phonon density of

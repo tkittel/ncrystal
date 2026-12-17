@@ -21,7 +21,8 @@
 ################################################################################
 
 # NCMATComposer.from_info round trips: loading the NCMAT data it writes gives
-# back the same material.
+# back the same material, or with make_dynamics_isotropic() the same material
+# without uij.
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
@@ -50,7 +51,7 @@ def nacl( extra_cl = '' ):
   debye_temp 300
 """
 
-def summary( info ):
+def summary( info, without_uij = False ):
     #Nested lists of the properties to compare, with numbers as floats:
     r = [ str( info.stateOfMatter() ), info.density, info.getTemperature(),
           sorted( ( a.displayLabel(), f ) for f, a in info.composition ) ]
@@ -59,7 +60,8 @@ def summary( info ):
         r.append( [ si[k] for k in ( 'spacegroup', 'a', 'b', 'c', 'alpha',
                                      'beta', 'gamma', 'n_positions' ) ] )
     for ai in ( info.atominfos if info.hasAtomInfo() else [] ):
-        sites = sorted( ( s['multiplicity'], s['uij_eigenvalues'] )
+        sites = sorted( ( s['multiplicity'],
+                          None if without_uij else s['uij_eigenvalues'] )
                         for s in ( ai.sites or [] ) )
         r.append( [ ai.atomData.displayLabel(), ai.occupancy, ai.msd,
                     sorted( ai.positions ), sites ] )
@@ -73,11 +75,14 @@ def same( a, b ):
         return abs( a - b ) <= 1e-9 * max( 1.0, abs( a ) )
     return a == b
 
-def check( descr, info ):
-    info2 = NC.NCMATComposer.from_info( info ).loadInfo()
-    if not same( summary( info ), summary( info2 ) ):
-        raise SystemExit(f'{descr} changed in round trip:\n'
-                         f'  {summary( info )}\n  {summary( info2 )}')
+def check( descr, info, isotropic = False ):
+    c = NC.NCMATComposer.from_info( info )
+    if isotropic:
+        c.make_dynamics_isotropic()
+    info2 = c.loadInfo()
+    s1, s2 = summary( info, without_uij = isotropic ), summary( info2 )
+    if not same( s1, s2 ):
+        raise SystemExit(f'{descr} changed in round trip:\n  {s1}\n  {s2}')
 
 def load_text( data ):
     return NC.directLoad( data, doScatter = False, doAbsorption = False ).info
@@ -94,8 +99,11 @@ def main():
     print('NaCl with occupancy and uij round trips')
     for fn in ( 'uij_YAG.ncmat', 'uij_CalciumHydroxide.ncmat',
                 'uij_AlphaQuartz.ncmat' ):
-        check( fn, load_text( ( test_data_dir / fn ).read_text() ) )
+        info = load_text( ( test_data_dir / fn ).read_text() )
+        check( fn, info )
         print(f'{fn} round trips')
+        check( fn, info, isotropic = True )
+        print(f'{fn} round trips with make_dynamics_isotropic()')
 
 if __name__ == '__main__':
     main()

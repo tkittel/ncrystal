@@ -2,5 +2,8 @@ All stdlib files round trip
 NaCl with occupancy round trips
 NaCl with occupancy and uij round trips
 uij_YAG.ncmat round trips
+uij_YAG.ncmat round trips with make_dynamics_isotropic()
 uij_CalciumHydroxide.ncmat round trips
+uij_CalciumHydroxide.ncmat round trips with make_dynamics_isotropic()
 uij_AlphaQuartz.ncmat round trips
+uij_AlphaQuartz.ncmat round trips with make_dynamics_isotropic()

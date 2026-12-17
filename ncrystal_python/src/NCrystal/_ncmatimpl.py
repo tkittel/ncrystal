@@ -553,6 +553,15 @@ class NCMATComposerImpl:
         self.__dirty()
         self.__params['fallback_debye_temp'] = dt
 
+    def make_dynamics_isotropic( self ):
+        #FIXME: Before 5.0.0, check if per-axis VDOS is supported, and if so
+        #drop it here as well.
+        atompos = self.__params.get('atompos')
+        if atompos and 'uij' in atompos:
+            self.__dirty()
+            self.__params['atompos'] = { k: v for k, v in atompos.items()
+                                         if k != 'uij' }
+
     def allow_lower_symmetry( self ):
         self.__dirty()
         self.__params['allow_lower_symmetry'] = True
