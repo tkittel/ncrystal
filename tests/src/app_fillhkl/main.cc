@@ -637,18 +637,25 @@ namespace {
   void test( const char * cfgstr )
   {
     auto info = NC::FactImpl::createInfo( cfgstr );
-    const auto& hkllist = info->hklList();
+    //Practically no cut on weak planes (except the floor at 1e-8*sum(b^2),
+    //below which planes are only rounding noise), each plane checked
+    //relative to itself:
+    NC::FillHKLCfg cfg;
+    cfg.dcutoff = info->hklDLower();
+    cfg.fsqcut_fraction = 1e-300;
+    const auto hkllist = NC::calculateHKLPlanes( info->getStructureInfo(),
+                                                 info->getAtomInfos(), cfg );
     nc_assert_always( !hkllist.empty() );
-    double f2max = 0.0;
-    for ( auto& e : hkllist )
-      f2max = NC::ncmax( f2max, e.fsquared );
-    double maxdiff = 0.0;
-    for ( auto& e : hkllist )
-      maxdiff = NC::ncmax( maxdiff, NC::ncabs( e.fsquared - directFSq( *info, e ) ) );
+    double maxrel = 0.0;
+    for ( auto& e : hkllist ) {
+      const double f2 = directFSq( *info, e );
+      nc_assert_always( f2 > 0.0 );
+      maxrel = NC::ncmax( maxrel, NC::ncabs( e.fsquared - f2 ) / f2 );
+    }
     std::cout << cfgstr << ": " << hkllist.size() << " planes, |F|^2 as"
               << " calculated directly: "
-              << ( maxdiff <= 1e-12 * f2max ? "yes" : "NO" ) << std::endl;
-    nc_assert_always( maxdiff <= 1e-12 * f2max );
+              << ( maxrel <= 1e-9 ? "yes" : "NO" ) << std::endl;
+    nc_assert_always( maxrel <= 1e-9 );
   }
 
   //NCMAT data with a P1 cell of n atoms at pseudo-random positions:
