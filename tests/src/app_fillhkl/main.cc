@@ -27,6 +27,9 @@
 #include "NCrystal/internal/extd_utils/NCElasCfg.hh"
 #include "NCrystal/internal/extd_utils/NCFillHKL.hh"
 #include "NCrystal/internal/phys_utils/NCEqRefl.hh"
+#include "NCrystal/internal/phys_utils/NCUijUtils.hh"
+#include "NCrystal/internal/extd_utils/NCInfoUtils.hh"
+#include "NCrystal/internal/sgsym/NCSGSymmetry.hh"
 #include "NCrystal/internal/utils/NCLatticeUtils.hh"
 #include "NCrystal/internal/utils/NCRotMatrix.hh"
 #include "NCrystal/internal/utils/NCVector.hh"
@@ -583,19 +586,49 @@ void run()
 namespace test_fsq {
 
 namespace {
-  //Direct |F|^2 calculation for an HKL plane:
+  //Direct |F|^2 calculation for an HKL plane. With uij, the Debye-Waller
+  //factor of each position is exp(-2pi^2 h^T Ustar h), with Ustar mapped
+  //from its site (positions are stored site by site):
   double directFSq( const NC::Info& info, const NC::HKLInfo& e )
   {
+    namespace UU = NC::UijUtils;
+    const auto& si = info.getStructureInfo();
+    const auto metric = UU::cellMetric( si.lattice_a, si.lattice_b,
+                                        si.lattice_c, si.alpha, si.beta,
+                                        si.gamma );
+    const auto& sym = NC::SGSymmetry::get(
+      NC::InfoUtils::getSpaceGroupFromStructureInfo( si ) );
+    const std::array<double,3> h{ double( e.hkl.h ), double( e.hkl.k ),
+                                  double( e.hkl.l ) };
     const double ksq = NC::ncsquare( NC::k2Pi / e.dspacing );
     double re = 0.0, im = 0.0;
     for ( auto& ai : info.getAtomInfos() ) {
-      const double b = ( ai.atomData().coherentScatLen() * ai.occupancy()
-                         * std::exp( -0.5 * ksq * ai.msd().value() ) );
+      const double b = ai.atomData().coherentScatLen() * ai.occupancy();
+      const auto& sites = ai.sites();
+      const bool aniso = !sites.empty() && sites.front().uij.has_value();
+      std::size_t isite = 0, nleft = aniso ? sites.front().multiplicity : 0;
       for ( auto& p : ai.unitCellPositions() ) {
+        double dw = std::exp( -0.5 * ksq * ai.msd().value() );
+        if ( aniso ) {
+          if ( nleft == 0 )
+            nleft = sites.at( ++isite ).multiplicity;
+          --nleft;
+          const auto& site = sites.at( isite );
+          const auto us = UU::convertUstdToUstar(
+            UU::mapUstdToPosition( sym, metric,
+                                   site.position.as<NC::Vector>(),
+                                   p.as<NC::Vector>(), site.uij.value() ),
+            metric );
+          const double hUh = ( us[0]*h[0]*h[0] + us[1]*h[1]*h[1]
+                               + us[2]*h[2]*h[2] + 2.0 * ( us[3]*h[0]*h[1]
+                                                          + us[4]*h[0]*h[2]
+                                                          + us[5]*h[1]*h[2] ) );
+          dw = std::exp( -2.0 * NC::kPiSq * hUh );
+        }
         const double phase = NC::k2Pi * ( e.hkl.h * p[0] + e.hkl.k * p[1]
                                           + e.hkl.l * p[2] );
-        re += b * std::cos( phase );
-        im += b * std::sin( phase );
+        re += b * dw * std::cos( phase );
+        im += b * dw * std::sin( phase );
       }
     }
     return re*re + im*im;
@@ -681,6 +714,7 @@ namespace {
     test( "fillhkl_p1.ncmat;dcutoff=0.8" );
     test( "stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.4" );
     test( "stdlib::SiO2-alpha_sg154_AlphaQuartz.ncmat;dcutoff=0.4" );
+    test( "uij_AlphaQuartz.ncmat;dcutoff=0.4" );
     test( "stdlib::UO2_sg225_UraniumDioxide.ncmat;dcutoff=0.3" );
     test( "stdlib::C_sg194_pyrolytic_graphite.ncmat;dcutoff=0.3" );
   }

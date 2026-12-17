@@ -76,6 +76,7 @@ stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.25 (without space group) fraction=0
 fillhkl_p1.ncmat;dcutoff=0.8: 4313 planes, |F|^2 as calculated directly: yes
 stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.4: 442 planes, |F|^2 as calculated directly: yes
 stdlib::SiO2-alpha_sg154_AlphaQuartz.ncmat;dcutoff=0.4: 690 planes, |F|^2 as calculated directly: yes
+uij_AlphaQuartz.ncmat;dcutoff=0.4: 691 planes, |F|^2 as calculated directly: yes
 stdlib::UO2_sg225_UraniumDioxide.ncmat;dcutoff=0.3: 188 planes, |F|^2 as calculated directly: yes
 stdlib::C_sg194_pyrolytic_graphite.ncmat;dcutoff=0.3: 273 planes, |F|^2 as calculated directly: yes
 ==== Estimated size and cost ====
