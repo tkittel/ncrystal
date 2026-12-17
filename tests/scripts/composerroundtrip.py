@@ -25,6 +25,7 @@
 
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev as NC
+from NCTestUtils.dirs import test_data_dir
 
 def nacl( extra_cl = '' ):
     return f"""NCMAT v8
@@ -88,6 +89,13 @@ def main():
     print('All stdlib files round trip')
     check( 'NaCl with occupancy', load_text( nacl() ) )
     print('NaCl with occupancy round trips')
+    check( 'NaCl with occupancy and uij',
+           load_text( nacl( ' uij 0.012 0.012 0.012 0 0 0' ) ) )
+    print('NaCl with occupancy and uij round trips')
+    for fn in ( 'uij_YAG.ncmat', 'uij_CalciumHydroxide.ncmat',
+                'uij_AlphaQuartz.ncmat' ):
+        check( fn, load_text( ( test_data_dir / fn ).read_text() ) )
+        print(f'{fn} round trips')
 
 if __name__ == '__main__':
     main()
