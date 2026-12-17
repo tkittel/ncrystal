@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+
+################################################################################
+##                                                                            ##
+##  This file is part of NCrystal (see https://mctools.github.io/ncrystal/)   ##
+##                                                                            ##
+##  Copyright 2015-2026 NCrystal developers                                   ##
+##                                                                            ##
+##  Licensed under the Apache License, Version 2.0 (the "License");           ##
+##  you may not use this file except in compliance with the License.          ##
+##  You may obtain a copy of the License at                                   ##
+##                                                                            ##
+##      http://www.apache.org/licenses/LICENSE-2.0                            ##
+##                                                                            ##
+##  Unless required by applicable law or agreed to in writing, software       ##
+##  distributed under the License is distributed on an "AS IS" BASIS,         ##
+##  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  ##
+##  See the License for the specific language governing permissions and       ##
+##  limitations under the License.                                            ##
+##                                                                            ##
+################################################################################
+
+# NCMATComposer.from_info round trips: loading the NCMAT data it writes gives
+# back the same material.
+
+import NCTestUtils.enable_fpe # noqa F401
+import NCrystalDev as NC
+
+def nacl( extra_cl = '' ):
+    return f"""NCMAT v8
+@CELL
+  cubic 5.64
+@SPACEGROUP
+  225
+@ATOMSITES
+  Na 0 0 0
+  Cl 1/2 1/2 1/2{extra_cl}
+@ATOMOCCUPANCIES
+  Na 0.9
+@DYNINFO
+  element Na
+  fraction 9/19
+  type vdosdebye
+  debye_temp 300
+@DYNINFO
+  element Cl
+  fraction 10/19
+  type vdosdebye
+  debye_temp 300
+"""
+
+def summary( info ):
+    #Nested lists of the properties to compare, with numbers as floats:
+    r = [ str( info.stateOfMatter() ), info.density, info.getTemperature(),
+          sorted( ( a.displayLabel(), f ) for f, a in info.composition ) ]
+    if info.isCrystalline():
+        si = info.structure_info
+        r.append( [ si[k] for k in ( 'spacegroup', 'a', 'b', 'c', 'alpha',
+                                     'beta', 'gamma', 'n_positions' ) ] )
+    for ai in ( info.atominfos if info.hasAtomInfo() else [] ):
+        sites = sorted( ( s['multiplicity'], s['uij_eigenvalues'] )
+                        for s in ( ai.sites or [] ) )
+        r.append( [ ai.atomData.displayLabel(), ai.occupancy, ai.msd,
+                    sorted( ai.positions ), sites ] )
+    return r
+
+def same( a, b ):
+    if isinstance( a, ( list, tuple ) ):
+        return ( isinstance( b, ( list, tuple ) ) and len( a ) == len( b )
+                 and all( same( x, y ) for x, y in zip( a, b ) ) )
+    if isinstance( a, float ) or isinstance( b, float ):
+        return abs( a - b ) <= 1e-9 * max( 1.0, abs( a ) )
+    return a == b
+
+def check( descr, info ):
+    info2 = NC.NCMATComposer.from_info( info ).loadInfo()
+    if not same( summary( info ), summary( info2 ) ):
+        raise SystemExit(f'{descr} changed in round trip:\n'
+                         f'  {summary( info )}\n  {summary( info2 )}')
+
+def load_text( data ):
+    return NC.directLoad( data, doScatter = False, doAbsorption = False ).info
+
+def main():
+    fns = [ f.fullKey for f in NC.browseFiles( factory = 'stdlib' ) ]
+    for fn in fns:
+        check( fn, NC.createInfo( fn ) )
+    print('All stdlib files round trip')
+    check( 'NaCl with occupancy', load_text( nacl() ) )
+    print('NaCl with occupancy round trips')
+
+if __name__ == '__main__':
+    main()

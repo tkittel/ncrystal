@@ -1663,7 +1663,7 @@ def _composerimpl_from_info( infoobj ):
             di = ai.dyninfo
             o.set_dyninfo_from_object( lbl, di )
             for x,y,z in ai.positions:
-                all_atompos.append( (lbl,x,y,z) )#NB: site_occupancy=1 here!
+                all_atompos.append( (lbl,x,y,z,ai.occupancy) )
         from .exceptions import nc_assert
         nc_assert(len(all_atompos)==si_npositions)
         o.set_atompos( all_atompos )
