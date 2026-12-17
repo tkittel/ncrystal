@@ -356,7 +356,10 @@ def test_largeindices():
 # to be skipped (giving errors of several percent).
 def test_weakf2():
     def check( fn, cfg ):
-        info = NC.createInfo( f'stdlib::{fn};{cfg}' )
+        #The reference below has isotropic Debye-Waller factors:
+        c = NC.NCMATComposer.from_cfgstr( f'stdlib::{fn}' )
+        c.make_dynamics_isotropic()
+        info = c.loadInfo( cfg )
         hkl, d, f2 = [], [], []
         for e in info.hklObjects():
             #All planes of the family, with the family values:
