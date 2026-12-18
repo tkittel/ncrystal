@@ -125,9 +125,8 @@ NC::Cfg::TopLvlVarList NC::Cfg::CfgManip::applyStrCfg( CfgData& data, StrView st
       if ( !lux.has_value() || lux.value() < 0 || lux.value() > 6 )
         NCRYSTAL_THROW2(BadInput,"lux must be an integral value from 0 to 6"
                         " (got \""<<val_str<<"\")");
-      setVarByStr( data, VarId::elaslux, val_str );
-      setVarByStr( data, VarId::vdoslux, val_str );
-      setVarByStr( data, VarId::knllux, val_str );
+      for ( auto varid : luxvars )
+        setVarByStr( data, varid, val_str );
       continue;
     } else if ( par_str == sv_comp ) {
       bool comp_coh_elas = false;
