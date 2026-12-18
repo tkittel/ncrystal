@@ -307,7 +307,7 @@ infinite vector component -> BadInput: Invalid value "1,0,inf" provided for para
 zero pressure -> BadInput: Invalid value "0" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
 negative pressure -> BadInput: Invalid value "-1bar" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
 too large pressure -> BadInput: Invalid value "1e10bar" provided for parameter "tinfo.pres" (must be greater than 0 and less than 1e15Pa)
-allpars: [...,["tinfo.ang",null,false],["tinfo.code",null,false],["tinfo.dir",[0.0,0.0,1.0],false],["tinfo.ekin",0.025,false],["tinfo.flag",false,false],["tinfo.frac",0.5,false],["tinfo.label",null,false],["tinfo.len",1.0,false],["tinfo.mode","aa",false],["tinfo.num",7,true],["tinfo.pres",101325.0,false],["tinfo.utemp",null,false],["tscat.scale",2.0,false]]
+allpars: [...,["tinfo.ang",null,false],["tinfo.code",null,false],["tinfo.dir",[0.0,0.0,1.0],false],["tinfo.ekin",0.025,false],["tinfo.flag",false,false],["tinfo.frac",0.5,false],["tinfo.label",null,false],["tinfo.len",1.0,false],["tinfo.mode","aa",false],["tinfo.num",7,true],["tinfo.pres",101325.0,false],["tinfo.utemp",null,false],["tscat.scale",2.0,false]],"derived":{"lux":{"value":3,"explicit":false}}
 ==== Creation, caching and the unused check:
 createInfo("dummy.tinfo;tinfo.utemp=300K")
     [testinfofact produce: utemp=300 flag=0 mode=aa len=1 num=3 label=unset ekin=0.025 dir={ 0, 0, 1 } pres=101325]

@@ -140,7 +140,7 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
 ['expand', 'kernel', 'debyekernel', 'standardise']
 ===========================================
 ============= CLI >>matcfg list<< ====================
-['decode', 'decodedata', 'normalise', 'doc', 'tokenise']
+['decode', 'decodedata', 'normalise', 'doc', 'tokenise', 'luxlevels']
 ===========================================
 ============= CLI >>matcfg normalise 'stdlib::Al_sg225.ncmat ; temp = 20C'<< ====================
 'stdlib::Al_sg225.ncmat;temp=293.15'

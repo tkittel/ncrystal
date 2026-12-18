@@ -119,6 +119,11 @@ namespace NCRYSTAL_NAMESPACE {
       //  [ ["absnfactory", "", false], ..., ["vdoslux", 5, true] ]
       static void streamJSONAll( const CfgData&, std::ostream& );
 
+      //The common effective value of the luxvars (NullOpt if they differ),
+      //and whether all are explicitly set:
+      struct LuxState { std::int64_t value; bool isExplicit; };
+      static Optional<LuxState> luxState( const CfgData& );
+
       //Miscellaneous:
       static VarIdList findCommonEntries( std::function<const CfgData*()> cfgDataIter );
 

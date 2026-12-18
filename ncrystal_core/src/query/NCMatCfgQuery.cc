@@ -22,6 +22,7 @@
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/cfgutils/NCCfgSplit.hh"
+#include "NCrystal/internal/cfgutils/NCCfgVars.hh"
 #include "NCMatCfgQuery.hh"
 namespace NC = NCrystal;
 
@@ -135,6 +136,7 @@ void NC::MatCfgQuery::JSONQuery( std::ostream& os, const Query& query )
   constexpr auto sv_normalise = StrView::make("normalise");
   constexpr auto sv_doc = StrView::make("doc");
   constexpr auto sv_tokenise = StrView::make("tokenise");
+  constexpr auto sv_luxlevels = StrView::make("luxlevels");
 
   if ( key == sv_tokenise ) {
     //["matcfg","tokenise",CFGSTR,MODE]: the parts of a cfg-string, without
@@ -179,12 +181,19 @@ void NC::MatCfgQuery::JSONQuery( std::ostream& os, const Query& query )
     } else {
       invalid(usage);
     }
+  } else if ( key == sv_luxlevels ) {
+    //["matcfg","luxlevels"]: the levels of the luxury parameters (elaslux,
+    //vdoslux, knllux and lux), as [{"lvl":N,"precision_descr":"..",
+    //"cost_descr":"..","is_generaluser":bool},...]:
+    if ( nargs != 0 )
+      invalid("no arguments should come after: [\"matcfg\",\"luxlevels\"]");
+    Cfg::streamLuxLevelsJSON( os );
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"matcfg\",\"list\"]");
-    streamJSON( os, std::array<StrView,5>{ sv_decode, sv_decodedata,
+    streamJSON( os, std::array<StrView,6>{ sv_decode, sv_decodedata,
                                            sv_normalise, sv_doc,
-                                           sv_tokenise } );
+                                           sv_tokenise, sv_luxlevels } );
   } else {
     invalid(nullptr);
   }

@@ -25,6 +25,7 @@
 import NCTestUtils.enable_fpe # noqa F401
 import NCrystalDev.cfgstr as nc_cfgstr
 from NCrystalDev.exceptions import NCBadInput, NCFileNotFound
+from NCrystalDev.misc import evaluate_query
 from NCTestUtils.common import ensure_error
 
 def main():
@@ -140,6 +141,10 @@ def test_doc_modes():
               for g in doc['groups'] for p in g['parameters'] }
     for v in lux['vars']:
         assert lux['reference_sentence'] in descr[v]
+    assert evaluate_query(['matcfg','luxlevels']) == lux['levels']
+    for e in lux['levels']:
+        print(f"  luxlevel {e['lvl']}: {e['precision_descr']} /"
+              f" {e['cost_descr']} / generaluser={e['is_generaluser']}")
     print('generateCfgStrDoc modes OK')
 
 if __name__ == '__main__':
