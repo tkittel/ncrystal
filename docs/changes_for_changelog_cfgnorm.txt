@@ -1,0 +1,23 @@
+Input for the CHANGELOG from the tk_cfgnorm work (cfg-string normalisation),
+in the same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * Normalised cfg-strings write elaslux, vdoslux and knllux as lux=N when
+       all three are set and N occurs at least twice, followed by those
+       differing from N (e.g. lux=4;knllux=2). The parsed state is unchanged.
+     * Decoded cfgs (decodeCfg and the ["matcfg","decode",..] query) get a
+       "derived" entry, with "lux": {"value": N, "explicit": bool} when
+       elaslux, vdoslux and knllux all have the effective value N (explicit
+       when all are set).
+     * New query ["matcfg","luxlevels"] listing the luxury levels (0-6) with
+       precision and cost descriptions, and whether they are intended for
+       general usage.
+     * Cfg-string docs (nctool --doc, generateCfgStrDoc) get a general section
+       about luxury levels, referred to by the updated descriptions of
+       elaslux, vdoslux and knllux. The JSON/python formats are now a dict
+       with keys "luxury_levels" and "groups" (the latter holding the list of
+       groups previously returned).
+     * Clearer dcutoff description.
+     * The vdoslux description and error message now mention the values
+       100-106.
+     * MiniMC results compare materials by normalised cfg-strings only.
