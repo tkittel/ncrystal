@@ -150,8 +150,10 @@ def results_check_compat_impl( _self, other, threshold, errfct ):
     if tally_names != tally_names_o:
         return errfct('incompatible tally list')
 
-    #Allow things like seed, nthreads, and size of statistics to fluctuate:
+    #Allow things like seed, nthreads, and size of statistics to fluctuate
+    #(and compare materials by their normalised cfg-strings only):
     volatile=[
+        ('material','decoded'),
         ('engine','cfgstr'),
         ('engine','decoded','seed'),
         ('engine','decoded','nthreads'),
@@ -159,25 +161,9 @@ def results_check_compat_impl( _self, other, threshold, errfct ):
         ('src','decoded','n'),
     ]
     volatile = set(volatile)
-    def cmp_allpars(l1,l2):
-        # Entries [name,value,is_set] must agree where both have them. Entries
-        # in only one must be unset (e.g. variables added in newer versions or
-        # by plugins).
-        d1 = { e[0]: e for e in l1 }
-        d2 = { e[0]: e for e in l2 }
-        for n in set(d1)|set(d2):
-            e1, e2 = d1.get(n), d2.get(n)
-            if e1 is None or e2 is None:
-                if (e1 or e2)[2]:
-                    return False
-            elif e1 != e2:
-                return False
-        return True
     def cmpval(k,v1,v2,keylist):
         if isinstance(v1,dict) and isinstance(v2,dict):
             return cmp(v1,v2,keylist)
-        if k == 'allpars' and isinstance(v1,list) and isinstance(v2,list):
-            return cmp_allpars(v1,v2)
         if ( isinstance(v1,list) and isinstance(v2,list)
              and len(v1) == len(v2) ):
             # Lists, e.g. of phases with nested cfg dicts:
