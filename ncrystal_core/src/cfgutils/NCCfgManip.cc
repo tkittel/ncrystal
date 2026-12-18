@@ -295,8 +295,24 @@ namespace NCRYSTAL_NAMESPACE {
                      && vardef_elaslux::default_value() == luxvars_default_level,
                      "" );
       std::int64_t luxVal( const VarBuf& e ) { return vardef_elaslux::get_val(e); }
+      constexpr std::int64_t luxDefault = vardef_elaslux::default_value();
     }
   }
+}
+
+NC::Optional<NC::Cfg::CfgManip::LuxState> NC::Cfg::CfgManip::luxState( const CfgData& data )
+{
+  Optional<std::int64_t> v;
+  bool all_set = true;
+  for ( auto varid : luxvars ) {
+    auto b = searchBuf( data, varid );
+    all_set = all_set && b;
+    auto x = b ? luxVal( *b ) : luxDefault;
+    if ( v.has_value() && v.value() != x )
+      return NullOpt;
+    v = x;
+  }
+  return LuxState{ v.value(), all_set };
 }
 
 void NC::Cfg::CfgManip::stream( const CfgData& data, std::ostream& os, const VarIdFilter& filter )
