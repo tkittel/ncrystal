@@ -283,13 +283,64 @@ NC::Cfg::CfgManip::sortedFactVarBufs( const CfgData& data )
   return res;
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace Cfg {
+    namespace {
+      //The luxvars are integers with the same default, luxvars_default_level:
+      static_assert( std::is_same<vardef_elaslux::Base,ValInt<vardef_elaslux>>::value
+                     && std::is_same<vardef_vdoslux::Base,ValInt<vardef_vdoslux>>::value
+                     && std::is_same<vardef_knllux::Base,ValInt<vardef_knllux>>::value
+                     && vardef_elaslux::default_value() == vardef_vdoslux::default_value()
+                     && vardef_elaslux::default_value() == vardef_knllux::default_value()
+                     && vardef_elaslux::default_value() == luxvars_default_level,
+                     "" );
+      std::int64_t luxVal( const VarBuf& e ) { return vardef_elaslux::get_val(e); }
+    }
+  }
+}
+
 void NC::Cfg::CfgManip::stream( const CfgData& data, std::ostream& os, const VarIdFilter& filter )
 {
+  // If all luxvars are set (and selected), they are written as "lux=N"
+  // followed by those differing from N, where N is their most common value
+  // (the smallest on ties), provided N occurs more than once.
+  auto isLuxVar = []( VarId varid )
+  {
+    return std::find( std::begin(luxvars), std::end(luxvars), varid )
+      != std::end(luxvars);
+  };
+  Optional<std::int64_t> lux;
+  [&]()
+  {
+    constexpr std::size_t n = std::size(luxvars);
+    std::int64_t vals[n] = {};
+    for ( auto i : ncrange(n) ) {
+      auto b = searchBuf( data, luxvars[i] );
+      if ( !b || ( filter != nullptr && !filter( luxvars[i] ) ) )
+        return;
+      vals[i] = luxVal( *b );
+    }
+    std::ptrdiff_t best = 1;//N must occur more than once
+    for ( auto v : vals ) {
+      auto c = std::count( vals, vals + n, v );
+      if ( c > best || ( c == best && lux.has_value() && v < lux.value() ) ) {
+        lux = v;
+        best = c;
+      }
+    }
+  }();
+
   bool not_first = false;
-  auto streamVar = [&os,&filter,&not_first]( const VarBuf& e )
+  if ( lux.has_value() ) {
+    os << "lux=" << lux.value();
+    not_first = true;
+  }
+  auto streamVar = [&]( const VarBuf& e )
   {
     auto varid = e.metaData();
     if ( filter != nullptr && !filter(varid) )
+      return;
+    if ( lux.has_value() && isLuxVar(varid) && luxVal(e) == lux.value() )
       return;
     if ( not_first )
       os << ';';

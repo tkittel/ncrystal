@@ -634,26 +634,26 @@ sccutoff  ->  20  ->  sccutoff
 
 ------> Parsing "lux=5":
   => Parsed 3 entries (+0 toplvl entries)
-  => cfgstr: elaslux=5;knllux=5;vdoslux=5
+  => cfgstr: lux=5
   => .get_temp(): -1K
   => .set_temp(500)
-  => cfgstr: elaslux=5;knllux=5;temp=500;vdoslux=5
+  => cfgstr: lux=5;temp=500
   => .get_temp(): 500K
 
 ------> Parsing "lux=5;vdoslux=2":
   => Parsed 3 entries (+0 toplvl entries)
-  => cfgstr: elaslux=5;knllux=5;vdoslux=2
+  => cfgstr: lux=5;vdoslux=2
   => .get_temp(): -1K
   => .set_temp(500)
-  => cfgstr: elaslux=5;knllux=5;temp=500;vdoslux=2
+  => cfgstr: lux=5;temp=500;vdoslux=2
   => .get_temp(): 500K
 
 ------> Parsing "knllux=1;lux=4":
   => Parsed 3 entries (+0 toplvl entries)
-  => cfgstr: elaslux=4;knllux=4;vdoslux=4
+  => cfgstr: lux=4
   => .get_temp(): -1K
   => .set_temp(500)
-  => cfgstr: elaslux=4;knllux=4;temp=500;vdoslux=4
+  => cfgstr: lux=4;temp=500
   => .get_temp(): 500K
 
 ------> Parsing "knllux=-1":
