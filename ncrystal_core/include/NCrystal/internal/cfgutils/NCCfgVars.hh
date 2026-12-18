@@ -668,8 +668,9 @@ namespace NCRYSTAL_NAMESPACE {
     };
 
     //The "luxury" variables, which take the same levels, and which the "lux"
-    //pseudo parameter sets all at once. The order vaguely reflects the
-    //processing order:
+    //pseudo parameter sets all at once (written back as "lux=N" where
+    //possible by CfgManip::stream). The order vaguely reflects the processing
+    //order:
     constexpr VarId luxvars[] = { VarId::elaslux,
                                   VarId::vdoslux,
                                   VarId::knllux };

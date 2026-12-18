@@ -47,7 +47,9 @@ files = {
 snippets = [
     '', 'temp=293.15K', 'temp=-1', 'temp=200K', 'dcutoff=0', 'dcutoff=0.5',
     'lux=3', 'lux=4', 'lux=4;knllux=2', 'knllux=2;lux=4',
-    'vdoslux=3;elaslux=3;knllux=3', 'vdoslux=1', 'bragg=1', 'bragg=0',
+    'vdoslux=3;elaslux=3;knllux=3', 'vdoslux=1', 'elaslux=2;vdoslux=2',
+    'elaslux=1;vdoslux=2;knllux=3', 'elaslux=2;vdoslux=5;knllux=2',
+    'lux=2;vdoslux=1;knllux=1', 'bragg=1', 'bragg=0',
     'elas=0', 'comp=inelas', 'comp=coh_elas,incoh_elas,inelas,sans',
     'coh_elas=1', 'bkgd=0', 'inelas=auto', 'inelas=freegas',
     'density=2x', 'density=2x;density=1.5x', 'density=1gcm3',
