@@ -197,6 +197,8 @@ Dynamic info for H (100%):
 NCrystal: Tests completed succesfully
 ===========================================
 ============= CLI >>--doc<< ====================
+Luxury levels:
+  0 1 2 3 4 5 6 (default 3)
 Base parameters:
   atomdb
   dcutoff
@@ -254,6 +256,25 @@ Parameters with prefix "nxs." (provided by Info factory "stdnxs"):
 NCrystal: NOTE: Condensed output generated. Specify --doc twice for more details.
 ===========================================
 ============= CLI >>--doc --doc<< ====================
+Luxury levels (elaslux, vdoslux, knllux, lux):
+
+  Several "luxury" parameters are used to easily control the tradeoff between
+  precision and computational cost of different parts of the physics modelling.
+  They all take the same levels, and the lux pseudo parameter can be used to
+  modify all of them at once.
+
+    Level  Precision   Cost
+    0      Useless     Negligible       (not for general usage)
+    1      Crude       Very low
+    2      Decent      Somewhat lower
+    3      Good        Reasonable       (default)
+    4      Very good   Somewhat higher
+    5      Excellent   High
+    6      Overkill    Impractical      (not for general usage)
+
+  General safe recommendation for most users is to leave it at the default
+  setting of 3, and only when needed adjust it by one or two levels.
+
 Base parameters:
 
   atomdb:
@@ -283,10 +304,10 @@ Base parameters:
     Allowed input units: Aa [default], nm, mu, mm, cm, m
     Default value: 0 Aa
     Description: Crystal planes with d-spacing below this value will be ignored.
-                 The special value of 0 implies an automatic selection of this
-                 threshold (depending on the material and the elaslux
-                 parameter). Note that for backwards compatibility -1 is treated
-                 as 0 (for now).
+                 The default value (0) implies that the actual value is to be
+                 automatically selected and will depend on the material and the
+                 elaslux parameter. Note that for backwards compatibility -1 is
+                 treated as 0 (for now).
 
   dcutoffup:
     Type: floating point number
@@ -297,13 +318,11 @@ Base parameters:
   elaslux:
     Type: integer
     Default value: 3
-    Description: Setting affecting "luxury" level of elastic (Bragg) scattering
-                 in crystals, by selecting the automatic dcutoff value (when
-                 dcutoff=0) and the cut on weak reflections, with implications
-                 for the precision (mostly at short neutron wavelengths), the
-                 initialisation time and the memory usage. Allowed values are
-                 from 0 (Crude) to 6 (Overkill), with 3 (Good) being suitable
-                 for most purposes.
+    Description: Setting affecting "luxury" level of elastic scattering models,
+                 with implications for precision, initialisation time and memory
+                 usage. This currently only affects loading of Bragg reflection
+                 lists. Refer to the general description of luxury levels for
+                 the meaning of specific values 0-6.
 
   infofactory:
     Type: string
@@ -332,7 +351,7 @@ Base parameters:
 
   lux:
     Type: pseudo
-    Description: Convenience parameter which can be used to modify all luxury
+    Description: Convenience parameter which can be used to modify all "luxury"
                  parameters (elaslux, vdoslux, and knllux) at once.
 
 Basic parameters related to scattering processes:
@@ -374,10 +393,10 @@ Basic parameters related to scattering processes:
     Type: integer
     Default value: 3
     Description: Setting affecting "luxury" level when integrating and sampling
-                 inelastic scattering kernels, with implications for the
-                 precision, the initialisation time and the memory usage.
-                 Allowed values are from 0 (Crude) to 6 (Overkill), with 3
-                 (Good) being suitable for most purposes.
+                 inelastic scattering kernels. This impacts the precision of
+                 results, with implications for memory usage and initialisation
+                 time. Refer to the general description of luxury levels for the
+                 meaning of specific values 0-6.
 
   sans:
     Type: boolean
@@ -398,18 +417,13 @@ Basic parameters related to scattering processes:
     Type: integer
     Default value: 3
     Description: Setting affecting "luxury" level when expanding phonon
-                 spectrums (VDOS) into scattering kernels. This primarily
-                 impacts the granularity of the kernel, with implications for
-                 memory usage and initialisation time. Kernels cover neutron
-                 energies up to 5eV, beyond which they are extended with a
-                 short-collision-time model. Allowed values are (alpha x beta
-                 grid, kernel memory, and initialisation time, for Al at room
-                 temperature): 0 (Extremely crude, 60x130 grid, 0.06MB, 0.02s
-                 init), 1 (Crude, 110x240 grid, 0.2MB, 0.03s init), 2 (Decent,
-                 170x400 grid, 0.5MB, 0.05s init), 3 (Good, 280x650 grid, 1.5MB,
-                 0.09s init), 4 (Very good, 470x1080 grid, 4MB, 0.2s init), 5
-                 (Excellent, 770x1770 grid, 11MB, 0.35s init), 6 (Overkill,
-                 2000x4000 grid, 64MB, 2s init).
+                 spectrums (VDOS) into scattering kernels. This impacts the
+                 precision of the resulting kernel, with implications for memory
+                 usage and initialisation time. Refer to the general description
+                 of luxury levels for the meaning of specific values 0-6. As a
+                 special case, adding 100 to the vdoslux level disables some
+                 approximations that are otherwise used to make materials of
+                 extreme complexity more manageable.
 
   bkgd:
     Type: pseudo
@@ -443,7 +457,7 @@ Basic parameters related to scattering processes:
 
   lux:
     Type: pseudo
-    Description: Convenience parameter which can be used to modify all luxury
+    Description: Convenience parameter which can be used to modify all "luxury"
                  parameters (elaslux, vdoslux, and knllux) at once.
 
 Advanced parameters related to scattering processes (single crystals):

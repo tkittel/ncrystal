@@ -444,13 +444,17 @@ def test_results_compat():
     d1_2 = cp(d1)
     del d1_2['output']['tally']['mu']['breakdown']
     testrcc_bad(d1,d1_2)
-    #"allpars" entries present on only one side must be unset:
-    def with_extra_allpar( d, entry ):
+    #Materials are compared by their normalised cfg-strings only:
+    def with_material( d, cfgstr = None, allpar = None ):
         d2 = cp(d)
-        d2['input']['material']['decoded']['allpars'].append( entry )
+        m = d2['input']['material']
+        if cfgstr:
+            m['cfgstr'] = cfgstr
+        if allpar:
+            m['decoded']['allpars'].append( allpar )
         return d2
-    testrcc(d1,with_extra_allpar(d1,['cif.uisotemp',None,False]))
-    testrcc_bad(d1,with_extra_allpar(d1,['cif.uisotemp',300.0,True]))
+    testrcc(d1,with_material(d1,allpar=['cif.uisotemp',300.0,True]))
+    testrcc_bad(d1,with_material(d1,cfgstr='void.ncmat;temp=200'))
 
 
     #math.nextafter only introduced in python 3.9:
