@@ -33,6 +33,41 @@ def gen_wiki_cfgvarrefdoc():
         f' with NCrystal release v{ncversion}.'),
        '']
     data = NC.generateCfgStrDoc('python')
+    lux = data['luxury_levels']
+    luxtitle = 'Luxury levels ({})'.format(', '.join(lux['vars']+['lux']))
+    #GitHub anchor of the section title:
+    luxanchor = '#' + ''.join( c for c in luxtitle.lower().replace(' ','-')
+                               if c.isalnum() or c == '-' )
+    ll.append('')
+    ll.append(f'## {luxtitle}')
+    ll.append('')
+    ll.append(lux['intro'])
+    ll.append('')
+    ll.append('| Level | Precision | Cost | Remark |')
+    ll.append('|---|---|---|---|')
+    for e in lux['levels']:
+        remark = ( 'Not for general usage' if not e['is_generaluser']
+                   else ( 'Default' if e['lvl'] == lux['default_level']
+                          else '' ) )
+        ll.append(f"| {e['lvl']} | {e['precision_descr']}"
+                  f" | {e['cost_descr']} | {remark} |")
+    ll.append('')
+    ll.append(lux['general_remark'])
+    ll.append('')
+
+    def fixdescr( p ):
+        d = p['description'].strip()
+        if p['name'] not in lux['vars']:
+            return d
+        #Turn the reference sentence into a link. Note that the cfgstr.py test
+        #guarantees that the sentence is present:
+        s = lux['reference_sentence']
+        t = 'luxury levels'
+        if s not in d or t not in s:
+            raise SystemExit(f'Did not find expected sentence in description'
+                             f' of {p["name"]}: "{s}"')
+        return d.replace( s, s.replace( t, f'[{t}]({luxanchor})' ) )
+
     for group in data['groups']:
         ll.append('')
         ll.append('## {}'.format(group['group_description']))
@@ -53,7 +88,7 @@ def gen_wiki_cfgvarrefdoc():
                 if p['type']=='string':
                     defval=f'"{defval}"'
                 ll.append(f'> **Default value:** {defval}  ')
-            ll.append(f"> **Description:** {p['description'].strip()}  ")
+            ll.append(f"> **Description:** {fixdescr(p)}  ")
             ll.append('')
             ll.append('</details>')
             ll.append('')#important with empty line here!
