@@ -1016,6 +1016,14 @@ std::string NC::MatCfg::toJSONCfg() const
     os << ",\"allpars\":";
     Plugins::ensurePluginsLoaded();//all factory variables
     CfgManip::streamJSONAll( m_impl->m_cfgdata, os );
+    //Information derived from the variables above:
+    os << ",\"derived\":{";
+    auto lux = CfgManip::luxState( m_impl->m_cfgdata );
+    if ( lux.has_value() )
+      os << "\"lux\":{\"value\":" << lux.value().value
+         << ",\"explicit\":" << ( lux.value().isExplicit ? "true" : "false" )
+         << '}';
+    os << '}';
   } else {
     //multiphase
     nc_assert(m_impl->m_phases!=nullptr);
