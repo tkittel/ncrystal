@@ -290,7 +290,7 @@ With anisotropic displacements, all sites of an element are treated
 together at levels 0 and 1, and each site by itself from level 2, with 3
 points for triaxial sites at level 2, 6 at levels 3-5, and 25 at level 6,
 where kernels of elements with a triaxial site use the expansions and grids
-of level 5. The hidden levels 100..106 are like
+of level 5. The levels 100..106 are like
 0..6 without shortcuts: no grouped treatment of Debye entries and no
 tensors taken as isotropic. Initialisation takes of the order of
 0.1 s per material at the default
