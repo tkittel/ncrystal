@@ -201,579 +201,730 @@ Test loading of :>>>phases<0.1*unicodedir_test䔀abc{{NATIVEPATHSEP}}Al_sg225.nc
   ...going back via debyeTempFromIsotropicMSD gives TDebye=400
   debyeIsotropicMSD( TDebye=10000, T=10000, mass=300 ) = 4.98429491e-05
   ...going back via debyeTempFromIsotropicMSD gives TDebye=10000
-[{'group_description': 'Base parameters',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': '',
-                  'default_value_str': '',
-                  'description': 'Modify atomic definitions if supported (in '
-                                 'practice this is unlikely to be supported by '
-                                 'anything except NCMAT data). The string must '
-                                 'follow a syntax identical to that used in '
-                                 '@ATOMDB sections of NCMAT file (cf. '
-                                 'https://github.com/mctools/ncrystal/wiki/NCMAT-format), '
-                                 'with a few exceptions explained here: First '
-                                 "of all, colons (':') are interpreted as "
-                                 'whitespace characters, which might '
-                                 'occasionally be useful (e.g. on the command '
-                                 "line). Next, '@' characters play the role of "
-                                 'line separators. Finally, when used with an '
-                                 'NCMAT file that already includes an internal '
-                                 '@ATOMDB section, the effect will essentially '
-                                 'be to combine the two sections by appending '
-                                 'the atomdb lines from this cfg parameter to '
-                                 'the lines already present in the input data. '
-                                 'The exception is the case where the cfg '
-                                 'parameter contains an initial line with the '
-                                 'single word "nodefaults" the effect of which '
-                                 'will always be the same as if it was placed '
-                                 'on the very first line in the @ATOMDB '
-                                 "section (i.e. NCrystal's internal database "
-                                 'of elements and isotopes will be ignored).',
-                  'name': 'atomdb',
-                  'type': 'string'},
-                 {'allowed_input_units': 'Aa [default], nm, mu, mm, cm, m',
-                  'default_value': 0.0,
-                  'default_value_str': '0',
-                  'description': 'Crystal planes with d-spacing below this '
-                                 'value will be ignored. The special value of '
-                                 '0 implies an automatic selection of this '
-                                 'threshold (depending on the material and the '
-                                 'elaslux parameter). Note that for backwards '
-                                 'compatibility -1 is treated as 0 (for now).',
-                  'name': 'dcutoff',
-                  'type': 'floating point number',
-                  'unit': 'Aa'},
-                 {'allowed_input_units': 'Aa [default], nm, mu, mm, cm, m',
-                  'default_value': inf,
-                  'default_value_str': 'inf',
-                  'description': 'Crystal planes with d-spacing above this '
-                                 'value will be ignored.',
-                  'name': 'dcutoffup',
-                  'type': 'floating point number',
-                  'unit': 'Aa'},
-                 {'allowed_input_units': None,
-                  'default_value': 3,
-                  'default_value_str': '3',
-                  'description': 'Setting affecting "luxury" level of elastic '
-                                 '(Bragg) scattering in crystals, by selecting '
-                                 'the automatic dcutoff value (when dcutoff=0) '
-                                 'and the cut on weak reflections, with '
-                                 'implications for the precision (mostly at '
-                                 'short neutron wavelengths), the '
-                                 'initialisation time and the memory usage. '
-                                 'Allowed values are from 0 (Crude) to 6 '
-                                 '(Overkill), with 3 (Good) being suitable for '
-                                 'most purposes.',
-                  'name': 'elaslux',
-                  'type': 'integer'},
-                 {'allowed_input_units': None,
-                  'default_value': '',
-                  'default_value_str': '',
-                  'description': 'This parameter can be used by experts to '
-                                 'bypass the usual factory selection logic for '
-                                 'material Info objects. A factory can be '
-                                 'selected by providing its name, or excluded '
-                                 'by prefixing the name with "!". Multiple '
-                                 'entries must be separated by an "@" sign '
-                                 '(obviously at most one non-excluded entry '
-                                 'can appear).',
-                  'name': 'infofactory',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': 0.0,
-                  'default_value_str': '0',
-                  'description': 'Isotropic strain for a uniform expansion or '
-                                 'contraction of crystal lattice vectors. If '
-                                 'nonzero, crystal unit cell dimensions will '
-                                 'be scaled with a factor of (1+strain), while '
-                                 'keeping angles and relative atomic positions '
-                                 'fixed.',
-                  'name': 'strain',
-                  'type': 'floating point number'},
-                 {'allowed_input_units': 'K [default], C, F',
-                  'default_value': -1.0,
-                  'default_value_str': '-1',
-                  'description': 'Temperature of material in Kelvin. The '
-                                 'special value of -1.0 implies 293.15K unless '
-                                 'input data is only valid at a specific '
-                                 'temperature, in which case that temperature '
-                                 'is used instead.',
-                  'name': 'temp',
-                  'type': 'floating point number',
-                  'unit': 'K'},
-                 {'description': 'Convenience parameter which can be used to '
-                                 'modify all luxury parameters (elaslux, '
-                                 'vdoslux, and knllux) at once.',
-                  'name': 'lux',
-                  'type': 'pseudo'}]},
- {'group_description': 'Basic parameters related to scattering processes',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': True,
-                  'default_value_str': '1',
-                  'description': 'If enabled, coherent elastic components will '
-                                 'be included for solid materials. In the case '
-                                 'of crystalline materials this is essentially '
-                                 'Bragg diffraction.',
-                  'name': 'coh_elas',
-                  'type': 'boolean'},
-                 {'allowed_input_units': None,
-                  'default_value': True,
-                  'default_value_str': '1',
-                  'description': 'If enabled, incoherent elastic scattering '
-                                 'components will be included for solid '
-                                 'materials.',
-                  'name': 'incoh_elas',
-                  'type': 'boolean'},
-                 {'allowed_input_units': None,
-                  'default_value': 'auto',
-                  'default_value_str': 'auto',
-                  'description': 'Influence choice of inelastic scattering '
-                                 'models. The default value of "auto" leaves '
-                                 'the choice to the code, and values of '
-                                 '"none", "0", "false", or "sterile", all '
-                                 'disable inelastic scattering. The standard '
-                                 'scatter plugin currently supports additional '
-                                 'values: "external", "dyninfo", "vdosdebye", '
-                                 'and "freegas", and internally the "auto" '
-                                 'mode will simply select the first possible '
-                                 'of those in the listed order (falling back '
-                                 'to "none" when nothing is possible). Note '
-                                 'that "external" is only currently supported '
-                                 'by .nxs files. The "dyninfo" mode will '
-                                 'simply base modelling on whatever dynamic '
-                                 'information is available for each element in '
-                                 'the input data. The "vdosdebye" and '
-                                 '"freegas" modes overrides this, and force '
-                                 'those models for all elements if possible '
-                                 '(thus "inelas=freegas;elas=0" can be used to '
-                                 'force a pure free-gas scattering model). The '
-                                 '"external" mode implies usage of an '
-                                 'externally provided cross-section curve with '
-                                 'an isotropic-elastic scattering model.',
-                  'name': 'inelas',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': 3,
-                  'default_value_str': '3',
-                  'description': 'Setting affecting "luxury" level when '
-                                 'integrating and sampling inelastic '
-                                 'scattering kernels, with implications for '
-                                 'the precision, the initialisation time and '
-                                 'the memory usage. Allowed values are from 0 '
-                                 '(Crude) to 6 (Overkill), with 3 (Good) being '
-                                 'suitable for most purposes.',
-                  'name': 'knllux',
-                  'type': 'integer'},
-                 {'allowed_input_units': None,
-                  'default_value': True,
-                  'default_value_str': '1',
-                  'description': 'Control presence of SANS models.  Note that '
-                                 'this parameter is primarily added to support '
-                                 'future developments.',
-                  'name': 'sans',
-                  'type': 'boolean'},
-                 {'allowed_input_units': None,
-                  'default_value': '',
-                  'default_value_str': '',
-                  'description': 'This parameter can be used by experts to '
-                                 'bypass the usual factory selection logic for '
-                                 'Scatter objects. A factory can be selected '
-                                 'by providing its name, or excluded by '
-                                 'prefixing the name with "!". Multiple '
-                                 'entries must be separated by an "@" sign '
-                                 '(obviously at most one non-excluded entry '
-                                 'can appear).',
-                  'name': 'scatfactory',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': 3,
-                  'default_value_str': '3',
-                  'description': 'Setting affecting "luxury" level when '
-                                 'expanding phonon spectrums (VDOS) into '
-                                 'scattering kernels. This primarily impacts '
-                                 'the granularity of the kernel, with '
-                                 'implications for memory usage and '
-                                 'initialisation time. Kernels cover neutron '
-                                 'energies up to 5eV, beyond which they are '
-                                 'extended with a short-collision-time model. '
-                                 'Allowed values are (alpha x beta grid, '
-                                 'kernel memory, and initialisation time, for '
-                                 'Al at room temperature): 0 (Extremely crude, '
-                                 '60x130 grid, 0.06MB, 0.02s init), 1 (Crude, '
-                                 '110x240 grid, 0.2MB, 0.03s init), 2 (Decent, '
-                                 '170x400 grid, 0.5MB, 0.05s init), 3 (Good, '
-                                 '280x650 grid, 1.5MB, 0.09s init), 4 (Very '
-                                 'good, 470x1080 grid, 4MB, 0.2s init), 5 '
-                                 '(Excellent, 770x1770 grid, 11MB, 0.35s '
-                                 'init), 6 (Overkill, 2000x4000 grid, 64MB, 2s '
-                                 'init).',
-                  'name': 'vdoslux',
-                  'type': 'integer'},
-                 {'description': 'Obsolete parameter which can be used to '
-                                 'disable all physics processes except bragg '
-                                 'diffraction. It only accepts "bkgd=0" or '
-                                 '"bkgd=none", and is equivalent to '
-                                 '"inelas=0;incoh_elas=0;sans=0".',
-                  'name': 'bkgd',
-                  'type': 'pseudo'},
-                 {'description': 'This is simply an alias for the "coh_elas" '
-                                 'parameter (although the name does not '
-                                 'strictly make sense for non-crystalline '
-                                 'solids).',
-                  'name': 'bragg',
-                  'type': 'pseudo'},
-                 {'description': 'Convenience parameter which can be used to '
-                                 'disable everything except  the specified '
-                                 'components. Note that this crucially does '
-                                 'not re-enable the listed components if they '
-                                 'have already been disabled. Components are '
-                                 'listed as a comma separated list, and '
-                                 'recognised component names are: "elas", '
-                                 '"incoh_elas", "coh_elas", "bragg", "inelas", '
-                                 'and "sans".',
-                  'name': 'comp',
-                  'type': 'pseudo'},
-                 {'description': 'Convenience parameter which can be used to '
-                                 'assign values to all of the  "coh_elas", '
-                                 '"incoh_elas", and "sans" parameters at once. '
-                                 'Thus, "elas=0" is a convenient way of '
-                                 'disabling elastic scattering processes and '
-                                 'is equivalent to '
-                                 '"coh_elas=0;incoh_elas=0;sans=0".',
-                  'name': 'elas',
-                  'type': 'pseudo'},
-                 {'description': 'Convenience parameter which can be used to '
-                                 'modify all luxury parameters (elaslux, '
-                                 'vdoslux, and knllux) at once.',
-                  'name': 'lux',
-                  'type': 'pseudo'}]},
- {'group_description': 'Advanced parameters related to scattering processes '
-                       '(single crystals)',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Primary orientation axis of a single '
-                                 'crystal, specified by the direction of an '
-                                 'axis in both the crystal frame (c1,c2,c3) '
-                                 'and the lab frame (l1,l2,l3), using the '
-                                 'format "@crys:c1,c2,c3@lab:l1,l2,l3". Here '
-                                 'the crystal frame is Cartesian, with x along '
-                                 'the lattice vector a, z along c*=cross(a,b), '
-                                 'and y along cross(c*,a). Alternatively, the '
-                                 'direction in the crystal can be given as the '
-                                 'normal of an (hkl) plane, with '
-                                 '"@crys_hkl:h,k,l", or as the lattice '
-                                 'direction [uvw], i.e. along ua+vb+wc, with '
-                                 '"@crys_uvw:u,v,w". When dir1 is set, mos '
-                                 'must also be provided. And dir2 must be '
-                                 'provided as well, unless lcaxis is along '
-                                 'dir1.',
-                  'name': 'dir1',
-                  'type': 'crystal axis orientation'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Secondary orientation axis of a single '
-                                 'crystal, which fixes the rotation of the '
-                                 'crystal around dir1. The dir2 parameter is '
-                                 'specified with the same syntax as dir1, or '
-                                 'as "arbitrary". In general the opening angle '
-                                 'between the dir1 and dir2 vectors must be '
-                                 'nonzero and identical in the crystal and lab '
-                                 'frames, but a discrepancy up to the value of '
-                                 'the dirtol parameter is allowed. In any '
-                                 'case, the components of the dir2 vectors '
-                                 'parallel to the dir1 vectors are ignored. '
-                                 'The value "arbitrary" can be used when any '
-                                 'rotation of the crystal around dir1 will do, '
-                                 'in which case an unspecified (but '
-                                 'deterministic) rotation is used. The dir2 '
-                                 'parameter can be left out when lcaxis is '
-                                 'along dir1. When dir2 is set, mos and dir1 '
-                                 'must also be provided.',
-                  'name': 'dir2',
-                  'type': 'crystal axis orientation'},
-                 {'allowed_input_units': 'rad [default], deg, arcmin, arcsec',
-                  'default_value': 0.0001,
-                  'default_value_str': '1e-4',
-                  'description': 'Tolerance parameter for the secondary '
-                                 'direction of the single crystal orientation '
-                                 '(see the dir2 parameter description for more '
-                                 'information). A value of 180deg can be used '
-                                 'to easily set up a single crystal '
-                                 'monochromator where one is only interested '
-                                 'in the primary direction. When dirtol is '
-                                 'set, dir1 must also be provided.',
-                  'name': 'dirtol',
-                  'type': 'floating point number',
-                  'unit': 'rad'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Symmetry axis of anisotropic layered '
-                                 'crystals like pyrolytic graphite (PG), i.e. '
-                                 'the axis around which the crystallites are '
-                                 'uniformly rotated. The same model describes '
-                                 'fibre textures (see dir1avg) and single '
-                                 'crystals on a spinning sample holder (with '
-                                 'the axis given in the lab frame). Given like '
-                                 '"0,0,1" (or "@crys:0,0,1"), lcaxis is a '
-                                 'Cartesian vector in the crystal frame (cf. '
-                                 'the dir1 parameter). The axis can also be '
-                                 'the normal of an (hkl) plane '
-                                 '("@crys_hkl:0,0,1"), a lattice direction '
-                                 '("@crys_uvw:0,0,1"), a vector in the lab '
-                                 'frame ("@lab:0,1,0"), or the crystal '
-                                 'direction of dir1 ("@dir1"). Specifying '
-                                 'lcaxis along with an orientation (see the '
-                                 'dir1 and dir2 parameters) will result in the '
-                                 'appropriate anisotropic single crystal '
-                                 'scatter model being used for Bragg '
-                                 'diffraction. The dir2 parameter can be left '
-                                 'out if the axis is a direction in the '
-                                 'crystal which is parallel to that of dir1.',
-                  'name': 'lcaxis',
-                  'type': 'axis'},
-                 {'allowed_input_units': None,
-                  'default_value': 0,
-                  'default_value_str': '0',
-                  'description': 'Choose which modelling is used for layered '
-                                 'crystals like PG (ignored unless lcaxis and '
-                                 'an orientation are set, see the dir1 '
-                                 'parameter). The default value 0 enables the '
-                                 'recommended model, which is both fast and '
-                                 'accurate. A positive value N triggers a very '
-                                 'slow but simple reference model, in which N '
-                                 'crystallite orientations are sampled '
-                                 'internally (the model is accurate only when '
-                                 'N is very high). A negative value -N '
-                                 'triggers a different (and multi-thread '
-                                 'unsafe!) model in which each crossSection '
-                                 'call triggers a new selection of N randomly '
-                                 'oriented crystallites.',
-                  'name': 'lcmode',
-                  'type': 'integer'},
-                 {'allowed_input_units': 'rad [default], deg, arcmin, arcsec',
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Mosaic FWHM spread in mosaic single '
-                                 'crystals. When mos is set, dir1 must also be '
-                                 'provided.',
-                  'name': 'mos',
-                  'type': 'floating point number',
-                  'unit': 'rad'},
-                 {'allowed_input_units': None,
-                  'default_value': 0.001,
-                  'default_value_str': '0.001',
-                  'description': 'Approximate relative numerical precision in '
-                                 'implementation of mosaic model in single '
-                                 'crystals.',
-                  'name': 'mosprec',
-                  'type': 'floating point number'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Rotation of the material around an axis in '
-                                 'the lab frame, applied after the single '
-                                 'crystal orientation (if any) has been '
-                                 'determined by dir1 and the related '
-                                 'parameters. This right-handed rotation is '
-                                 'specified as the axis (a1,a2,a3) and an '
-                                 'angle, using the format "a1,a2,a3:angle", '
-                                 'with the angle in units of rad (the '
-                                 'default), deg, arcmin, or arcsec. Thus, '
-                                 '"rot=0,1,0:30deg" rotates the material 30 '
-                                 'degrees around the y-axis. The rot parameter '
-                                 'has no effect for materials which are not '
-                                 'single crystals.',
-                  'name': 'rot',
-                  'type': 'rotation'},
-                 {'allowed_input_units': 'Aa [default], nm, mu, mm, cm, m',
-                  'default_value': 0.4,
-                  'default_value_str': '0.4',
-                  'description': 'Single-crystal modelling cutoff. Crystal '
-                                 'planes with d-spacing below this value will '
-                                 'be approximated as having infinite mosaicity '
-                                 '(as in a powder). A value of 0 naturally '
-                                 'disables this approximation entirely.',
-                  'name': 'sccutoff',
-                  'type': 'floating point number',
-                  'unit': 'Aa'},
-                 {'description': 'Convenience parameter for crystals averaged '
-                                 'over all rotations around a primary '
-                                 'direction. The dir1avg parameter takes the '
-                                 'same kind of value as dir1 does, and '
-                                 '"dir1avg=X" is equivalent to '
-                                 '"dir1=X;lcaxis=@dir1".',
-                  'name': 'dir1avg',
-                  'type': 'pseudo'},
-                 {'description': 'Alias for dir1avg, since the averaging '
-                                 'exactly describes a fibre texture model.',
-                  'name': 'fibre',
-                  'type': 'pseudo'}]},
- {'group_description': 'Parameters related to absorption processes',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': '',
-                  'default_value_str': '',
-                  'description': 'This parameter can be used by experts to '
-                                 'bypass the usual factory selection logic for '
-                                 'Absorption objects. A factory can be '
-                                 'selected by providing its name, or excluded '
-                                 'by prefixing the name with "!". Multiple '
-                                 'entries must be separated by an "@" sign '
-                                 '(obviously at most one non-excluded entry '
-                                 'can appear).',
-                  'name': 'absnfactory',
-                  'type': 'string'}]},
- {'group_description': 'Special parameters',
-  'parameters': [{'allowed_input_units': 'gcm3 kgm3 perAa3 x',
-                  'description': 'Modify the density state, which can be a '
-                                 'scale factor (specified with the unit "x"), '
-                                 'or an absolute value (using units "gcm3" for '
-                                 'g/cm^3, "kgm3" for kg/m^3, or "perAa3" for '
-                                 'atoms/angstrom^3). When an absolute value is '
-                                 'specified, that value is simply used. '
-                                 'However, when a scale factor is specified '
-                                 '(e.g. density=1.2x), then the previous value '
-                                 'is instead scaled by that value. Thus, '
-                                 'appending ";density=1.2x" to a cfg-string '
-                                 'will always increase the resulting material '
-                                 'density by 20%. If unspecified, the density '
-                                 'state will be "1x" (i.e. material densities '
-                                 'are left as they are). Note that since it '
-                                 'could easily lead to undesired behaviour, '
-                                 'scale factor density assignments are not '
-                                 'allowed for usage when cfg strings are '
-                                 'embedded in input data (but absolute density '
-                                 'values are always allowed).',
-                  'name': 'density',
-                  'type': 'special'},
-                 {'description': 'Specific material sub-phases can be selected '
-                                 'by assigning an index value to this '
-                                 'pseudo-parameter. More precisely, the '
-                                 'parameter picks out child phases in LOADED '
-                                 'materials, not at the configuration level. '
-                                 'This is an important distinction since a '
-                                 'single entry at the cfg-level might actually '
-                                 'result in multiple phases being loaded. As '
-                                 'an example, one would typically expect that '
-                                 'loading a file called "my_sans_sample.ncmat" '
-                                 'would result in a multiphase material with '
-                                 'two phases. Specifying '
-                                 '"my_sans_sample.ncmat;phasechoice=0" would '
-                                 'then pick out one of these phases, and '
-                                 '"my_sans_sample.ncmat;phasechoice=1" the '
-                                 'other. When multi-phase materials are '
-                                 'defined recursively with some child-phases '
-                                 'themselves being multi-phased, the '
-                                 'phasechoice parameter can be specified more '
-                                 'than once to navigate deeper into the '
-                                 'sub-phase tree.',
-                  'name': 'phasechoice',
-                  'type': 'special'}]},
- {'group_description': 'Parameters with prefix "cif." (provided by Info '
-                       'factory "stdcif")',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Atom data lines for NCMAT, e.g. "Si 28.09u '
-                                 '4.1491fm 0.004b 0.171b" (several separated '
-                                 'by "@").',
-                  'name': 'cif.atomdata',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Name of the data block with the crystal '
-                                 'structure (without "data_"), needed if there '
-                                 'are several.',
-                  'name': 'cif.block',
-                  'type': 'string'},
-                 {'allowed_input_units': 'K [default], C, F',
-                  'default_value': 300.0,
-                  'default_value_str': '300',
-                  'description': 'Debye temperature for atoms without '
-                                 'displacements.',
-                  'name': 'cif.fallbackdt',
-                  'type': 'floating point number',
-                  'unit': 'K'},
-                 {'allowed_input_units': None,
-                  'default_value': False,
-                  'default_value_str': '0',
-                  'description': 'Do not give equivalent sites a common NCMAT '
-                                 'label.',
-                  'name': 'cif.nomerge',
-                  'type': 'boolean'},
-                 {'allowed_input_units': None,
-                  'default_value': False,
-                  'default_value_str': '0',
-                  'description': 'Permissive mode, in which some problems with '
-                                 'the CIF data give warnings instead of '
-                                 'errors.',
-                  'name': 'cif.permissive',
-                  'type': 'boolean'},
-                 {'allowed_input_units': None,
-                  'default_value': 'none',
-                  'default_value_str': 'none',
-                  'description': 'Structure refiner, e.g. "spglib" ("none" or '
-                                 '"0" for no refinement).',
-                  'name': 'cif.refiner',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Replace elements or isotopes by '
-                                 'compositions, e.g. "Cs is 0.75 Rb 0.25 K" '
-                                 '(several separated by "@").',
-                  'name': 'cif.remap',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Space group setting to use instead of the '
-                                 'one of the CIF data, with the origin shift '
-                                 'of a tabulated Hall symbol after "@" (e.g. '
-                                 '"P 62 2 @ 0 0 4" for "P 62 2 (0 0 4)").',
-                  'name': 'cif.spacegroup',
-                  'type': 'string'},
-                 {'allowed_input_units': None,
-                  'default_value': 0.001,
-                  'default_value_str': '0.001',
-                  'description': 'Relative tolerance of site occupancies.',
-                  'name': 'cif.tol_occu',
-                  'type': 'floating point number'},
-                 {'allowed_input_units': 'Aa [default], nm, mu, mm, cm, m',
-                  'default_value': 0.01,
-                  'default_value_str': '0.01',
-                  'description': 'Tolerance of positions for symmetry checks.',
-                  'name': 'cif.tol_symprec',
-                  'type': 'floating point number',
-                  'unit': 'Aa'},
-                 {'allowed_input_units': None,
-                  'default_value': 0.001,
-                  'default_value_str': '0.001',
-                  'description': 'Relative tolerance of displacements (Uiso '
-                                 'included).',
-                  'name': 'cif.tol_uij',
-                  'type': 'floating point number'},
-                 {'allowed_input_units': 'K [default], C, F',
-                  'default_value': None,
-                  'default_value_str': None,
-                  'description': 'Temperature at which the Uiso values were '
-                                 'measured (if not set: from the CIF data).',
-                  'name': 'cif.uisotemp',
-                  'type': 'floating point number',
-                  'unit': 'K'}]},
- {'group_description': 'Parameters with prefix "nxs." (provided by Info '
-                       'factory "stdnxs")',
-  'parameters': [{'allowed_input_units': None,
-                  'default_value': False,
-                  'default_value_str': '0',
-                  'description': 'Ignore the atom data (scattering lengths, '
-                                 'cross sections, and masses) of the .nxs '
-                                 "data, and use NCrystal's own values instead.",
-                  'name': 'nxs.ignore_atomdata',
-                  'type': 'boolean'}]}]
+{'groups': [{'group_description': 'Base parameters',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': '',
+                             'default_value_str': '',
+                             'description': 'Modify atomic definitions if '
+                                            'supported (in practice this is '
+                                            'unlikely to be supported by '
+                                            'anything except NCMAT data). The '
+                                            'string must follow a syntax '
+                                            'identical to that used in @ATOMDB '
+                                            'sections of NCMAT file (cf. '
+                                            'https://github.com/mctools/ncrystal/wiki/NCMAT-format), '
+                                            'with a few exceptions explained '
+                                            "here: First of all, colons (':') "
+                                            'are interpreted as whitespace '
+                                            'characters, which might '
+                                            'occasionally be useful (e.g. on '
+                                            "the command line). Next, '@' "
+                                            'characters play the role of line '
+                                            'separators. Finally, when used '
+                                            'with an NCMAT file that already '
+                                            'includes an internal @ATOMDB '
+                                            'section, the effect will '
+                                            'essentially be to combine the two '
+                                            'sections by appending the atomdb '
+                                            'lines from this cfg parameter to '
+                                            'the lines already present in the '
+                                            'input data. The exception is the '
+                                            'case where the cfg parameter '
+                                            'contains an initial line with the '
+                                            'single word "nodefaults" the '
+                                            'effect of which will always be '
+                                            'the same as if it was placed on '
+                                            'the very first line in the '
+                                            "@ATOMDB section (i.e. NCrystal's "
+                                            'internal database of elements and '
+                                            'isotopes will be ignored).',
+                             'name': 'atomdb',
+                             'type': 'string'},
+                            {'allowed_input_units': 'Aa [default], nm, mu, mm, '
+                                                    'cm, m',
+                             'default_value': 0.0,
+                             'default_value_str': '0',
+                             'description': 'Crystal planes with d-spacing '
+                                            'below this value will be ignored. '
+                                            'The default value (0) implies '
+                                            'that the actual value is to be '
+                                            'automatically selected and will '
+                                            'depend on the material and the '
+                                            'elaslux parameter. Note that for '
+                                            'backwards compatibility -1 is '
+                                            'treated as 0 (for now).',
+                             'name': 'dcutoff',
+                             'type': 'floating point number',
+                             'unit': 'Aa'},
+                            {'allowed_input_units': 'Aa [default], nm, mu, mm, '
+                                                    'cm, m',
+                             'default_value': inf,
+                             'default_value_str': 'inf',
+                             'description': 'Crystal planes with d-spacing '
+                                            'above this value will be ignored.',
+                             'name': 'dcutoffup',
+                             'type': 'floating point number',
+                             'unit': 'Aa'},
+                            {'allowed_input_units': None,
+                             'default_value': 3,
+                             'default_value_str': '3',
+                             'description': 'Setting affecting "luxury" level '
+                                            'of elastic scattering models, '
+                                            'with implications for precision, '
+                                            'initialisation time and memory '
+                                            'usage. This currently only '
+                                            'affects loading of Bragg '
+                                            'reflection lists. Refer to the '
+                                            'general description of luxury '
+                                            'levels for the meaning of '
+                                            'specific values 0-6.',
+                             'name': 'elaslux',
+                             'type': 'integer'},
+                            {'allowed_input_units': None,
+                             'default_value': '',
+                             'default_value_str': '',
+                             'description': 'This parameter can be used by '
+                                            'experts to bypass the usual '
+                                            'factory selection logic for '
+                                            'material Info objects. A factory '
+                                            'can be selected by providing its '
+                                            'name, or excluded by prefixing '
+                                            'the name with "!". Multiple '
+                                            'entries must be separated by an '
+                                            '"@" sign (obviously at most one '
+                                            'non-excluded entry can appear).',
+                             'name': 'infofactory',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': 0.0,
+                             'default_value_str': '0',
+                             'description': 'Isotropic strain for a uniform '
+                                            'expansion or contraction of '
+                                            'crystal lattice vectors. If '
+                                            'nonzero, crystal unit cell '
+                                            'dimensions will be scaled with a '
+                                            'factor of (1+strain), while '
+                                            'keeping angles and relative '
+                                            'atomic positions fixed.',
+                             'name': 'strain',
+                             'type': 'floating point number'},
+                            {'allowed_input_units': 'K [default], C, F',
+                             'default_value': -1.0,
+                             'default_value_str': '-1',
+                             'description': 'Temperature of material in '
+                                            'Kelvin. The special value of -1.0 '
+                                            'implies 293.15K unless input data '
+                                            'is only valid at a specific '
+                                            'temperature, in which case that '
+                                            'temperature is used instead.',
+                             'name': 'temp',
+                             'type': 'floating point number',
+                             'unit': 'K'},
+                            {'description': 'Convenience parameter which can '
+                                            'be used to modify all "luxury" '
+                                            'parameters (elaslux, vdoslux, and '
+                                            'knllux) at once.',
+                             'name': 'lux',
+                             'type': 'pseudo'}]},
+            {'group_description': 'Basic parameters related to scattering '
+                                  'processes',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': True,
+                             'default_value_str': '1',
+                             'description': 'If enabled, coherent elastic '
+                                            'components will be included for '
+                                            'solid materials. In the case of '
+                                            'crystalline materials this is '
+                                            'essentially Bragg diffraction.',
+                             'name': 'coh_elas',
+                             'type': 'boolean'},
+                            {'allowed_input_units': None,
+                             'default_value': True,
+                             'default_value_str': '1',
+                             'description': 'If enabled, incoherent elastic '
+                                            'scattering components will be '
+                                            'included for solid materials.',
+                             'name': 'incoh_elas',
+                             'type': 'boolean'},
+                            {'allowed_input_units': None,
+                             'default_value': 'auto',
+                             'default_value_str': 'auto',
+                             'description': 'Influence choice of inelastic '
+                                            'scattering models. The default '
+                                            'value of "auto" leaves the choice '
+                                            'to the code, and values of '
+                                            '"none", "0", "false", or '
+                                            '"sterile", all disable inelastic '
+                                            'scattering. The standard scatter '
+                                            'plugin currently supports '
+                                            'additional values: "external", '
+                                            '"dyninfo", "vdosdebye", and '
+                                            '"freegas", and internally the '
+                                            '"auto" mode will simply select '
+                                            'the first possible of those in '
+                                            'the listed order (falling back to '
+                                            '"none" when nothing is possible). '
+                                            'Note that "external" is only '
+                                            'currently supported by .nxs '
+                                            'files. The "dyninfo" mode will '
+                                            'simply base modelling on whatever '
+                                            'dynamic information is available '
+                                            'for each element in the input '
+                                            'data. The "vdosdebye" and '
+                                            '"freegas" modes overrides this, '
+                                            'and force those models for all '
+                                            'elements if possible (thus '
+                                            '"inelas=freegas;elas=0" can be '
+                                            'used to force a pure free-gas '
+                                            'scattering model). The "external" '
+                                            'mode implies usage of an '
+                                            'externally provided cross-section '
+                                            'curve with an isotropic-elastic '
+                                            'scattering model.',
+                             'name': 'inelas',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': 3,
+                             'default_value_str': '3',
+                             'description': 'Setting affecting "luxury" level '
+                                            'when integrating and sampling '
+                                            'inelastic scattering kernels. '
+                                            'This impacts the precision of '
+                                            'results, with implications for '
+                                            'memory usage and initialisation '
+                                            'time. Refer to the general '
+                                            'description of luxury levels for '
+                                            'the meaning of specific values '
+                                            '0-6.',
+                             'name': 'knllux',
+                             'type': 'integer'},
+                            {'allowed_input_units': None,
+                             'default_value': True,
+                             'default_value_str': '1',
+                             'description': 'Control presence of SANS models.  '
+                                            'Note that this parameter is '
+                                            'primarily added to support future '
+                                            'developments.',
+                             'name': 'sans',
+                             'type': 'boolean'},
+                            {'allowed_input_units': None,
+                             'default_value': '',
+                             'default_value_str': '',
+                             'description': 'This parameter can be used by '
+                                            'experts to bypass the usual '
+                                            'factory selection logic for '
+                                            'Scatter objects. A factory can be '
+                                            'selected by providing its name, '
+                                            'or excluded by prefixing the name '
+                                            'with "!". Multiple entries must '
+                                            'be separated by an "@" sign '
+                                            '(obviously at most one '
+                                            'non-excluded entry can appear).',
+                             'name': 'scatfactory',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': 3,
+                             'default_value_str': '3',
+                             'description': 'Setting affecting "luxury" level '
+                                            'when expanding phonon spectrums '
+                                            '(VDOS) into scattering kernels. '
+                                            'This impacts the precision of the '
+                                            'resulting kernel, with '
+                                            'implications for memory usage and '
+                                            'initialisation time. Refer to the '
+                                            'general description of luxury '
+                                            'levels for the meaning of '
+                                            'specific values 0-6. As a special '
+                                            'case, adding 100 to the vdoslux '
+                                            'level disables some '
+                                            'approximations that are otherwise '
+                                            'used to make materials of extreme '
+                                            'complexity more manageable.',
+                             'name': 'vdoslux',
+                             'type': 'integer'},
+                            {'description': 'Obsolete parameter which can be '
+                                            'used to disable all physics '
+                                            'processes except bragg '
+                                            'diffraction. It only accepts '
+                                            '"bkgd=0" or "bkgd=none", and is '
+                                            'equivalent to '
+                                            '"inelas=0;incoh_elas=0;sans=0".',
+                             'name': 'bkgd',
+                             'type': 'pseudo'},
+                            {'description': 'This is simply an alias for the '
+                                            '"coh_elas" parameter (although '
+                                            'the name does not strictly make '
+                                            'sense for non-crystalline '
+                                            'solids).',
+                             'name': 'bragg',
+                             'type': 'pseudo'},
+                            {'description': 'Convenience parameter which can '
+                                            'be used to disable everything '
+                                            'except  the specified components. '
+                                            'Note that this crucially does not '
+                                            're-enable the listed components '
+                                            'if they have already been '
+                                            'disabled. Components are listed '
+                                            'as a comma separated list, and '
+                                            'recognised component names are: '
+                                            '"elas", "incoh_elas", "coh_elas", '
+                                            '"bragg", "inelas", and "sans".',
+                             'name': 'comp',
+                             'type': 'pseudo'},
+                            {'description': 'Convenience parameter which can '
+                                            'be used to assign values to all '
+                                            'of the  "coh_elas", "incoh_elas", '
+                                            'and "sans" parameters at once. '
+                                            'Thus, "elas=0" is a convenient '
+                                            'way of disabling elastic '
+                                            'scattering processes and is '
+                                            'equivalent to '
+                                            '"coh_elas=0;incoh_elas=0;sans=0".',
+                             'name': 'elas',
+                             'type': 'pseudo'},
+                            {'description': 'Convenience parameter which can '
+                                            'be used to modify all "luxury" '
+                                            'parameters (elaslux, vdoslux, and '
+                                            'knllux) at once.',
+                             'name': 'lux',
+                             'type': 'pseudo'}]},
+            {'group_description': 'Advanced parameters related to scattering '
+                                  'processes (single crystals)',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Primary orientation axis of a '
+                                            'single crystal, specified by the '
+                                            'direction of an axis in both the '
+                                            'crystal frame (c1,c2,c3) and the '
+                                            'lab frame (l1,l2,l3), using the '
+                                            'format '
+                                            '"@crys:c1,c2,c3@lab:l1,l2,l3". '
+                                            'Here the crystal frame is '
+                                            'Cartesian, with x along the '
+                                            'lattice vector a, z along '
+                                            'c*=cross(a,b), and y along '
+                                            'cross(c*,a). Alternatively, the '
+                                            'direction in the crystal can be '
+                                            'given as the normal of an (hkl) '
+                                            'plane, with "@crys_hkl:h,k,l", or '
+                                            'as the lattice direction [uvw], '
+                                            'i.e. along ua+vb+wc, with '
+                                            '"@crys_uvw:u,v,w". When dir1 is '
+                                            'set, mos must also be provided. '
+                                            'And dir2 must be provided as '
+                                            'well, unless lcaxis is along '
+                                            'dir1.',
+                             'name': 'dir1',
+                             'type': 'crystal axis orientation'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Secondary orientation axis of a '
+                                            'single crystal, which fixes the '
+                                            'rotation of the crystal around '
+                                            'dir1. The dir2 parameter is '
+                                            'specified with the same syntax as '
+                                            'dir1, or as "arbitrary". In '
+                                            'general the opening angle between '
+                                            'the dir1 and dir2 vectors must be '
+                                            'nonzero and identical in the '
+                                            'crystal and lab frames, but a '
+                                            'discrepancy up to the value of '
+                                            'the dirtol parameter is allowed. '
+                                            'In any case, the components of '
+                                            'the dir2 vectors parallel to the '
+                                            'dir1 vectors are ignored. The '
+                                            'value "arbitrary" can be used '
+                                            'when any rotation of the crystal '
+                                            'around dir1 will do, in which '
+                                            'case an unspecified (but '
+                                            'deterministic) rotation is used. '
+                                            'The dir2 parameter can be left '
+                                            'out when lcaxis is along dir1. '
+                                            'When dir2 is set, mos and dir1 '
+                                            'must also be provided.',
+                             'name': 'dir2',
+                             'type': 'crystal axis orientation'},
+                            {'allowed_input_units': 'rad [default], deg, '
+                                                    'arcmin, arcsec',
+                             'default_value': 0.0001,
+                             'default_value_str': '1e-4',
+                             'description': 'Tolerance parameter for the '
+                                            'secondary direction of the single '
+                                            'crystal orientation (see the dir2 '
+                                            'parameter description for more '
+                                            'information). A value of 180deg '
+                                            'can be used to easily set up a '
+                                            'single crystal monochromator '
+                                            'where one is only interested in '
+                                            'the primary direction. When '
+                                            'dirtol is set, dir1 must also be '
+                                            'provided.',
+                             'name': 'dirtol',
+                             'type': 'floating point number',
+                             'unit': 'rad'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Symmetry axis of anisotropic '
+                                            'layered crystals like pyrolytic '
+                                            'graphite (PG), i.e. the axis '
+                                            'around which the crystallites are '
+                                            'uniformly rotated. The same model '
+                                            'describes fibre textures (see '
+                                            'dir1avg) and single crystals on a '
+                                            'spinning sample holder (with the '
+                                            'axis given in the lab frame). '
+                                            'Given like "0,0,1" (or '
+                                            '"@crys:0,0,1"), lcaxis is a '
+                                            'Cartesian vector in the crystal '
+                                            'frame (cf. the dir1 parameter). '
+                                            'The axis can also be the normal '
+                                            'of an (hkl) plane '
+                                            '("@crys_hkl:0,0,1"), a lattice '
+                                            'direction ("@crys_uvw:0,0,1"), a '
+                                            'vector in the lab frame '
+                                            '("@lab:0,1,0"), or the crystal '
+                                            'direction of dir1 ("@dir1"). '
+                                            'Specifying lcaxis along with an '
+                                            'orientation (see the dir1 and '
+                                            'dir2 parameters) will result in '
+                                            'the appropriate anisotropic '
+                                            'single crystal scatter model '
+                                            'being used for Bragg diffraction. '
+                                            'The dir2 parameter can be left '
+                                            'out if the axis is a direction in '
+                                            'the crystal which is parallel to '
+                                            'that of dir1.',
+                             'name': 'lcaxis',
+                             'type': 'axis'},
+                            {'allowed_input_units': None,
+                             'default_value': 0,
+                             'default_value_str': '0',
+                             'description': 'Choose which modelling is used '
+                                            'for layered crystals like PG '
+                                            '(ignored unless lcaxis and an '
+                                            'orientation are set, see the dir1 '
+                                            'parameter). The default value 0 '
+                                            'enables the recommended model, '
+                                            'which is both fast and accurate. '
+                                            'A positive value N triggers a '
+                                            'very slow but simple reference '
+                                            'model, in which N crystallite '
+                                            'orientations are sampled '
+                                            'internally (the model is accurate '
+                                            'only when N is very high). A '
+                                            'negative value -N triggers a '
+                                            'different (and multi-thread '
+                                            'unsafe!) model in which each '
+                                            'crossSection call triggers a new '
+                                            'selection of N randomly oriented '
+                                            'crystallites.',
+                             'name': 'lcmode',
+                             'type': 'integer'},
+                            {'allowed_input_units': 'rad [default], deg, '
+                                                    'arcmin, arcsec',
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Mosaic FWHM spread in mosaic '
+                                            'single crystals. When mos is set, '
+                                            'dir1 must also be provided.',
+                             'name': 'mos',
+                             'type': 'floating point number',
+                             'unit': 'rad'},
+                            {'allowed_input_units': None,
+                             'default_value': 0.001,
+                             'default_value_str': '0.001',
+                             'description': 'Approximate relative numerical '
+                                            'precision in implementation of '
+                                            'mosaic model in single crystals.',
+                             'name': 'mosprec',
+                             'type': 'floating point number'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Rotation of the material around '
+                                            'an axis in the lab frame, applied '
+                                            'after the single crystal '
+                                            'orientation (if any) has been '
+                                            'determined by dir1 and the '
+                                            'related parameters. This '
+                                            'right-handed rotation is '
+                                            'specified as the axis (a1,a2,a3) '
+                                            'and an angle, using the format '
+                                            '"a1,a2,a3:angle", with the angle '
+                                            'in units of rad (the default), '
+                                            'deg, arcmin, or arcsec. Thus, '
+                                            '"rot=0,1,0:30deg" rotates the '
+                                            'material 30 degrees around the '
+                                            'y-axis. The rot parameter has no '
+                                            'effect for materials which are '
+                                            'not single crystals.',
+                             'name': 'rot',
+                             'type': 'rotation'},
+                            {'allowed_input_units': 'Aa [default], nm, mu, mm, '
+                                                    'cm, m',
+                             'default_value': 0.4,
+                             'default_value_str': '0.4',
+                             'description': 'Single-crystal modelling cutoff. '
+                                            'Crystal planes with d-spacing '
+                                            'below this value will be '
+                                            'approximated as having infinite '
+                                            'mosaicity (as in a powder). A '
+                                            'value of 0 naturally disables '
+                                            'this approximation entirely.',
+                             'name': 'sccutoff',
+                             'type': 'floating point number',
+                             'unit': 'Aa'},
+                            {'description': 'Convenience parameter for '
+                                            'crystals averaged over all '
+                                            'rotations around a primary '
+                                            'direction. The dir1avg parameter '
+                                            'takes the same kind of value as '
+                                            'dir1 does, and "dir1avg=X" is '
+                                            'equivalent to '
+                                            '"dir1=X;lcaxis=@dir1".',
+                             'name': 'dir1avg',
+                             'type': 'pseudo'},
+                            {'description': 'Alias for dir1avg, since the '
+                                            'averaging exactly describes a '
+                                            'fibre texture model.',
+                             'name': 'fibre',
+                             'type': 'pseudo'}]},
+            {'group_description': 'Parameters related to absorption processes',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': '',
+                             'default_value_str': '',
+                             'description': 'This parameter can be used by '
+                                            'experts to bypass the usual '
+                                            'factory selection logic for '
+                                            'Absorption objects. A factory can '
+                                            'be selected by providing its '
+                                            'name, or excluded by prefixing '
+                                            'the name with "!". Multiple '
+                                            'entries must be separated by an '
+                                            '"@" sign (obviously at most one '
+                                            'non-excluded entry can appear).',
+                             'name': 'absnfactory',
+                             'type': 'string'}]},
+            {'group_description': 'Special parameters',
+             'parameters': [{'allowed_input_units': 'gcm3 kgm3 perAa3 x',
+                             'description': 'Modify the density state, which '
+                                            'can be a scale factor (specified '
+                                            'with the unit "x"), or an '
+                                            'absolute value (using units '
+                                            '"gcm3" for g/cm^3, "kgm3" for '
+                                            'kg/m^3, or "perAa3" for '
+                                            'atoms/angstrom^3). When an '
+                                            'absolute value is specified, that '
+                                            'value is simply used. However, '
+                                            'when a scale factor is specified '
+                                            '(e.g. density=1.2x), then the '
+                                            'previous value is instead scaled '
+                                            'by that value. Thus, appending '
+                                            '";density=1.2x" to a cfg-string '
+                                            'will always increase the '
+                                            'resulting material density by '
+                                            '20%. If unspecified, the density '
+                                            'state will be "1x" (i.e. material '
+                                            'densities are left as they are). '
+                                            'Note that since it could easily '
+                                            'lead to undesired behaviour, '
+                                            'scale factor density assignments '
+                                            'are not allowed for usage when '
+                                            'cfg strings are embedded in input '
+                                            'data (but absolute density values '
+                                            'are always allowed).',
+                             'name': 'density',
+                             'type': 'special'},
+                            {'description': 'Specific material sub-phases can '
+                                            'be selected by assigning an index '
+                                            'value to this pseudo-parameter. '
+                                            'More precisely, the parameter '
+                                            'picks out child phases in LOADED '
+                                            'materials, not at the '
+                                            'configuration level. This is an '
+                                            'important distinction since a '
+                                            'single entry at the cfg-level '
+                                            'might actually result in multiple '
+                                            'phases being loaded. As an '
+                                            'example, one would typically '
+                                            'expect that loading a file called '
+                                            '"my_sans_sample.ncmat" would '
+                                            'result in a multiphase material '
+                                            'with two phases. Specifying '
+                                            '"my_sans_sample.ncmat;phasechoice=0" '
+                                            'would then pick out one of these '
+                                            'phases, and '
+                                            '"my_sans_sample.ncmat;phasechoice=1" '
+                                            'the other. When multi-phase '
+                                            'materials are defined recursively '
+                                            'with some child-phases themselves '
+                                            'being multi-phased, the '
+                                            'phasechoice parameter can be '
+                                            'specified more than once to '
+                                            'navigate deeper into the '
+                                            'sub-phase tree.',
+                             'name': 'phasechoice',
+                             'type': 'special'}]},
+            {'group_description': 'Parameters with prefix "cif." (provided by '
+                                  'Info factory "stdcif")',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Atom data lines for NCMAT, e.g. '
+                                            '"Si 28.09u 4.1491fm 0.004b '
+                                            '0.171b" (several separated by '
+                                            '"@").',
+                             'name': 'cif.atomdata',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Name of the data block with the '
+                                            'crystal structure (without '
+                                            '"data_"), needed if there are '
+                                            'several.',
+                             'name': 'cif.block',
+                             'type': 'string'},
+                            {'allowed_input_units': 'K [default], C, F',
+                             'default_value': 300.0,
+                             'default_value_str': '300',
+                             'description': 'Debye temperature for atoms '
+                                            'without displacements.',
+                             'name': 'cif.fallbackdt',
+                             'type': 'floating point number',
+                             'unit': 'K'},
+                            {'allowed_input_units': None,
+                             'default_value': False,
+                             'default_value_str': '0',
+                             'description': 'Do not give equivalent sites a '
+                                            'common NCMAT label.',
+                             'name': 'cif.nomerge',
+                             'type': 'boolean'},
+                            {'allowed_input_units': None,
+                             'default_value': False,
+                             'default_value_str': '0',
+                             'description': 'Permissive mode, in which some '
+                                            'problems with the CIF data give '
+                                            'warnings instead of errors.',
+                             'name': 'cif.permissive',
+                             'type': 'boolean'},
+                            {'allowed_input_units': None,
+                             'default_value': 'none',
+                             'default_value_str': 'none',
+                             'description': 'Structure refiner, e.g. "spglib" '
+                                            '("none" or "0" for no '
+                                            'refinement).',
+                             'name': 'cif.refiner',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Replace elements or isotopes by '
+                                            'compositions, e.g. "Cs is 0.75 Rb '
+                                            '0.25 K" (several separated by '
+                                            '"@").',
+                             'name': 'cif.remap',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Space group setting to use '
+                                            'instead of the one of the CIF '
+                                            'data, with the origin shift of a '
+                                            'tabulated Hall symbol after "@" '
+                                            '(e.g. "P 62 2 @ 0 0 4" for "P 62 '
+                                            '2 (0 0 4)").',
+                             'name': 'cif.spacegroup',
+                             'type': 'string'},
+                            {'allowed_input_units': None,
+                             'default_value': 0.001,
+                             'default_value_str': '0.001',
+                             'description': 'Relative tolerance of site '
+                                            'occupancies.',
+                             'name': 'cif.tol_occu',
+                             'type': 'floating point number'},
+                            {'allowed_input_units': 'Aa [default], nm, mu, mm, '
+                                                    'cm, m',
+                             'default_value': 0.01,
+                             'default_value_str': '0.01',
+                             'description': 'Tolerance of positions for '
+                                            'symmetry checks.',
+                             'name': 'cif.tol_symprec',
+                             'type': 'floating point number',
+                             'unit': 'Aa'},
+                            {'allowed_input_units': None,
+                             'default_value': 0.001,
+                             'default_value_str': '0.001',
+                             'description': 'Relative tolerance of '
+                                            'displacements (Uiso included).',
+                             'name': 'cif.tol_uij',
+                             'type': 'floating point number'},
+                            {'allowed_input_units': 'K [default], C, F',
+                             'default_value': None,
+                             'default_value_str': None,
+                             'description': 'Temperature at which the Uiso '
+                                            'values were measured (if not set: '
+                                            'from the CIF data).',
+                             'name': 'cif.uisotemp',
+                             'type': 'floating point number',
+                             'unit': 'K'}]},
+            {'group_description': 'Parameters with prefix "nxs." (provided by '
+                                  'Info factory "stdnxs")',
+             'parameters': [{'allowed_input_units': None,
+                             'default_value': False,
+                             'default_value_str': '0',
+                             'description': 'Ignore the atom data (scattering '
+                                            'lengths, cross sections, and '
+                                            'masses) of the .nxs data, and use '
+                                            "NCrystal's own values instead.",
+                             'name': 'nxs.ignore_atomdata',
+                             'type': 'boolean'}]}],
+ 'luxury_levels': {'default_level': 3,
+                   'general_remark': 'General safe recommendation for most '
+                                     'users is to leave it at the default '
+                                     'setting of 3, and only when needed '
+                                     'adjust it by one or two levels.',
+                   'intro': 'Several "luxury" parameters are used to easily '
+                            'control the tradeoff between precision and '
+                            'computational cost of different parts of the '
+                            'physics modelling. They all take the same levels, '
+                            'and the lux pseudo parameter can be used to '
+                            'modify all of them at once.',
+                   'levels': [{'cost_descr': 'Negligible',
+                               'is_generaluser': False,
+                               'lvl': 0,
+                               'precision_descr': 'Useless'},
+                              {'cost_descr': 'Very low',
+                               'is_generaluser': True,
+                               'lvl': 1,
+                               'precision_descr': 'Crude'},
+                              {'cost_descr': 'Somewhat lower',
+                               'is_generaluser': True,
+                               'lvl': 2,
+                               'precision_descr': 'Decent'},
+                              {'cost_descr': 'Reasonable',
+                               'is_generaluser': True,
+                               'lvl': 3,
+                               'precision_descr': 'Good'},
+                              {'cost_descr': 'Somewhat higher',
+                               'is_generaluser': True,
+                               'lvl': 4,
+                               'precision_descr': 'Very good'},
+                              {'cost_descr': 'High',
+                               'is_generaluser': True,
+                               'lvl': 5,
+                               'precision_descr': 'Excellent'},
+                              {'cost_descr': 'Impractical',
+                               'is_generaluser': False,
+                               'lvl': 6,
+                               'precision_descr': 'Overkill'}],
+                   'reference_sentence': 'Refer to the general description of '
+                                         'luxury levels for the meaning of '
+                                         'specific values 0-6.',
+                   'vars': ['elaslux', 'vdoslux', 'knllux']}}
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; temp = 30 K')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  stdlib \\t\\t ::  \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='stdlib::Al_sg225.ncmat;temp=30'
 normalise('  \\t\\t   \\t \\n Al_sg225.ncmat  ; ;\\t\\t\\n;;temp =  30.000\\n')='Al_sg225.ncmat;temp=30'

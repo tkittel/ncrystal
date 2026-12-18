@@ -294,7 +294,7 @@ cfgaspy = NC.generateCfgStrDoc('python')
 pprint.pprint(cfgaspy)
 
 def get_par_doc(parname):
-    for e in cfgaspy:
+    for e in cfgaspy['groups']:
         for p in e['parameters']:
             if p['name']==parname:
                 return p

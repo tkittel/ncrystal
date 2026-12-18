@@ -115,8 +115,8 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto sv_lux = StrView::make("lux");
       static constexpr auto sv_lux_descr
         = StrView::make("Convenience parameter which can be used to modify all "
-                        "luxury parameters (elaslux, vdoslux, and knllux) at "
-                        "once.");
+                        "\"luxury\" parameters (elaslux, vdoslux, and knllux)"
+                        " at once.");
       if ( gr == VarGroupId::Info )
         return { PseudoVar( sv_lux, sv_lux_descr ) };
       if ( gr == VarGroupId::ScatterBase ) {
@@ -267,7 +267,29 @@ namespace NCRYSTAL_NAMESPACE {
           }
           os << "]}";
         };
-        os << '[';
+        os << '{';
+        streamJSON(os,"luxury_levels");
+        os << ':';
+        streamJSONDictEntry( os, "intro", luxvars_intro, JSONDictPos::FIRST );
+        streamJSONDictEntry( os, "general_remark", luxvars_generalremark );
+        streamJSONDictEntry( os, "reference_sentence",
+                             luxvars_reference_sentence );
+        streamJSONDictEntry( os, "default_level", luxvars_default_level );
+        os << ',';
+        streamJSON(os,"vars");
+        os << ":[";
+        for ( auto& v : luxvars ) {
+          if ( &v != &luxvars[0] )
+            os << ',';
+          streamJSON( os, varInfo(v).nameSV() );
+        }
+        os << "],";
+        streamJSON(os,"levels");
+        os << ':';
+        streamLuxLevelsJSON( os );
+        os << "},";
+        streamJSON(os,"groups");
+        os << ":[";
         const auto& grs = detail_printvargrouplist();
         for ( auto i : ncrange(grs.size()) ) {
           dumpGroup( grs[i].first,grs[i].second );
@@ -288,7 +310,7 @@ namespace NCRYSTAL_NAMESPACE {
           }
           os << "]}";
         }
-        os << ']';
+        os << "]}";
       }
 
     }
@@ -392,6 +414,49 @@ void NC::Cfg::dumpCfgVarList( std::ostream& os,
     }
   };
 
+  //Luxury levels:
+  if ( shortMode ) {
+    os << line_prefix << "Luxury levels:\n" << line_prefix << " ";
+    for ( auto& l : luxvars_levels )
+      os << ' ' << l.lvl;
+    os << " (default " << luxvars_default_level << ")\n";
+  } else {
+    os << line_prefix << "Luxury levels (";
+    for ( auto& v : luxvars )
+      os << varInfo(v).nameSV() << ", ";
+    os << "lux):\n" << line_prefix << '\n';
+    WordWrapCfg wc;
+    wc.colwidth = 80 + line_prefix.size();
+    auto wc_prefix = line_prefix.to_string() + "  ";
+    wc.prefix = wc_prefix;
+    os << wc_prefix;
+    wc.initial_offset = wc_prefix.size();
+    streamWrappedText( os, luxvars_intro, wc );
+    os << line_prefix << '\n';
+    auto pad = []( std::string s, std::size_t w )
+    {
+      if ( s.size() < w )
+        s.resize( w, ' ' );
+      return s;
+    };
+    os << line_prefix << "    Level  Precision   Cost\n";
+    for ( auto& l : luxvars_levels ) {
+      std::string line = line_prefix.to_string() + "    ";
+      line += pad( std::to_string(l.lvl), 7 );
+      line += pad( l.precision_descr.to_string(), 12 );
+      if ( !l.is_generaluser || l.lvl == luxvars_default_level ) {
+        line += pad( l.cost_descr.to_string(), 17 );
+        line += ( l.is_generaluser ? "(default)" : "(not for general usage)" );
+      } else {
+        line += l.cost_descr.to_string();
+      }
+      os << line << '\n';
+    }
+    os << line_prefix << '\n' << wc_prefix;
+    streamWrappedText( os, luxvars_generalremark, wc );
+    os << line_prefix << '\n';
+  }
+
   const auto& grs = detail_printvargrouplist();
   for ( auto i : ncrange(grs.size()) ) {
     dumpGroup( grs[i].first,grs[i].second );
@@ -407,6 +472,21 @@ void NC::Cfg::dumpCfgVarList( std::ostream& os,
     for ( auto& v : fg.vars )
       prVar( varInfo( v.varid ) );
   }
+}
+
+void NC::Cfg::streamLuxLevelsJSON( std::ostream& os )
+{
+  os << '[';
+  for ( auto& l : luxvars_levels ) {
+    if ( &l != &luxvars_levels[0] )
+      os << ',';
+    streamJSONDictEntry( os, "lvl", l.lvl, JSONDictPos::FIRST );
+    streamJSONDictEntry( os, "precision_descr", l.precision_descr );
+    streamJSONDictEntry( os, "cost_descr", l.cost_descr );
+    streamJSONDictEntry( os, "is_generaluser", l.is_generaluser,
+                         JSONDictPos::LAST );
+  }
+  os << ']';
 }
 
 NC::Optional<NC::Cfg::VarId> NC::Cfg::varIdFromName( StrView name )

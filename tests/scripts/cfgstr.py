@@ -134,6 +134,12 @@ def test_doc_modes():
     full = nc_cfgstr.generateCfgStrDoc('txt_full')
     assert isinstance(short,str) and isinstance(full,str)
     assert len(full) > len(short)
+    #All luxury parameters refer to the general description of the levels:
+    lux = doc['luxury_levels']
+    descr = { p['name']: p['description']
+              for g in doc['groups'] for p in g['parameters'] }
+    for v in lux['vars']:
+        assert lux['reference_sentence'] in descr[v]
     print('generateCfgStrDoc modes OK')
 
 if __name__ == '__main__':

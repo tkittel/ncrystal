@@ -33,7 +33,7 @@ def gen_wiki_cfgvarrefdoc():
         f' with NCrystal release v{ncversion}.'),
        '']
     data = NC.generateCfgStrDoc('python')
-    for group in data:
+    for group in data['groups']:
         ll.append('')
         ll.append('## {}'.format(group['group_description']))
         for p in group['parameters']:

@@ -78,13 +78,16 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto name = "dcutoff";
       static constexpr auto group = VarGroupId::Info;
       static constexpr auto description =
-        "Crystal planes with d-spacing below this value will be ignored. The special value of"
-        " 0 implies an automatic selection of this threshold (depending on the material and"
-        " the elaslux parameter). Note that for backwards compatibility -1 is treated as 0 (for now).";
+        "Crystal planes with d-spacing below this value will be ignored. The"
+        " default value (0) implies that the actual value is to be"
+        " automatically selected and will depend on the material and the"
+        " elaslux parameter. Note that for backwards compatibility -1 is"
+        " treated as 0 (for now).";
       static constexpr value_type default_value() { return 0.0; }
       using units = units_length;
       static double value_validate( double value )
       {
+        //FIXME: Remove the -1->0 backwards compatibility before release.
         if ( value == -1.0 || value == 0.0 )
           return 0.0;//For backwards compatibility we map dcutoff=-1 to 0
         if ( !(value > 0.0) )
@@ -236,36 +239,28 @@ namespace NCRYSTAL_NAMESPACE {
 
       //NB: Keep this carefully synchronised with implementation in NCVDOSLux.cc
 
-      //Values 0..6 select the VDOS expansion levels. The hidden
-      //developer-only values 100..106 (not in the description or error
-      //messages) are like 0..6 but without shortcuts (cf. VDOSLux).
+      //Values 0..6 select the VDOS expansion levels. Values 100..106 are
+      //like 0..6 but without shortcuts (cf. VDOSLux).
 
       static constexpr auto name = "vdoslux";
       static constexpr auto group = VarGroupId::ScatterBase;
       static constexpr auto description =
-        "Setting affecting \"luxury\" level when expanding phonon"
-        " spectrums (VDOS) into scattering kernels. This primarily impacts"
-        " the granularity of the kernel, with implications for memory usage"
-        " and initialisation time. Kernels cover neutron energies up to 5eV,"
-        " beyond which they are extended with a short-collision-time model."
-        " Allowed values are (alpha x beta grid, kernel memory, and"
-        " initialisation time, for Al at room temperature):"
-        " 0 (Extremely crude, 60x130 grid, 0.06MB, 0.02s init),"
-        " 1 (Crude, 110x240 grid, 0.2MB, 0.03s init),"
-        " 2 (Decent, 170x400 grid, 0.5MB, 0.05s init),"
-        " 3 (Good, 280x650 grid, 1.5MB, 0.09s init),"
-        " 4 (Very good, 470x1080 grid, 4MB, 0.2s init),"
-        " 5 (Excellent, 770x1770 grid, 11MB, 0.35s init),"
-        " 6 (Overkill, 2000x4000 grid, 64MB, 2s init)."
+        "Setting affecting \"luxury\" level when expanding phonon spectrums"
+        " (VDOS) into scattering kernels. This impacts the precision of the"
+        " resulting kernel, with implications for memory usage and"
+        " initialisation time. Refer to the general description of luxury"
+        " levels for the meaning of specific values 0-6. As a special case,"
+        " adding 100 to the vdoslux level disables some approximations that"
+        " are otherwise used to make materials of extreme complexity more"
+        " manageable."
         ;
       static constexpr value_type default_value() { return 3; }
       static value_type value_validate( value_type value )
       {
         if ( !( ( 0 <= value && value <= 6 )
                 || ( 100 <= value && value <= 106 ) ) ) {
-          //Don't mention the hidden values:
-          NCRYSTAL_THROW2(BadInput,
-                          name<<" must be an integral value from 0 to 6");
+          NCRYSTAL_THROW2(BadInput,name<<" must be an integral value"
+                          " from 0 to 6 (or 100 to 106)");
         }
         return value;
       }
@@ -275,12 +270,11 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto name = "elaslux";
       static constexpr auto group = VarGroupId::Info;
       static constexpr auto description =
-        "Setting affecting \"luxury\" level of elastic (Bragg) scattering in"
-        " crystals, by selecting the automatic dcutoff value (when dcutoff=0)"
-        " and the cut on weak reflections, with implications for the"
-        " precision (mostly at short neutron wavelengths), the initialisation"
-        " time and the memory usage. Allowed values are from 0 (Crude) to 6"
-        " (Overkill), with 3 (Good) being suitable for most purposes."
+        "Setting affecting \"luxury\" level of elastic scattering models, with"
+        " implications for precision, initialisation time and memory usage."
+        " This currently only affects loading of Bragg reflection lists."
+        " Refer to the general description of luxury levels for the meaning of"
+        " specific values 0-6."
         ;
       static constexpr value_type default_value() { return 3; }
       static value_type value_validate( value_type value )
@@ -298,10 +292,10 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto group = VarGroupId::ScatterBase;
       static constexpr auto description =
         "Setting affecting \"luxury\" level when integrating and sampling"
-        " inelastic scattering kernels, with implications for the precision,"
-        " the initialisation time and the memory usage. Allowed values are"
-        " from 0 (Crude) to 6 (Overkill), with 3 (Good) being suitable for"
-        " most purposes."
+        " inelastic scattering kernels. This impacts the precision of results,"
+        " with implications for memory usage and initialisation time. Refer to"
+        " the general description of luxury levels for the meaning of specific"
+        " values 0-6."
         ;
 
       static constexpr value_type default_value() { return 3; }
@@ -672,6 +666,48 @@ namespace NCRYSTAL_NAMESPACE {
       scatfactory = constexpr_varName2Idx("scatfactory"),
       absnfactory = constexpr_varName2Idx("absnfactory")
     };
+
+    //The "luxury" variables, which take the same levels, and which the "lux"
+    //pseudo parameter sets all at once. The order vaguely reflects the
+    //processing order:
+    constexpr VarId luxvars[] = { VarId::elaslux,
+                                  VarId::vdoslux,
+                                  VarId::knllux };
+    constexpr int luxvars_default_level = 3;
+
+    //The levels of the luxvars, for documentation and UIs:
+    struct LuxLevel {
+      int lvl;
+      StrView precision_descr;
+      StrView cost_descr;
+      bool is_generaluser;//false if not intended for general usage
+    };
+    constexpr LuxLevel luxvars_levels[] = {
+      { 0, StrView::make("Useless"), StrView::make("Negligible"), false },
+      { 1, StrView::make("Crude"), StrView::make("Very low"), true },
+      { 2, StrView::make("Decent"), StrView::make("Somewhat lower"), true },
+      { 3, StrView::make("Good"), StrView::make("Reasonable"), true },
+      { 4, StrView::make("Very good"), StrView::make("Somewhat higher"), true },
+      { 5, StrView::make("Excellent"), StrView::make("High"), true },
+      { 6, StrView::make("Overkill"), StrView::make("Impractical"), false },
+    };
+    constexpr auto luxvars_intro = StrView::make(
+      "Several \"luxury\" parameters are used to easily control the tradeoff"
+      " between precision and computational cost of different parts of the"
+      " physics modelling. They all take the same levels, and the lux pseudo"
+      " parameter can be used to modify all of them at once." );
+    constexpr auto luxvars_generalremark = StrView::make(
+      "General safe recommendation for most users is to leave it at the"
+      " default setting of 3, and only when needed adjust it by one or two"
+      " levels." );
+    //Ending the description of each of the luxvars (checked by a test):
+    constexpr auto luxvars_reference_sentence = StrView::make(
+      "Refer to the general description of luxury levels for the meaning of"
+      " specific values 0-6." );
+
+    //Stream luxvars_levels as a JSON list of dicts with keys "lvl",
+    //"precision_descr", "cost_descr" and "is_generaluser":
+    void streamLuxLevelsJSON( std::ostream& );
 
     constexpr VarId constexpr_varIdFromName( const char * );
     constexpr VarGroupId varGroup( VarId ) ncnoexceptndebug;
