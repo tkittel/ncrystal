@@ -63,6 +63,13 @@ string_option(
   ""
   )
 
+#Not a string_option, since the exported option values can not hold lists:
+set(
+  NCRYSTAL_DATA_FILES ""
+  CACHE STRING
+  "List of file names in data/ to include when NCRYSTAL_ENABLE_DATA is ON or EMBED (default: all .ncmat files)."
+  )
+
 #Older deprecated variables:
 if ( NOT NCRYSTAL_NOLEGACYOPTS )
   include( ncrystal_legacyoptions )
