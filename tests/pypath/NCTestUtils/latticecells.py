@@ -115,18 +115,54 @@ def all_hkl( G, dcut ):
                 if d >= dcut:
                     yield (h,k,ll), d
 
+def position_betas( info ):
+    #Anisotropic displacements at all positions of each AtomInfo, as tensors
+    #B (U_ij*a*_i*a*_j, so the Debye-Waller factor is exp(-2pi^2 h.B.h)),
+    #from those of the sites and the operations of spglib (B' = R B R^T).
+    #None for positions without them.
+    cellpars = cellpars_of( info.structure_info )
+    astar = np.sqrt( np.diag( np.linalg.inv( metric_tensor( *cellpars ) ) ) )
+    atoms = [ ( ai.atomData.displayLabel(), )+tuple(p)
+              for ai in info.atominfos for p in ai.positions ]
+    ds = symmetry_dataset( spglib_cell( cellpars, atoms )[0], symprec = 1e-5 )
+    out = []
+    for ai in info.atominfos:
+        sites = [ s for s in ( ai.sites or [] ) if s['uij'] is not None ]
+        betas = []
+        for p in ai.positions:
+            beta = None
+            for s in sites:
+                u = s['uij']
+                B0 = np.array( [ [ u[0], u[3], u[4] ],
+                                 [ u[3], u[1], u[5] ],
+                                 [ u[4], u[5], u[2] ] ] )*np.outer(astar,astar)
+                for R, t in zip( ds.rotations, ds.translations ):
+                    dp = R @ np.array( s['position'] ) + t - np.array( p )
+                    if np.abs( dp - np.round( dp ) ).max() < 1e-6:
+                        beta = R @ B0 @ R.T
+                        break
+                if beta is not None:
+                    break
+            assert beta is not None or not sites
+            betas.append( beta )
+        out.append( betas )
+    return out
+
 def ref_planes( info, dcut ):
     #Independent calculation of d-spacings and structure factors (in barn,
     #including Debye-Waller factors) of all planes with d>=dcut.
     G = metric_tensor( *cellpars_of( info.structure_info ) )
-    atoms = [ ( ai.atomData.coherentScatLen(), ai.msd, p )
-              for ai in info.atominfos for p in ai.positions ]
+    atoms = [ ( ai.atomData.coherentScatLen(), ai.msd, p, beta )
+              for ai, betas in zip( info.atominfos, position_betas( info ) )
+              for p, beta in zip( ai.positions, betas ) ]
     out = {}
     for hkl, d in all_hkl( G, dcut ):
         q2 = ( 2*math.pi/d )**2
-        F = sum( b * math.exp(-0.5*msd*q2)
+        h = np.array( hkl, dtype = float )
+        F = sum( b * ( math.exp(-0.5*msd*q2) if beta is None
+                       else math.exp( -2*math.pi**2*float(h @ beta @ h) ) )
                  * cmath.exp( 2j*math.pi*float(np.dot(hkl,p)) )
-                 for b, msd, p in atoms )
+                 for b, msd, p, beta in atoms )
         out[hkl] = ( d, abs(F)**2 )
     return out
 
