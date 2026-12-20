@@ -274,3 +274,23 @@ ProcComposition(2 components, isotropic)
 >>> Absorption process (object tree):
 
 AbsOOV(sigma_2200=6.789barn)
+
+
+  ================> Al without automatic header lines
+
+
+NCMAT v8
+#
+# Aluminium
+#
+@CELL
+  cubic 4.04958
+@SPACEGROUP
+  225
+@ATOMSITES
+  Al 0 0 0
+@DYNINFO
+  element Al
+  fraction 1
+  type vdosdebye
+  debye_temp 410

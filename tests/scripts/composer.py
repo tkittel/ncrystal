@@ -86,6 +86,16 @@ def main():
     c_u.update_atomdb('U232',mass=232.04, coh_scat_len=-12.3, incoh_xs=4.5, abs_xs=6.789)
     c_u.load().dump()
 
+    print('\n\n  ================> Al without automatic header lines\n\n')
+
+    c_al = NC.NCMATComposer()
+    c_al.add_comments(['<<disableautotitle>>','','Aluminium',''])
+    c_al.set_cellsg_cubic(4.04958,spacegroup=225)
+    c_al.set_atomsites([('Al',0,0,0)])
+    c_al.set_dyninfo_debyetemp('Al',410)
+    print(c_al(),end="")
+    c_al.load(doScatter=False,doAbsorption=False)
+
 
 if __name__ == '__main__':
     main()
