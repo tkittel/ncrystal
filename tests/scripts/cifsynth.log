@@ -215,7 +215,7 @@ cs0304.cif:
   default warning: The structure has no symmetry beyond space group 1 (P1). This is rare for real crystals and might indicate a supercell or low-precision coordinates. Be wary!
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-1 (1), 12 sites, 4 atoms, 0 with uij
-  material: 5489 hkl families, dmax=7.421
+  material: 5488 hkl families, dmax=7.421
 cs0314.cif:
   default error: NCBadInput: The symmetry operations listed in the CIF data could not be parsed (Invalid symmetry operation "y, z, -x-y-z": Symmetry operations must have a rotation part belonging to point group m-3m with orthogonal-type axes (i.e. a signed permutation matrix) or point group 6/mmm with hexagonal axes). Please use a CIF file that either lists all atoms of the unit cell with space group P 1, or lists the symmetry operations of a standard space group setting consistent with its space group symbol. Alternatively, try permissive mode (at your own risk).
   permissive error: NCBadInput: The unit cell parameters are not compatible with the space group of the CIF data (216), and refining the structure gives space group 160. If the declared symmetry is trusted, try again with a larger tolerance (tol_symprec).
@@ -310,7 +310,7 @@ cs0524.cif:
   permissive warning: CIF site "O2" in "cs0524.cif" (data_cs0524, line 31) has Uiso=0.0153 which differs from the Ueq=0.0117216 of its anisotropic displacements by 23%, which is more than 5% plus 4 sigma from uncertainties and rounding errors, so the Ueq value is used (accepted due to permissive mode)
   permissive warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   permissive: SG-14 (14:b1), 5 sites, 5 atoms, 5 with uij
-  material: 3057 hkl families, dmax=7.6749
+  material: 3064 hkl families, dmax=7.6749
 cs0525.cif:
   default warning: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   default: SG-186 (186), 2 sites, 2 atoms, 2 with uij

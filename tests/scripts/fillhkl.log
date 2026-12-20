@@ -79,4 +79,4 @@ Al2O3_sg167_Corundum.ncmat: 1007 symmetry families (max |h|,|k|,|l| = 42), 884 f
 BO3H3_sg2_BoricAcid.ncmat            dcutoff=0.25: 14178 planes (0 with F2<1e-4 barn) agree with independent F2 calculation
 MgH2_sg136_MagnesiumHydride.ncmat    dcutoff=0.2: 7018 planes (0 with F2<1e-4 barn) agree with independent F2 calculation
 SiO2-beta_sg180_BetaQuartz.ncmat     dcutoff=0.22: 16088 planes (0 with F2<1e-4 barn) agree with independent F2 calculation
-CaH2_sg62_CalciumHydride.ncmat       dcutoff=0.2: 25954 planes (0 with F2<1e-4 barn) agree with independent F2 calculation
+CaH2_sg62_CalciumHydride.ncmat       dcutoff=0.2: 25653 planes (0 with F2<1e-4 barn) agree with independent F2 calculation

@@ -88,7 +88,6 @@ namespace NCRYSTAL_NAMESPACE {
                                              this->A() );
         }
         void modifyIncXS(double newval) { m_inc_xs = newval; }//for fixing Xenon
-        void modifyCohScatLen(ScatLenFM newval) { m_coh_sl = newval; }//for fixing Calcium
         std::string getAtomDBLine() const {
           std::ostringstream ss;
           ss << elementZToName(Z());
@@ -651,32 +650,17 @@ std::vector<NC::AtomDB::internal::Entry> NC::AtomDB::internal::setupDBValues()
   std::sort(result.begin(),result.end());//sort (and verify uniqueness in dbg builds)
   nc_assert(result.size()==numberOfEntriesCountInDB);//if this fails, please update numberOfEntriesCountInDB.
 
-  //Fix 2) We modify the incoherent cross-section of Xenon. It appears to have
-  //been generated with a value of 0 barn, even though it has a scattering
-  //length around 3.04fm -> 1.16133 barn. In cif2hkl Xenon also has 1.16133
-  //barn, so it seems consistent:
-
+  //Fix 2) Xenon: sigma_inc is not measured (0 in the table, whose "3.04" in
+  //the source is sigma_coh in barn, not an incoherent length in fm). Set it
+  //from the measured bound sigma_s of 4.344(17)b (Haddock et al. 2019,
+  //DOI:10.1103/PhysRevC.100.064002) minus sigma_coh=4pi*(4.92fm)^2=3.042b:
   auto itXenon = std::lower_bound(result.begin(),result.end(),AtomDBKey(54,0));
   nc_assert( itXenon!=result.end() && itXenon->Z()==54 && itXenon->A() == 0);
-  itXenon->modifyIncXS(1.16133);
+  itXenon->modifyIncXS(1.30);
 
-  //Fix 3) Update the coherent scattering length of Calcium with the value
-  //determined in the recent (2019) paper DOI:10.1016/j.nima.2019.02.072 The
-  //values above are b_coh=4.7fm (~2.77barn) and sigma_incoh=0.05barn. The 2019
-  //paper reports b_coh=5.83fm+-0.03fm (4.27barn), but does not mention the
-  //incoherent contribution. As a compromise we keep sigma_incoh=0.05 and fix
-  //b_coh so sigma_coh+sigma_incoh=4.27barn, meaning b_coh = 5.795 (which is
-  //within 1 sigma of 5.83). Concerning isotope-specific data, we update just
-  //Ca40, since this isotope is predominant (~97%) in natural calcium, picking a
-  //value (5.909624496225fm) which ensures that mixing all isotopes yield a
-  //scattering xs of 4.27barn.
-  auto itCalcium = std::lower_bound(result.begin(),result.end(),AtomDBKey(20,0));
-  nc_assert( itCalcium!=result.end() && itCalcium->Z()==20 && itCalcium->A() == 0);
-  itCalcium->modifyCohScatLen(ScatLenFM{5.795});//increased from 4.7, an increase of 23.3%
-  auto itCalcium40 = std::lower_bound(result.begin(),result.end(),AtomDBKey(20,40));
-  nc_assert( itCalcium40!=result.end() && itCalcium40->Z()==20 && itCalcium40->A() == 40);
-  itCalcium40->modifyCohScatLen(ScatLenFM{5.909624496225});//increased from 4.8, an increase of 23.1%
-
+  //Note: Calcium values are as in the table (b_coh=4.70fm). An earlier fix
+  //raised them to 5.795fm, based on DOI:10.1016/j.nima.2019.02.072, but all
+  //direct measurements of b_coh (e.g. diffraction of CaF2) give 4.6-4.9fm.
 
   if (ncgetenv_bool("ATOMDB_DUMP")) {
     std::ostringstream ss;

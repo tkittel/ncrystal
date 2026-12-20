@@ -71,7 +71,7 @@ BadInput: Crystal structure is not consistent with space group 191 (the planes 1
 ==== Structure factors ====
 stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.15 fraction=0.001: 12769 of 47837 planes kept, omitted/fraction=0.84
 stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.15 fraction=1e-05: 20034 of 47837 planes kept, omitted/fraction=0.76
-stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3 fraction=0.0001: 28500 of 30852 planes kept, omitted/fraction=0.92
+stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.3 fraction=0.0001: 28445 of 30852 planes kept, omitted/fraction=0.88
 stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.25 (without space group) fraction=0.0001: 1531 of 25006 planes kept, omitted/fraction=0.93
 fillhkl_p1.ncmat;dcutoff=0.8: 4401 planes, |F|^2 as calculated directly: yes
 stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.4: 467 planes, |F|^2 as calculated directly: yes
@@ -86,7 +86,7 @@ fillhkl_p1.ncmat;dcutoff=0.8: 4313 families, estimated 4389 (210677 bytes, 448 m
 stdlib::Y2O3_sg206_Yttrium_Oxide.ncmat;dcutoff=0.2: 11880 families, estimated 13151 (631252 bytes, 5366 microseconds)
 stdlib::Y3Al5O12_sg230_YAG.ncmat;dcutoff=0.2: 8148 families, estimated 9439 (453091 bytes, 7703 microseconds)
 stdlib::Lu2SiO5_sg15.ncmat;dcutoff=0.2: 43819 families, estimated 53783 (2581573 bytes, 7745 microseconds)
-stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.25: 47530 families, estimated 53324 (2559554 bytes, 3039 microseconds)
+stdlib::CaSiO3_sg2_Wollastonite.ncmat;dcutoff=0.25: 47236 families, estimated 53324 (2559554 bytes, 3039 microseconds)
 stdlib::MgAl2O4_sg227_MAS.ncmat;dcutoff=0.2: 1523 families, estimated 1439 (69067 bytes, 1778 microseconds)
 stdlib::Al_sg225.ncmat;dcutoff=0.1: 232 families, estimated 1449 (69544 bytes, 1678 microseconds)
 stdlib::Al2O3_sg167_Corundum.ncmat;dcutoff=0.3: 1007 families, estimated 1097 (52649 bytes, 286 microseconds)
@@ -100,16 +100,16 @@ stdlib::Y3Al5O12_sg230_YAG.ncmat: eps=0.01 -> dcutoff=194mAa (actual/eps=1)
 stdlib::Y3Al5O12_sg230_YAG.ncmat: eps=0.001 -> dcutoff=157mAa (actual/eps=0.9)
 stdlib::GaN_sg186_GalliumNitride.ncmat: eps=0.01 -> dcutoff=184mAa (actual/eps=1)
 stdlib::GaN_sg186_GalliumNitride.ncmat: eps=0.001 -> dcutoff=150mAa (actual/eps=0.9)
-stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat: eps=0.01 -> dcutoff=386mAa (actual/eps=1)
-stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat: eps=0.001 -> dcutoff=312mAa (actual/eps=0.9)
-stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.01 -> dcutoff=281mAa (actual/eps=1)
-stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.001 -> dcutoff=227mAa (actual/eps=0.9)
+stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat: eps=0.01 -> dcutoff=391mAa (actual/eps=1.1)
+stdlib::CaO2H2_sg164_CalciumHydroxide.ncmat: eps=0.001 -> dcutoff=316mAa (actual/eps=0.9)
+stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.01 -> dcutoff=285mAa (actual/eps=1)
+stdlib::CaH2_sg62_CalciumHydride.ncmat: eps=0.001 -> dcutoff=229mAa (actual/eps=0.9)
 fillhkl_ganuij.ncmat: eps=0.01 -> dcutoff=146mAa (actual/eps=1)
 fillhkl_ganuij.ncmat: eps=0.001 -> dcutoff=116mAa (actual/eps=0.9)
 uij_YAG.ncmat: eps=0.01 -> dcutoff=189mAa (actual/eps=1)
 uij_YAG.ncmat: eps=0.001 -> dcutoff=152mAa (actual/eps=0.9)
-uij_CalciumHydroxide.ncmat: eps=0.01 -> dcutoff=332mAa (actual/eps=1)
-uij_CalciumHydroxide.ncmat: eps=0.001 -> dcutoff=256mAa (actual/eps=1)
+uij_CalciumHydroxide.ncmat: eps=0.01 -> dcutoff=343mAa (actual/eps=1)
+uij_CalciumHydroxide.ncmat: eps=0.001 -> dcutoff=262mAa (actual/eps=0.9)
 uij_AlphaQuartz.ncmat: eps=0.01 -> dcutoff=248mAa (actual/eps=1)
 uij_AlphaQuartz.ncmat: eps=0.001 -> dcutoff=196mAa (actual/eps=0.9)
 ==== Automatic dcutoff and elaslux ====

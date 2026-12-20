@@ -309,7 +309,7 @@ Testing: >>>air<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/C_is_C13<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/C_is_C13<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.204169167527515kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
@@ -323,7 +323,7 @@ Testing: >>>air/C_is_C13<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.0relhumidity<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.2041520979269056kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
@@ -337,7 +337,7 @@ Testing: >>>air/0.0relhumidity<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.50relhumidity<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.5relhumidity<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.1988970090644742kgm3;8.896107146573281e-8xXe+4.942281748096268e-7xH2+9.884563496192536e-7xKr+1.769336865818464e-6xCH4+5.179511272004889e-6xHe+1.7970136436078028e-5xNe+0.00040724401604313245xCO2+0.009232182305443827xAr+0.011543650380746482xH2O+0.20703218242775265xO2+0.7717582502398441xN2}
@@ -351,7 +351,7 @@ Testing: >>>air/0.50relhumidity<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/1.0relhumidity<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/1relhumidity<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.1936419202020427kgm3;8.792214293146563e-8xXe+4.884563496192535e-7xH2+9.76912699238507e-7xKr+1.7486737316369275e-6xCH4+5.1190225440097765e-6xHe+1.7760272872156056e-5xNe+0.00040248803208626485xCO2+0.009124364610887654xAr+0.023087300761492964xH2O+0.2046143648555053xO2+0.7627453004796881xN2}
@@ -365,7 +365,7 @@ Testing: >>>air/1.0relhumidity<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.0relhumidity/20C<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.2041520979269056kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
@@ -379,7 +379,7 @@ Testing: >>>air/0.0relhumidity/20C<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.8relhumidity/20C<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.8relhumidity<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=1.195743955747015kgm3;8.83377143451725e-8xXe+4.907650796954028e-7xH2+9.815301593908056e-7xKr+1.7569389853095422e-6xCH4+5.143218035207822e-6xHe+1.7844218297724848e-5xNe+0.00040439042566901194xCO2+0.009167491688710125xAr+0.018469840609194373xH2O+0.20558149188440425xO2+0.7663504803837506xN2}
@@ -393,7 +393,7 @@ Testing: >>>air/0.8relhumidity/20C<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.0relhumidity/80C<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/353.15K<<<
   \-> result: GasMixResult{T=353.15K, P=1atm, Rho=0.9995672872922905kgm3;9e-8xXe+5e-7xH2+1e-6xKr+1.79e-6xCH4+5.24e-6xHe+1.818e-5xNe+0.000412xCO2+0.00934xAr+0.20945xO2+0.7807712xN2}
@@ -407,7 +407,7 @@ Testing: >>>air/0.0relhumidity/80C<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>air/0.8relhumidity/80C<<<
   \-> reencoded: >>>0.7807712xN2+0.20945xO2+0.00934xAr+0.000412xCO2+1.818e-5xNe+5.24e-6xHe+1.79e-6xCH4+1e-6xKr+5e-7xH2+9e-8xXe/0.8relhumidity/353.15K<<<
   \-> result: GasMixResult{T=353.15K, P=1atm, Rho=0.858099652854608kgm3;5.630759490763101e-8xXe+3.1281997170906115e-7xH2+6.256399434181223e-7xKr+1.119895498718439e-6xCH4+3.278353303510961e-6xHe+1.1374134171341463e-5xNe+0.0002577636566882664xCO2+0.005843477071525262xAr+0.1310402861489257xO2+0.37436005658187765xH2O+0.4884816493904995xN2}
@@ -421,7 +421,7 @@ Testing: >>>air/0.8relhumidity/80C<<<
        | Ne : Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10) <<STANDARD-ELEM-DATA>>
        | Ar : Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18) <<STANDARD-ELEM-DATA>>
        | Kr : Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36) <<STANDARD-ELEM-DATA>>
-       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
+       | Xe : Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54) <<STANDARD-ELEM-DATA>>
 Testing: >>>0.5xHe+0.5xAr<<<
   \-> reencoded: >>>0.5xHe+0.5xAr<<<
   \-> result: GasMixResult{T=293.15K, P=1atm, Rho=0.913532511654845kgm3;0.5xHe+0.5xAr}

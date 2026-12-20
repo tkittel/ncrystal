@@ -120,10 +120,10 @@ K40(cohSL=3fm cohXS=1.13097barn incXS=0.5barn absXS=35barn mass=39.964amu Z=19 A
 '39.963998166u 3fm 0.5b 35b'
 K41(cohSL=2.69fm cohXS=0.909315barn incXS=0.3barn absXS=1.46barn mass=40.9618amu Z=19 A=41)
 '40.96182525796u 2.69fm 0.3b 1.46b'
-Ca(cohSL=5.795fm cohXS=4.22004barn incXS=0.05barn absXS=0.43barn mass=40.078amu Z=20)
-'40.0780225128u 5.795fm 0.05b 0.43b'
-Ca40(cohSL=5.90962fm cohXS=4.38864barn incXS=0barn absXS=0.41barn mass=39.9626amu Z=20 A=40)
-'39.962590865u 5.909624496225fm 0b 0.41b'
+Ca(cohSL=4.7fm cohXS=2.77591barn incXS=0.05barn absXS=0.43barn mass=40.078amu Z=20)
+'40.0780225128u 4.7fm 0.05b 0.43b'
+Ca40(cohSL=4.8fm cohXS=2.89529barn incXS=0barn absXS=0.41barn mass=39.9626amu Z=20 A=40)
+'39.962590865u 4.8fm 0b 0.41b'
 Ca42(cohSL=3.36fm cohXS=1.41869barn incXS=0barn absXS=0.68barn mass=41.9586amu Z=20 A=42)
 '41.958617828u 3.36fm 0b 0.68b'
 Ca43(cohSL=-1.56fm cohXS=0.305815barn incXS=0.5barn absXS=6.2barn mass=42.9588amu Z=20 A=43)
@@ -414,8 +414,8 @@ I(cohSL=5.28fm cohXS=3.5033barn incXS=0.31barn absXS=6.15barn mass=126.904amu Z=
 '126.90447184u 5.28fm 0.31b 6.15b'
 I127(cohSL=5.28fm cohXS=3.5033barn incXS=0.31barn absXS=6.15barn mass=126.904amu Z=53 A=127)
 '126.90447184u 5.28fm 0.31b 6.15b'
-Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293amu Z=54)
-'131.29308175u 4.92fm 1.16133b 23.9b'
+Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293amu Z=54)
+'131.29308175u 4.92fm 1.3b 23.9b'
 Cs(cohSL=5.42fm cohXS=3.69155barn incXS=0.21barn absXS=29barn mass=132.905amu Z=55)
 '132.905451961u 5.42fm 0.21b 29b'
 Cs133(cohSL=5.42fm cohXS=3.69155barn incXS=0.21barn absXS=29barn mass=132.905amu Z=55 A=133)

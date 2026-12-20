@@ -26,7 +26,7 @@ Atom data:
    S36   = S36(cohSL=3fm cohXS=1.13097barn incXS=0barn absXS=0.15barn mass=35.9671u Z=16 A=36)
    Cl35  = Cl35(cohSL=11.65fm cohXS=17.0554barn incXS=4.7barn absXS=44.1barn mass=34.9689u Z=17 A=35)
    Cl37  = Cl37(cohSL=3.08fm cohXS=1.1921barn incXS=0.001barn absXS=0.433barn mass=36.9659u Z=17 A=37)
-   Ca40  = Ca40(cohSL=5.90962fm cohXS=4.38864barn incXS=0barn absXS=0.41barn mass=39.9626u Z=20 A=40)
+   Ca40  = Ca40(cohSL=4.8fm cohXS=2.89529barn incXS=0barn absXS=0.41barn mass=39.9626u Z=20 A=40)
    Ca42  = Ca42(cohSL=3.36fm cohXS=1.41869barn incXS=0barn absXS=0.68barn mass=41.9586u Z=20 A=42)
    Ca43  = Ca43(cohSL=-1.56fm cohXS=0.305815barn incXS=0.5barn absXS=6.2barn mass=42.9588u Z=20 A=43)
    Ca44  = Ca44(cohSL=1.42fm cohXS=0.253388barn incXS=0barn absXS=0.88barn mass=43.9555u Z=20 A=44)
@@ -84,8 +84,8 @@ Atom data:
 Averaged quantities:
    Atomic mass               : 12.014u
    Absorption XS at 2200m/s  : 0.00535212 barn
-   Free scattering XS        : 4.7253 barn
-   Scattering length density : 7.53644 10^-6/Aa^2
+   Free scattering XS        : 4.72526 barn
+   Scattering length density : 7.53641 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Multi-phase material with 69 phases:
   0) 99.9794% (volume) 99.9244% (mole)    99.9% (mass): C

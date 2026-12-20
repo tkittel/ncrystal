@@ -311,7 +311,7 @@ Atom data:
    Ne = Ne(cohSL=4.566fm cohXS=2.61988barn incXS=0.008barn absXS=0.039barn mass=20.1794u Z=10)
    Ar = Ar(cohSL=1.909fm cohXS=0.457954barn incXS=0.225barn absXS=0.675barn mass=39.9477u Z=18)
    Kr = Kr(cohSL=7.81fm cohXS=7.665barn incXS=0.01barn absXS=25barn mass=83.8u Z=36)
-   Xe = Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.16133barn absXS=23.9barn mass=131.293u Z=54)
+   Xe = Xe(cohSL=4.92fm cohXS=3.04187barn incXS=1.3barn absXS=23.9barn mass=131.293u Z=54)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 14.5357u

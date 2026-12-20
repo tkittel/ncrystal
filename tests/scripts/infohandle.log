@@ -23,7 +23,7 @@ phases<0.4*Al_sg225.ncmat&0.6*Cu_sg225.ncmat>:
    same as Info methods: True
 gasmix::air:
    basic phases: None density: 0.0012041520979269 numberdensity: 4.9845530370931e-05
-   bulk: {stateofmatter: gas, temperature: 293.15, sld: 0.0042740226411035, xsect_absorption: 1.493354058417, xsect_free: 8.6482430432865}
+   bulk: {stateofmatter: gas, temperature: 293.15, sld: 0.0042740226411035, xsect_absorption: 1.493354058417, xsect_free: 8.6482430494595}
    braggthreshold: None
    same as Info methods: True
 LiquidWaterH2O_T293.6K.ncmat:
