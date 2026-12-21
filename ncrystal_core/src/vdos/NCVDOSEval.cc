@@ -164,9 +164,16 @@ bool NC::VDOS::VDOSEval::verboseOutputEnabled()
   return s_verbose_vdoseval();
 }
 
+struct NC::VDOS::VDOSEval::Impl final : private MoveOnly {
+  VectD density;
+  double emin, emax, k, binwidth, invbinwidth, originalIntegral;
+  AtomMass elementMassAMU;
+  unsigned nptsExtended;
+};
+
 template <class Fct, class TStableSum>
-void NC::VDOS::VDOSEval::integrateBinsWithFunction( Fct f,
-                                                    TStableSum& sum ) const
+void NC::VDOS::VDOSEval::integrateBinsWithFunction( const Impl& d, Fct f,
+                                                    TStableSum& sum )
 {
   //////////////////////////////////////////////////////////////////////////////
   // With VDOS=rho(E), integrate rho(E)*f(E) over [emin,emax] (a.k.a. the "binned
@@ -176,33 +183,33 @@ void NC::VDOS::VDOSEval::integrateBinsWithFunction( Fct f,
   //
   // Since all callers will have to do their own custom integration over the
   // parabolic part [0,emin] where the density is given by a parabola: rho(E) =
-  // m_k * E^2 with a custom function f(E), we derive the general formula for
+  // d.k * E^2 with a custom function f(E), we derive the general formula for
   // doing that in a dimensionless variable u=E/2kT here. So with ulim =
-  // m_emin/2kT:
+  // d.emin/2kT:
   //
-  // parabolic_part = integral_0^(m_emin){ m_k*E^2 * f(E) }dE
-  //                = integral_0^(ulim){ m_k* (2kT)^2u^2*f(E=u*2kt)2kT }du
-  //                = m_k* (2kT)^3 * integral_0^(ulim){ u^2*f(E=u*2kT)}du
+  // parabolic_part = integral_0^(d.emin){ d.k*E^2 * f(E) }dE
+  //                = integral_0^(ulim){ d.k* (2kT)^2u^2*f(E=u*2kt)2kT }du
+  //                = d.k* (2kT)^3 * integral_0^(ulim){ u^2*f(E=u*2kT)}du
   //////////////////////////////////////////////////////////////////////////////
 
   static_assert( std::is_same<TStableSum,StableSum>::value, "" );
 
-  nc_assert( m_emin > 0.0 );
+  nc_assert( d.emin > 0.0 );
 
 
-  //Contribution in [m_emin,m_emax], considering individual bins (since the
+  //Contribution in [d.emin,d.emax], considering individual bins (since the
   //integrand will then be smooth each time we invoke the Romberg algorithm):
-  unsigned nbins = m_density.size()-1;
+  unsigned nbins = d.density.size()-1;
   for ( unsigned ibin = 0; ibin < nbins; ++ibin ) {
-    const double d0=m_density.at(ibin);
-    const double d1=m_density.at(ibin+1);
-    const double e0 = ncfma( m_binwidth, static_cast<double>(ibin), m_emin );
-    const double e1 = ( ibin+1==nbins ? m_emax
-                        : ncfma( m_binwidth, static_cast<double>(ibin+1),
-                                   m_emin ) );
+    const double d0=d.density.at(ibin);
+    const double d1=d.density.at(ibin+1);
+    const double e0 = ncfma( d.binwidth, static_cast<double>(ibin), d.emin );
+    const double e1 = ( ibin+1==nbins ? d.emax
+                        : ncfma( d.binwidth, static_cast<double>(ibin+1),
+                                   d.emin ) );
     //In this bin, rho(E) = (E-e0)*(d1-d0)/(e1-e0) + d0 = A*E+B,
     //with A=(d1-d0)/(e1-e0), B=d0-e0 *A
-    const double A = (d1-d0)*m_invbinwidth;
+    const double A = (d1-d0)*d.invbinwidth;
     const double B = ncfma( e0, -A, d0 );
     //NB: Reduced from integrateRomberg33 to integrateRomberg17 since it showed
     //up in profiling:
@@ -214,24 +221,43 @@ void NC::VDOS::VDOSEval::integrateBinsWithFunction( Fct f,
 NC::VDOS::VDOSEval::~VDOSEval() = default;
 
 NC::VDOS::VDOSEval::VDOSEval(const VDOSData& vd)
-  : m_density(vd.vdos_density()),
-    m_emin(vd.vdos_egrid().first),
-    m_emax(vd.vdos_egrid().second),
+  : m_data( createImpl( vd ) ),
     m_kT(constant_boltzmann*vd.temperature().get()),
-    m_temperature( DoValidate, vd.temperature()),
-    m_elementMassAMU(vd.elementMassAMU())
+    m_temperature( DoValidate, vd.temperature())
 {
+}
+
+NC::AtomMass NC::VDOS::VDOSEval::elementMassAMU() const
+{
+  return m_data->elementMassAMU;
+}
+
+double NC::VDOS::VDOSEval::originalIntegral() const
+{
+  return m_data->originalIntegral;
+}
+
+NC::shared_obj<const NC::VDOS::VDOSEval::Impl>
+NC::VDOS::VDOSEval::createImpl( const VDOSData& vd )
+{
+  auto pd = std::make_shared<Impl>();
+  Impl& d = *pd;
+  d.density = vd.vdos_density();
+  d.emin = vd.vdos_egrid().first;
+  d.emax = vd.vdos_egrid().second;
+  d.elementMassAMU = vd.elementMassAMU();
+
   if ( s_verbose_vdoseval() )
-    NCRYSTAL_MSG("VDOSEval constructed ("<<m_density.size()
-                 <<" density pts on egrid spanning ["<<fmt(m_emin,"%.14g")
-                 <<", "<<fmt(m_emax,"%.14g")<<"])");
+    NCRYSTAL_MSG("VDOSEval constructed ("<<d.density.size()
+                 <<" density pts on egrid spanning ["<<fmt(d.emin,"%.14g")
+                 <<", "<<fmt(d.emax,"%.14g")<<"])");
 
-  nc_assert( m_elementMassAMU.dbl()>0.5 && m_elementMassAMU.dbl()<2000.0 );
-  nc_assert_always(m_density.size()<static_cast<std::size_t>(std::numeric_limits<int>::max()-2));
-  nc_assert(m_emin>=0.0&&m_emax>m_emin);
+  nc_assert( d.elementMassAMU.dbl()>0.5 && d.elementMassAMU.dbl()<2000.0 );
+  nc_assert_always(d.density.size()<static_cast<std::size_t>(std::numeric_limits<int>::max()-2));
+  nc_assert(d.emin>=0.0&&d.emax>d.emin);
 
-  if (m_emin<1e-5) {
-    //some integrands will diverge for E->0 if m_emin is too small (below m_emin
+  if (d.emin<1e-5) {
+    //some integrands will diverge for E->0 if emin is too small (below emin
     //we approximate the function as k*E^2, which can handle the
     //divergencies). We could of course silently discard the first bin and give
     //a WARNING, instead of throwing an exception. Note that the specific value
@@ -240,77 +266,81 @@ NC::VDOS::VDOSEval::VDOSEval(const VDOSData& vd)
     NCRYSTAL_THROW(BadInput,"VDOS energy range should not be specified for values less than 1e-5eV = 0.01meV");
   }
 
-  double emax_corrected = checkIsRegularVDOSGrid( PairDD(m_emin,m_emax), m_density );
+  double emax_corrected = checkIsRegularVDOSGrid( PairDD(d.emin,d.emax), d.density );
   if ( !emax_corrected )
     NCRYSTAL_THROW(BadInput,"Received non-regularised VDOS. The VDOSEval class expects regularised"
                    " equidistant grid which can be extended downwards and exactly coincide with 0.");
 
-  if ( s_verbose_vdoseval() && emax_corrected != m_emax ) {
+  if ( s_verbose_vdoseval() && emax_corrected != d.emax ) {
     NCRYSTAL_MSG("VDOSEval Correcting emax slightly for completely regular"
-                 " grid: " << m_emax << " -> "<< emax_corrected << " (relative"
-                 " change: " << ((emax_corrected-m_emax)/m_emax) << ")");
-    m_emax = emax_corrected;
+                 " grid: " << d.emax << " -> "<< emax_corrected << " (relative"
+                 " change: " << ((emax_corrected-d.emax)/d.emax) << ")");
+    d.emax = emax_corrected;
   }
-  const double binwidth = ( m_emax - m_emin ) / ( m_density.size() - 1 );
-  const unsigned long nbins_below_emin = static_cast<unsigned long>( m_emin/binwidth  + 0.5 );
-  nc_assert( floateq(nbins_below_emin*binwidth,m_emin) );//regularised and corrected emax, so should be ~exact.
+  const double binwidth = ( d.emax - d.emin ) / ( d.density.size() - 1 );
+  const unsigned long nbins_below_emin = static_cast<unsigned long>( d.emin/binwidth  + 0.5 );
+  nc_assert( floateq(nbins_below_emin*binwidth,d.emin) );//regularised and corrected emax, so should be ~exact.
 
-  m_nptsExtended = m_density.size() + nbins_below_emin;// [0, ..., emin, ..., emax]
+  d.nptsExtended = d.density.size() + nbins_below_emin;// [0, ..., emin, ..., emax]
 
   //below emin, f(e) = k*e^2, with continuity condition at e=emin:
-  const double eminsq = m_emin*m_emin;
+  const double eminsq = d.emin*d.emin;
   nc_assert(eminsq>0.0);
-  m_k = m_density.front()/eminsq;
+  d.k = d.density.front()/eminsq;
 
-  m_binwidth = binwidth;
-  nc_assert_always(m_binwidth>0.0);
-  m_invbinwidth = 1.0/m_binwidth;
+  d.binwidth = binwidth;
+  nc_assert_always(d.binwidth>0.0);
+  d.invbinwidth = 1.0/d.binwidth;
 
   //Normalise by first calculating the integral. The integration range
-  //(0,m_emin) where the density fct is parabolic is handled analytically:
+  //(0,emin) where the density fct is parabolic is handled analytically:
   StableSum sum_integral;
   constexpr double onethird = 1.0 / 3.0;
-  sum_integral.add( onethird * m_density.front() * m_emin );
-  integrateBinsWithFunction( [](double){return 1.0;}, sum_integral );
-  m_originalIntegral = sum_integral.sum();
+  sum_integral.add( onethird * d.density.front() * d.emin );
+  integrateBinsWithFunction( d, [](double){return 1.0;}, sum_integral );
+  d.originalIntegral = sum_integral.sum();
 
-  nc_assert_always(m_originalIntegral>0.0);
-  const double scalefact = 1.0 / m_originalIntegral;
-  for (auto& e : m_density)
+  nc_assert_always(d.originalIntegral>0.0);
+  const double scalefact = 1.0 / d.originalIntegral;
+  for (auto& e : d.density)
     e *= scalefact;
-  m_k *= scalefact;
+  d.k *= scalefact;
+  return pd;
 }
 
 double NC::VDOS::VDOSEval::eval(double energy) const
 {
+  const Impl& d = *m_data;
   nc_assert(energy>=0.0);
-  if (energy<=m_emin)
-    return m_k * energy * energy;
+  if (energy<=d.emin)
+    return d.k * energy * energy;
   //The density is defined to be 0 above emax, while exactly at emax it is the
   //last density value (the piecewise linear density used for normalisation
   //ends there). Both cases are tested explicitly, since for energy==emax the
   //relative position calculated below has a rounding error which can put it on
   //either side of the last node, making the result platform dependent:
-  if ( energy >= m_emax )
-    return energy == m_emax ? m_density.back() : 0.0;
-  const int ilastbin = static_cast<int>(m_density.size())-2;
-  double relpos = ncclamp((energy-m_emin)*m_invbinwidth, -0.5, m_density.size()+0.5);
+  if ( energy >= d.emax )
+    return energy == d.emax ? d.density.back() : 0.0;
+  const int ilastbin = static_cast<int>(d.density.size())-2;
+  double relpos = ncclamp((energy-d.emin)*d.invbinwidth, -0.5, d.density.size()+0.5);
   int ibin = static_cast<int>(relpos);
   nc_assert(ibin>=0);
   if (ibin>ilastbin)
-    return m_density.back();//just below emax, but rounding error put us here.
+    return d.density.back();//just below emax, but rounding error put us here.
   relpos = ncclamp(relpos - ibin, 0.0, 1.0);
-  return nclerp( m_density.at(ibin), m_density.at(ibin+1), relpos );
+  return nclerp( d.density.at(ibin), d.density.at(ibin+1), relpos );
 }
 
 NC::VDOS::VDOSEval::GridInfo NC::VDOS::VDOSEval::getGridInfo() const
 {
-  nc_assert(std::numeric_limits<unsigned>::max()>m_density.size());
-  return { m_emin, m_emax, static_cast<unsigned>(m_density.size()), m_nptsExtended };
+  const Impl& d = *m_data;
+  nc_assert(std::numeric_limits<unsigned>::max()>d.density.size());
+  return { d.emin, d.emax, static_cast<unsigned>(d.density.size()), d.nptsExtended };
 }
 
 double NC::VDOS::VDOSEval::calcGamma0() const
 {
+  const Impl& d = *m_data;
   //Evaluate Sjolander1958 eq. II.3 with t=0 (NB: Sjolander is missing a factor
   //of emax, since he uses unit-less energies).
   //
@@ -318,10 +348,10 @@ double NC::VDOS::VDOSEval::calcGamma0() const
   //
   // f(E) = coth(E/2kT)/E = 1/E*tanh(E/2kT) = (1/2kt) / ( u*tanh(u) )
   //
-  // The parabolic part of the integral, over [0,m_emin] (cf. comments in
+  // The parabolic part of the integral, over [0,d.emin] (cf. comments in
   // integrateBinsWithFunction) thus becomes:
   //
-  //   m_k* (2kt)^2 * integral_0^(m_emin/2kT){ u/(tanh(u))du }
+  //   d.k* (2kt)^2 * integral_0^(d.emin/2kT){ u/(tanh(u))du }
   //
   // We use the safe_xcothx function to evaluate the integrand (needs a Taylor
   // expansion near u~=0).
@@ -330,14 +360,14 @@ double NC::VDOS::VDOSEval::calcGamma0() const
   const double twokT = 2.0*m_kT;
   const double inv2kT = 1.0 / twokT;
   StableSum sum;
-  sum.add( m_k * ncsquare( twokT ) * integrateRomberg33( safe_xcothx, 0.0, m_emin * inv2kT ) );
+  sum.add( d.k * ncsquare( twokT ) * integrateRomberg33( safe_xcothx, 0.0, d.emin * inv2kT ) );
 
   //And now the binned part [emin,emax]:
   auto f_binnedpart =  [ inv2kT ]( double e )
   {
     //NB: No Taylor expansion is possible near E/2kT~=0 here, but the precision
     //of 1/tanh(x) goes down for very small x, so for very large T and small
-    //m_emin, we might introduce some imprecision here. For instance, if T=1e6K
+    //d.emin, we might introduce some imprecision here. For instance, if T=1e6K
     //(the most extreme we claim to support) and emin = 1e-5eV (the smallest we
     //claim to support), we get a precision of around 5e-11, which is likely
     //good enough. For reference, if we were to allow emin=1e-7eV we would get a
@@ -347,12 +377,13 @@ double NC::VDOS::VDOSEval::calcGamma0() const
     //OK for this integration to loosen the emin limit from 1e-5 to 1e-10 eV.
     return 1.0 / ( e * stable_tanh( e * inv2kT ) );
   };
-  integrateBinsWithFunction( f_binnedpart, sum );
-  return m_emax * sum.sum();
+  integrateBinsWithFunction( d, f_binnedpart, sum );
+  return d.emax * sum.sum();
 }
 
 double NC::VDOS::VDOSEval::calcEffectiveTemperature() const
 {
+  const Impl& d = *m_data;
   //Defining the effective temperature Teff via
   //k*Teff=mean-energy-per-phonon-state, we can integrate over the energy per
   //phonon-state (Sjolander I.6) which is (1/2)*E*coth(E/2kT) and get:
@@ -383,7 +414,7 @@ double NC::VDOS::VDOSEval::calcEffectiveTemperature() const
   // is instead f(E) = (1/2k) * E / tanh(E/2kT) = T * u / tanh(u). Correspondingly
   // the integrand of the parabolic part of the integral becomes:
   //
-  //   parabolic part :  m_k* (2kT)^3 * integral_0^(ulim){ u^3/(tanh(u) }du
+  //   parabolic part :  d.k* (2kT)^3 * integral_0^(ulim){ u^3/(tanh(u) }du
   //
   // We use the safe_x3cothx function to evaluate the integrand (needs a Taylor
   // expansion near u~=0).
@@ -393,11 +424,11 @@ double NC::VDOS::VDOSEval::calcEffectiveTemperature() const
   const double twokT = 2.0 * m_kT;
   const double inv2kT = 1.0 / twokT;
   StableSum sum;
-  sum.add( m_k * nccube( twokT ) * integrateRomberg33( safe_x3cothx, 0.0, m_emin * inv2kT ) );
+  sum.add( d.k * nccube( twokT ) * integrateRomberg33( safe_x3cothx, 0.0, d.emin * inv2kT ) );
 
   //Binned part [emin,emax] (again leaving out a factor of T until the return
   //statement):
-  integrateBinsWithFunction( [inv2kT](double E){ return safe_xcothx( E * inv2kT ); }, sum );
+  integrateBinsWithFunction( d, [inv2kT](double E){ return safe_xcothx( E * inv2kT ); }, sum );
 
   //Validate sanity of the result via the Temperature type's own range
   //check before returning (a wildly out-of-range Teff would indicate a
@@ -431,6 +462,7 @@ double NC::VDOS::VDOSEval::calcEffectiveTemperature() const
 
 double NC::VDOS::VDOSEval::getMSD( double gamma0 ) const
 {
+  const Impl& d = *m_data;
   //On p326 of Sjolander1958, he gives the formula Q*gamma0=2W, with W the
   //Debye-Waller function 2W=msd*q^2 and (eq II.1) Q=gamma0*hbar^2*q^2/2M (NB:
   //Sjolander left out a factor of hbar in II.1, which we have inserted here, and
@@ -445,11 +477,12 @@ double NC::VDOS::VDOSEval::getMSD( double gamma0 ) const
   //respectively emax or 1/emax.
 
   constexpr double convfact = 0.5 * ncsquare(constant_hbar) * ncsquare(constant_c) / constant_dalton2eVc2;
-  return convfact * gamma0 / ( m_elementMassAMU.dbl() * m_emax );
+  return convfact * gamma0 / ( d.elementMassAMU.dbl() * d.emax );
 }
 
 NC::PairDD NC::VDOS::VDOSEval::evalG1AsymmetricAtEPair( double energy, double gamma0 ) const
 {
+  const Impl& d = *m_data;
   nc_assert( ! ( energy < 0.0 ) );
   if ( energy < numericallySafeG1SymmetricELimitInUnitsOfKT * m_kT ) {
     double G1sym = evalG1Symmetric( energy, gamma0 );
@@ -461,7 +494,7 @@ NC::PairDD NC::VDOS::VDOSEval::evalG1AsymmetricAtEPair( double energy, double ga
     return { G1sym*dbfact, G1sym/dbfact };
   } else {
     nc_assert( energy * gamma0 > 0.0 );
-    const double kkk = eval( energy ) * m_emax / ( energy * gamma0 );
+    const double kkk = eval( energy ) * d.emax / ( energy * gamma0 );
     if ( !kkk )
       return { 0.0, 0.0 };
 
@@ -475,6 +508,7 @@ NC::PairDD NC::VDOS::VDOSEval::evalG1AsymmetricAtEPair( double energy, double ga
 double NC::VDOS::VDOSEval::evalG1Asymmetric( double energy,
                                              double gamma0 ) const
 {
+  const Impl& d = *m_data;
   const double absE = ncabs( energy );
   if ( absE > numericallySafeG1SymmetricELimitInUnitsOfKT * m_kT ) {
     //evaluating at point where the detailed balance factor is more than
@@ -483,7 +517,7 @@ double NC::VDOS::VDOSEval::evalG1Asymmetric( double energy,
     //formulas for +energy and -energy. In principle we could always use the
     //formula below, except for the fact that the G1
     nc_assert( absE * gamma0 > 0.0 );
-    const double kkk = eval( absE ) * m_emax / ( energy * gamma0 );
+    const double kkk = eval( absE ) * d.emax / ( energy * gamma0 );
     if ( !kkk )
       return 0.0;
     return kkk*safe_rec_expm1( energy / m_kT );
@@ -494,6 +528,7 @@ double NC::VDOS::VDOSEval::evalG1Asymmetric( double energy,
 
 double NC::VDOS::VDOSEval::evalG1Symmetric( double energy, double gamma0 ) const
 {
+  const Impl& d = *m_data;
   if (energy<0)
     return evalG1Symmetric(-energy,gamma0);
 
@@ -504,11 +539,11 @@ double NC::VDOS::VDOSEval::evalG1Symmetric( double energy, double gamma0 ) const
 
   const double twokT=2*m_kT;
   const double u = energy / twokT;
-  if (energy<=m_emin) {
-    //Here f(E) = m_k*E^2, so with u=E/2kT: G1 = (m_k*2kT/2*gamma0) * u / (sinh(u))
-    return ( m_k * m_kT * m_emax / gamma0 ) * safe_xdivsinhx( u );
+  if (energy<=d.emin) {
+    //Here f(E) = d.k*E^2, so with u=E/2kT: G1 = (d.k*2kT/2*gamma0) * u / (sinh(u))
+    return ( d.k * m_kT * d.emax / gamma0 ) * safe_xdivsinhx( u );
   } else {
-    return eval(energy) * m_emax / ( energy * 2.0 * gamma0 * stable_sinh(u) );
+    return eval(energy) * d.emax / ( energy * 2.0 * gamma0 * stable_sinh(u) );
   }
 }
 

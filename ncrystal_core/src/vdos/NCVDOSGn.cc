@@ -223,7 +223,7 @@ namespace NCRYSTAL_NAMESPACE {
         //independently of rounding errors and where truncation happens to
         //cut).
         //Fixme: Safer with std::int64_t for startIdx?
-        VDOSGnData( const VectD &spec,
+        VDOSGnData( VectD spec,
                     double egrid_lower,
                     double egrid_binwidth,
                     unsigned long thinFactor,
@@ -256,13 +256,13 @@ namespace NCRYSTAL_NAMESPACE {
   }
 }
 
-NCV::VDOSGnData::VDOSGnData( const VectD &spec,
+NCV::VDOSGnData::VDOSGnData( VectD spec,
                              double egrid_lower,
                              double egrid_binwidth,
                              unsigned long thinFactor,
                              long startIdx,
                              bool cubicIfThinned )
-  : m_spec(spec.begin(),spec.end()),
+  : m_spec(std::move(spec)),
     m_thinFactor(thinFactor),
     m_startIdx(startIdx)
 {
@@ -557,12 +557,13 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
     VectD( itFirst, std::next(itLast) ).swap( G1spectrum );
 
   //Place G1:
-  m_gndata.emplace_back( G1spectrum,
+  const std::size_t g1size = G1spectrum.size();
+  m_gndata.emplace_back( std::move( G1spectrum ),
                          static_cast<double>(g1StartIdx) * binwidth,
                          binwidth, 1, g1StartIdx );
 
   if (s_verbose_vdosgn())
-    NCRYSTAL_MSG("VDOSGn constructed (input spectrum size: "<<G1spectrum.size()
+    NCRYSTAL_MSG("VDOSGn constructed (input spectrum size: "<<g1size
                  <<", thinning with minOrder="<<m_cfg.minThinOrder
                  <<" and thinNBins="<<m_cfg.thinNBins
                  <<" and more agressive thinning with minOrder="
@@ -988,7 +989,7 @@ NCV::VDOSGn::Impl::produceNewOrderByConvolutionImpl( Order order,
     NCRYSTAL_MSG(msg.str());
   }
 
-  return VDOSGnData{ phonon_spe, start_energy, dt,
+  return VDOSGnData{ std::move( phonon_spe ), start_energy, dt,
                      thinFactor1*extraThinFactor, startIdx,
                      m_cfg.cubicThinned };
 }

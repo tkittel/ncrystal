@@ -66,7 +66,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       Temperature temperature() const { return m_temperature; }
       double kT() const { return m_kT; }
-      AtomMass elementMassAMU() const { return m_elementMassAMU; }
+      AtomMass elementMassAMU() const;
 
       //Evaluate f(E) with proper interpolation, extrapolation and
       //normalisation:
@@ -74,7 +74,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       //f(E) is automatically normalised [0,emax]. For debugging purposes, the
       //original value of its integral over that region can be accessed:
-      double originalIntegral() const { return m_originalIntegral; }
+      double originalIntegral() const;
 
       //Estimate various parameters of interest through relevant numerical
       //integrations:
@@ -115,15 +115,13 @@ namespace NCRYSTAL_NAMESPACE {
       static bool verboseOutputEnabled();
 
     private:
-      VectD m_density;
-      double m_emin, m_emax, m_k, m_binwidth, m_invbinwidth;
+      struct Impl;
+      shared_obj<const Impl> m_data;//all except the temperature
       double m_kT;
       Temperature m_temperature;
-      AtomMass m_elementMassAMU;
-      double m_originalIntegral;
-      unsigned m_nptsExtended;
+      static shared_obj<const Impl> createImpl( const VDOSData& );
       template <class Fct, class TStableSum>
-      void integrateBinsWithFunction(Fct, TStableSum& ) const;
+      static void integrateBinsWithFunction( const Impl&, Fct, TStableSum& );
     };
 
     ////////////////////////////////////////////////////////////////////////////
