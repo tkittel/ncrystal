@@ -89,10 +89,12 @@ def matsrc_initfmt( data, fmt, cfg_params ):
         plotlabel = data.get('plotlabel')
         if plotlabel:
             plotlabel+=f'+ ";{cfg_params}"'
+        qa = data['queryargs']
         return { 'description': f'{descr} + ";{cfg_params}"',
                  'plotlabel': plotlabel,
                  'loadfct': loadfct,
-                 'decodefct': decodefct }
+                 'decodefct': decodefct,
+                 'queryargs': [ cfgcombine(qa[0],cfg_params) or '' ] + qa[1:] }
     if fmt == 'filepath':
         import pathlib
         p = pathlib.Path(data)
@@ -123,7 +125,8 @@ def matsrc_initfmt( data, fmt, cfg_params ):
                                                doAbsorption = doAbsorption )
         return { 'description': descr, 'loadfct': loadfct,
                  'decodefct': mk_decodefct_rawdata( _textdata, _dtype,
-                                                    str(p) ) }
+                                                    str(p) ),
+                 'queryargs': [ cfg_params or '', _textdata, _dtype or '' ] }
     if fmt=='cfgstr':
         cfgstr = to_str(data)
         if cfg_params:
@@ -142,7 +145,7 @@ def matsrc_initfmt( data, fmt, cfg_params ):
                                      cfgcombine(cfgstr,extra_cfg) ],
                                    unpack = False )
         return { 'description': cfgstr, 'loadfct': loadfct,
-                 'decodefct': decodefct }
+                 'decodefct': decodefct, 'queryargs': [ cfgstr ] }
     if fmt=='NCrystal.TextData':
         descr = data.dataSourceName or 'Anonymous TextData'
         if cfg_params:
@@ -156,7 +159,9 @@ def matsrc_initfmt( data, fmt, cfg_params ):
         return { 'description': descr, 'loadfct': loadfct,
                  'decodefct': mk_decodefct_rawdata( data.rawData,
                                                     data.dataType,
-                                                    data.dataSourceName ) }
+                                                    data.dataSourceName ),
+                 'queryargs': [ cfg_params or '', data.rawData,
+                                data.dataType or '' ] }
     if fmt=='ncmat':
         data = to_str(data)
         def loadfct( extra_cfg, doInfo, doScatter, doAbsorption ):
@@ -167,7 +172,8 @@ def matsrc_initfmt( data, fmt, cfg_params ):
                                                doScatter = doScatter,
                                                doAbsorption = doAbsorption )
         return { 'description': 'Anonymous NCMAT data', 'loadfct': loadfct,
-                 'decodefct': mk_decodefct_rawdata( data, 'ncmat' ) }
+                 'decodefct': mk_decodefct_rawdata( data, 'ncmat' ),
+                 'queryargs': [ cfg_params or '', data, 'ncmat' ] }
     if fmt=='NCrystal.NCMATComposer':
         txtdata = data.create_ncmat()# NCMATComposer is not immutable so we simply
                                      # capture the state by invoking create_ncmat
@@ -182,6 +188,7 @@ def matsrc_initfmt( data, fmt, cfg_params ):
                                                doAbsorption = doAbsorption )
         return { 'description': 'NCMATComposer object', 'loadfct': loadfct,
                  'decodefct': mk_decodefct_rawdata( txtdata, 'ncmat' ),
+                 'queryargs': [ cfg_params or '', txtdata, 'ncmat' ],
                  'plotlabel': plotlabel }
     if fmt=='NCrystal.LoadedMaterial':
         return { 'description': 'NCrystal.LoadedMaterial object',
@@ -216,6 +223,7 @@ def matsrc_init( class_MaterialSource, matsrc_extract_d_fct, data, fmt, cfg_para
     assert 'description' in d
     assert int('preloaded' in d) + int('loadfct' in d) == 1
     assert ( 'decodefct' in d ) == ( 'loadfct' in d )
+    assert ( 'queryargs' in d ) == ( 'loadfct' in d )
     if 'preloaded' in d and (cfg_params or '').strip():
         raise NCBadInput('MaterialSource objects that are wrapping preloaded'
                          ' physics objects can not be initialised with'
@@ -371,44 +379,14 @@ def _anyvdos_init( class_AnyVDOS, anyvdos_extract_d, data, fmt, label ):
     d['derived'] = MappingProxyType(d['derived'])
     return MappingProxyType( d )
 
-def detect_scatcomps( standard_comp_types, matsrc ):
-    from .exceptions import NCBadInput, NCCalcError
+def detect_scatcomps( matsrc ):
+    from .exceptions import NCBadInput
     if matsrc.is_preloaded:
         raise NCBadInput('detect_scattering_components can not be used'
                          ' with preloaded material sources')
-    #The inelas component is first probed with a cheaper vdoslux (never higher
-    #than the material's own, in any phase). This is not a great solution, but
-    #in the absence of deeper changes to NCrystal processes, this seems a
-    #reasonable compromise:
-    import json
-    def vdoslux_vals( d ):
-        if not d['ismultiphase']:
-            return [ v for n,v,_ in d['allpars'] if n == 'vdoslux' ]
-        return [ v for _,ph in d['phases'] for v in vdoslux_vals(ph) ]
-    probe_vdoslux = min( vdoslux_vals( json.loads( matsrc._decodecfg_json() ) )
-                         + [ 2 ] )
-    res=[]
-    for ct in standard_comp_types:
-        def load(extra = None,captured_ct=ct):
-            p = f'comp={captured_ct}'
-            if extra is not None:
-                p += f';{extra}'
-            return matsrc.load( extra_cfg_params = p,
-                                doInfo = False,
-                                doAbsorption = False )
-        m = None
-        if ct == 'inelas':
-            try:
-                m = load(f'vdoslux={probe_vdoslux}')
-            except NCCalcError as e:
-                if not str(e).startswith('VDOS expansion would require'):
-                    raise
-                m = None
-        if not m:
-            m = load()
-        if not m.scatter.isNull():
-            res.append(ct)
-    return res
+    from .misc import evaluate_query
+    return evaluate_query( ['util','scatcomps','detect']
+                           + matsrc._scatcomps_queryargs() )
 
 #def lookup_numpy_arrays( f, data ):
 def _eqnp(f,data):

@@ -52,7 +52,7 @@ def detect_scattering_components( material ):
     (e.g. an NCrystal.Scatter object) will result in an error.
     """
     from ._miscimpl import detect_scatcomps as _
-    return _( standard_comp_types, MaterialSource( material ) )
+    return _( MaterialSource( material ) )
 
 class MaterialSource:
     """
@@ -127,6 +127,11 @@ class MaterialSource:
             raise NCBadInput( 'Can not decode cfg of a MaterialSource'
                               ' which is preloaded.' )
         return f( None )
+
+    def _scatcomps_queryargs( self ):
+        #The material as arguments of the ["util","scatcomps",MODE,...] query
+        #(not for preloaded material sources):
+        return list( self.__d['queryargs'] )
 
     def load( self, extra_cfg_params = None, doInfo = True, doScatter = True, doAbsorption = True ):
         """
@@ -314,8 +319,7 @@ def cfgstr_detect_components( cfgstr ):
     from ._miscimpl import detect_scatcomps
     from .cfgstr import normaliseCfg
     return [ ( normaliseCfg(f'{cfgstr};comp={ct}'), ct.replace('_','') )
-             for ct in detect_scatcomps( standard_comp_types,
-                                         MaterialSource( cfgstr ) ) ]
+             for ct in detect_scatcomps( MaterialSource( cfgstr ) ) ]
 
 def evaluate_query( query, query_arrays = None, unpack=True, readonly = False,
                     huge_arrays = False ):
