@@ -845,7 +845,7 @@
 === Li2O (real material), element=Li, order=60 (npts=282, relcontriblvl=1e-12) ===
   snapToGrid      : [-3.591, 0.3811]
   linear2pt       : [-3.603, 0.3874]
-  logLinear2pt    : [-3.602, 0.3867]
+  logLinear2pt    : [-3.602, 0.3868]
   estimateGnErange: [-3.602, 0.3868]
 
 === Li2O (real material), element=Li, order=60 (npts=282, relcontriblvl=1e-13) ===
@@ -914,31 +914,31 @@
   logLinear2pt    : [-0.1905, 0.1901]
   estimateGnErange: [-0.1905, 0.1901]
 
-=== Li2O (real material), element=O, order=3 (npts=39332, relcontriblvl=0.001) ===
+=== Li2O (real material), element=O, order=3 (npts=39333, relcontriblvl=0.001) ===
   snapToGrid      : [-0.2192, 0.1482]
   linear2pt       : [-0.2192, 0.1482]
   logLinear2pt    : [-0.2192, 0.1482]
   estimateGnErange: [-0.2192, 0.1482]
 
-=== Li2O (real material), element=O, order=3 (npts=39332, relcontriblvl=1e-06) ===
+=== Li2O (real material), element=O, order=3 (npts=39333, relcontriblvl=1e-06) ===
   snapToGrid      : [-0.2657, 0.2052]
   linear2pt       : [-0.2657, 0.2052]
   logLinear2pt    : [-0.2657, 0.2052]
   estimateGnErange: [-0.2657, 0.2052]
 
-=== Li2O (real material), element=O, order=3 (npts=39332, relcontriblvl=1e-09) ===
+=== Li2O (real material), element=O, order=3 (npts=39333, relcontriblvl=1e-09) ===
   snapToGrid      : [-0.2802, 0.2482]
   linear2pt       : [-0.2802, 0.2482]
   logLinear2pt    : [-0.2802, 0.2482]
   estimateGnErange: [-0.2802, 0.2482]
 
-=== Li2O (real material), element=O, order=3 (npts=39332, relcontriblvl=1e-12) ===
+=== Li2O (real material), element=O, order=3 (npts=39333, relcontriblvl=1e-12) ===
   snapToGrid      : [-0.2837, 0.2748]
   linear2pt       : [-0.2838, 0.2748]
   logLinear2pt    : [-0.2838, 0.2748]
   estimateGnErange: [-0.2838, 0.2748]
 
-=== Li2O (real material), element=O, order=3 (npts=39332, relcontriblvl=1e-13) ===
+=== Li2O (real material), element=O, order=3 (npts=39333, relcontriblvl=1e-13) ===
   snapToGrid      : [-0.2841, 0.2766]
   linear2pt       : [-0.2841, 0.2767]
   logLinear2pt    : [-0.2841, 0.2767]

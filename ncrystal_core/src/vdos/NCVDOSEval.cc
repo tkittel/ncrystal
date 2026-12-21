@@ -480,45 +480,57 @@ double NC::VDOS::VDOSEval::getMSD( double gamma0 ) const
   return convfact * gamma0 / ( d.elementMassAMU.dbl() * d.emax );
 }
 
+namespace NCRYSTAL_NAMESPACE {
+  namespace VDOS {
+    namespace {
+      PairDD evalG1PairAtPositiveE( const VDOSEval& ve, double emax_div_gamma0,
+                                    double kT, double energy )
+      {
+        //{G1asym(-E),G1asym(+E)} for E>0. Sjolander1958 II.29 with detailed
+        //balance (and an extra factor of emax, since Sjolander uses unit-less
+        //energies): with c=f(E)*emax/(E*gamma0) and m=exp(E/kT)-1,
+        //G1(+E)=c/m and G1(-E)=c+c/m.
+        nc_assert( energy > 0.0 );
+        const double c = ve.eval( energy ) * emax_div_gamma0 / energy;
+        if ( !c )
+          return { 0.0, 0.0 };
+        const double cm = c / stable_expm1( energy / kT );
+        return { c + cm, cm };
+      }
+    }
+  }
+}
+
 NC::PairDD NC::VDOS::VDOSEval::evalG1AsymmetricAtEPair( double energy, double gamma0 ) const
 {
   const Impl& d = *m_data;
   nc_assert( ! ( energy < 0.0 ) );
-  if ( energy < numericallySafeG1SymmetricELimitInUnitsOfKT * m_kT ) {
-    double G1sym = evalG1Symmetric( energy, gamma0 );
-    if (!G1sym)
-      return { 0.0, 0.0 };
-    const double dbfact = stable_exp( energy / (2*m_kT) );
-    nc_assert( dbfact > 0.0 );
-    nc_assert( G1sym > 0.0 );
-    return { G1sym*dbfact, G1sym/dbfact };
-  } else {
-    nc_assert( energy * gamma0 > 0.0 );
-    const double kkk = eval( energy ) * d.emax / ( energy * gamma0 );
-    if ( !kkk )
-      return { 0.0, 0.0 };
-
-
-    const double eDivKT = energy / m_kT;
-    return { -kkk / stable_expm1( -eDivKT ),//-energy (absorb sign on kkk as well)
-             kkk*safe_rec_expm1( +eDivKT ) };
+  nc_assert( gamma0 > 0.0 );
+  if ( !( energy > 0.0 ) ) {
+    //Limit E->0 (f(E)=k*E^2 below emin):
+    const double g1zero = d.k * d.emax * m_kT / gamma0;
+    return { g1zero, g1zero };
   }
+  return evalG1PairAtPositiveE( *this, d.emax / gamma0, m_kT, energy );
 }
 
 NC::VectD NC::VDOS::VDOSEval::evalG1AsymmetricThickened( unsigned long thicken_factor,
                                                          double gamma0 ) const
 {
   nc_assert_always( thicken_factor >= 1 );
+  nc_assert( gamma0 > 0.0 );
   const double emax = m_data->emax;
   const unsigned long n = ( m_data->nptsExtended - 1 ) * thicken_factor;
   nc_assert_always( n < 100000000 );
   //Points as linspace(0,emax,n+1), result index n+j at +E_j and n-j at -E_j:
   const double interval = emax / n;
+  const double emax_div_gamma0 = emax / gamma0;
   VectD res( 2 * n + 1 );
-  for ( unsigned long j = 0; j <= n; ++j ) {
+  res[n] = evalG1AsymmetricAtEPair( 0.0, gamma0 ).first;
+  for ( unsigned long j = 1; j <= n; ++j ) {
     const double e = ( j < n ? ncfma( static_cast<double>( j ), interval, 0.0 )
                        : emax );
-    const auto g1 = evalG1AsymmetricAtEPair( e, gamma0 );
+    const auto g1 = evalG1PairAtPositiveE( *this, emax_div_gamma0, m_kT, e );
     res[n + j] = g1.second;
     res[n - j] = g1.first;
   }
