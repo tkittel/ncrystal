@@ -100,21 +100,15 @@ def check_sources():
 
 def check_components():
     import NCrystal as NC
-    ekin = [ 0.001, 0.0253, 0.1, 1.0 ]
-    comps = [ 'coh_elas', 'incoh_elas', 'inelas', 'sans' ]
-    def xs( cfgstr ):
-        sc = NC.createScatter(cfgstr)
-        return [ sc.xsect( ekin = e ) for e in ekin ]
+    from NCrystal.misc import evaluate_query
     keys = [ f.fullKey for f in NC.browseFiles( factory = 'plugins' )
              if f.fullKey.startswith(f'plugins::{plugin_name}/') ]
     for key in keys:
-        total = xs(f'{key};lux=2')
-        parts = [ xs(f'{key};lux=2;comp={c}') for c in comps ]
-        for i, e in enumerate(ekin):
-            s = sum( p[i] for p in parts )
-            if not abs( s - total[i] ) <= 1e-5 * total[i] + 1e-9:
-                problem(f'Components of {key} add up to {s:g} barn at {e:g}'
-                        f' eV, not {total[i]:g} barn')
+        r = evaluate_query( ['util','scatcomps','check',f'{key};lux=2'] )
+        if not r['ok']:
+            v = ', '.join( f'{s:g} vs. {t:g} barn at {e:g} eV' for e, t, s
+                           in zip( r['ekin'], r['total'], r['sum'] ) )
+            problem(f'Components of {key} do not add up to the total: {v}')
     print(f'Checked components of {len(keys)} data files')
 
 def check_stdlib():
