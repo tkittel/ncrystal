@@ -505,6 +505,26 @@ NC::PairDD NC::VDOS::VDOSEval::evalG1AsymmetricAtEPair( double energy, double ga
   }
 }
 
+NC::VectD NC::VDOS::VDOSEval::evalG1AsymmetricThickened( unsigned long thicken_factor,
+                                                         double gamma0 ) const
+{
+  nc_assert_always( thicken_factor >= 1 );
+  const double emax = m_data->emax;
+  const unsigned long n = ( m_data->nptsExtended - 1 ) * thicken_factor;
+  nc_assert_always( n < 100000000 );
+  //Points as linspace(0,emax,n+1), result index n+j at +E_j and n-j at -E_j:
+  const double interval = emax / n;
+  VectD res( 2 * n + 1 );
+  for ( unsigned long j = 0; j <= n; ++j ) {
+    const double e = ( j < n ? ncfma( static_cast<double>( j ), interval, 0.0 )
+                       : emax );
+    const auto g1 = evalG1AsymmetricAtEPair( e, gamma0 );
+    res[n + j] = g1.second;
+    res[n - j] = g1.first;
+  }
+  return res;
+}
+
 double NC::VDOS::VDOSEval::evalG1Asymmetric( double energy,
                                              double gamma0 ) const
 {

@@ -94,41 +94,46 @@ namespace NCRYSTAL_NAMESPACE {
         return res;
       }
 
-      unsigned long g1InterpThickenFactor( const VDOSEval& vde,
-                                           double gamma0, double emax,
+      unsigned long g1InterpThickenFactor( Span<const double> g1fine,
                                            unsigned long nbins, double tol,
                                            unsigned long max_nbins )
       {
-        //Factor by which to thicken the G1 grid, so linear interpolation
-        //reproduces G1 to within tol. Needed since G1 can have structure narrow
-        //compared to both kT and the VDOS grid (e.g. a peak at E=0 if the VDOS
-        //does not fall off like E^2). The error is measured at bin midpoints
-        //for E<0, free of the exp(-E/kT) detailed balance suppression at E>0
-        //(handled by g1MaxBinWidthKT); E>0 reuses those errors, weighted by its
-        //own G1 values. The larger of the two integrated relative errors
+        //Factor by which to thicken the G1 grid with nbins bins in [0,emax],
+        //so linear interpolation reproduces G1 to within tol. Needed since G1
+        //can have structure narrow compared to both kT and the VDOS grid
+        //(e.g. a peak at E=0 if the VDOS does not fall off like E^2). The
+        //input g1fine is G1 on [-emax,emax] with twice as many bins
+        //(evalG1AsymmetricThickened), so its odd points are bin midpoints.
+        //The error is measured at bin midpoints for E<0, free of the
+        //exp(-E/kT) detailed balance suppression at E>0 (handled by
+        //g1MaxBinWidthKT); E>0 reuses those errors, weighted by its own G1
+        //values. The larger of the two integrated relative errors
         //(~binwidth^2) then gives the factor ceil(sqrt(error/tol)).
-        nc_assert( emax > 0.0 && nbins > 0 && tol > 0.0 );
+        nc_assert( nbins > 0 && tol > 0.0 );
+        nc_assert( g1fine.size() == 4 * nbins + 1 );
+        //g1fine at -E_j and +E_j, for the points E_j of the fine grid:
+        const std::size_t c = 2 * nbins;
+        auto neg = [&g1fine,c]( std::size_t j ) { return g1fine[c - j]; };
+        auto pos = [&g1fine,c]( std::size_t j ) { return g1fine[c + j]; };
         StableSum sum_err_neg, sum_neg, sum_err_pos, sum_pos;
-        const double hbw = 0.5 * emax / nbins;
-        double prev = vde.evalG1AsymmetricAtEPair( 0.0, gamma0 ).first;
-        for ( auto i : ncrange( nbins ) ) {
-          const double e = hbw * ( 2 * i );
-          const auto mid = vde.evalG1AsymmetricAtEPair( e + hbw, gamma0 );
-          const double next = vde.evalG1AsymmetricAtEPair(
-            ( i + 1 == nbins ? emax : e + 2 * hbw ), gamma0 ).first;
-          const double dev = ncabs( mid.first - 0.5 * ( prev + next ) );
+        double prev = neg( 0 );
+        for ( std::size_t i = 0; i < nbins; ++i ) {
+          const double mid_neg = neg( 2 * i + 1 );
+          const double mid_pos = pos( 2 * i + 1 );
+          const double next = neg( 2 * i + 2 );
+          const double dev = ncabs( mid_neg - 0.5 * ( prev + next ) );
           sum_err_neg.add( dev );
-          sum_neg.add( mid.first );
-          if ( mid.first > 0.0 ) {
-            sum_err_pos.add( mid.second * ( dev / mid.first ) );
-            sum_pos.add( mid.second );
+          sum_neg.add( mid_neg );
+          if ( mid_neg > 0.0 ) {
+            sum_err_pos.add( mid_pos * ( dev / mid_neg ) );
+            sum_pos.add( mid_pos );
           }
           prev = next;
         }
-        const double neg = sum_neg.sum();
-        const double pos = sum_pos.sum();
-        const double err = ncmax( neg > 0.0 ? sum_err_neg.sum() / neg : 0.0,
-                                  pos > 0.0 ? sum_err_pos.sum() / pos : 0.0 );
+        const double sneg = sum_neg.sum();
+        const double spos = sum_pos.sum();
+        const double err = ncmax( sneg > 0.0 ? sum_err_neg.sum() / sneg : 0.0,
+                                  spos > 0.0 ? sum_err_pos.sum() / spos : 0.0 );
         if ( !( err > tol ) )
           return 1;
         const double f = std::ceil( std::sqrt( err / tol ) );
@@ -492,12 +497,26 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
 
   const double gamma0 = vde.calcGamma0();
 
+  //G1 on [-emax,emax], reusing the values from the g1InterpThickenFactor
+  //estimate where possible:
+  VectD G1spectrum;
   if ( m_cfg.g1InterpTol > 0.0 ) {
-    thicken_factor
-      *= g1InterpThickenFactor( vde, gamma0, gridinfo.emax,
-                                nbins * thicken_factor,
-                                m_cfg.g1InterpTol, m_cfg.g1InterpMaxNBins );
+    VectD g1fine = vde.evalG1AsymmetricThickened( 2 * thicken_factor, gamma0 );
+    const unsigned long f
+      = g1InterpThickenFactor( g1fine, nbins * thicken_factor,
+                               m_cfg.g1InterpTol, m_cfg.g1InterpMaxNBins );
+    if ( f == 2 ) {
+      G1spectrum = std::move( g1fine );
+    } else if ( f == 1 ) {
+      const std::size_t n = ( g1fine.size() - 1 ) / 2;
+      G1spectrum.reserve( n + 1 );
+      for ( std::size_t i = 0; i <= n; ++i )
+        G1spectrum.push_back( g1fine[2 * i] );
+    }
+    thicken_factor *= f;
   }
+  if ( G1spectrum.empty() )
+    G1spectrum = vde.evalG1AsymmetricThickened( thicken_factor, gamma0 );
 
   if ( s_verbose_vdosgn() && thicken_factor != 1 )
     NCRYSTAL_MSG("VDOSGn Thickening provided VDOS egrid for G1 by a"
@@ -508,20 +527,8 @@ NCV::VDOSGn::Impl::Impl(const VDOSEval& vde,
   nbins *= thicken_factor;
   nc_assert_always( nbins < 10000000);
 
-  auto egrid = linspace(0.0,gridinfo.emax,nbins+1);
-  const double binwidth = egrid.back() / nbins;
-
-  //Initialise G1 array on the egrid, from -emax to +emax:
-  VectD G1spectrum(egrid.size()*2-1,0.0);
-
-  for (auto e: enumerate(egrid) ) {
-    nc_assert(e.val>=0.0);
-    auto g1_vals = vde.evalG1AsymmetricAtEPair( e.val, gamma0 );
-    //Fill at +e.val:
-    vectAt(G1spectrum,nbins+e.idx) = g1_vals.second;
-    //Fill at -e.val:
-    vectAt(G1spectrum,nbins-e.idx) = g1_vals.first;
-  }
+  const double binwidth = gridinfo.emax / nbins;
+  nc_assert_always( G1spectrum.size() == 2 * nbins + 1 );
 
   nc_assert_always( valueInInterval(0.0,0.1,m_cfg.truncationThreshold) );
   nc_assert_always( m_cfg.minThinOrder >= -1 );

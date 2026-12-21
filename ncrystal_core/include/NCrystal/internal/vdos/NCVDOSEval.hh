@@ -100,6 +100,11 @@ namespace NCRYSTAL_NAMESPACE {
       //{G1asym(-energy),G1asym(+energy)}. Assumes energy to be positive!
       PairDD evalG1AsymmetricAtEPair( double energy, double gamma0 ) const;
 
+      //As evalG1AsymmetricAtEPair, but at all points from -emax to +emax of the
+      //VDOS grid (see getGridInfo), with each bin split into thicken_factor bins:
+      VectD evalG1AsymmetricThickened( unsigned long thicken_factor,
+                                       double gamma0 ) const;
+
       //Estimate mean-squared-displacement for atoms of a given mass. The gamma0
       //value passed in must be the result of a call to calcGamma0() above:
       double getMSD( double gamma0 ) const;
