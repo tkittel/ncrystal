@@ -227,6 +227,18 @@ NC::VDOS::VDOSEval::VDOSEval(const VDOSData& vd)
 {
 }
 
+NC::VDOS::VDOSEval::VDOSEval( shared_obj<const Impl> data, Temperature temp )
+  : m_data( std::move( data ) ),
+    m_kT( constant_boltzmann * temp.get() ),
+    m_temperature( DoValidate, temp )
+{
+}
+
+NC::VDOS::VDOSEval NC::VDOS::VDOSEval::cloneWithTemperature( Temperature temp ) const
+{
+  return VDOSEval( m_data, temp );
+}
+
 NC::AtomMass NC::VDOS::VDOSEval::elementMassAMU() const
 {
   return m_data->elementMassAMU;
@@ -379,6 +391,42 @@ double NC::VDOS::VDOSEval::calcGamma0() const
   };
   integrateBinsWithFunction( d, f_binnedpart, sum );
   return d.emax * sum.sum();
+}
+
+double NC::VDOS::VDOSEval::calcHeatCapacity() const
+{
+  const Impl& d = *m_data;
+  //Cv/k = 3*integral( rho(E) * x^2*exp(x)/(exp(x)-1)^2 ) with x=E/kT, where
+  //the weight equals (u/sinh(u))^2 with u=E/2kT. The parabolic part (cf.
+  //integrateBinsWithFunction) is thus:
+  //
+  //   d.k*(2kT)^3 * integral_0^(ulim){ u^4/sinh(u)^2 }du
+  //
+  //This integrand peaks at u~2 and decays as exp(-2u), so it is integrated in
+  //unit pieces. Beyond u=30 it is below 1e-20 of the full integral, which for
+  //ulim=infinity is pi^4/30.
+  const double twokT = 2.0 * m_kT;
+  const double inv2kT = 1.0 / twokT;
+  const double ulim = d.emin * inv2kT;
+  double parabolic_integral;
+  if ( ulim >= 30.0 ) {
+    parabolic_integral = kPiSq * kPiSq / 30.0;
+  } else {
+    auto f = []( double u ) { return ncsquare( u * safe_xdivsinhx( u ) ); };
+    StableSum sp;
+    const unsigned npieces = static_cast<unsigned>( std::ceil( ulim ) );
+    for ( unsigned i = 0; i < npieces; ++i )
+      sp.add( integrateRomberg17( f, static_cast<double>( i ),
+                                  ncmin( i + 1.0, ulim ) ) );
+    parabolic_integral = sp.sum();
+  }
+  StableSum sum;
+  sum.add( d.k * nccube( twokT ) * parabolic_integral );
+  integrateBinsWithFunction( d, [inv2kT]( double e )
+  {
+    return ncsquare( safe_xdivsinhx( e * inv2kT ) );
+  }, sum );
+  return 3.0 * sum.sum();
 }
 
 double NC::VDOS::VDOSEval::calcEffectiveTemperature() const

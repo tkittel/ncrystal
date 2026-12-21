@@ -81,6 +81,14 @@ namespace NCRYSTAL_NAMESPACE {
       double calcEffectiveTemperature() const;
       double calcGamma0() const;
 
+      //Heat capacity Cv (at constant volume) in units of the Boltzmann
+      //constant, going from 0 at T=0 towards 3 at high temperatures:
+      double calcHeatCapacity() const;
+
+      //Evaluator for the same VDOS at another temperature (cheap, since the
+      //temperature-independent data is shared):
+      VDOSEval cloneWithTemperature( Temperature ) const;
+
       //Evaluate the \bar G_1 function (Sjolander1958, eq. II.29) which is used
       //as seed of the phonon expansion procedure of Sjolander1958 in the VDOSGn
       //class. The gamma0 value passed in must be the result of a call to
@@ -125,6 +133,7 @@ namespace NCRYSTAL_NAMESPACE {
       double m_kT;
       Temperature m_temperature;
       static shared_obj<const Impl> createImpl( const VDOSData& );
+      VDOSEval( shared_obj<const Impl>, Temperature );
       template <class Fct, class TStableSum>
       static void integrateBinsWithFunction( const Impl&, Fct, TStableSum& );
     };
