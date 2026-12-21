@@ -1,0 +1,21 @@
+Original: Al_sg225.ncmat;temp=200
+  applyStrCfg("comp=coh_elas"): Al_sg225.ncmat;incoh_elas=0;inelas=0;sans=0;temp=200
+  applyStrCfg("temp=300K;vdoslux=2"): Al_sg225.ncmat;temp=300;vdoslux=2
+  set_temp(500): Al_sg225.ncmat;temp=500
+  set_dcutoff(0.5): Al_sg225.ncmat;dcutoff=0.5;temp=200
+  set_inelas("0"): Al_sg225.ncmat;inelas=0;temp=200
+  copy of modified copy: Al_sg225.ncmat;temp=200;vdoslux=1
+Original: phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;temp=200
+  applyStrCfg("comp=coh_elas"): phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;incoh_elas=0;inelas=0;sans=0;temp=200
+  applyStrCfg("temp=300K;vdoslux=2"): phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;temp=300;vdoslux=2
+  set_temp(500): phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;temp=500
+  set_dcutoff(0.5): phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;dcutoff=0.5;temp=200
+  set_inelas("0"): phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;inelas=0;temp=200
+  copy of modified copy: phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>;temp=200;vdoslux=1
+Original: phases<0.3*<anonymous-ncmat-data>;temp=200&0.7*<anonymous-ncmat-data>;vdoslux=1>
+  applyStrCfg("comp=coh_elas"): phases<0.3*<anonymous-ncmat-data>;temp=200&0.7*<anonymous-ncmat-data>;vdoslux=1>;incoh_elas=0;inelas=0;sans=0
+  applyStrCfg("temp=300K;vdoslux=2"): phases<0.3*<anonymous-ncmat-data>&0.7*<anonymous-ncmat-data>>;temp=300;vdoslux=2
+  set_temp(500): phases<0.3*<anonymous-ncmat-data>&0.7*<anonymous-ncmat-data>;vdoslux=1>;temp=500
+  set_dcutoff(0.5): phases<0.3*<anonymous-ncmat-data>;temp=200&0.7*<anonymous-ncmat-data>;vdoslux=1>;dcutoff=0.5
+  set_inelas("0"): phases<0.3*<anonymous-ncmat-data>;temp=200&0.7*<anonymous-ncmat-data>;vdoslux=1>;inelas=0
+  copy of modified copy: phases<0.3*<anonymous-ncmat-data>;temp=200&0.7*<anonymous-ncmat-data>>;vdoslux=1

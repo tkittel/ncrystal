@@ -125,6 +125,22 @@ public:
   std::shared_ptr<PhaseList> m_phases;//set if multiphase
   Cfg::CfgData m_cfgdata;//Variables (if single phase)
 
+  Impl() = default;
+  Impl& operator=( const Impl& ) = delete;
+
+  //Copies (made by COWPimpl when modifying a shared Impl) get their own phase
+  //list, so modifying a copy never affects the original. The phases are
+  //themselves copy-on-write MatCfg objects, so are not deep-copied:
+  Impl( const Impl& o )
+    : m_textDataUID( o.m_textDataUID ),
+      m_textDataType( o.m_textDataType ),
+      m_dataSourceName( o.m_dataSourceName ),
+      m_textDataSourceName( o.m_textDataSourceName ),
+      m_phases( o.m_phases ? std::make_shared<PhaseList>( *o.m_phases ) : nullptr ),
+      m_cfgdata( o.m_cfgdata )
+  {
+  }
+
   static PhaseList clonePhaseList( const PhaseList& pl )
   {
     PhaseList out;
