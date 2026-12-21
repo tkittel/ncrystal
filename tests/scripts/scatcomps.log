@@ -1,0 +1,64 @@
+Al_sg225.ncmat;lux=2
+  detect: ['coh_elas', 'incoh_elas', 'inelas']
+  check:
+    comps: ['coh_elas', 'incoh_elas', 'inelas']  ok: True
+    E=0.001eV total=0.201211b sum=0.201211b
+    E=0.0253eV total=1.44634b sum=1.44634b
+    E=0.1eV total=1.38132b sum=1.38132b
+    E=1eV total=1.39539b sum=1.39539b
+Al_sg225.ncmat;comp=inelas,coh_elas;lux=2
+  detect: ['coh_elas', 'inelas']
+  check:
+    comps: ['coh_elas', 'inelas']  ok: True
+    E=0.001eV total=0.193088b sum=0.193088b
+    E=0.0253eV total=1.43982b sum=1.43982b
+    E=0.1eV total=1.37764b sum=1.37764b
+    E=1eV total=1.39496b sum=1.39496b
+CaO2H2_sg164_CalciumHydroxide.ncmat;temp=5000K
+NCrystal WARNING: VDOS expansion could only reach Emax=0.471238eV and not the target Emax=5eV
+  detect: ['coh_elas', 'incoh_elas', 'inelas']
+phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;lux=2
+  detect: ['coh_elas', 'incoh_elas', 'inelas']
+  check:
+    comps: ['coh_elas', 'incoh_elas', 'inelas']  ok: True
+    E=0.001eV total=0.742278b sum=0.742278b
+    E=0.0253eV total=4.79634b sum=4.79634b
+    E=0.1eV total=5.05008b sum=5.05008b
+    E=1eV total=5.12351b sum=5.12351b
+gasmix::He
+  detect: ['inelas']
+  check:
+    comps: ['inelas']  ok: True
+    E=0.001eV total=2.55926b sum=2.55926b
+    E=0.0253eV total=0.962322b sum=0.962322b
+    E=0.1eV total=0.882068b sum=0.882068b
+    E=1eV total=0.857578b sum=0.857578b
+void.ncmat
+  detect: []
+  check:
+    comps: []  ok: True
+    E=0.001eV total=0b sum=0b
+    E=0.0253eV total=0b sum=0b
+    E=0.1eV total=0b sum=0b
+    E=1eV total=0b sum=0b
+Raw data (DATATYPE="ncmat"):
+  detect: ['coh_elas', 'incoh_elas', 'inelas']
+  check:
+    comps: ['coh_elas', 'incoh_elas', 'inelas']  ok: True
+    E=0.001eV total=0.11095b sum=0.11095b
+    E=0.0253eV total=1.45514b sum=1.45514b
+    E=0.1eV total=1.37884b sum=1.37884b
+    E=1eV total=1.39506b sum=1.39506b
+Raw data (DATATYPE=""):
+  detect: ['coh_elas', 'incoh_elas', 'inelas']
+  check:
+    comps: ['coh_elas', 'incoh_elas', 'inelas']  ok: True
+    E=0.001eV total=0.11095b sum=0.11095b
+    E=0.0253eV total=1.45514b sum=1.45514b
+    E=0.1eV total=1.37884b sum=1.37884b
+    E=1eV total=1.39506b sum=1.39506b
+Caught expected NCBadInput('Invalid scatcomps query (usage: ["util","scatcomps",MODE,CFGSTR] or ["util","scatcomps",MODE,CFGSTR,TEXTDATA,DATATYPE] with MODE "detect" or "check")')
+Caught expected NCBadInput('Invalid scatcomps query (usage: ["util","scatcomps",MODE,CFGSTR] or ["util","scatcomps",MODE,CFGSTR,TEXTDATA,DATATYPE] with MODE "detect" or "check")')
+Caught expected NCBadInput('Invalid scatcomps query (usage: ["util","scatcomps",MODE,CFGSTR] or ["util","scatcomps",MODE,CFGSTR,TEXTDATA,DATATYPE] with MODE "detect" or "check")')
+Caught expected NCBadInput('Invalid scatcomps query (usage: ["util","scatcomps",MODE,CFGSTR] or ["util","scatcomps",MODE,CFGSTR,TEXTDATA,DATATYPE] with MODE "detect" or "check")')
+Caught expected NCBadInput('The scatcomps query with MODE "check" does not support oriented materials')

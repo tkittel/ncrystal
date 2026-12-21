@@ -23,6 +23,7 @@
 
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCBrowseQuery.hh"
+#include "NCScatCompsQuery.hh"
 #include "NCrystal/threads/NCFactThreads.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCNumFmt.hh"
@@ -179,12 +180,14 @@ namespace NCRYSTAL_NAMESPACE {
       constexpr auto sv_linkedgroups = StrView::make("linkedgroups");
       constexpr auto sv_elements = StrView::make("elements");
       constexpr auto sv_fileexts = StrView::make("fileextensions");
+      constexpr auto sv_scatcomps = StrView::make("scatcomps");
       if ( key == sv_list ) {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"list\"]");
         os<<"[\"sincosdeg\", \"fmadiagnose\", \"browsedb\","
           " \"factorythreads\", \"atomdb\", \"numfmt\", \"chemform\","
-          " \"linkedgroups\", \"elements\", \"fileextensions\"]";
+          " \"linkedgroups\", \"elements\", \"fileextensions\","
+          " \"scatcomps\"]";
       } else if ( key == sv_fileexts ) {
         //["util","fileextensions"]: the file extensions recognised by the
         //factories and plugins loaded (cf.
@@ -222,6 +225,11 @@ namespace NCRYSTAL_NAMESPACE {
         streamJSONDictEntry( os, "nthreads",
                              static_cast<unsigned>( nt ),
                              JSONDictPos::LAST );
+      } else if ( key == sv_scatcomps ) {
+        std::vector<StrView> args;
+        for ( auto i : ncrange( nargs ) )
+          args.push_back( arg(i) );
+        ScatCompsQuery::scatComps( os, args );
       } else if ( key == sv_browsedb ) {
         std::vector<StrView> args;
         for ( auto i : ncrange( nargs ) )

@@ -106,7 +106,8 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'chemform',
  'linkedgroups',
  'elements',
- 'fileextensions']
+ 'fileextensions',
+ 'scatcomps']
 ===========================================
 ============= CLI >>test list<< ====================
 ['mathval',
