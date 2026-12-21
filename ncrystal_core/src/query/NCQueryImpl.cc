@@ -21,6 +21,8 @@
 #include "NCQueryImpl.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/interfaces/NCInfoTypes.hh"
+#include "NCrystal/internal/vdos/NCVDOSEval.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 
 namespace NC = NCrystal;
 
@@ -246,4 +248,20 @@ std::size_t NC::QueryImpl::handleCount()
   auto& db = getHandleDB();
   NCRYSTAL_LOCK_GUARD(db.mtx);
   return db.objs.size();
+}
+
+void NC::QueryImpl::streamVDOSAnalysisJSON( std::ostream& os,
+                                            const VDOS::VDOSEval& ve )
+{
+  const double gamma0 = ve.calcGamma0();
+  const double msd = ve.getMSD( gamma0 );
+  const auto tdebye = debyeTempFromIsotropicMSD( msd, ve.temperature(),
+                                                 ve.elementMassAMU() );
+  streamJSONDictEntry( os, "msd", msd, JSONDictPos::FIRST );
+  streamJSONDictEntry( os, "debye_temp", tdebye.dbl() );
+  streamJSONDictEntry( os, "teff", ve.calcEffectiveTemperature() );
+  streamJSONDictEntry( os, "cv", ve.calcHeatCapacity() );
+  streamJSONDictEntry( os, "gamma0", gamma0 );
+  streamJSONDictEntry( os, "integral", ve.originalIntegral(),
+                       JSONDictPos::LAST );
 }

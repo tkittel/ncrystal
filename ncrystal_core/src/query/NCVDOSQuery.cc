@@ -29,6 +29,7 @@
 #include "NCrystal/internal/vdos/NCVDOSKnlGrid.hh"
 #include "NCrystal/internal/vdos/NCVDOSAniso.hh"
 #include "NCrystal/internal/sab/NCSABUtils.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCVDOSQuery.hh"
 #include "NCQueryImpl.hh"
 namespace NC = NCrystal;
@@ -337,6 +338,10 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query,
   constexpr auto sv_expand = StrView::make("expand");
   constexpr auto sv_kernel = StrView::make("kernel");
   constexpr auto sv_debyekernel = StrView::make("debyekernel");
+  constexpr auto sv_analyse = StrView::make("analyse");
+  constexpr auto sv_debyecv = StrView::make("debyecv");
+  constexpr auto sv_debyetfromcv = StrView::make("debyetfromcv");
+  const char * errmsg = "Invalid number in VDOS JSON query";
 
   constexpr auto sv_standardise = StrView::make("standardise");
   if ( key == sv_standardise ) {
@@ -388,11 +393,48 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query,
               "TEMP,VDOSLUX,TARGETEMAX,ORDERSCALING,SHAPES] (see \"kernel\")");
     query_impl_debyekernel( os, arg(0), arg(1), arg(2), arg(3), arg(4),
                             arg(5), arg(6), arg(7) );
+  } else if ( key == sv_analyse ) {
+    //VDOSEval analysis of a raw VDOS curve (see streamVDOSAnalysisJSON):
+    if ( nargs != 2 || arrays.size() != 2 )
+      invalid("correct usage: [\"vdos\",\"analyse\",MASS,TEMP] with the"
+              " arrays EGRID and DENSITY");
+    const VDOSEval ve( createVDOSDataFromRaw( VectD( arrays[0].begin(),
+                                                     arrays[0].end() ),
+                                              VectD( arrays[1].begin(),
+                                                     arrays[1].end() ),
+                                              Temperature{ str2dbl( arg(1),
+                                                                    errmsg ) },
+                                              SigmaBound{ 1.0 },//unused
+                                              AtomMass{ str2dbl( arg(0),
+                                                                 errmsg ) } ) );
+    QueryImpl::streamVDOSAnalysisJSON( os, ve );
+  } else if ( key == sv_debyecv ) {
+    //List of debyeHeatCapacity values at each temperature:
+    if ( nargs < 2 )
+      invalid("correct usage: [\"vdos\",\"debyecv\",TDEBYE,TEMP1,"
+              "TEMP2,...]");
+    const DebyeTemperature tdebye{ str2dbl( arg(0), errmsg ) };
+    VectD res;
+    res.reserve( nargs - 1 );
+    for ( auto i : ncrange( std::size_t(1), nargs ) )
+      res.push_back( debyeHeatCapacity( tdebye,
+                                        Temperature{ str2dbl( arg(i),
+                                                              errmsg ) } ) );
+    streamJSON( os, res );
+  } else if ( key == sv_debyetfromcv ) {
+    if ( nargs != 2 )
+      invalid("correct usage: [\"vdos\",\"debyetfromcv\",TEMP,CV]");
+    streamJSON( os, debyeTempFromHeatCapacity( str2dbl( arg(1), errmsg ),
+                                               Temperature{ str2dbl( arg(0),
+                                                                     errmsg ) }
+                                               ).dbl() );
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"vdos\",\"list\"]");
-    streamJSON( os, std::array<StrView,4>{ sv_expand, sv_kernel,
-                                           sv_debyekernel, sv_standardise } );
+    streamJSON( os, std::array<StrView,7>{ sv_expand, sv_kernel,
+                                           sv_debyekernel, sv_standardise,
+                                           sv_analyse, sv_debyecv,
+                                           sv_debyetfromcv } );
   } else {
     invalid(nullptr);
   }

@@ -26,6 +26,7 @@
 
 namespace NCRYSTAL_NAMESPACE {
   class DynamicInfo;
+  namespace VDOS { class VDOSEval; }
   namespace QueryImpl {
     //Doubles from 16 hex digits each: the 8 bytes of the IEEE 754 value in
     //little-endian order (as from Python's struct.pack('<d',x).hex()). For
@@ -44,6 +45,12 @@ namespace NCRYSTAL_NAMESPACE {
     void streamKernelJSON( std::ostream&, const SABData&,
                            bool withSuggestedEmax, Optional<Temperature> teff,
                            const VectD* egrid = nullptr );
+
+    //VDOS analysis as a JSON dict with msd (Aa^2), debye_temp (K, of
+    //the Debye model with the same msd), teff (K), cv (in units of the
+    //Boltzmann constant), gamma0 and integral (of the VDOS before
+    //normalisation):
+    void streamVDOSAnalysisJSON( std::ostream&, const VDOS::VDOSEval& );
 
     //Handles of objects kept between queries (e.g. a crystal loaded by one
     //query and used by later ones), with ids like "17" (never reused). The

@@ -137,7 +137,13 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'xs']
 ===========================================
 ============= CLI >>vdos list<< ====================
-['expand', 'kernel', 'debyekernel', 'standardise']
+['expand',
+ 'kernel',
+ 'debyekernel',
+ 'standardise',
+ 'analyse',
+ 'debyecv',
+ 'debyetfromcv']
 ===========================================
 ============= CLI >>matcfg list<< ====================
 ['decode', 'decodedata', 'normalise', 'doc', 'tokenise', 'luxlevels']

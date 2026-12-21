@@ -1,0 +1,39 @@
+vdos list: ['expand', 'kernel', 'debyekernel', 'standardise', 'analyse', 'debyecv', 'debyetfromcv']
+==== Free standing queries
+  analyse at T=1.0: {msd: 0.0053872155331334, debye_temp: 562.78774179685, teff: 216.84256549774, cv: 1.3916208759942e-06, gamma0: 1.8558121469798, integral: 0.35833333333333}
+  analyse at T=293.15: {msd: 0.012649332844245, debye_temp: 555.05982341617, teff: 348.7267760267, cv: 2.4832431777647, gamma0: 4.357498859877, integral: 0.35833333333333}
+  analyse at T=5000.0: {msd: 0.19694383974672, debye_temp: 554.96815715183, teff: 5003.4189482715, cv: 2.9979493498275, gamma0: 67.844096421776, integral: 0.35833333333333}
+  debyecv(300K,T=0,1,30,300,3000): [0, 8.6585858696891e-06, 0.22746300909327, 2.8551964071118, 2.998500535549]
+  debyetfromcv(T=1.0,cv=8.6585858696891e-06): 300
+  debyetfromcv(T=30.0,cv=0.22746300909327): 300
+  debyetfromcv(T=300.0,cv=2.8551964071118): 300
+  debyetfromcv(T=3000.0,cv=2.998500535549): 299.99999999985
+==== Info analyse queries for stdlib::Al_sg225.ncmat
+  0 DI_VDOS:
+     {msd: 0.0098066915581953, debye_temp: 412.20640427729, teff: 320.22582816889, cv: 2.7359574335178, gamma0: 5.0422605225304, integral: 0.013545670762169}
+     {msd: 0.0033990218303113, debye_temp: 398.34343947491, teff: 149.45805582343, cv: 0.0021374108803381, gamma0: 1.7476590844621, integral: 0.013545670762169}
+     {msd: 0.031890876805, debye_temp: 412.21597781385, teff: 1008.1144169854, cv: 2.9757604295568, gamma0: 16.397182290122, integral: 0.013545670762169}
+==== Info analyse queries for stdlib::AcrylicGlass_C5O2H8.ncmat
+  0 DI_VDOS:
+     {msd: 0.15642717725126, debye_temp: 543.66557213325, teff: 1242.5509306931, cv: 0.57504284760377, gamma0: 34.644220849724, integral: 0.022826513592606}
+     {msd: 0.027976929140576, debye_temp: 1290.6322012828, teff: 1213.8632252463, cv: 0.0068541320135981, gamma0: 6.1961030613393, integral: 0.022826513592606}
+     {msd: 0.50897041502521, debye_temp: 534.70237027847, teff: 1544.9941261067, cv: 1.8757032417568, gamma0: 112.72263409693, integral: 0.022826513592606}
+  1 DI_VDOSDebye:
+     {msd: 0.023326213935392, debye_temp: 399.99991743766, teff: 319.85500359193, cv: 2.738282506805, gamma0: 4.6228711182006, integral: 0.011489769128633}
+     {msd: 0.0076036658032955, debye_temp: 399.99999445637, teff: 150.00303238714, cv: 0.0036528436333308, gamma0: 1.5069212317037, integral: 0.011489769128633}
+     {msd: 0.076061300280873, debye_temp: 399.99991737974, teff: 1007.9848062635, cv: 2.976136470645, gamma0: 15.074096004398, integral: 0.011489769128633}
+  2 DI_VDOSDebye:
+     {msd: 0.017511511995753, debye_temp: 399.99991743766, teff: 319.85500359193, cv: 2.738282506805, gamma0: 4.6228711182006, integral: 0.011489769128633}
+     {msd: 0.0057082424646755, debye_temp: 399.99999445637, teff: 150.00303238714, cv: 0.0036528436333308, gamma0: 1.5069212317037, integral: 0.011489769128633}
+     {msd: 0.057100924134979, debye_temp: 399.99991737974, teff: 1007.9848062635, cv: 2.976136470645, gamma0: 15.074096004398, integral: 0.011489769128633}
+==== Info analyse queries for stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat
+  0 DI_ScatKnlDirect: NCBadInput: Dynamic info entry has no VDOS
+  1 DI_ScatKnlDirect: NCBadInput: Dynamic info entry has no VDOS
+==== Errors
+  NCBadInput: Invalid VDOS JSON query: ["vdos","analyse","12.0"] (correct usage: ["vdos","analyse",MASS,TEMP] with the arrays EGRID and DENSITY)
+  NCBadInput: Invalid VDOS JSON query: ["vdos","analyse","12.0","300"] (correct usage: ["vdos","analyse",MASS,TEMP] with the arrays EGRID and DENSITY)
+  NCBadInput: Invalid VDOS JSON query: ["vdos","debyecv","300"] (correct usage: ["vdos","debyecv",TDEBYE,TEMP1,TEMP2,...])
+  NCBadInput: Invalid VDOS JSON query: ["vdos","debyetfromcv","300"] (correct usage: ["vdos","debyetfromcv",TEMP,CV])
+  NCBadInput: Invalid heat capacity value: 3 (must be in the open interval (0,3)).
+  NCBadInput: Dynamic info entry has no VDOS
+  NCBadInput: Invalid Info JSON query ("vdos" with "analyse" needs at least one temperature)

@@ -21,6 +21,7 @@
 #include "NCrystal/internal/query/NCQuery.hh"
 #include "NCrystal/internal/dyninfoutils/NCVDOSDebyeAniso.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/internal/vdos/NCVDOSEval.hh"
 #include "NCQueryImpl.hh"
 #include "NCrystal/interfaces/NCInfo.hh"
 #include "NCrystal/internal/sgsym/NCSpaceGroup.hh"
@@ -502,7 +503,40 @@ namespace NCRYSTAL_NAMESPACE {
       //["vdos",IDX,"input"|"regularised"]: the VDOS of dynamic info entry IDX
       //(which must be of type "vdos") as {"egrid":...,"density":...} (huge
       //arrays). The "input" VDOS is as given, and the "regularised" one is
-      //that used in calculations, with egrid [emin,emax]:
+      //that used in calculations, with egrid [emin,emax].
+      //
+      //["vdos",IDX,"analyse",T1,T2,...]: list with streamVDOSAnalysisJSON
+      //dicts at each temperature, for entries of type "vdos" or "vdosdebye"
+      //(the VDOS of the Debye model):
+      if ( query.size() >= 3 && query.at(2) == "analyse" ) {
+        if ( query.size() < 4 )
+          NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"vdos\" with"
+                          " \"analyse\" needs at least one temperature)" );
+        const auto& dibase = dynInfoFromQuery( info, query );
+        auto di_vdos = dynamic_cast<const DI_VDOS*>( &dibase );
+        auto di_debye = dynamic_cast<const DI_VDOSDebye*>( &dibase );
+        if ( !di_vdos && !di_debye )
+          NCRYSTAL_THROW( BadInput, "Dynamic info entry has no VDOS" );
+        Optional<VDOSData> debyevd;
+        if ( !di_vdos )
+          debyevd.emplace( DynInfoUtils::createVDOSDebye
+                           ( di_debye->debyeTemperature(),
+                             di_debye->temperature(),
+                             di_debye->atomData().scatteringXS(),
+                             di_debye->atomData().averageMassAMU() ) );
+        const VDOS::VDOSEval ve( di_vdos ? di_vdos->vdosData()
+                                 : debyevd.value() );
+        os << '[';
+        for ( auto i : ncrange( std::size_t(3), query.size() ) ) {
+          if ( i > 3 )
+            os << ',';
+          const Temperature t{ str2dbl( query.at(i), "Invalid temperature in"
+                                        " Info JSON query" ) };
+          QueryImpl::streamVDOSAnalysisJSON( os, ve.cloneWithTemperature( t ) );
+        }
+        os << ']';
+        return;
+      }
       if ( query.size() != 3 )
         NCRYSTAL_THROW( BadInput, "Invalid Info JSON query (\"vdos\" needs"
                         " 2 arguments)" );
