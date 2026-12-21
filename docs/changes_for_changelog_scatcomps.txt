@@ -1,0 +1,12 @@
+Input for the CHANGELOG from WP124 (scattering component queries), in the
+same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * Fix modifications of copied multiphase MatCfg objects (e.g. with
+       applyStrCfg or set_temp), which also modified the original.
+     * New query ["util","scatcomps",MODE,CFGSTR] (or with TEXTDATA and
+       DATATYPE after CFGSTR, for raw data). MODE "detect" gives the
+       standard scattering components present, and "check" also compares
+       their sum with the total cross section at a few energies. Python's
+       detect_scattering_components and cfgstr_detect_components now use
+       it.
