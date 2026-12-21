@@ -1,3 +1,29 @@
+Cv[Tdebye=100K, T=0K] = 0
+Cv[Tdebye=100K, T=1K] = 0.0002337818185
+Cv[Tdebye=100K, T=10K] = 0.2274630091
+Cv[Tdebye=100K, T=150K] = 2.934377201
+Cv[Tdebye=100K, T=293.15K] = 2.982617617
+Cv[Tdebye=100K, T=1000K] = 2.998500536
+Cv[Tdebye=100K, T=100000K] = 2.99999985
+Cv[Tdebye=410.354K, T=0K] = 0
+Cv[Tdebye=410.354K, T=1K] = 3.38324995e-06
+Cv[Tdebye=410.354K, T=10K] = 0.00338324995
+Cv[Tdebye=410.354K, T=150K] = 2.12045507
+Cv[Tdebye=410.354K, T=293.15K] = 2.725471033
+Cv[Tdebye=410.354K, T=1000K] = 2.974892533
+Cv[Tdebye=410.354K, T=100000K] = 2.999997474
+Cv[Tdebye=2000K, T=0K] = 0
+Cv[Tdebye=2000K, T=1K] = 2.922272731e-08
+Cv[Tdebye=2000K, T=10K] = 2.922272731e-05
+Cv[Tdebye=2000K, T=150K] = 0.09835881307
+Cv[Tdebye=2000K, T=293.15K] = 0.6069806782
+Cv[Tdebye=2000K, T=1000K] = 2.476224115
+Cv[Tdebye=2000K, T=100000K] = 2.999940001
+debyeTempFromHeatCapacity(cv=0, T=100K) -> BadInput: Invalid heat capacity value: 0 (must be in the open interval (0,3)).
+debyeTempFromHeatCapacity(cv=3, T=100K) -> BadInput: Invalid heat capacity value: 3 (must be in the open interval (0,3)).
+debyeTempFromHeatCapacity(cv=-1, T=100K) -> BadInput: Invalid heat capacity value: -1 (must be in the open interval (0,3)).
+debyeTempFromHeatCapacity(cv=3.5, T=100K) -> BadInput: Invalid heat capacity value: 3.5 (must be in the open interval (0,3)).
+debyeTempFromHeatCapacity(cv=1, T=0K) -> BadInput: Temperature::validate() failed. Invalid value:0K
 sqrt(MSD[m=1.00794u, Tdebye=100K, T=0K]) = 0.600791Aa
 sqrt(MSD[m=1.00794u, Tdebye=100K, T=10K]) = 0.620235Aa
 sqrt(MSD[m=1.00794u, Tdebye=100K, T=150K]) = 1.48065Aa

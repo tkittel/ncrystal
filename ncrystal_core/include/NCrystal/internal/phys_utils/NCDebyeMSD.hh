@@ -43,6 +43,13 @@ namespace NCRYSTAL_NAMESPACE {
   //invert debyeIsotropicMSD to estimate Debye temperature from MSD (NB: Rather slow)
   DebyeTemperature debyeTempFromIsotropicMSD(double msd, Temperature, AtomMass );
 
+  //Heat capacity Cv (at constant volume) in the Debye model, in units of the
+  //Boltzmann constant. It goes from 0 at T=0 towards 3 at high temperatures:
+  double debyeHeatCapacity( DebyeTemperature, Temperature );
+
+  //Invert debyeHeatCapacity (requires 0<cv<3 and T>0):
+  DebyeTemperature debyeTempFromHeatCapacity( double cv, Temperature );
+
 }
 
 #endif

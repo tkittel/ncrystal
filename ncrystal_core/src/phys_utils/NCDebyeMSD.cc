@@ -107,3 +107,67 @@ NC::DebyeTemperature NC::debyeTempFromIsotropicMSD( double msd, Temperature t, A
 
   return DebyeTemperature { findRoot2( [&calcMSD,msd](double dt) { return calcMSD(dt)-msd; }, dt_low,dt_high,1e-7) };
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    double debyeHeatCapacityAtY( double y )
+    {
+      //Cv/k=(9/y^3)*integral_0^y{x^4*e^x/(e^x-1)^2}dx with y=TDebye/T. For
+      //small y the series 3*(1-y^2/20+y^4/560) is exact to double precision.
+      //The integrand decays as x^4*exp(-x), so beyond x=60 it is below 1e-19
+      //of the full integral, 4*pi^4/15. Below that it is integrated in unit
+      //pieces, since it peaks at x~4:
+      nc_assert( y > 0.0 );
+      if ( y < 1e-3 ) {
+        const double y2 = y * y;
+        return 3.0 * ( 1.0 - y2 / 20.0 + y2 * y2 / 560.0 );
+      }
+      if ( y >= 60.0 )
+        return 9.0 / nccube( y ) * ( 4.0 * kPiSq * kPiSq / 15.0 );
+      auto f = []( double x )
+      {
+        //x^4*e^x/(e^x-1)^2 = (x^2/(1-e^-x))^2*e^-x, which is ~x^2 at x->0:
+        if ( !( x > 0.0 ) )
+          return 0.0;
+        return ncsquare( x * x / -stable_expm1( -x ) ) * stable_exp( -x );
+      };
+      StableSum sum;
+      const unsigned npieces = static_cast<unsigned>( std::ceil( y ) );
+      for ( unsigned i = 0; i < npieces; ++i )
+        sum.add( integrateRomberg17( f, static_cast<double>( i ),
+                                     ncmin( i + 1.0, y ) ) );
+      return 9.0 * sum.sum() / nccube( y );
+    }
+  }
+}
+
+double NC::debyeHeatCapacity( DebyeTemperature dt, Temperature t )
+{
+  dt.validate();
+  if ( t.dbl() == 0.0 )
+    return 0.0;//allowed here, unlike in Temperature::validate
+  t.validate();
+  return debyeHeatCapacityAtY( dt.dbl() / t.dbl() );
+}
+
+NC::DebyeTemperature NC::debyeTempFromHeatCapacity( double cv, Temperature t )
+{
+  if ( !( cv > 0.0 && cv < 3.0 ) )
+    NCRYSTAL_THROW2(BadInput,"Invalid heat capacity value: "<<fmt(cv)
+                    <<" (must be in the open interval (0,3)).");
+  t.validate();
+  //Cv decreases with y=TDebye/T, so bracket the root in log(y) before root
+  //finding there (giving a relative precision in TDebye):
+  auto f = [cv]( double logy ) { return debyeHeatCapacityAtY( std::exp( logy ) ) - cv; };
+  double lo( 0.0 ), hi( 1.0 );
+  while ( !( f( lo ) > 0.0 ) ) {
+    hi = lo;
+    lo -= 2.0;
+  }
+  while ( !( f( hi ) < 0.0 ) ) {
+    lo = hi;
+    hi += 2.0;
+  }
+  return DebyeTemperature{ DoValidate,
+                           t.dbl() * std::exp( findRoot2( f, lo, hi, 1e-13 ) ) };
+}

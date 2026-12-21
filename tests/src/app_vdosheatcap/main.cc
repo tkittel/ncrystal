@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
 #include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include <iostream>
 
@@ -65,6 +66,23 @@ namespace {
     }
   }
 
+  void testDebyeFunction()
+  {
+    //Compare with debyeHeatCapacity (the createVDOSDebye spectrum ends with a
+    //linear ramp over one bin centred on the Debye energy, which differs from
+    //the ideal Debye model only to second order in the bin width):
+    const double td = 300.0;
+    for ( double t : { 2.0, 10.0, 30.0, 100.0, 300.0, 1000.0 } ) {
+      const double cv = debyeEval( td, t ).calcHeatCapacity();
+      const double cvd = NC::debyeHeatCapacity( NC::DebyeTemperature{ td },
+                                                NC::Temperature{ t } );
+      std::cout << "Debye T=" << t << "K: Cv=" << NC::fmt( cv, "%.10g" )
+                << " debyeHeatCapacity: " << NC::fmt( cvd, "%.10g" )
+                << std::endl;
+      REQUIRE( NC::floateq( cv, cvd, 1e-5, 0.0 ) );
+    }
+  }
+
   void testClone()
   {
     //A clone must give exactly the same as an evaluator created at its
@@ -95,6 +113,7 @@ namespace {
 int main()
 {
   testDebyeLimits();
+  testDebyeFunction();
   testClone();
   return 0;
 }
