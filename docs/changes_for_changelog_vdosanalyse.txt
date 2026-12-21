@@ -1,0 +1,23 @@
+Input for the CHANGELOG from WP123 (VDOS analysis and heat capacities), in
+the same spirit as changes_for_changelog.txt (to be curated into the real
+CHANGELOG at release time, after which this file is dropped).
+
+     * New Python functions NCrystal.vdos.debyeHeatCapacity and
+       debyeTempFromHeatCapacity, for the heat capacity Cv of the Debye
+       model. Results of analyseVDOS now include Cv as well, and the
+       analyseVDOS methods of DI_VDOS and DI_VDOSDebye objects accept an
+       override_temperature parameter. In C++, the same is available via
+       VDOSEval::calcHeatCapacity, VDOSEval::cloneWithTemperature and the
+       functions debyeHeatCapacity and debyeTempFromHeatCapacity in
+       NCDebyeMSD.hh.
+     * New queries ["vdos","analyse",MASS,TEMP] (with the arrays EGRID and
+       DENSITY), ["vdos","debyecv",TDEBYE,T1,...],
+       ["vdos","debyetfromcv",TEMP,CV], and the Info query
+       ["vdos",IDX,"analyse",T1,...] for vdos and vdosdebye entries.
+     * The C API function ncrystal_vdoseval is obsolete, and gives an error
+       if used.
+     * Faster VDOS expansions, since the G1 values used to estimate the
+       grid are reused, and G1 at -E and +E now comes from a single expm1
+       evaluation. The latter changes cross sections of a few materials
+       slightly (at most around 1e-4), as single points move at the
+       truncation of G1 tails or the thinning of phonon orders.
