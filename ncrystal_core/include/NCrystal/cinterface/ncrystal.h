@@ -1160,13 +1160,6 @@ extern "C" {
   NCRYSTAL_API double ncrystal_debyetemp2msd( double debyetemp, double temperature, double mass );
   NCRYSTAL_API double ncrystal_msd2debyetemp( double msd, double temperature, double mass );
 
-  /* Extract information from VDOS curve (see NCVDOSEval.hh for details):          */
-  NCRYSTAL_API void ncrystal_vdoseval( double vdos_emin, double vdos_emax,
-                                       unsigned vdos_ndensity, const double* vdos_density,
-                                       double temperature, double atom_mass_amu,
-                                       double* msd, double* debye_temp, double* gamma0,
-                                       double* temp_eff, double* origIntegral );
-
   /* Clear various caches employed inside NCrystal:                                */
   NCRYSTAL_API void ncrystal_clear_caches(void);
 
@@ -1523,6 +1516,13 @@ extern "C" {
                                                   const char *, char **,
                                                   unsigned *, double **,
                                                   double ** );
+
+  /* Obsolete function. Calling it will result in an error.                  */
+  NCRYSTAL_API void ncrystal_vdoseval( double vdos_emin, double vdos_emax,
+                                       unsigned vdos_ndensity, const double* vdos_density,
+                                       double temperature, double atom_mass_amu,
+                                       double* msd, double* debye_temp, double* gamma0,
+                                       double* temp_eff, double* origIntegral );
 
 #ifdef __cplusplus
 }

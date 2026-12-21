@@ -249,7 +249,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _ncerror_clear = _wrap('ncrystal_clearerror',None,(),hide=True,error_check=False)
 
     _wrap('ncrystal_refcount',_int,(_voidp,),take_ref=True)
-    _wrap('ncrystal_valid',_int,(_voidp,),take_ref=True)
 
     #NB: For ncrystal_unref we use take_ref=False, so the finalizer of RCBase
     #    can keep the result of ctypes.byref(rawobj).
@@ -266,10 +265,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     _wrap('ncrystal_cast_scat2proc',ncrystal_process_t,(ncrystal_scatter_t,))
     _wrap('ncrystal_cast_abs2proc',ncrystal_process_t,(ncrystal_absorption_t,))
 
-    _wrap('ncrystal_dump',None,(ncrystal_info_t,))
-
-    _wrap('ncrystal_ekin2wl',_dbl,(_dbl,))
-    _wrap('ncrystal_wl2ekin',_dbl,(_dbl,))
     _wrap('ncrystal_isnonoriented',_int,(ncrystal_process_t,))
     _wrap('ncrystal_name',_cstr,(ncrystal_process_t,))
 
@@ -289,20 +284,7 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
     functions['atomdb_getall_za']=atomdb_getall_za
 
 
-    for s in ('temperature','xsectabsorption','xsectfree','density','numberdensity','sld'):
-        _wrap(f'ncrystal_info_get{s}',_dbl,(ncrystal_info_t,))
-    _wrap('ncrystal_info_getstateofmatter',_int,( ncrystal_info_t,))
-
-    _wrap('ncrystal_info_nphases',_int,(ncrystal_info_t,))
     _wrap('ncrystal_info_getphase',ncrystal_info_t,(ncrystal_info_t,_int,_dblp))
-
-    _wrap('ncrystal_info_nhkl',_int,(ncrystal_info_t,))
-    _wrap('ncrystal_info_hkl_dlower',_dbl,(ncrystal_info_t,))
-    _wrap('ncrystal_info_hkl_dupper',_dbl,(ncrystal_info_t,))
-    _wrap('ncrystal_info_braggthreshold',_dbl,(ncrystal_info_t,))
-    _wrap('ncrystal_info_hklinfotype',_int,(ncrystal_info_t,))
-    _wrap('ncrystal_info_gethkl',None,(ncrystal_info_t,_int,_intp,_intp,_intp,_intp,_dblp,_dblp))
-    functions['ncrystal_info_gethkl_setuppars'] = lambda : (_int(),_int(),_int(),_int(),_dbl(),_dbl())
 
 
     _raw_dealloc_dblptr = _wrap('ncrystal_dealloc_doubleptr',None,(_dblp,),hide=True)
@@ -347,24 +329,7 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
 
 
 
-    _raw_vdoseval = _wrap('ncrystal_vdoseval',None,(_dbl,_dbl,_uint,_dblp,_dbl,_dbl,_dblp,_dblp,_dblp,_dblp,_dblp),hide=True)
-    def nc_vdoseval(emin,emax,density,temp,mass_amu):
-        msd,dt,g0,teff,oint=_dbl(),_dbl(),_dbl(),_dbl(),_dbl()
-        density = as_contiguous_double_array(density,'density')
-        _raw_vdoseval(emin,emax,len(density),ndarray_to_dblp(density),temp,mass_amu,
-                      msd,dt,g0,teff,oint)
-        return { 'msd': msd.value, 'debye_temp': dt.value,
-                 'gamma0': g0.value, 'teff': teff.value,
-                 'integral': oint.value }
-    functions['nc_vdoseval']=nc_vdoseval
 
-    _wrap('ncrystal_info_ncomponents',_uint,(ncrystal_info_t,))
-    _raw_info_getcomp=_wrap('ncrystal_info_getcomponent',None,(ncrystal_info_t,_uint,_uintp,_dblp),hide=True)
-    def ncrystal_info_getcomp(nfo,icomp):
-        aidx,fraction=_uint(),_dbl()
-        _raw_info_getcomp(nfo,icomp,aidx,fraction)
-        return aidx.value,fraction.value
-    functions['ncrystal_info_getcomp']=ncrystal_info_getcomp
 
     _NEP_FCTTYPE = ctypes.CFUNCTYPE( _uint,_uint,_uintp,_dblp )# -> unsigned (*natelemprovider)(unsigned,unsigned*,double*)
     _raw_info_getflatcompos = _wrap('ncrystal_get_flatcompos',_charptr,(ncrystal_info_t,_int,_NEP_FCTTYPE),hide=True)
@@ -567,8 +532,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
         return rawi,raws,rawa
     functions['multicreate_direct'] = multicreate_direct
 
-    _wrap('ncrystal_setbuiltinrandgen',None,())
-
     _RANDGENFCTTYPE = ctypes.CFUNCTYPE( _dbl )
     _raw_setrand    = _wrap('ncrystal_setrandgen',None,(_RANDGENFCTTYPE,),hide=True)
     def ncrystal_setrandgen(randfct):
@@ -624,10 +587,6 @@ def _load(nclib_filename, ncrystal_namespace_protection ):
 
     raw_proc_uid = _wrap('ncrystal_process_uid',_charptr,(ncrystal_process_t,),hide=True)
     functions['procuid'] = lambda rawproc : int(_decode_and_dealloc_raw_str(raw_proc_uid(rawproc)))
-    raw_info_uid = _wrap('ncrystal_info_uid',_charptr,(ncrystal_info_t,),hide=True)
-    functions['infouid'] = lambda rawinfo : int(_decode_and_dealloc_raw_str(raw_info_uid(rawinfo)))
-    raw_info_underlyinguid = _wrap('ncrystal_info_underlyinguid',_charptr,(ncrystal_info_t,),hide=True)
-    functions['infouid_underlying'] = lambda rawinfo : int(_decode_and_dealloc_raw_str(raw_info_underlyinguid(rawinfo)))
 
 
     _raw_gettextdata = _wrap('ncrystal_get_text_data',_cstrp,(_cstr,),hide=True)

@@ -21,7 +21,7 @@
 ################################################################################
 
 # Tests of the VDOS analysis queries (VDOSEval and Debye model heat
-# capacities).
+# capacities), and of the Python functions using them.
 
 # NEEDS: numpy
 
@@ -119,6 +119,35 @@ def test_errors():
         else:
             raise SystemExit('missing expected error')
 
+def test_python():
+    print('==== Python API')
+    import NCrystalDev.vdos as ncv
+    egrid = np.asarray([0.01,0.05])
+    density = np.asarray([1.0,4.0,9.0,12.0,10.0])
+    r = ncv.analyseVDOS( 0.01, 0.05, density, 293.15, 12.0 )
+    print('  analyseVDOS:',fmtv(r))
+    assert r == q( [ 'vdos', 'analyse', '12.0', '293.15' ],
+                   query_arrays = [ egrid, density ] )
+    cv = ncv.debyeHeatCapacity( debye_temperature = 300, temperature = 30 )
+    print(f'  debyeHeatCapacity(300K,T=30K): {cv:.14g}')
+    assert cv == q( [ 'vdos', 'debyecv', '300', '30' ] )[0]
+    td = ncv.debyeTempFromHeatCapacity( cv = cv, temperature = 30 )
+    print(f'  debyeTempFromHeatCapacity: {td:.14g}')
+    require_close( td, 300.0, 1e-9 )
+    for cfgstr in ( 'stdlib::Al_sg225.ncmat',
+                    'stdlib::AcrylicGlass_C5O2H8.ncmat' ):
+        info = NC.createInfo( cfgstr )
+        for i, di in enumerate( info.dyninfos ):
+            if not hasattr( di, 'analyseVDOS' ):
+                continue
+            t = di.temperature
+            assert di.analyseVDOS() == infoq( info, 'vdos', str(i),
+                                              'analyse', repr(t) )[0]
+            r = di.analyseVDOS( override_temperature = 10 )
+            assert r == infoq( info, 'vdos', str(i), 'analyse', '10' )[0]
+            print(f'  {cfgstr} {i} {di.__class__.__name__}'
+                  ' (override_temperature=10):',fmtv(r))
+
 def main():
     print('vdos list:',q(['vdos','list']))
     test_freestanding()
@@ -126,6 +155,7 @@ def main():
     test_info_analyse( 'stdlib::AcrylicGlass_C5O2H8.ncmat' )
     test_info_analyse( 'stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat' )
     test_errors()
+    test_python()
 
 if __name__ == '__main__':
     main()

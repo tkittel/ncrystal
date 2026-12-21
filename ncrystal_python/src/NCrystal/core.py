@@ -932,6 +932,13 @@ class Info(RCBase):
                               unpack = True, readonly = False,
                               huge_arrays = True )
 
+        def _analyseVDOS( self, override_temperature ):
+            #Info query ["vdos",IDX,"analyse",T] (DI_VDOS and DI_VDOSDebye):
+            t = ( self.temperature if override_temperature is None
+                  else override_temperature )
+            return self._infoquery( 'vdos', str(self._listidx), 'analyse',
+                                    repr(float(t)) )[0]
+
         def correspondingAtomInfo(self):
             """Get corresponding AtomInfo object from the same Info object. Returns None if Info object does not have AtomInfo available"""
             if self.__correspAtomInfo_wp is not None:
@@ -1133,11 +1140,12 @@ class Info(RCBase):
             """
             return self._loadKernel(vdoslux=vdoslux)
 
-        def analyseVDOS(self):
-            """Same as running the global analyseVDOS function on the contained VDOS."""
-            from .vdos import analyseVDOS
-            return analyseVDOS(*self.vdos_egrid,self.vdos_density,
-                               self.temperature,self.atomData.averageMassAMU())
+        def analyseVDOS(self, override_temperature = None):
+            """Same as running the free standing analyseVDOS function on the
+            contained VDOS, atom mass, and temperature. Optionally the
+            temperature value can be overridden with the override_temperature
+            parameter (kelvin)."""
+            return self._analyseVDOS( override_temperature )
 
         def plot_knl( self, vdoslux=None, **kwargs ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given
@@ -1226,16 +1234,12 @@ class Info(RCBase):
             """
             return self._loadKernel(vdoslux=vdoslux)
 
-        def analyseVDOS(self):
-            """Same as running the global analyseVDOS function on the contained
-               VDOS. Note that numbers returned here will be fully based on the
-               actual tabulated VDOS curve, and values such as Debye temperature
-               can therefore deviate slightly from the original value returned
-               by .debyeTemperature().
-            """
-            from .vdos import analyseVDOS
-            return analyseVDOS(*self.vdos_egrid,self.vdos_density,
-                               self.temperature,self.atomData.averageMassAMU())
+        def analyseVDOS(self, override_temperature = None):
+            """Same as running the free standing analyseVDOS function on the
+            VDOS of the Debye model, atom mass, and temperature. Optionally the
+            temperature value can be overridden with the override_temperature
+            parameter (kelvin)."""
+            return self._analyseVDOS( override_temperature )
 
         def plot_knl( self, vdoslux=None, **kwargs ):
             """Converts VDOS to S(alpha,beta) kernel with a luxury level given

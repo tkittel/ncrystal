@@ -46,7 +46,7 @@ for version in ( 7, 8 ):
 
 #The same curve with no final zero (where allowed), one, or three trailing
 #zeros (with emax extended accordingly) must give identical results via NCMAT
-#v7 or v8 data, the NCMATComposer, and the C API (analyseVDOS). All energies
+#v7 or v8 data, the NCMATComposer, and analyseVDOS. All energies
 #are multiples of 2^-7 eV, so the three are exactly the same curve:
 emin = '0.0078125'
 curves = [ ( '0.0390625', [1,2,3,2,1] ),

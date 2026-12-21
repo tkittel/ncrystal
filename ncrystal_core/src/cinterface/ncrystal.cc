@@ -2445,39 +2445,15 @@ double ncrystal_msd2debyetemp( double msd, double temperature, double mass )
   return -1.0;
 }
 
-void ncrystal_vdoseval( double vdos_emin, double vdos_emax,
-                        unsigned vdos_ndensity, const double* vdos_density,
-                        double temperature, double atom_mass_amu,
-                        double* msd, double* debye_temp, double* gamma0,
-                        double* temp_eff, double* origIntegral )
+void ncrystal_vdoseval( double, double, unsigned, const double*, double,
+                        double, double* msd, double* debye_temp,
+                        double* gamma0, double* temp_eff,
+                        double* origIntegral )
 {
+  *msd = *debye_temp = *gamma0 = *temp_eff = *origIntegral = -1.0;
   try {
-    *msd = *debye_temp = *gamma0 = *temp_eff = *origIntegral = -1.0;
-    NC::VectD density;
-    density.reserve(vdos_ndensity);
-    for ( auto i : NC::ncrange(vdos_ndensity) )
-      density.push_back( vdos_density[i] );
-    NC::VectD egrid{ vdos_emin, vdos_emax };
-    NC::VDOS::VDOSEval::checkAndStandardiseInput(
-                     egrid, density, NC::VDOS::VDOSEval::FinalZero::Append );
-    NC::VDOSData vd( NC::PairDD{ egrid.front(), egrid.back() },
-                     std::move(density),
-                     NC::Temperature{temperature},
-                     NC::SigmaBound{1.0},//doesn't matter for VDOSEval
-                     NC::AtomMass{atom_mass_amu} );
-    NC::VDOS::VDOSEval ve(vd);
-    double res_oi = ve.originalIntegral();
-    double res_te = ve.calcEffectiveTemperature();
-    double res_g0 = ve.calcGamma0();
-    double res_msd = ve.getMSD( res_g0 );
-    double res_dt = NC::debyeTempFromIsotropicMSD( res_msd,
-                                                   NC::Temperature{temperature},
-                                                   NC::AtomMass{atom_mass_amu} ).dbl();
-    *msd = res_msd;
-    *debye_temp = res_dt;
-    *gamma0 = res_g0;
-    *temp_eff = res_te;
-    *origIntegral = res_oi;
+    NCRYSTAL_THROW(LogicError,"The ncrystal_vdoseval function is obsolete"
+                   " and should no longer be used.");
   } NCCATCH;
 }
 

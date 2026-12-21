@@ -97,19 +97,43 @@ def debyeTempFromIsotropicMSD( *, msd, temperature, mass ):
     from ._chooks import _get_raw_cfcts
     return float(_get_raw_cfcts()['ncrystal_msd2debyetemp'](msd, temperature, mass))
 
-def analyseVDOS(emin,emax,density,temperature,atom_mass_amu):
-    """Analyse VDOS curve to extract mean-squared-displacements, Debye temperature,
-    effective temperature, gamma0 and integral. Input VDOS must be defined via
-    an array of density values, over an equidistant energy grid over [emin,emax]
-    (in eV). Additionally, it is required that emin>0, and a parabolic trend
-    towards (0,0) will be assumed for energies in [0,emin]. Units are kelvin and
-    eV where appropriate.
+def debyeHeatCapacity( *, debye_temperature, temperature ):
+    """Heat capacity Cv (at constant volume) of atoms vibrating
+       harmonically in a Debye model, divided by the number of atoms and
+       by the Boltzmann constant. It goes from 0 at T=0 towards 3 at high
+       temperatures. Note that measurements usually give Cp, which is
+       larger at higher temperatures and can include other contributions
+       (e.g. from conduction electrons). Input temperatures should be in
+       kelvin.
     """
-    from ._chooks import _get_raw_cfcts
-    from ._numpy import _ensure_numpy, _np
-    _ensure_numpy()
-    density = _np.asarray(density,dtype=float)
-    return _get_raw_cfcts()['nc_vdoseval'](emin,emax,density,temperature,atom_mass_amu)
+    from .misc import evaluate_query
+    return evaluate_query( [ 'vdos', 'debyecv', repr(float(debye_temperature)),
+                             repr(float(temperature)) ] )[0]
+
+def debyeTempFromHeatCapacity( *, cv, temperature ):
+    """The inverse of debyeHeatCapacity, giving the Debye temperature
+       which results in a given Cv (0<cv<3) at the given temperature (in
+       kelvin).
+    """
+    from .misc import evaluate_query
+    return evaluate_query( [ 'vdos', 'debyetfromcv', repr(float(temperature)),
+                             repr(float(cv)) ] )
+
+def analyseVDOS(emin,emax,density,temperature,atom_mass_amu):
+    """Analyse VDOS curve to extract mean-squared-displacements, Debye
+    temperature, effective temperature, heat capacity (Cv, cf. the
+    debyeHeatCapacity function), gamma0 and integral. Input VDOS must be
+    defined via an array of density values, over an equidistant energy
+    grid over [emin,emax] (in eV). Additionally, it is required that
+    emin>0, and a parabolic trend towards (0,0) will be assumed for
+    energies in [0,emin]. Units are kelvin, eV and Aa^2 where appropriate,
+    and Cv is in units of the Boltzmann constant.
+    """
+    from .misc import evaluate_query
+    return evaluate_query( [ 'vdos', 'analyse', repr(float(atom_mass_amu)),
+                             repr(float(temperature)) ],
+                           query_arrays = [ [ float(emin), float(emax) ],
+                                            density ] )
 
 def _check_gn_order( n, nmax = 99999 ):
     try:
