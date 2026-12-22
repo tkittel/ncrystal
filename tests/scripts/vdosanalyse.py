@@ -21,7 +21,7 @@
 ################################################################################
 
 # Tests of the VDOS analysis queries (VDOSEval and Debye model heat
-# capacities), and of the Python functions using them.
+# capacities and entropies), and of the Python functions using them.
 
 # NEEDS: numpy
 
@@ -66,12 +66,15 @@ def test_info_analyse( cfgstr ):
             require_close( res[0]['msd'], ai.msd, 1e-12 )
         if isinstance( di, NC.Info.DI_VDOSDebye ):
             #The Debye model has (almost exactly) the entry's Debye
-            #temperature, and the Debye heat capacity:
+            #temperature, and the Debye heat capacity and entropy:
             require_close( res[0]['debye_temp'], di.debyeTemperature(), 1e-5 )
             cv = q( [ 'vdos', 'debyecv', str(di.debyeTemperature()),
                       str(t), '10', '1000' ] )
-            for r, c in zip( res, cv ):
+            s = q( [ 'vdos', 'debyeentropy', str(di.debyeTemperature()),
+                     str(t), '10', '1000' ] )
+            for r, c, e in zip( res, cv, s ):
                 require_close( r['cv'], c, 1e-5 )
+                require_close( r['entropy'], e, 1e-5 )
         if isinstance( di, NC.Info.DI_VDOS ):
             #Same as the free standing query with the same VDOS:
             egrid, density = di.vdosData()
@@ -95,6 +98,13 @@ def test_freestanding():
         td = q( [ 'vdos', 'debyetfromcv', str(t), str(c) ] )
         print(f'  debyetfromcv(T={t},cv={c:.14g}):',fmtv(td))
         require_close( td, 300.0, 1e-9 )
+    s = q( [ 'vdos', 'debyeentropy', '300', '0', '1', '30', '300',
+             '3000' ] )
+    print('  debyeentropy(300K,T=0,1,30,300,3000):',fmtv(s))
+    for t, e in zip( ( 1.0, 30.0, 300.0, 3000.0 ), s[1:] ):
+        td = q( [ 'vdos', 'debyetfromentropy', str(t), str(e) ] )
+        print(f'  debyetfromentropy(T={t},S={e:.14g}):',fmtv(td))
+        require_close( td, 300.0, 1e-9 )
 
 def test_errors():
     print('==== Errors')
@@ -106,6 +116,12 @@ def test_errors():
                            ( ['vdos','debyecv','300'], None ),
                            ( ['vdos','debyetfromcv','300'], None ),
                            ( ['vdos','debyetfromcv','300','3'],
+                             None ),
+                           ( ['vdos','debyeentropy','300'], None ),
+                           ( ['vdos','debyetfromentropy','300'], None ),
+                           ( ['vdos','debyetfromentropy','300','0'],
+                             None ),
+                           ( ['vdos','debyetfromentropy','300','1e-30'],
                              None ),
                            ( ['infohandle',info._queryhandle_id(),'vdos','0',
                               'analyse','300'], None ),

@@ -47,8 +47,8 @@ namespace NCRYSTAL_NAMESPACE {
                            const VectD* egrid = nullptr );
 
     //VDOS analysis as a JSON dict with msd (Aa^2), debye_temp (K, of
-    //the Debye model with the same msd), teff (K), cv (in units of the
-    //Boltzmann constant), gamma0 and integral (of the VDOS before
+    //the Debye model with the same msd), teff (K), cv and entropy (in units
+    //of the Boltzmann constant), gamma0 and integral (of the VDOS before
     //normalisation):
     void streamVDOSAnalysisJSON( std::ostream&, const VDOS::VDOSEval& );
 

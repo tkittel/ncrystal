@@ -341,6 +341,8 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query,
   constexpr auto sv_analyse = StrView::make("analyse");
   constexpr auto sv_debyecv = StrView::make("debyecv");
   constexpr auto sv_debyetfromcv = StrView::make("debyetfromcv");
+  constexpr auto sv_debyeentropy = StrView::make("debyeentropy");
+  constexpr auto sv_debyetfromentropy = StrView::make("debyetfromentropy");
   const char * errmsg = "Invalid number in VDOS JSON query";
 
   constexpr auto sv_standardise = StrView::make("standardise");
@@ -428,13 +430,33 @@ void NC::VDOS::JSONQuery( std::ostream& os, const Query& query,
                                                Temperature{ str2dbl( arg(0),
                                                                      errmsg ) }
                                                ).dbl() );
+  } else if ( key == sv_debyeentropy ) {
+    //List of debyeEntropy values at each temperature:
+    if ( nargs < 2 )
+      invalid("correct usage: [\"vdos\",\"debyeentropy\",TDEBYE,TEMP1,"
+              "TEMP2,...]");
+    const DebyeTemperature tdebye{ str2dbl( arg(0), errmsg ) };
+    VectD res;
+    res.reserve( nargs - 1 );
+    for ( auto i : ncrange( std::size_t(1), nargs ) )
+      res.push_back( debyeEntropy( tdebye,
+                                   Temperature{ str2dbl( arg(i), errmsg ) } ) );
+    streamJSON( os, res );
+  } else if ( key == sv_debyetfromentropy ) {
+    if ( nargs != 2 )
+      invalid("correct usage: [\"vdos\",\"debyetfromentropy\",TEMP,S]");
+    streamJSON( os, debyeTempFromEntropy( str2dbl( arg(1), errmsg ),
+                                          Temperature{ str2dbl( arg(0),
+                                                                errmsg ) }
+                                          ).dbl() );
   } else if ( key == sv_list ) {
     if ( nargs != 0 )
       invalid("no arguments should come after: [\"vdos\",\"list\"]");
-    streamJSON( os, std::array<StrView,7>{ sv_expand, sv_kernel,
+    streamJSON( os, std::array<StrView,9>{ sv_expand, sv_kernel,
                                            sv_debyekernel, sv_standardise,
                                            sv_analyse, sv_debyecv,
-                                           sv_debyetfromcv } );
+                                           sv_debyetfromcv, sv_debyeentropy,
+                                           sv_debyetfromentropy } );
   } else {
     invalid(nullptr);
   }

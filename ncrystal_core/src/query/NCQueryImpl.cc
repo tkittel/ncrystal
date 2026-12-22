@@ -261,6 +261,7 @@ void NC::QueryImpl::streamVDOSAnalysisJSON( std::ostream& os,
   streamJSONDictEntry( os, "debye_temp", tdebye.dbl() );
   streamJSONDictEntry( os, "teff", ve.calcEffectiveTemperature() );
   streamJSONDictEntry( os, "cv", ve.calcHeatCapacity() );
+  streamJSONDictEntry( os, "entropy", ve.calcEntropy() );
   streamJSONDictEntry( os, "gamma0", gamma0 );
   streamJSONDictEntry( os, "integral", ve.originalIntegral(),
                        JSONDictPos::LAST );

@@ -144,7 +144,9 @@ Caught expected NCBadInput('Invalid JSON query key: "foo"')
  'standardise',
  'analyse',
  'debyecv',
- 'debyetfromcv']
+ 'debyetfromcv',
+ 'debyeentropy',
+ 'debyetfromentropy']
 ===========================================
 ============= CLI >>matcfg list<< ====================
 ['decode', 'decodedata', 'normalise', 'doc', 'tokenise', 'luxlevels']
