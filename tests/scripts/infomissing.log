@@ -1,0 +1,65 @@
+Testing "Al_sg225.ncmat":
+  getTemperature: OK
+  getStructureInfo: OK
+  structure_info: OK
+  dspacingFromHKL: OK
+  nHKL: OK
+  hklList: OK
+  hklObjects: OK
+  hklDLower: OK
+  hklDUpper: OK
+  hklInfoType: OK
+  hklIsSymEqvGroup: OK
+  getBraggThreshold: OK
+Testing "gasmix::He":
+  getTemperature: OK
+  getStructureInfo: NCBadInput: Info object lacks structure information.
+  structure_info: NCBadInput: Info object lacks structure information.
+  dspacingFromHKL: NCBadInput: Info object lacks structure information.
+  nHKL: NCBadInput: Info object lacks HKL information.
+  hklList: NCBadInput: Info object lacks HKL information.
+  hklObjects: NCBadInput: Info object lacks HKL information.
+  hklDLower: NCBadInput: Info object lacks HKL information.
+  hklDUpper: NCBadInput: Info object lacks HKL information.
+  hklInfoType: NCBadInput: Info object lacks HKL information.
+  hklIsSymEqvGroup: NCBadInput: Info object lacks HKL information.
+  getBraggThreshold: OK
+Testing "LiquidWaterH2O_T293.6K.ncmat":
+  getTemperature: OK
+  getStructureInfo: NCBadInput: Info object lacks structure information.
+  structure_info: NCBadInput: Info object lacks structure information.
+  dspacingFromHKL: NCBadInput: Info object lacks structure information.
+  nHKL: NCBadInput: Info object lacks HKL information.
+  hklList: NCBadInput: Info object lacks HKL information.
+  hklObjects: NCBadInput: Info object lacks HKL information.
+  hklDLower: NCBadInput: Info object lacks HKL information.
+  hklDUpper: NCBadInput: Info object lacks HKL information.
+  hklInfoType: NCBadInput: Info object lacks HKL information.
+  hklIsSymEqvGroup: NCBadInput: Info object lacks HKL information.
+  getBraggThreshold: OK
+Testing "phases<0.5*Al_sg225.ncmat&0.5*gasmix::He>":
+  getTemperature: OK
+  getStructureInfo: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  structure_info: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  dspacingFromHKL: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  nHKL: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklList: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklObjects: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDLower: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDUpper: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklInfoType: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklIsSymEqvGroup: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  getBraggThreshold: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+Testing "phases<0.5*Al_sg225.ncmat;temp=100K&0.5*gasmix::He>":
+  getTemperature: NCBadInput: Info object lacks temperature.
+  getStructureInfo: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  structure_info: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  dspacingFromHKL: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
+  nHKL: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklList: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklObjects: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDLower: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDUpper: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklInfoType: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklIsSymEqvGroup: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
+  getBraggThreshold: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects

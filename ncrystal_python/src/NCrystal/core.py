@@ -306,6 +306,10 @@ class HKLInfoType(_enum.Enum):
     Minimal = 3
 
 
+def _raiseInfoLacks( what ):
+    raise NCBadInput(f'Info object lacks {what}.')
+
+
 class Info(RCBase):
     """Class representing information about a given material.
 
@@ -486,7 +490,8 @@ class Info(RCBase):
     def getTemperature(self):
         """Material temperature (in kelvin)"""
         t = self._query('bulk')['temperature']
-        nc_assert(t is not None)
+        if t is None:
+            _raiseInfoLacks('temperature')
         return t
 
     def hasGlobalDebyeTemperature(self):
@@ -590,7 +595,8 @@ class Info(RCBase):
         cell, which is less than n_positions in case of partial
         occupancies)."""
         d = self._query('structure')
-        nc_assert(d)
+        if d is None:
+            _raiseInfoLacks('structure information')
         return d
 
     structure_info = property(getStructureInfo)
@@ -828,14 +834,15 @@ class Info(RCBase):
     def _hklinfo(self):
         #Result of the "hklinfo" query (which requires HKL info):
         hi = self._query('hklinfo')
-        nc_assert( hi is not None )
+        if hi is None:
+            _raiseInfoLacks('HKL information')
         return hi
 
     def nHKL(self):
         """Number of HKL planes available (grouped into families with similar
         d-spacing and f-squared)"""
-        r = self._query('hkl','0','0')
-        return -1 if r is None else int(r['ngroups'])
+        self._hklinfo()
+        return int(self._query('hkl','0','0')['ngroups'])
 
     def hklDLower(self):
         """Lower d-spacing cutoff (angstrom)."""
@@ -857,7 +864,7 @@ class Info(RCBase):
         same meaning as in list slices (e.g. start=0,stop=10 for the first 10
         entries).
         """
-        nc_assert(self.hasHKLInfo())
+        self._hklinfo()
         from ._hklobjects import _iter_hkllist
         return _iter_hkllist( self, all_indices, start, stop )
 
@@ -875,6 +882,7 @@ class Info(RCBase):
             print( e.h, e.k, e.l )#all Miller indices as arrays.
 
         """
+        self._hklinfo()
         from ._hklobjects import _iter_hklobjects
         return _iter_hklobjects( self, start, stop )
 
