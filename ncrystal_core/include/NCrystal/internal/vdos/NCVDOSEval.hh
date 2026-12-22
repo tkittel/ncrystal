@@ -85,6 +85,10 @@ namespace NCRYSTAL_NAMESPACE {
       //constant, going from 0 at T=0 towards 3 at high temperatures:
       double calcHeatCapacity() const;
 
+      //Harmonic entropy in units of the Boltzmann constant, going from 0 at
+      //T=0 towards infinity at high temperatures:
+      double calcEntropy() const;
+
       //Evaluator for the same VDOS at another temperature (cheap, since the
       //temperature-independent data is shared):
       VDOSEval cloneWithTemperature( Temperature ) const;

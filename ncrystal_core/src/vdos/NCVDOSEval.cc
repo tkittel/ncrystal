@@ -20,6 +20,7 @@
 
 #include "NCrystal/internal/vdos/NCVDOSEval.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCrystal/internal/phys_utils/NCDebyeMSD.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
 #include "NCrystal/internal/utils/NCString.hh"
@@ -425,6 +426,22 @@ double NC::VDOS::VDOSEval::calcHeatCapacity() const
   integrateBinsWithFunction( d, [inv2kT]( double e )
   {
     return ncsquare( safe_xdivsinhx( e * inv2kT ) );
+  }, sum );
+  return 3.0 * sum.sum();
+}
+
+double NC::VDOS::VDOSEval::calcEntropy() const
+{
+  const Impl& d = *m_data;
+  //S/k = 3*integral( rho(E) * harmonicModeEntropy(E/kT) ), where the
+  //parabolic part (cf. integrateBinsWithFunction) is d.k*(kT)^3 times
+  //harmonicModeEntropyIntegralE2(d.emin/kT):
+  const double invkT = 1.0 / m_kT;
+  StableSum sum;
+  sum.add( d.k * nccube( m_kT ) * harmonicModeEntropyIntegralE2( d.emin * invkT ) );
+  integrateBinsWithFunction( d, [invkT]( double e )
+  {
+    return harmonicModeEntropy( e * invkT );
   }, sum );
   return 3.0 * sum.sum();
 }
