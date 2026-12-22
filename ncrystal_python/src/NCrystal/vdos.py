@@ -119,15 +119,37 @@ def debyeTempFromHeatCapacity( *, cv, temperature ):
     return evaluate_query( [ 'vdos', 'debyetfromcv', repr(float(temperature)),
                              repr(float(cv)) ] )
 
+def debyeEntropy( *, debye_temperature, temperature ):
+    """Entropy of atoms vibrating harmonically in a Debye model, divided
+       by the number of atoms and by the Boltzmann constant. It goes from
+       0 at T=0 towards infinity at high temperatures. Input temperatures
+       should be in kelvin.
+    """
+    from .misc import evaluate_query
+    return evaluate_query( [ 'vdos', 'debyeentropy',
+                             repr(float(debye_temperature)),
+                             repr(float(temperature)) ] )[0]
+
+def debyeTempFromEntropy( *, entropy, temperature ):
+    """The inverse of debyeEntropy, giving the Debye temperature which
+       results in a given entropy (>0) at the given temperature (in
+       kelvin).
+    """
+    from .misc import evaluate_query
+    return evaluate_query( [ 'vdos', 'debyetfromentropy',
+                             repr(float(temperature)),
+                             repr(float(entropy)) ] )
+
 def analyseVDOS(emin,emax,density,temperature,atom_mass_amu):
     """Analyse VDOS curve to extract mean-squared-displacements, Debye
     temperature, effective temperature, heat capacity (Cv, cf. the
-    debyeHeatCapacity function), gamma0 and integral. Input VDOS must be
+    debyeHeatCapacity function), entropy (cf. the debyeEntropy function),
+    gamma0 and integral. Input VDOS must be
     defined via an array of density values, over an equidistant energy
     grid over [emin,emax] (in eV). Additionally, it is required that
     emin>0, and a parabolic trend towards (0,0) will be assumed for
     energies in [0,emin]. Units are kelvin, eV and Aa^2 where appropriate,
-    and Cv is in units of the Boltzmann constant.
+    and Cv and entropy are in units of the Boltzmann constant.
     """
     from .misc import evaluate_query
     return evaluate_query( [ 'vdos', 'analyse', repr(float(atom_mass_amu)),

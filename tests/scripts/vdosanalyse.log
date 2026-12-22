@@ -50,6 +50,8 @@ vdos list: ['expand', 'kernel', 'debyekernel', 'standardise', 'analyse', 'debyec
   analyseVDOS: {msd: 0.012649332844245, debye_temp: 555.05982341617, teff: 348.7267760267, cv: 2.4832431777647, entropy: 2.2780567441428, gamma0: 4.357498859877, integral: 0.35833333333333}
   debyeHeatCapacity(300K,T=30K): 0.22746300909327
   debyeTempFromHeatCapacity: 300
+  debyeEntropy(300K,T=30K): 0.077319265642493
+  debyeTempFromEntropy: 300
   stdlib::Al_sg225.ncmat 0 DI_VDOS (override_temperature=10): {msd: 0.0033990218303113, debye_temp: 398.34343947491, teff: 149.45805582343, cv: 0.0021374108803381, entropy: 0.00069904847404972, gamma0: 1.7476590844621, integral: 0.013545670762169}
   stdlib::AcrylicGlass_C5O2H8.ncmat 0 DI_VDOS (override_temperature=10): {msd: 0.027976929140576, debye_temp: 1290.6322012828, teff: 1213.8632252463, cv: 0.0068541320135981, entropy: 0.0028588207259959, gamma0: 6.1961030613393, integral: 0.022826513592606}
   stdlib::AcrylicGlass_C5O2H8.ncmat 1 DI_VDOSDebye (override_temperature=10): {msd: 0.0076036658032955, debye_temp: 399.99999445637, teff: 150.00303238714, cv: 0.0036528436333308, entropy: 0.0012176145444484, gamma0: 1.5069212317037, integral: 0.011489769128633}

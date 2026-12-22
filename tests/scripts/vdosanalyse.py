@@ -150,6 +150,14 @@ def test_python():
     td = ncv.debyeTempFromHeatCapacity( cv = cv, temperature = 30 )
     print(f'  debyeTempFromHeatCapacity: {td:.14g}')
     require_close( td, 300.0, 1e-9 )
+    s = ncv.debyeEntropy( debye_temperature = 300, temperature = 30 )
+    print(f'  debyeEntropy(300K,T=30K): {s:.14g}')
+    assert s == q( [ 'vdos', 'debyeentropy', '300', '30' ] )[0]
+    td = ncv.debyeTempFromEntropy( entropy = s, temperature = 30 )
+    print(f'  debyeTempFromEntropy: {td:.14g}')
+    require_close( td, 300.0, 1e-9 )
+    assert NC.debyeEntropy is ncv.debyeEntropy
+    assert NC.debyeTempFromEntropy is ncv.debyeTempFromEntropy
     for cfgstr in ( 'stdlib::Al_sg225.ncmat',
                     'stdlib::AcrylicGlass_C5O2H8.ncmat' ):
         info = NC.createInfo( cfgstr )

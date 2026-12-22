@@ -43,7 +43,7 @@ from .cfgstr import normaliseCfg, decodeCfg, generateCfgStrDoc # noqa F401
 from .ncmat import NCMATComposer, formatVectorForNCMAT # noqa F401
 from .plugins import hasFactory, browsePlugins # noqa F401
 from ._testimpl import * # noqa: F403
-from .vdos import createVDOSDebye, debyeIsotropicMSD, PhononDOSAnalyser, debyeTempFromIsotropicMSD, analyseVDOS, debyeHeatCapacity, debyeTempFromHeatCapacity # noqa F401
+from .vdos import createVDOSDebye, debyeIsotropicMSD, PhononDOSAnalyser, debyeTempFromIsotropicMSD, analyseVDOS, debyeHeatCapacity, debyeTempFromHeatCapacity, debyeEntropy, debyeTempFromEntropy # noqa F401
 from .msg import use_logging # noqa F401
 
 #Some modules are left out on purpose (due to esoteric usage or non-standard
