@@ -46,7 +46,7 @@ show( 'unknown key', [ 'noexcept', 'foo' ] )
 m = q( [ 'createhandle', 'matcfg',
          'phases<0.5*Al_sg225.ncmat&0.5*Cu_sg225.ncmat>' ] )
 i = q( [ 'createhandle', 'info', m ] )
-show( 'LogicError', [ 'noexcept', 'infohandle', i, 'structure' ] )
+show( 'multi-phase structure', [ 'noexcept', 'infohandle', i, 'structure' ] )
 q( [ 'handle', 'release', m ] )
 q( [ 'handle', 'release', i ] )
 show( 'nested', [ 'noexcept', 'noexcept', 'version' ] )

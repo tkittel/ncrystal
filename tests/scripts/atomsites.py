@@ -126,7 +126,7 @@ def main():
                         ('hklObjects()', multi.hklObjects) ]:
         try:
             fct()
-        except NC.NCLogicError as e:
+        except NC.NCBadInput as e:
             print( f'Multiphase, {descr}: {e}' )
         else:
             raise SystemExit(f'Multiphase, {descr}: did not raise')

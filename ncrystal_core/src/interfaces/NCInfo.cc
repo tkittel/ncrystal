@@ -250,7 +250,7 @@ void NC::Info::singlePhaseOnlyRaiseError(const char*what) const
   nc_assert(isMultiPhase());
   //Names the information rather than a C++ method, so it also reads right
   //when the request comes via the C or Python APIs:
-  NCRYSTAL_THROW2(LogicError,"Info object is multi-phase, but "<<what
+  NCRYSTAL_THROW2(BadInput,"Info object is multi-phase, but "<<what
                   <<" is only available for single-phase objects");
 }
 

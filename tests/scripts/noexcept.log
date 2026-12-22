@@ -4,7 +4,7 @@ same as without noexcept: {'result': {'mass': 26.981538408, 'cohsl_fm': 3.449, '
 BadInput: {'error': {'type': 'BadInput', 'message': 'Invalid query handle "999" (unknown or released)'}}
 FileNotFound: {'error': {'type': 'FileNotFound', 'message': 'Could not find data: "nonexisting.ncmat"'}}
 unknown key: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query key: "foo"'}}
-LogicError: {'error': {'type': 'LogicError', 'message': 'Info object is multi-phase, but structure info is only available for single-phase objects'}}
+multi-phase structure: {'error': {'type': 'BadInput', 'message': 'Info object is multi-phase, but structure info is only available for single-phase objects'}}
 nested: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] or ["noexcept",OPT,KEY,...] with OPT "warnings_spy", "warnings_collect" or "warnings_quiet", and KEY not "noexcept")'}}
 empty: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (correct usage: ["noexcept",KEY,...] or ["noexcept",OPT,KEY,...] with OPT "warnings_spy", "warnings_collect" or "warnings_quiet", and KEY not "noexcept")'}}
 invalid query: {'error': {'type': 'BadInput', 'message': 'Invalid JSON query (no arguments should follow key "version")'}}

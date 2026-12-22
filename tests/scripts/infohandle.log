@@ -3,7 +3,7 @@ structure a: 4.04958 spacegroup: 225
 second handle, same structure: True
 createdirect (datatype "") structure same: True
 createdirect (datatype "ncmat") structure same: True
-multiphase structure: NCLogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+multiphase structure: NCBadInput: Info object is multi-phase, but structure info is only available for single-phase objects
 phase 0 structure a: 4.04958
 phase 1 structure a: 3.61496
 phasehandle out of range: NCBadInput: Phase index 2 out of range (number of phases: 2)
@@ -19,7 +19,7 @@ Al_sg225.ncmat;temp=200K:
 phases<0.4*Al_sg225.ncmat&0.6*Cu_sg225.ncmat>:
    basic phases: [0.4, 0.6] density: 6.4403323364302 numberdensity: 0.074897285947592
    bulk: {stateofmatter: solid, temperature: 293.15, sld: 4.7520443648181, xsect_absorption: 2.6383579604757, xsect_free: 5.73090291067}
-   braggthreshold: NCLogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+   braggthreshold: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
    same as Info methods: True
 gasmix::air:
    basic phases: None density: 0.0012041520979269 numberdensity: 4.9845530370931e-05
