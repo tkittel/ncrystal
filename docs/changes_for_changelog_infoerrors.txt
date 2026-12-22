@@ -1,0 +1,13 @@
+Input for the CHANGELOG from WP126 (Info errors), in the same spirit as
+changes_for_changelog.txt (to be curated into the real CHANGELOG at release
+time, after which this file is dropped).
+
+     * Info methods requesting information which is not available, such as
+       getStructureInfo, getTemperature, hklDLower and hklList for a
+       non-crystalline material, now always throw BadInput with a clear
+       message ("Info object lacks ..."). Previously, release builds of the
+       C++ library could return garbage values, and Python raised a bare
+       "assertion failed" NCLogicError. Python's Info.nHKL() now raises
+       instead of returning -1.
+     * Single-phase-only Info methods called on multiphase Info objects
+       now throw BadInput instead of LogicError.
