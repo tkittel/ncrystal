@@ -1,0 +1,80 @@
+Testing "Al_sg225.ncmat":
+  getTemperature: OK
+  getStructureInfo: OK
+  dspacingFromHKL: OK
+  hklList: OK
+  nHKL: OK
+  hklBegin: OK
+  hklDLower: OK
+  hklDUpper: OK
+  hklDMinVal: OK
+  hklDMaxVal: OK
+  hklInfoType: OK
+  hklListIsFullyInitialised: OK
+  hklListPartialCalc: OK
+  getBraggThreshold: OK
+  xsectScatNonBragg: BadInput: Info object lacks non-Bragg cross sections.
+Testing "gasmix::He":
+  getTemperature: OK
+  getStructureInfo: BadInput: Info object lacks structure information.
+  dspacingFromHKL: BadInput: Info object lacks structure information.
+  hklList: BadInput: Info object lacks HKL information.
+  nHKL: BadInput: Info object lacks HKL information.
+  hklBegin: BadInput: Info object lacks HKL information.
+  hklDLower: BadInput: Info object lacks HKL information.
+  hklDUpper: BadInput: Info object lacks HKL information.
+  hklDMinVal: BadInput: Info object lacks HKL information.
+  hklDMaxVal: BadInput: Info object lacks HKL information.
+  hklInfoType: BadInput: Info object lacks HKL information.
+  hklListIsFullyInitialised: BadInput: Info object lacks HKL information.
+  hklListPartialCalc: BadInput: Info object lacks HKL information.
+  getBraggThreshold: OK
+  xsectScatNonBragg: BadInput: Info object lacks non-Bragg cross sections.
+Testing "LiquidWaterH2O_T293.6K.ncmat":
+  getTemperature: OK
+  getStructureInfo: BadInput: Info object lacks structure information.
+  dspacingFromHKL: BadInput: Info object lacks structure information.
+  hklList: BadInput: Info object lacks HKL information.
+  nHKL: BadInput: Info object lacks HKL information.
+  hklBegin: BadInput: Info object lacks HKL information.
+  hklDLower: BadInput: Info object lacks HKL information.
+  hklDUpper: BadInput: Info object lacks HKL information.
+  hklDMinVal: BadInput: Info object lacks HKL information.
+  hklDMaxVal: BadInput: Info object lacks HKL information.
+  hklInfoType: BadInput: Info object lacks HKL information.
+  hklListIsFullyInitialised: BadInput: Info object lacks HKL information.
+  hklListPartialCalc: BadInput: Info object lacks HKL information.
+  getBraggThreshold: OK
+  xsectScatNonBragg: BadInput: Info object lacks non-Bragg cross sections.
+Testing "phases<0.5*Al_sg225.ncmat&0.5*gasmix::He>":
+  getTemperature: OK
+  getStructureInfo: LogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+  dspacingFromHKL: LogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+  hklList: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  nHKL: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklBegin: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDLower: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDUpper: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDMinVal: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDMaxVal: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklInfoType: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklListIsFullyInitialised: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklListPartialCalc: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  getBraggThreshold: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  xsectScatNonBragg: LogicError: Info object is multi-phase, but non-Bragg cross section info is only available for single-phase objects
+Testing "phases<0.5*Al_sg225.ncmat;temp=100K&0.5*gasmix::He>":
+  getTemperature: BadInput: Info object lacks temperature.
+  getStructureInfo: LogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+  dspacingFromHKL: LogicError: Info object is multi-phase, but structure info is only available for single-phase objects
+  hklList: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  nHKL: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklBegin: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDLower: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDUpper: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDMinVal: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklDMaxVal: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklInfoType: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklListIsFullyInitialised: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  hklListPartialCalc: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  getBraggThreshold: LogicError: Info object is multi-phase, but HKL info is only available for single-phase objects
+  xsectScatNonBragg: LogicError: Info object is multi-phase, but non-Bragg cross section info is only available for single-phase objects

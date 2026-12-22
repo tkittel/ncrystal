@@ -109,6 +109,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     //Temperature is optional. It will be unavailable on a multiphase object,
     //unless all phases have temperature available and with identical values.
+    //getTemperature() throws BadInput if hasTemperature() is false.
 
     bool hasTemperature() const;
     Temperature getTemperature() const;
@@ -189,6 +190,7 @@ namespace NCRYSTAL_NAMESPACE {
     // Crystalline phases: Unit cell structure //
     /////////////////////////////////////////////
 
+    //getStructureInfo() throws BadInput if hasStructureInfo() is false:
     bool hasStructureInfo() const;
     const StructureInfo& getStructureInfo() const;
 
@@ -230,11 +232,10 @@ namespace NCRYSTAL_NAMESPACE {
     const HKLList& hklList() const;
     unsigned nHKL() const;//same as hklList().size()
 
-    //NB: it is ok to access hklList() even if hasHKLInfo()==false (the results
-    //will simply be an empty list). However, the converse is not true: an empty
-    //list might simply be a result of no valid planes existing in the d-spacing
-    //range requested when initialising the material. So it is possible to have
-    //the situation where hasHKLInfo() returns true but hklList() is empty.
+    //NB: if hasHKLInfo() is false, all methods in this section and the next,
+    //except getBraggThreshold(), throw BadInput. However, hklList() might be
+    //empty even if hasHKLInfo() is true, if no valid planes exist in the
+    //d-spacing range requested when initialising the material.
 
     //The dspacing limits considered when setting up the material:
     double hklDLower() const;
@@ -304,6 +305,7 @@ namespace NCRYSTAL_NAMESPACE {
     /////////////////////////////////////////////////////////////////////////////////
 
     //NB: Mostly for reference, not intended for general usage.
+    //xsectScatNonBragg() throws BadInput if providesNonBraggXSects() is false.
     bool providesNonBraggXSects() const;
     CrossSect xsectScatNonBragg(NeutronEnergy) const;
 
@@ -470,7 +472,7 @@ namespace NCRYSTAL_NAMESPACE {
     const HKLList& hklList() const
     {
       if (!hkl_dlower_and_dupper.has_value())
-        NCRYSTAL_THROW(LogicError,"Do not access hklList() on Info object which does not represent a crystalline material");
+        NCRYSTAL_THROW(BadInput,"Info object lacks HKL information.");
       if ( detail_hkllist_needs_init.load() )
         doInitHKLList();
       return detail_hklList;
@@ -531,12 +533,9 @@ namespace NCRYSTAL_NAMESPACE {
     return hasStructureInfo();
   }
   inline bool Info::hasStructureInfo() const { singlePhaseOnly("structure info"); return m_data->structinfo.has_value(); }
-  inline const StructureInfo& Info::getStructureInfo() const  { singlePhaseOnly("structure info"); nc_assert(hasStructureInfo()); return m_data->structinfo.value(); }
   inline bool Info::providesNonBraggXSects() const { singlePhaseOnly("non-Bragg cross section info"); return !!m_data->xsectprovider; }
-  inline CrossSect Info::xsectScatNonBragg(NeutronEnergy ekin) const  { singlePhaseOnly("non-Bragg cross section info"); nc_assert(!!m_data->xsectprovider); return m_data->xsectprovider(ekin); }
   inline bool Info::hasTemperature() const { return m_data->temp.has_value(); }
   inline const AtomInfoList& Info::getAtomInfos() const { singlePhaseOnly("atom info"); return m_data->atomlist; }
-  inline Temperature Info::getTemperature() const { nc_assert(hasTemperature()); return m_data->temp.value(); }
   inline bool Info::hasAtomMSD() const { singlePhaseOnly("atom info"); return hasAtomInfo() && m_data->atomlist.front().msd().has_value(); }
   inline bool Info::hasAtomDebyeTemp() const { singlePhaseOnly("atom info"); return hasAtomInfo() && m_data->atomlist.front().debyeTemp().has_value(); }
   inline bool Info::hasAtomInfo() const  { singlePhaseOnly("atom info"); return !m_data->atomlist.empty(); }
@@ -544,12 +543,6 @@ namespace NCRYSTAL_NAMESPACE {
   inline AtomInfoList::const_iterator Info::atomInfoEnd() const { singlePhaseOnly("atom info"); return m_data->atomlist.end(); }
   inline bool Info::hasHKLInfo() const { singlePhaseOnly("HKL info"); return m_data->hkl_dlower_and_dupper.has_value(); }
   inline const HKLList& Info::hklList() const { singlePhaseOnly("HKL info"); return m_data->hklList(); }
-  inline bool Info::hklListIsFullyInitialised() const
-  {
-    singlePhaseOnly("HKL info");
-    nc_assert(hasHKLInfo());
-    return !m_data->detail_hkllist_needs_init.load();
-  }
   inline unsigned Info::nHKL() const { singlePhaseOnly("HKL info"); return m_data->hklList().size(); }
   inline HKLList::const_iterator Info::hklBegin() const { singlePhaseOnly("HKL info"); return m_data->hklList().begin(); }
   inline HKLList::const_iterator Info::hklLast() const
@@ -559,8 +552,6 @@ namespace NCRYSTAL_NAMESPACE {
     return hklList.empty() ? hklList.end() : std::prev(hklList.end());
   }
   inline HKLList::const_iterator Info::hklEnd() const { singlePhaseOnly("HKL info"); return m_data->hklList().end(); }
-  inline double Info::hklDLower() const { singlePhaseOnly("HKL info"); nc_assert(hasHKLInfo()); return m_data->hkl_dlower_and_dupper.value().first; }
-  inline double Info::hklDUpper() const { singlePhaseOnly("HKL info"); nc_assert(hasHKLInfo()); return m_data->hkl_dlower_and_dupper.value().second; }
   inline Density Info::getDensity() const { return ovrData().density; }
   inline NumberDensity Info::getNumberDensity() const { return ovrData().numberdensity; }
   inline const Cfg::CfgData& Info::getCfgData() const { return ovrData().cfgData; }

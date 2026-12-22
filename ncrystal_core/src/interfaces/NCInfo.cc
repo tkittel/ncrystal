@@ -26,6 +26,61 @@ namespace NCRYSTAL_NAMESPACE {
   static_assert(std::is_nothrow_move_constructible<AtomInfo>::value,"");
 }
 
+namespace {
+  [[noreturn]] void throwInfoLacks( const char * what )
+  {
+    NCRYSTAL_THROW2(BadInput,"Info object lacks "<<what<<'.');
+  }
+  const NC::PairDD& hklDRangeOrThrow( const NC::Info::Data& data )
+  {
+    if ( !data.hkl_dlower_and_dupper.has_value() )
+      throwInfoLacks("HKL information");
+    return data.hkl_dlower_and_dupper.value();
+  }
+}
+
+const NC::StructureInfo& NC::Info::getStructureInfo() const
+{
+  singlePhaseOnly("structure info");
+  if ( !m_data->structinfo.has_value() )
+    throwInfoLacks("structure information");
+  return m_data->structinfo.value();
+}
+
+NC::CrossSect NC::Info::xsectScatNonBragg( NeutronEnergy ekin ) const
+{
+  singlePhaseOnly("non-Bragg cross section info");
+  if ( !m_data->xsectprovider )
+    throwInfoLacks("non-Bragg cross sections");
+  return m_data->xsectprovider(ekin);
+}
+
+NC::Temperature NC::Info::getTemperature() const
+{
+  if ( !m_data->temp.has_value() )
+    throwInfoLacks("temperature");
+  return m_data->temp.value();
+}
+
+double NC::Info::hklDLower() const
+{
+  singlePhaseOnly("HKL info");
+  return hklDRangeOrThrow(*m_data).first;
+}
+
+double NC::Info::hklDUpper() const
+{
+  singlePhaseOnly("HKL info");
+  return hklDRangeOrThrow(*m_data).second;
+}
+
+bool NC::Info::hklListIsFullyInitialised() const
+{
+  singlePhaseOnly("HKL info");
+  hklDRangeOrThrow(*m_data);
+  return !m_data->detail_hkllist_needs_init.load();
+}
+
 //TODO: why not always provide eqv_hkl from .ncmat factories and remove
 //demi_normals from the interface? The memory usage is 4 times lower and the
 //added initialisation time is likely negligible.
@@ -33,7 +88,6 @@ namespace NCRYSTAL_NAMESPACE {
 double NC::Info::hklDMinVal() const
 {
   singlePhaseOnly("HKL info");
-  nc_assert(hasHKLInfo());
   auto& hklList = m_data->hklList();
   if (hklList.empty())
     return kInfinity;
@@ -43,7 +97,6 @@ double NC::Info::hklDMinVal() const
 double NC::Info::hklDMaxVal() const
 {
   singlePhaseOnly("HKL info");
-  nc_assert(hasHKLInfo());
   auto& hklList = m_data->hklList();
   if (hklList.empty())
     return kInfinity;
@@ -288,10 +341,7 @@ NC::HKLInfoType NC::Info::hklInfoType() const
 {
   singlePhaseOnly("HKL info");
   auto& data = *m_data;
-  if( !data.hkl_dlower_and_dupper.has_value() ) {
-    hklList();//This triggers exception
-    return HKLInfoType::Minimal;//not used
-  }
+  hklDRangeOrThrow(data);
   auto tp = data.detail_hklInfoType.load();
   if ( tp != Data::hKLInfoTypeInt_unsetval )
     return static_cast<HKLInfoType>(tp);
@@ -354,11 +404,10 @@ NC::Optional<NC::HKLList> NC::Info::hklListPartialCalc( Optional<double> dlower,
 {
   singlePhaseOnly("HKL info");
   auto& data = *m_data;
-  nc_assert(data.hkl_dlower_and_dupper.has_value());
+  const auto& drange = hklDRangeOrThrow(data);
   if ( !data.hkl_ondemand_fct )
     return NullOpt;
   //Validate the request before clamping (ncmax/ncmin would hide NaNs):
-  const auto& drange = data.hkl_dlower_and_dupper.value();
   const double dlow_req = dlower.has_value() ? dlower.value() : drange.first;
   const double dupp_req = dupper.has_value() ? dupper.value() : drange.second;
   if ( ! ( dlow_req <= dupp_req ) )
@@ -408,8 +457,6 @@ NC::Optional<NC::HKLList> NC::Info::hklListPartialCalc( Optional<double> dlower,
 double NC::Info::dspacingFromHKL( int h, int k, int l ) const
 {
   singlePhaseOnly("structure info");
-  if (!hasStructureInfo())
-    NCRYSTAL_THROW(BadInput,"Info object lacks structure information.");
   const StructureInfo & si = getStructureInfo();
   const KSqCalc calc( si.lattice_a, si.lattice_b, si.lattice_c,
                       si.alpha*kDeg, si.beta*kDeg, si.gamma*kDeg );
