@@ -1,0 +1,12 @@
+Input for the CHANGELOG from WP125 (VDOS entropy), in the same spirit as
+changes_for_changelog.txt (to be curated into the real CHANGELOG at release
+time, after which this file is dropped).
+
+     * Harmonic entropies (per atom, in units of the Boltzmann constant):
+       the "analyse" queries and analyseVDOS results include an "entropy"
+       entry next to "cv". New Python functions NCrystal.vdos.debyeEntropy
+       and debyeTempFromEntropy for the Debye model, and the corresponding
+       queries ["vdos","debyeentropy",TDEBYE,T1,...] and
+       ["vdos","debyetfromentropy",TEMP,S]. In C++, the same is available
+       via VDOSEval::calcEntropy and the functions debyeEntropy and
+       debyeTempFromEntropy in NCDebyeMSD.hh.
