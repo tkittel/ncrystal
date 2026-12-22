@@ -171,3 +171,109 @@ NC::DebyeTemperature NC::debyeTempFromHeatCapacity( double cv, Temperature t )
   return DebyeTemperature{ DoValidate,
                            t.dbl() * std::exp( findRoot2( f, lo, hi, 1e-13 ) ) };
 }
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    constexpr double kLn2 = 0.693147180559945309417232121458176568;
+
+    double minusLog1mExp( double x )
+    {
+      //-ln(1-exp(-x)) for x>0. Below ln(2), -expm1(-x) is accurate. Above it,
+      //t=exp(-x)<0.5 and the classic log1p(-t) evaluation via w=1-t keeps the
+      //relative precision for small t (D. Goldberg, ACM Comput. Surv. 23,
+      //1991, Theorem 4):
+      nc_assert( x > 0.0 );
+      if ( x <= kLn2 )
+        return -stable_log( -stable_expm1( -x ) );
+      const double t = stable_exp( -x );
+      const double w = 1.0 - t;
+      if ( w == 1.0 )
+        return t;
+      return -stable_log( w ) * t / ( 1.0 - w );
+    }
+
+    double debyeEntropyAtLogY( double logy )
+    {
+      //S/k=(9/y^3)*harmonicModeEntropyIntegralE2(y) with y=TDebye/T. For
+      //small y the series 4-3*ln(y)+(3/40)*y^2 is exact to double precision.
+      //The argument is ln(y), since y itself might underflow:
+      if ( logy < -9.0 )
+        return 4.0 - 3.0 * logy + 0.075 * stable_exp( 2.0 * logy );
+      const double y = stable_exp( logy );
+      return 9.0 * harmonicModeEntropyIntegralE2( y ) / nccube( y );
+    }
+  }
+}
+
+double NC::harmonicModeEntropy( double x )
+{
+  nc_assert( x > 0.0 );
+  //x/(exp(x)-1) written with t=exp(-x) above ln(2), to avoid overflows:
+  const double a = ( x <= kLn2
+                     ? x / stable_expm1( x )
+                     : x * stable_exp( -x ) / -stable_expm1( -x ) );
+  return a + minusLog1mExp( x );
+}
+
+double NC::harmonicModeEntropyIntegralE2( double xmax )
+{
+  //Integrating by parts (d/dx[-ln(1-exp(-x))] = -1/(exp(x)-1)) gives
+  //
+  //  -(xmax^3/3)*ln(1-exp(-xmax)) + (4/3)*integral_0^xmax{x^3/(exp(x)-1)}dx
+  //
+  //which avoids the logarithmic singularity of the original integrand at
+  //x=0. The new integrand decays as x^3*exp(-x), so beyond x=60 it is below
+  //1e-19 of the full integral, pi^4/15. Below that it is integrated in unit
+  //pieces, since it peaks at x~3:
+  nc_assert( xmax >= 0.0 );
+  if ( !( xmax > 0.0 ) )
+    return 0.0;
+  double q;
+  if ( xmax >= 60.0 ) {
+    q = kPiSq * kPiSq / 15.0;
+  } else {
+    auto f = []( double x )
+    {
+      //x^3/(exp(x)-1), which is ~x^2 at x->0:
+      if ( !( x > 0.0 ) )
+        return 0.0;
+      return x * x * x / stable_expm1( x );
+    };
+    StableSum sum;
+    const unsigned npieces = static_cast<unsigned>( std::ceil( xmax ) );
+    for ( unsigned i = 0; i < npieces; ++i )
+      sum.add( integrateRomberg17( f, static_cast<double>( i ),
+                                   ncmin( i + 1.0, xmax ) ) );
+    q = sum.sum();
+  }
+  return nccube( xmax ) / 3.0 * minusLog1mExp( xmax ) + 4.0 / 3.0 * q;
+}
+
+double NC::debyeEntropy( DebyeTemperature dt, Temperature t )
+{
+  dt.validate();
+  if ( t.dbl() == 0.0 )
+    return 0.0;//allowed here, unlike in Temperature::validate
+  t.validate();
+  return debyeEntropyAtLogY( stable_log( dt.dbl() ) - stable_log( t.dbl() ) );
+}
+
+NC::DebyeTemperature NC::debyeTempFromEntropy( double s, Temperature t )
+{
+  if ( !( s > 0.0 && s < kInfinity ) )
+    NCRYSTAL_THROW2(BadInput,"Invalid entropy value: "<<fmt(s)
+                    <<" (must be positive and finite).");
+  t.validate();
+  //S decreases with y=TDebye/T, so find the root in log(y) (giving a relative
+  //precision in TDebye), within the range of valid Debye temperatures (with a
+  //lower limit of 1e-300K, safely above underflows):
+  auto f = [s]( double logy ) { return debyeEntropyAtLogY( logy ) - s; };
+  const double logt = stable_log( t.dbl() );
+  const double lo = stable_log( 1e-300 ) - logt;
+  const double hi = stable_log( 1e9 ) - logt;
+  if ( !( f( lo ) > 0.0 && f( hi ) < 0.0 ) )
+    NCRYSTAL_THROW2(BadInput,"No Debye temperature in the range (1e-300K,1e9K)"
+                    " gives an entropy of "<<fmt(s)<<" at T="<<t<<".");
+  return DebyeTemperature{ DoValidate,
+                           stable_exp( logt + findRoot2( f, lo, hi, 1e-13 ) ) };
+}

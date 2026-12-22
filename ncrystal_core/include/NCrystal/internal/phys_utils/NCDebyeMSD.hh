@@ -50,6 +50,22 @@ namespace NCRYSTAL_NAMESPACE {
   //Invert debyeHeatCapacity (requires 0<cv<3 and T>0):
   DebyeTemperature debyeTempFromHeatCapacity( double cv, Temperature );
 
+  //Harmonic entropy in the Debye model, in units of the Boltzmann constant. It
+  //goes from 0 at T=0 towards infinity at high temperatures (as 4+3*ln(T/TD)):
+  double debyeEntropy( DebyeTemperature, Temperature );
+
+  //Invert debyeEntropy (requires s>0 and T>0, throws BadInput when no valid
+  //Debye temperature gives the entropy s):
+  DebyeTemperature debyeTempFromEntropy( double s, Temperature );
+
+  //Entropy of a single harmonic mode with energy E, in units of the Boltzmann
+  //constant, as a function of x=E/kT>0: x/(exp(x)-1)-ln(1-exp(-x)):
+  double harmonicModeEntropy( double x );
+
+  //The integral of x^2*harmonicModeEntropy(x) over [0,xmax] (xmax>=0), which is
+  //the entropy of modes with a density proportional to E^2 up to xmax*kT:
+  double harmonicModeEntropyIntegralE2( double xmax );
+
 }
 
 #endif
