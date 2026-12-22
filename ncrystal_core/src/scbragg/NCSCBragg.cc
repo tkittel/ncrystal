@@ -73,7 +73,7 @@ NC::SCBragg::Model::Model(const NC::Info& cinfo, MosaicityFWHM mosaicity,
 
   //Always needs structure info:
   if (!cinfo.hasStructureInfo())
-    NCRYSTAL_THROW(BadInput,"Passed Info object lacks Structure information.");
+    NCRYSTAL_THROW(BadInput,"Passed Info object lacks structure information.");
 
   //Setup based on structure info:
   double V0numAtom = ( cinfo.getStructureInfo().n_atoms_average

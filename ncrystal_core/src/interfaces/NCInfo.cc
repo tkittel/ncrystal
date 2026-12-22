@@ -409,7 +409,7 @@ double NC::Info::dspacingFromHKL( int h, int k, int l ) const
 {
   singlePhaseOnly("structure info");
   if (!hasStructureInfo())
-    NCRYSTAL_THROW(BadInput,"Info object lacks Structure information.");
+    NCRYSTAL_THROW(BadInput,"Info object lacks structure information.");
   const StructureInfo & si = getStructureInfo();
   const KSqCalc calc( si.lattice_a, si.lattice_b, si.lattice_c,
                       si.alpha*kDeg, si.beta*kDeg, si.gamma*kDeg );

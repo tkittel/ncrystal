@@ -127,7 +127,7 @@ dspacing bad index: NCBadInput: Invalid Miller index in Info JSON query: "x"
 dspacing (0,0,0): NCBadInput: Can not calculate d-spacing for hkl=000
 hklinfo without HKL info: None
 hkl without HKL info: None
-dspacing without structure: NCBadInput: Info object lacks Structure information.
+dspacing without structure: NCBadInput: Info object lacks structure information.
 hklindices without HKL info: NCBadInput: Info JSON query "hklindices" used for material without HKL info
 NCrystal WARNING: Atom positions deviate slightly from the symmetry of space group 225 (largest deviation of a symmetry image from an atom of the same type: 0.002 in fractional coordinates). Assuming the symmetric structure (specify positions with more precision to avoid this warning).
 warnings (creation 1): ['deviation 0.002']

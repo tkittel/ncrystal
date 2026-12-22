@@ -153,7 +153,7 @@ NC::PowderBragg::PowderBragg(const Info&ci)
     NCRYSTAL_THROW(BadInput,"Passed Info object lacks HKL information.");
   if (!ci.hasStructureInfo())
     NCRYSTAL_THROW(BadInput,
-                   "Passed Info object lacks Structure information.");
+                   "Passed Info object lacks structure information.");
   const auto& hklList = ci.hklList();
   VectDFM data;
   data.reserve(hklList.size());
