@@ -181,19 +181,6 @@ NC::IsoXSEvaluator::IsoXSEvaluator( IsoXSTable t )
 
 namespace NCRYSTAL_NAMESPACE {
   namespace {
-    //Re-express c0+c1*u+c2*u^2+c3*u^3 with u=a+b*v as a cubic in v, and add s
-    //times it to out:
-    void addShiftedCubic( const double* c, double a, double b, double s, double* out )
-    {
-      const double t3 = c[3];
-      const double t2 = ncfma( 3.0 * a, t3, c[2] );//c2+3a*c3
-      const double t1 = ncfma( a, ncfma( 3.0 * a, t3, 2.0 * c[2] ), c[1] );//c1+a(2c2+3a*c3)
-      const double t0 = ncfma( a, ncfma( a, ncfma( a, t3, c[2] ), c[1] ), c[0] );
-      out[0] = ncfma( s, t0, out[0] );
-      out[1] = ncfma( s * b, t1, out[1] );
-      out[2] = ncfma( s * b * b, t2, out[2] );
-      out[3] = ncfma( s * b * b * b, t3, out[3] );
-    }
     bool allZero( const VectD& v )
     {
       for ( auto x : v )
@@ -333,68 +320,59 @@ NC::IsoXSTable NC::thinIsoXSTable( const IsoXSTable& t, double reltol )
 
 NC::IsoXSTable NC::mergeIsoXSTables( Span<const std::pair<double,const IsoXSTable*>> inputs )
 {
-  std::size_t nused = 0;
+  IsoXSTable t;
+  std::vector<const VectD*> grids;
+  bool hasp = false, hasq = false, hasr = false;
   for ( auto& in : inputs ) {
     nc_assert_always( in.second != nullptr );
     nc_assert_always( in.first >= 0.0 && std::isfinite( in.first ) );
-    if ( in.first != 0.0 )
-      ++nused;
-  }
-  if ( !nused )
-    NCRYSTAL_THROW(BadInput,"mergeIsoXSTables needs at least one input with"
-                   " non-zero scale factor");
-
-  IsoXSTable t;
-  for ( auto& in : inputs ) {
     if ( in.first == 0.0 )
       continue;
     const auto& ti = *in.second;
 #ifndef NDEBUG
     validateTabulation( ti );
 #endif
-    t.E.insert( t.E.end(), ti.E.begin(), ti.E.end() );
+    grids.push_back( &ti.E );
     for ( auto k : ncrange( 5 ) )
       t.tail[k] = ncfma( in.first, ti.tail[k], t.tail[k] );
+    hasp = hasp || !ti.p.empty() || ti.tail[1] || ti.tail[2] || ti.tail[3];
+    hasq = hasq || !ti.q.empty() || ti.tail[0];
+    hasr = hasr || !ti.r.empty() || ti.tail[4];
   }
-  std::sort( t.E.begin(), t.E.end() );
-  t.E.erase( std::unique( t.E.begin(), t.E.end() ), t.E.end() );
+  if ( grids.empty() )
+    NCRYSTAL_THROW(BadInput,"mergeIsoXSTables needs at least one input with"
+                   " non-zero scale factor");
+
+  //Union of the sorted energies, shortest first since there is often a single
+  //much longer one (many Bragg edges):
+  std::sort( grids.begin(), grids.end(),
+             []( const VectD* a, const VectD* b )
+             {
+               return a->size() < b->size();
+             } );
+  VectD buf;
+  for ( auto g : grids ) {
+    buf.clear();
+    buf.reserve( t.E.size() + g->size() );
+    std::set_union( t.E.begin(), t.E.end(), g->begin(), g->end(),
+                    std::back_inserter( buf ) );
+    t.E.swap( buf );
+  }
+
+  //Each merged interval lies within one region of each input, since all input
+  //breakpoints are merged breakpoints:
   const std::size_t nint = t.E.size() - 1;
-  t.p.assign( 4 * nint, 0.0 );
-  t.q.assign( 4 * nint, 0.0 );
-  t.r.assign( nint, 0.0 );
+  t.p.assign( hasp ? 4 * nint : 0, 0.0 );
+  t.q.assign( hasq ? 4 * nint : 0, 0.0 );
+  t.r.assign( hasr ? nint : 0, 0.0 );
+  auto ptr = []( auto& v ) { return v.empty() ? nullptr : v.data(); };
   for ( auto& in : inputs ) {
-    const double s = in.first;
-    if ( s == 0.0 )
-      continue;
     const auto& ti = *in.second;
-    for ( auto k : ncrange( nint ) ) {
-      //Each merged interval lies within one region of each input, since all
-      //input breakpoints are merged breakpoints:
-      const double lo = vectAt( t.E, k ), w = vectAt( t.E, k + 1 ) - lo;
-      double * P = &t.p[4*k];
-      double * Q = &t.q[4*k];
-      if ( lo < ti.E.front() ) {
-        //e*xs = tail0*sqrt(e) + tail1*e, with e = lo + w*v:
-        Q[0] = ncfma( s, ti.tail[0], Q[0] );
-        P[0] = ncfma( s * ti.tail[1], lo, P[0] );
-        P[1] = ncfma( s * ti.tail[1], w, P[1] );
-      } else if ( !( lo < ti.E.back() ) ) {
-        //e*xs = tail3*e + tail2 + tail4/e:
-        P[0] = ncfma( s, ncfma( ti.tail[3], lo, ti.tail[2] ), P[0] );
-        P[1] = ncfma( s * ti.tail[3], w, P[1] );
-        t.r[k] = ncfma( s, ti.tail[4], t.r[k] );
-      } else {
-        const std::size_t i = fastUpperBoundIdx( ti.E.data(), ti.E.size(), lo ) - 1;
-        const double Ei = vectAt( ti.E, i ), wi = vectAt( ti.E, i + 1 ) - Ei;
-        const double a = ( lo - Ei ) / wi, b = w / wi;
-        if ( !ti.p.empty() )
-          addShiftedCubic( &ti.p[4*i], a, b, s, P );
-        if ( !ti.q.empty() )
-          addShiftedCubic( &ti.q[4*i], a, b, s, Q );
-        if ( !ti.r.empty() )
-          t.r[k] = ncfma( s, vectAt( ti.r, i ), t.r[k] );
-      }
-    }
+    if ( in.first != 0.0 )
+      isoXSAddTable( t.E.data(), t.E.size(),
+                     ptr( t.p ), ptr( t.q ), ptr( t.r ),
+                     in.first, ti.E.data(), ti.E.size(),
+                     ptr( ti.p ), ptr( ti.q ), ptr( ti.r ), ti.tail );
   }
   if ( allZero( t.p ) )
     t.p.clear();
