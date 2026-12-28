@@ -381,6 +381,24 @@ namespace {
         in.front().first = 1.0;
       checkMerge( "random inputs", in, 64.0, rng );
     }
+    //Inputs without some of the coefficients and tail terms:
+    NC::RandXRSRImpl rng3( 9876 );
+    for ( int trial = 0; trial < 60; ++trial ) {
+      auto absent = [&rng3,trial]() { return rng3.generate() * 60 < trial; };
+      std::vector<NC::IsoXSTable> ds;
+      for ( int k = 0; k < 3; ++k ) {
+        ds.push_back( makeTable( randomGrid( rng3 ), true, true, 0, rng3 ) );
+        auto& t = ds.back();
+        for ( auto* v : { &t.p, &t.q, &t.r } )
+          if ( absent() )
+            v->clear();
+        for ( auto& c : t.tail )
+          if ( absent() )
+            c = 0.0;
+      }
+      checkMerge( "absent terms", { { 1.0, &ds[0] }, { 0.3, &ds[1] },
+                                    { 2.0, &ds[2] } }, 64.0, rng3 );
+    }
   }
 
 }
