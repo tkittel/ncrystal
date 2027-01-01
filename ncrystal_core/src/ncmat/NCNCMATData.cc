@@ -300,7 +300,7 @@ void NC::NCMATData::validateAtomDB() const
     try {
       AtomUtils::validateAtomDBLine( line, static_cast<unsigned>( version ) );
     } catch (Error::BadInput&err) {
-      NCRYSTAL_THROW2(BadInput,"Invalid entry in @ATOMDB section in the line: \""<<joinstr(line)<<"\". Error is: "<<err.what());
+      NCRYSTAL_THROW2(BadInput,"Invalid entry in @ATOMDB section in the line \""<<joinstr(line)<<"\": "<<err.what());
     }
     if (line.at(0)=="nodefaults") {
       if (e.idx!=0||line.size()!=1)

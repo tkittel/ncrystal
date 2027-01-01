@@ -492,7 +492,7 @@ namespace NCRYSTAL_NAMESPACE {
             checkValidFactoryName(e);
             if ( ! res.m_specific.empty() )
               NCRYSTAL_THROW2(BadInput,"Contains more than one (non-negated) entry (\""
-                              <<res.m_specific<<"\" and \""<<e<<"\".");
+                              <<res.m_specific<<"\" and \""<<e<<"\").");
             res.m_specific.assign(e.data_begin(),e.size());
           }
         }
@@ -522,7 +522,7 @@ namespace NCRYSTAL_NAMESPACE {
         try {
           return FactNameRequest::Parser::doParse(sv).to_string();
         } catch (Error::BadInput&err) {
-          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter. Error is: "<<err.what());
+          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter: "<<err.what());
         }
       }
     };
@@ -536,7 +536,7 @@ namespace NCRYSTAL_NAMESPACE {
         try {
           return FactNameRequest::Parser::doParse(sv).to_string();
         } catch (Error::BadInput&err) {
-          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter. Error is: "<<err.what());
+          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter: "<<err.what());
         }
       }
     };
@@ -550,7 +550,7 @@ namespace NCRYSTAL_NAMESPACE {
         try {
           return FactNameRequest::Parser::doParse(sv).to_string();
         } catch (Error::BadInput&err) {
-          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter. Error is: "<<err.what());
+          NCRYSTAL_THROW2(BadInput,"Syntax error in "<<name<<" parameter: "<<err.what());
         }
       }
     };
@@ -595,8 +595,8 @@ namespace NCRYSTAL_NAMESPACE {
           try {
             AtomUtils::validateAtomDBLine( split2(part_joined,0,':') );
           } catch (Error::BadInput&e) {
-            NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter in the line: \""
-                            <<part_joined<<"\". Error is: "<<e.what());
+            NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter in the line \""
+                            <<part_joined<<"\": "<<e.what());
           }
           if ( part_joined == "nodefaults" && !result.empty() )
             NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter (\"nodefaults\" must be the first line).");
