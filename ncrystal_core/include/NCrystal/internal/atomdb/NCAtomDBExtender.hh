@@ -38,8 +38,10 @@ namespace NCRYSTAL_NAMESPACE {
   //database. This is important since downstream caches can then rely on the
   //unique id of the AtomData instances for caching purposes. The static
   //clearGlobalCache method can be used to clear it specifically (it will also
-  //be cleared by a call to the global clearCaches() function from NCMem.hh);
-
+  //be cleared by a call to the global clearCaches() function from NCMem.hh).
+  //
+  //Atoms with user provided values have the same energy dependency as those of
+  //the inbuilt database, adjusted to the values provided.
 
   class AtomDBExtender final : private MoveOnly {
   public:

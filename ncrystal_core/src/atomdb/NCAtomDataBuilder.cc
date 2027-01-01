@@ -22,6 +22,7 @@
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCAtomCurvesDef.hh"
 
 namespace NC = NCrystal;
 namespace NCADB = NCrystal::AtomDataBuilder;
@@ -33,6 +34,7 @@ struct NC::AtomData::InternalState {
   double incoherentXS, coherentScatLenFM, captureXS;
   AtomDataBuilder::ComponentList components;
   unsigned Z, A;//only for elements/isotopes
+  std::shared_ptr<const EnergyDependencyDefinitionData> energyDependency;
 };
 
 namespace NCRYSTAL_NAMESPACE {
@@ -70,7 +72,8 @@ NC::AtomData::AtomData( InternalState&& state )
     m_classify( state.components.empty()
                 ? static_cast<int>( state.A )
                 : -static_cast<int>( state.components.size() ) ),
-    m_z( state.Z )
+    m_z( state.Z ),
+    m_energyDependencyDefinitionData( std::move( state.energyDependency ) )
 {
   nc_assert_always( m_ixs >= 0.0 && m_axs >= 0.0 );
   if ( isElement() )
@@ -89,7 +92,7 @@ NC::AtomDataSP NCADB::buildAtomData( ElementBuilder&& b )
   nc_assert_always( b.Z > 0 && ( b.A == 0 || b.A >= b.Z ) && b.A < 10000 );
   return makeSO<const AtomData>( AtomData::InternalState{
       b.mass, b.incoherentXS.dbl(), b.coherentScatLen.value,
-      b.captureXS.dbl(), {}, b.Z, b.A } );
+      b.captureXS.dbl(), {}, b.Z, b.A, std::move( b.energyDependency ) } );
 }
 
 NC::AtomDataSP NCADB::buildAtomData( ComponentList&& components )
@@ -163,5 +166,9 @@ bool NC::AtomData::sameValuesAs( const AtomData& o ) const
     if ( m_components[i].fraction != o.m_components[i].fraction
          || !m_components[i].data->sameValuesAs( o.m_components[i].data ) )
       return false;
-  return true;
+  const auto& def = m_energyDependencyDefinitionData;
+  const auto& odef = o.m_energyDependencyDefinitionData;
+  if ( !def || !odef )
+    return !def && !odef;
+  return AtomCurves::sameDefinitionData( *def, *odef );
 }

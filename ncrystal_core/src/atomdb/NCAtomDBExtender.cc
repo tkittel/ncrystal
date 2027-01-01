@@ -25,6 +25,8 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
+#include "NCAtomCurvesDef.hh"
+
 namespace NC = NCrystal;
 
 namespace NCRYSTAL_NAMESPACE {
@@ -178,6 +180,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
     b.coherentScatLen = csl;
     b.incoherentXS = SigmaBound{DoValidate,incxs};
     b.captureXS = SigmaAbsorption{DoValidate,absxs};
+    b.energyDependency = AtomCurves::createDefinitionData( b );
     populateDB(label,AtomDataBuilder::buildAtomData(std::move(b)));
     return;
   }

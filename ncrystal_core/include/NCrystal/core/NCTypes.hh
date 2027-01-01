@@ -515,6 +515,14 @@ namespace NCRYSTAL_NAMESPACE {
     double tail[5] = {0};
   };
 
+  struct CubicCurve final : private MoveOnly {
+    //Piecewise cubic function y(x), constant outside [x.front(),x.back()]. For
+    //x[i]<=x<x[i+1], the coefficients in u=(x-x[i])/(x[i+1]-x[i]) are
+    //c[4i..4i+3], lowest order first. Always has x.size()>=2 and
+    //c.size()==4*(x.size()-1).
+    VectD x, c;
+  };
+
   //Index identifying RNG streams:
   class NCRYSTAL_API RNGStreamIndex final : public EncapsulatedValue<RNGStreamIndex,uint64_t> {
   public:

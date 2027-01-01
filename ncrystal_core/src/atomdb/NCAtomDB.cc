@@ -24,6 +24,7 @@
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMsg.hh"
+#include "NCAtomCurvesDef.hh"
 
 namespace NC = NCrystal;
 
@@ -88,6 +89,7 @@ namespace NCRYSTAL_NAMESPACE {
           b.coherentScatLen = m_coh_sl;
           b.incoherentXS = SigmaBound{ m_inc_xs };
           b.captureXS = SigmaAbsorption{ m_abs_xs };
+          b.energyDependency = AtomCurves::createDefinitionData( b );
           return buildAtomData( std::move( b ) );
         }
         double naturalAbundance() const { return m_abundance; }

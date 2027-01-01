@@ -120,6 +120,7 @@ std::size_t NC::AtomData::hash() const
   hash_combine(tmp,m_ixs);
   hash_combine(tmp,m_csl);
   hash_combine(tmp,m_axs);
+  hash_combine(tmp,m_energyDependencyDefinitionData!=nullptr);
   if (isComposite()) {
     unsigned nc = -m_classify;
     nc_assert_always(nc>0);

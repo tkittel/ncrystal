@@ -26,7 +26,6 @@
 namespace NCRYSTAL_NAMESPACE {
 
   class AtomData;
-  namespace detail { struct AtomDataExtra; }
 
   using AtomDataSP = shared_obj<const AtomData>;
   using OptionalAtomDataSP = std::shared_ptr<const AtomData>;
@@ -118,8 +117,8 @@ namespace NCRYSTAL_NAMESPACE {
       return !( *this < o ) && !( o < *this );
     }
 
-    //Check if values and components (including their order) are identical to
-    //those of another instance:
+    //Check if values, components (including their order) and energy dependency
+    //are identical to those of another instance:
     bool sameValuesAs( const AtomData& ) const;
 
     //Hash value:
@@ -132,10 +131,22 @@ namespace NCRYSTAL_NAMESPACE {
     static const std::string& elementZToName(unsigned);//returns empty string if invalid
     static unsigned elementNameToZ(const std::string&);//returns 0 if invalid
 
+    ///////////////////////
+    // Energy dependency //
+    ///////////////////////
+
+    //Scattering lengths and cross sections as functions of the neutron energy,
+    //including resonances, at a given effective temperature of the atom. For
+    //internal usage (cf. NCAtomCurves.hh).
+    struct EnergyDependencyData;
+    shared_obj<const EnergyDependencyData>
+    createEnergyDependencyData( Temperature ) const;
+
     //////////////////////////////////////////////////////////
     // Users should not construct AtomData objects directly //
     //////////////////////////////////////////////////////////
 
+    struct EnergyDependencyDefinitionData;
     struct InternalState;
     AtomData( InternalState&& );
     ~AtomData();
@@ -146,7 +157,7 @@ namespace NCRYSTAL_NAMESPACE {
     Component * m_components = nullptr;
     int16_t m_classify;//>=1: 1 isotope with that A, 0: nat. elem., <0: composite with -m_classify parts.
     uint16_t m_z;//0 if not element
-    std::shared_ptr<const detail::AtomDataExtra> m_extra;//reserved
+    std::shared_ptr<const EnergyDependencyDefinitionData> m_energyDependencyDefinitionData;
   };
 
   inline std::ostream& operator<< (std::ostream& os, const AtomData& data)

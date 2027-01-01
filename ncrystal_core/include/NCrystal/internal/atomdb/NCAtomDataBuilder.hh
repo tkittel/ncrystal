@@ -33,7 +33,8 @@ namespace NCRYSTAL_NAMESPACE {
     using ComponentList = std::vector<AtomData::Component>;
 
     //Natural element (A=0) or single isotope. Scattering length and cross
-    //sections are the values at 2200m/s:
+    //sections are the values at 2200m/s. Without energyDependency, they are the
+    //same at all energies, except for absorption which follows 1/v.
     struct ElementBuilder final {
       unsigned Z = 0;
       unsigned A = 0;
@@ -41,6 +42,7 @@ namespace NCRYSTAL_NAMESPACE {
       ScatLenFM coherentScatLen = { 0.0 };
       SigmaBound incoherentXS;
       SigmaAbsorption captureXS;
+      std::shared_ptr<const AtomData::EnergyDependencyDefinitionData> energyDependency;
     };
 
     AtomDataSP buildAtomData( ElementBuilder&& );
