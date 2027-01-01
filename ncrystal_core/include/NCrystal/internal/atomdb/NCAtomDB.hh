@@ -48,6 +48,9 @@ namespace NCRYSTAL_NAMESPACE {
     //Note that the getIsotope functions can also provide natural elements if
     //called with A=0 or a chemical symbol without trailing digits.
 
+    //Fraction of an isotope in the natural element (0 if it does not occur there):
+    double getNaturalAbundance( unsigned Z, unsigned A );
+
     //Get all (Z,A) entries in DB (A=0 implies natural elements):
     unsigned getAllEntriesCount();
     std::vector<std::pair<unsigned,unsigned>> getAllEntries();
