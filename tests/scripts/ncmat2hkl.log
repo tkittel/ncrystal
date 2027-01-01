@@ -116,7 +116,7 @@ STDOUT># number_density 0.060232382561316 [atoms/Aa^3]
 STDOUT># weight 107.926153632 [g/mol of entire unit cell]
 STDOUT># average_mass 26.981538408 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 1.4948453084654 [barn/atom]
+STDOUT># sigma_coh 1.4948453089839 [barn/atom]
 STDOUT># sigma_inc 0.0082 [barn/atom]
 STDOUT># sigma_abs 0.231 [barn/atom]
 STDOUT>#
@@ -303,7 +303,7 @@ STDOUT># number_density 0.060232382561316 [atoms/Aa^3]
 STDOUT># weight 107.926153632 [g/mol of entire unit cell]
 STDOUT># average_mass 26.981538408 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 1.4948453084654 [barn/atom]
+STDOUT># sigma_coh 1.4948453089839 [barn/atom]
 STDOUT># sigma_inc 0.0082 [barn/atom]
 STDOUT># sigma_abs 0.231 [barn/atom]
 STDOUT>#
@@ -501,7 +501,7 @@ res># number_density 0.075411353671563 [atoms/Aa^3]
 res># weight 696.9704159513 [g/mol of entire unit cell]
 res># average_mass 23.232347198377 [average atomic g/mol]
 res>#
-res># sigma_coh 3.5268639499051 [barn/atom]
+res># sigma_coh 3.5268639503212 [barn/atom]
 res># sigma_inc 0.01128 [barn/atom]
 res># sigma_abs 0.120314 [barn/atom]
 res>#
@@ -705,7 +705,7 @@ res># number_density 0.075411353671563 [atoms/Aa^3]
 res># weight 696.9704159513 [g/mol of entire unit cell]
 res># average_mass 23.232347198377 [average atomic g/mol]
 res>#
-res># sigma_coh 3.5268639499051 [barn/atom]
+res># sigma_coh 3.5268639503212 [barn/atom]
 res># sigma_inc 0.01128 [barn/atom]
 res># sigma_abs 0.120314 [barn/atom]
 res>#
@@ -936,13 +936,13 @@ OUTFILE># number_density 0.071910692450828 [atoms/Aa^3]
 OUTFILE># weight 2287.1536459022 [g/mol of entire unit cell]
 OUTFILE># average_mass 35.736775717222 [average atomic g/mol]
 OUTFILE>#
-OUTFILE># sigma_coh 4.8021454733184 [barn/atom]
+OUTFILE># sigma_coh 4.8021454773335 [barn/atom]
 OUTFILE># sigma_inc 0.0385 [barn/atom]
 OUTFILE># sigma_abs 0.34149375 [barn/atom]
 OUTFILE>#
 OUTFILE># formula O5SiY2
 OUTFILE># nformula_per_unitcell 8
-OUTFILE># debye_temperature 418.44248040675 [kelvin, weighted by sigma_b]
+OUTFILE># debye_temperature 418.442480281 [kelvin, weighted by sigma_b]
 OUTFILE>#
 OUTFILE># column_h  1
 OUTFILE># column_k  2
@@ -1171,13 +1171,13 @@ OUTFILE># number_density 0.071910692450828 [atoms/Aa^3]
 OUTFILE># weight 2287.1536459022 [g/mol of entire unit cell]
 OUTFILE># average_mass 35.736775717222 [average atomic g/mol]
 OUTFILE>#
-OUTFILE># sigma_coh 4.8021454733184 [barn/atom]
+OUTFILE># sigma_coh 4.8021454773335 [barn/atom]
 OUTFILE># sigma_inc 0.0385 [barn/atom]
 OUTFILE># sigma_abs 0.34149375 [barn/atom]
 OUTFILE>#
 OUTFILE># formula O5SiY2
 OUTFILE># nformula_per_unitcell 8
-OUTFILE># debye_temperature 418.44248040675 [kelvin, weighted by sigma_b]
+OUTFILE># debye_temperature 418.442480281 [kelvin, weighted by sigma_b]
 OUTFILE>#
 OUTFILE># column_h  1
 OUTFILE># column_k  2
@@ -1380,13 +1380,13 @@ res># number_density 0.096463365824363 [atoms/Aa^3]
 res># weight 562.77288656573 [g/mol of entire unit cell]
 res># average_mass 20.099031663062 [average atomic g/mol]
 res>#
-res># sigma_coh 3.7644451148629 [barn/atom]
+res># sigma_coh 3.7644451149145 [barn/atom]
 res># sigma_inc 0.023885714285714 [barn/atom]
 res># sigma_abs 0.042537142857143 [barn/atom]
 res>#
 res># formula Mg2O4Si
 res># nformula_per_unitcell 4
-res># debye_temperature 691.12113390643 [kelvin, weighted by sigma_b]
+res># debye_temperature 691.12113390575 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -1587,13 +1587,13 @@ res># number_density 0.096463365824363 [atoms/Aa^3]
 res># weight 562.77288656573 [g/mol of entire unit cell]
 res># average_mass 20.099031663062 [average atomic g/mol]
 res>#
-res># sigma_coh 3.7644451148629 [barn/atom]
+res># sigma_coh 3.7644451149145 [barn/atom]
 res># sigma_inc 0.023885714285714 [barn/atom]
 res># sigma_abs 0.042537142857143 [barn/atom]
 res>#
 res># formula Mg2O4Si
 res># nformula_per_unitcell 4
-res># debye_temperature 691.12113390643 [kelvin, weighted by sigma_b]
+res># debye_temperature 691.12113390575 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -1797,13 +1797,13 @@ STDOUT># number_density 0.050913375778796 [atoms/Aa^3]
 STDOUT># weight 446.4326248287 [g/mol of entire unit cell]
 STDOUT># average_mass 111.60815620717 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 7.6735809537177 [barn/atom]
+STDOUT># sigma_coh 7.6735809538598 [barn/atom]
 STDOUT># sigma_inc 0.0019 [barn/atom]
 STDOUT># sigma_abs 0.085595 [barn/atom]
 STDOUT>#
 STDOUT># formula OPb
 STDOUT># nformula_per_unitcell 2
-STDOUT># debye_temperature 154.85649622758 [kelvin, weighted by sigma_b]
+STDOUT># debye_temperature 154.85649622644 [kelvin, weighted by sigma_b]
 STDOUT>#
 STDOUT># column_h  1
 STDOUT># column_k  2
@@ -2053,13 +2053,13 @@ STDOUT># number_density 0.050913375778796 [atoms/Aa^3]
 STDOUT># weight 446.4326248287 [g/mol of entire unit cell]
 STDOUT># average_mass 111.60815620717 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 7.6735809537177 [barn/atom]
+STDOUT># sigma_coh 7.6735809538598 [barn/atom]
 STDOUT># sigma_inc 0.0019 [barn/atom]
 STDOUT># sigma_abs 0.085595 [barn/atom]
 STDOUT>#
 STDOUT># formula OPb
 STDOUT># nformula_per_unitcell 2
-STDOUT># debye_temperature 154.85649622758 [kelvin, weighted by sigma_b]
+STDOUT># debye_temperature 154.85649622644 [kelvin, weighted by sigma_b]
 STDOUT>#
 STDOUT># column_h  1
 STDOUT># column_k  2
@@ -2282,13 +2282,13 @@ res># number_density 0.10762281825171 [atoms/Aa^3]
 res># weight 505.88401373268 [g/mol of entire unit cell]
 res># average_mass 16.862800457756 [average atomic g/mol]
 res>#
-res># sigma_coh 4.375217372909 [barn/atom]
+res># sigma_coh 4.3752173729167 [barn/atom]
 res># sigma_inc 0.01668 [barn/atom]
 res># sigma_abs 0.013414 [barn/atom]
 res>#
 res># formula CMgO3
 res># nformula_per_unitcell 6
-res># debye_temperature 683.24939176952 [kelvin, weighted by sigma_b]
+res># debye_temperature 683.2493917693 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -2513,13 +2513,13 @@ res># number_density 0.10762281825171 [atoms/Aa^3]
 res># weight 505.88401373268 [g/mol of entire unit cell]
 res># average_mass 16.862800457756 [average atomic g/mol]
 res>#
-res># sigma_coh 4.375217372909 [barn/atom]
+res># sigma_coh 4.3752173729167 [barn/atom]
 res># sigma_inc 0.01668 [barn/atom]
 res># sigma_abs 0.013414 [barn/atom]
 res>#
 res># formula CMgO3
 res># nformula_per_unitcell 6
-res># debye_temperature 683.24939176952 [kelvin, weighted by sigma_b]
+res># debye_temperature 683.2493917693 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -2734,13 +2734,13 @@ STDOUT># number_density 0.11786695710761 [atoms/Aa^3]
 STDOUT># weight 611.76774953426 [g/mol of entire unit cell]
 STDOUT># average_mass 20.392258317809 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 3.1369589049567 [barn/atom]
+STDOUT># sigma_coh 3.1369589051641 [barn/atom]
 STDOUT># sigma_inc 0.00376 [barn/atom]
 STDOUT># sigma_abs 0.092514 [barn/atom]
 STDOUT>#
 STDOUT># formula Al2O3
 STDOUT># nformula_per_unitcell 6
-STDOUT># debye_temperature 945.94240358958 [kelvin, weighted by sigma_b]
+STDOUT># debye_temperature 945.94240357616 [kelvin, weighted by sigma_b]
 STDOUT>#
 STDOUT># column_h  1
 STDOUT># column_k  2
@@ -2913,13 +2913,13 @@ STDOUT># number_density 0.11786695710761 [atoms/Aa^3]
 STDOUT># weight 611.76774953426 [g/mol of entire unit cell]
 STDOUT># average_mass 20.392258317809 [average atomic g/mol]
 STDOUT>#
-STDOUT># sigma_coh 3.1369589049567 [barn/atom]
+STDOUT># sigma_coh 3.1369589051641 [barn/atom]
 STDOUT># sigma_inc 0.00376 [barn/atom]
 STDOUT># sigma_abs 0.092514 [barn/atom]
 STDOUT>#
 STDOUT># formula Al2O3
 STDOUT># nformula_per_unitcell 6
-STDOUT># debye_temperature 945.94240358958 [kelvin, weighted by sigma_b]
+STDOUT># debye_temperature 945.94240357616 [kelvin, weighted by sigma_b]
 STDOUT>#
 STDOUT># column_h  1
 STDOUT># column_k  2
@@ -3109,13 +3109,13 @@ res># number_density 0.083804730640494 [atoms/Aa^3]
 res># weight 162.7543744967 [g/mol of entire unit cell]
 res># average_mass 40.688593624174 [average atomic g/mol]
 res>#
-res># sigma_coh 4.1429570278523 [barn/atom]
+res># sigma_coh 4.1429570338377 [barn/atom]
 res># sigma_inc 0.0389 [barn/atom]
 res># sigma_abs 0.555095 [barn/atom]
 res>#
 res># formula OZn
 res># nformula_per_unitcell 2
-res># debye_temperature 458.09857111979 [kelvin, weighted by sigma_b]
+res># debye_temperature 458.09857087073 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -3312,13 +3312,13 @@ res># number_density 0.083804730640494 [atoms/Aa^3]
 res># weight 162.7543744967 [g/mol of entire unit cell]
 res># average_mass 40.688593624174 [average atomic g/mol]
 res>#
-res># sigma_coh 4.1429570278523 [barn/atom]
+res># sigma_coh 4.1429570338377 [barn/atom]
 res># sigma_inc 0.0389 [barn/atom]
 res># sigma_abs 0.555095 [barn/atom]
 res>#
 res># formula OZn
 res># nformula_per_unitcell 2
-res># debye_temperature 458.09857111979 [kelvin, weighted by sigma_b]
+res># debye_temperature 458.09857087073 [kelvin, weighted by sigma_b]
 res>#
 res># column_h  1
 res># column_k  2
@@ -3520,7 +3520,7 @@ OUTFILE># number_density 0.1133602288091 [atoms/Aa^3]
 OUTFILE># weight 48.042943586947 [g/mol of entire unit cell]
 OUTFILE># average_mass 12.010735896737 [average atomic g/mol]
 OUTFILE>#
-OUTFILE># sigma_coh 5.5504799463874 [barn/atom]
+OUTFILE># sigma_coh 5.5504799463876 [barn/atom]
 OUTFILE># sigma_inc 0.001 [barn/atom]
 OUTFILE># sigma_abs 0.0035 [barn/atom]
 OUTFILE>#
@@ -3724,7 +3724,7 @@ OUTFILE># number_density 0.1133602288091 [atoms/Aa^3]
 OUTFILE># weight 48.042943586947 [g/mol of entire unit cell]
 OUTFILE># average_mass 12.010735896737 [average atomic g/mol]
 OUTFILE>#
-OUTFILE># sigma_coh 5.5504799463874 [barn/atom]
+OUTFILE># sigma_coh 5.5504799463876 [barn/atom]
 OUTFILE># sigma_inc 0.001 [barn/atom]
 OUTFILE># sigma_abs 0.0035 [barn/atom]
 OUTFILE>#
@@ -3896,7 +3896,7 @@ res># number_density 0.060232382561316 [atoms/Aa^3]
 res># weight 107.926153632 [g/mol of entire unit cell]
 res># average_mass 26.981538408 [average atomic g/mol]
 res>#
-res># sigma_coh 1.4948453084654 [barn/atom]
+res># sigma_coh 1.4948453089839 [barn/atom]
 res># sigma_inc 0.0082 [barn/atom]
 res># sigma_abs 0.231 [barn/atom]
 res>#
@@ -4036,7 +4036,7 @@ res># number_density 0.060232382561316 [atoms/Aa^3]
 res># weight 107.926153632 [g/mol of entire unit cell]
 res># average_mass 26.981538408 [average atomic g/mol]
 res>#
-res># sigma_coh 1.4948453084654 [barn/atom]
+res># sigma_coh 1.4948453089839 [barn/atom]
 res># sigma_inc 0.0082 [barn/atom]
 res># sigma_abs 0.231 [barn/atom]
 res>#
@@ -4226,7 +4226,7 @@ OUTFILE># orighdr : #   https://www.crystallography.net/cod/9011602.html
 OUTFILE># orighdr : #   https://www.crystallography.net/cod/9012002.html
 OUTFILE># orighdr : #
 OUTFILE># orighdr : # The VDOS curve was extracted by T. Kittelmann using the engauge digitizer
-OUTFILE><<<SNIPPED 355 LINES, MD5=60d2296ab10d66c265ab7d61934d06ec>>>
+OUTFILE><<<SNIPPED 355 LINES, MD5=dfb872fd938485b683d9a5833877da9e>>>
 OUTFILE>    6  -2   2  1     0.6104971554       0.67356405
 OUTFILE>   -6   2  -2  1     0.6104971554       0.67356405
 OUTFILE>    6  -2  -2  1     0.6104971554       0.67356405

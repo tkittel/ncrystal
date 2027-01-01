@@ -1,5 +1,5 @@
 success: {'result': {'major': 4, 'minor': 4, 'patch': 7, 'int': 4004007, 'list': [4, 4, 7], 'str': '4.4.7'}}
-same as without noexcept: {'result': {'mass': 26.981538408, 'cohsl_fm': 3.449, 'incxs': 0.0082, 'absxs': 0.231, 'z': 13, 'a': 0, 'description': 'Al', 'components': []}}
+same as without noexcept: {'result': {'mass': 26.981538408, 'cohsl_fm': 3.449, 'cohxs': 1.4948453089838567, 'incxs': 0.0082, 'absxs': 0.231, 'z': 13, 'a': 0, 'description': 'Al', 'components': []}}
    : True
 BadInput: {'error': {'type': 'BadInput', 'message': 'Invalid query handle "999" (unknown or released)'}}
 FileNotFound: {'error': {'type': 'FileNotFound', 'message': 'Could not find data: "nonexisting.ncmat"'}}

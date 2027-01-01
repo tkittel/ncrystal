@@ -165,7 +165,7 @@ Space group setting preserved by laz: 225
 # weight 107.926153632 [g/mol of entire unit cell]
 # average_mass 26.981538408 [average atomic g/mol]
 #
-# sigma_coh 1.4948453084654 [barn/atom]
+# sigma_coh 1.4948453089839 [barn/atom]
 # sigma_inc 0.0082 [barn/atom]
 # sigma_abs 0.231 [barn/atom]
 #
@@ -468,7 +468,7 @@ Space group setting preserved by laz: 2
 # weight 696.9704159513 [g/mol of entire unit cell]
 # average_mass 23.232347198377 [average atomic g/mol]
 #
-# sigma_coh 3.5268639499051 [barn/atom]
+# sigma_coh 3.5268639503212 [barn/atom]
 # sigma_inc 0.01128 [barn/atom]
 # sigma_abs 0.120314 [barn/atom]
 #
@@ -861,13 +861,13 @@ Space group setting preserved by laz: 15:b1
 # weight 2287.1536459022 [g/mol of entire unit cell]
 # average_mass 35.736775717222 [average atomic g/mol]
 #
-# sigma_coh 4.8021454733184 [barn/atom]
+# sigma_coh 4.8021454773335 [barn/atom]
 # sigma_inc 0.0385 [barn/atom]
 # sigma_abs 0.34149375 [barn/atom]
 #
 # formula O5SiY2
 # nformula_per_unitcell 8
-# debye_temperature 418.44248040675 [kelvin, weighted by sigma_b]
+# debye_temperature 418.442480281 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -1318,13 +1318,13 @@ Space group setting preserved by lau: 15:b1
 # weight 2287.1536459022 [g/mol of entire unit cell]
 # average_mass 35.736775717222 [average atomic g/mol]
 #
-# sigma_coh 4.8021454733184 [barn/atom]
+# sigma_coh 4.8021454773335 [barn/atom]
 # sigma_inc 0.0385 [barn/atom]
 # sigma_abs 0.34149375 [barn/atom]
 #
 # formula O5SiY2
 # nformula_per_unitcell 8
-# debye_temperature 418.44248040675 [kelvin, weighted by sigma_b]
+# debye_temperature 418.442480281 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -1789,13 +1789,13 @@ Space group setting preserved by laz: 62:abc
 # weight 562.77288656573 [g/mol of entire unit cell]
 # average_mass 20.099031663062 [average atomic g/mol]
 #
-# sigma_coh 3.7644451148629 [barn/atom]
+# sigma_coh 3.7644451149145 [barn/atom]
 # sigma_inc 0.023885714285714 [barn/atom]
 # sigma_abs 0.042537142857143 [barn/atom]
 #
 # formula Mg2O4Si
 # nformula_per_unitcell 4
-# debye_temperature 691.12113390643 [kelvin, weighted by sigma_b]
+# debye_temperature 691.12113390575 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -2205,13 +2205,13 @@ Space group setting preserved by laz: 129:2
 # weight 446.4326248287 [g/mol of entire unit cell]
 # average_mass 111.60815620717 [average atomic g/mol]
 #
-# sigma_coh 7.6735809537177 [barn/atom]
+# sigma_coh 7.6735809538598 [barn/atom]
 # sigma_inc 0.0019 [barn/atom]
 # sigma_abs 0.085595 [barn/atom]
 #
 # formula OPb
 # nformula_per_unitcell 2
-# debye_temperature 154.85649622758 [kelvin, weighted by sigma_b]
+# debye_temperature 154.85649622644 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -2589,13 +2589,13 @@ Space group setting preserved by laz: 167:h
 # weight 505.88401373268 [g/mol of entire unit cell]
 # average_mass 16.862800457756 [average atomic g/mol]
 #
-# sigma_coh 4.375217372909 [barn/atom]
+# sigma_coh 4.3752173729167 [barn/atom]
 # sigma_inc 0.01668 [barn/atom]
 # sigma_abs 0.013414 [barn/atom]
 #
 # formula CMgO3
 # nformula_per_unitcell 6
-# debye_temperature 683.24939176952 [kelvin, weighted by sigma_b]
+# debye_temperature 683.2493917693 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -2951,13 +2951,13 @@ Space group setting preserved by lau: 167:h
 # weight 505.88401373268 [g/mol of entire unit cell]
 # average_mass 16.862800457756 [average atomic g/mol]
 #
-# sigma_coh 4.375217372909 [barn/atom]
+# sigma_coh 4.3752173729167 [barn/atom]
 # sigma_inc 0.01668 [barn/atom]
 # sigma_abs 0.013414 [barn/atom]
 #
 # formula CMgO3
 # nformula_per_unitcell 6
-# debye_temperature 683.24939176952 [kelvin, weighted by sigma_b]
+# debye_temperature 683.2493917693 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -3310,13 +3310,13 @@ Space group setting preserved by laz: 167:h
 # weight 611.76774953426 [g/mol of entire unit cell]
 # average_mass 20.392258317809 [average atomic g/mol]
 #
-# sigma_coh 3.1369589049567 [barn/atom]
+# sigma_coh 3.1369589051641 [barn/atom]
 # sigma_inc 0.00376 [barn/atom]
 # sigma_abs 0.092514 [barn/atom]
 #
 # formula Al2O3
 # nformula_per_unitcell 6
-# debye_temperature 945.94240358958 [kelvin, weighted by sigma_b]
+# debye_temperature 945.94240357616 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2
@@ -3645,13 +3645,13 @@ Space group setting preserved by laz: 186
 # weight 162.7543744967 [g/mol of entire unit cell]
 # average_mass 40.688593624174 [average atomic g/mol]
 #
-# sigma_coh 4.1429570278523 [barn/atom]
+# sigma_coh 4.1429570338377 [barn/atom]
 # sigma_inc 0.0389 [barn/atom]
 # sigma_abs 0.555095 [barn/atom]
 #
 # formula OZn
 # nformula_per_unitcell 2
-# debye_temperature 458.09857111979 [kelvin, weighted by sigma_b]
+# debye_temperature 458.09857087073 [kelvin, weighted by sigma_b]
 #
 # column_h  1
 # column_k  2

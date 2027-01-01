@@ -496,8 +496,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : ""
-     source   : "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+06 particles (weight sum: 1e+06)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -520,8 +520,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1e-20gcm3"
      engine   : ""
-     source   : "circular;n=1e6;z=-1.02451e18;ekin=0.0252617;r=1.02451e18"
-     geometry : "sphere;r=1.02451e18"
+     source   : "circular;n=1e6;z=-8.96455e17;ekin=0.0252617;r=8.96455e17"
+     geometry : "sphere;r=8.96455e17"
    output:
      src ray count: 1e+06 particles (weight sum: 1e+06)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -721,11 +721,11 @@ NCrystal MiniMC results:
 ============= CLI >>solid::GdO3/1gcm3 --decode<< ====================
 Simulation setup:
   material cfgstr: "solid::GdO3/1gcm3"
-          geomcfg: "sphere;r=0.0102451"
-           srccfg: "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
+          geomcfg: "sphere;r=0.00896455"
+           srccfg: "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
         enginecfg: ""
 Command to reproduce:
-  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.0102451" -s "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451" -e ""
+  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.00896455" -s "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455" -e ""
 ===========================================
 ============= CLI >>solid::GdO3/1gcm3 -g 'sphere;r=0.0102578' -s '  	 circular;  ;r=0.0102578;ekin=0.0252617;  z=-0.0102578 ; n=100.0e4' -e '' --decode<< ====================
 Simulation setup:
@@ -754,8 +754,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : ""
-     source   : "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+06 particles (weight sum: 1e+06)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -776,11 +776,11 @@ NCrystal MiniMC results:
 ============= CLI >>-i bla.json.gz --decode<< ====================
 Simulation setup:
   material cfgstr: "solid::GdO3/1gcm3"
-          geomcfg: "sphere;r=0.0102451"
-           srccfg: "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
+          geomcfg: "sphere;r=0.00896455"
+           srccfg: "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
         enginecfg: ""
 Command to reproduce:
-  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.0102451" -s "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451" -e ""
+  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.00896455" -s "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455" -e ""
 ===========================================
 ============= CLI >>solid::GdO3/1gcm3 '1e3 times' -o bla_qemu.json.gz -e 'nthreads=1;tallybins=e:50:0:0.5,q:50:0:30' -t q,e,mu<< ====================
 NCrystal: Wrote: bla_qemu.json.gz
@@ -788,11 +788,11 @@ NCrystal: Wrote: bla_qemu.json.gz
 ============= CLI >>-i bla_qemu.json.gz --decode<< ====================
 Simulation setup:
   material cfgstr: "solid::GdO3/1gcm3"
-          geomcfg: "sphere;r=0.0102451"
-           srccfg: "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451"
+          geomcfg: "sphere;r=0.00896455"
+           srccfg: "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455"
         enginecfg: "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
 Command to reproduce:
-  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.0102451" -s "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451" -e "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
+  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.00896455" -s "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455" -e "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
 ===========================================
 ============= CLI >>-i bla_qemu.json.gz --decode --quiet<< ====================
 ===========================================
@@ -805,8 +805,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
-     source   : "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+03 particles (weight sum: 1000)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -849,8 +849,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
-     source   : "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+03 particles (weight sum: 1000)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -884,8 +884,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
-     source   : "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+03 particles (weight sum: 1000)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -909,8 +909,8 @@ NCrystal MiniMC results:
    inputs cfg:
      material : "solid::GdO3/1gcm3"
      engine   : "nthreads=1;tally=e,mu,q;tallybins=e:50:0:0.5,q:50:0:30"
-     source   : "circular;n=1e3;z=-0.0102451;ekin=0.0252617;r=0.0102451"
-     geometry : "sphere;r=0.0102451"
+     source   : "circular;n=1e3;z=-0.00896455;ekin=0.0252617;r=0.00896455"
+     geometry : "sphere;r=0.00896455"
    output:
      src ray count: 1e+03 particles (weight sum: 1000)
      src rays missing geometry: 0 particles (weight sum: 0)
@@ -953,20 +953,20 @@ NCrystal: Wrote: bla_qemu_2.json.gz
 ============= CLI >>solid::GdO3/1gcm3 '1kT on 1mfp' --decode<< ====================
 Simulation setup:
   material cfgstr: "solid::GdO3/1gcm3"
-          geomcfg: "sphere;r=0.0102451"
-           srccfg: "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
+          geomcfg: "sphere;r=0.00896455"
+           srccfg: "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
         enginecfg: ""
 Command to reproduce:
-  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.0102451" -s "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451" -e ""
+  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.00896455" -s "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455" -e ""
 ===========================================
 ============= CLI >>-e 'tally=q;nthreads=97' --decode solid::GdO3/1gcm3 '1kT on 1mfp'<< ====================
 Simulation setup:
   material cfgstr: "solid::GdO3/1gcm3"
-          geomcfg: "sphere;r=0.0102451"
-           srccfg: "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451"
+          geomcfg: "sphere;r=0.00896455"
+           srccfg: "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455"
         enginecfg: "nthreads=97;tally=q"
 Command to reproduce:
-  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.0102451" -s "circular;n=1e6;z=-0.0102451;ekin=0.0252617;r=0.0102451" -e "nthreads=97;tally=q"
+  ncrystal_minimc solid::GdO3/1gcm3 -g "sphere;r=0.00896455" -s "circular;n=1e6;z=-0.00896455;ekin=0.0252617;r=0.00896455" -e "nthreads=97;tally=q"
 ===========================================
 ============= CLI >>solid::GdO3/1gcm3 '1kT on 1mfp' --decode --quiet<< ====================
 ===========================================

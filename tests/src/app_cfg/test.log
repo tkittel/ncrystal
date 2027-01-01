@@ -493,12 +493,12 @@ Composition (by mole): 100% He3
 Composition (by mass): 100% He3
 ----------------------------------------------------------------------------------------------------
 Atom data:
-   He3 = He3(cohSL=5.74fm cohXS=4.14032barn incXS=1.6barn absXS=5333barn mass=3.01603u Z=2 A=3)
+   He3 = He3(cohSL=5.74fm cohXS=4.41664barn incXS=1.6barn absXS=5333barn mass=3.01603u Z=2 A=3)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 3.01603u
    Absorption XS at 2200m/s  : 5333 barn
-   Free scattering XS        : 3.2236 barn
+   Free scattering XS        : 3.37878 barn
    Scattering length density : 0.00204669 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Temperature : 293.15 kelvin

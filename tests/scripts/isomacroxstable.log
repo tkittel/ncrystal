@@ -53,7 +53,7 @@ stdlib::Y2SiO5_sg15_YSO.ncmat
 stdlib::B4C_sg166_BoronCarbide.ncmat
    ndiscontinuities=906 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV ElIncScatter PowderBragg VDOSDebyeGroupScatter
-   first: (0 Aa, 0.602619/cm) last: (500 Aa, 23012.7/cm)
+   first: (0 Aa, 0.603133/cm) last: (500 Aa, 23012.7/cm)
 gasmix::air
    ndiscontinuities=0 tol=0.0001 wlmax=500 maxrelerr<tol: OK
    processes: AbsOOV FreeGas

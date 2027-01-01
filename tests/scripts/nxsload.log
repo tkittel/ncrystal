@@ -185,13 +185,13 @@ Composition (by mole): 50% Cl 50% Cs
 Composition (by mass): 21.058% Cl 78.942% Cs
 ----------------------------------------------------------------------------------------------------
 Atom data:
-   Cl = Cl(cohSL=9.577fm cohXS=11.5257barn incXS=5.3barn absXS=33.5barn mass=35.453u Z=17)
-   Cs = Cs(cohSL=5.42fm cohXS=3.69155barn incXS=0.21barn absXS=29barn mass=132.905u Z=55)
+   Cl = Cl(cohSL=9.577fm cohXS=11.5258barn incXS=5.3barn absXS=33.5barn mass=35.453u Z=17)
+   Cs = Cs(cohSL=5.42fm cohXS=3.69156barn incXS=0.21barn absXS=29barn mass=132.905u Z=55)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 84.1792u
    Absorption XS at 2200m/s  : 31.25 barn
-   Free scattering XS        : 9.87534 barn
+   Free scattering XS        : 9.87535 barn
    Scattering length density : 2.13976 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Temperature : 293.15 kelvin
@@ -315,12 +315,12 @@ Composition (by mass): 22.4911% D 77.5089% Li
 ----------------------------------------------------------------------------------------------------
 Atom data:
    D  = H2(cohSL=6.671fm cohXS=5.59232barn incXS=2.05barn absXS=0.000519barn mass=2.0141u Z=1 A=2)
-   Li = Li(cohSL=-1.9fm cohXS=0.453646barn incXS=0.92barn absXS=70.5barn mass=6.941u Z=3)
+   Li = Li(cohSL=-1.9fm cohXS=0.453694barn incXS=0.92barn absXS=70.5barn mass=6.941u Z=3)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 4.47755u
    Absorption XS at 2200m/s  : 35.2503 barn
-   Free scattering XS        : 2.22007 barn
+   Free scattering XS        : 2.22009 barn
    Scattering length density : 2.83399 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Temperature : 293.15 kelvin
@@ -434,12 +434,12 @@ Composition (by mass): 39.3372% Na 60.6628% Cl
 ----------------------------------------------------------------------------------------------------
 Atom data:
    Na = Na(cohSL=3.63fm cohXS=1.65586barn incXS=1.62barn absXS=0.53barn mass=22.9898u Z=11)
-   Cl = Cl(cohSL=9.577fm cohXS=11.5257barn incXS=5.3barn absXS=33.5barn mass=35.453u Z=17)
+   Cl = Cl(cohSL=9.577fm cohXS=11.5258barn incXS=5.3barn absXS=33.5barn mass=35.453u Z=17)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 29.2214u
    Absorption XS at 2200m/s  : 17.015 barn
-   Free scattering XS        : 9.45698 barn
+   Free scattering XS        : 9.45699 barn
    Scattering length density : 2.94429 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Temperature : 293.15 kelvin

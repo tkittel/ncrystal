@@ -144,6 +144,7 @@ del info
 #the AtomData objects of the Info class:
 def adfields( ad ):
     return { 'mass': ad.averageMassAMU(), 'cohsl_fm': ad.coherentScatLenFM(),
+             'cohxs': ad.coherentXS(),
              'incxs': ad.incoherentXS(), 'absxs': ad.captureXS(),
              'z': ad.Z(), 'a': ad.A(), 'description': ad.description(False) }
 

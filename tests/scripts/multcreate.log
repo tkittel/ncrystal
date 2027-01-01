@@ -12,12 +12,12 @@ Composition (by mole): 100% Au
 Composition (by mass): 100% Au
 ----------------------------------------------------------------------------------------------------
 Atom data:
-   Au = Au(cohSL=7.63fm cohXS=7.31575barn incXS=0.43barn absXS=98.65barn mass=196.967u Z=79)
+   Au = Au(cohSL=7.63fm cohXS=7.31585barn incXS=0.43barn absXS=98.65barn mass=196.967u Z=79)
 ----------------------------------------------------------------------------------------------------
 Averaged quantities:
    Atomic mass               : 196.967u
    Absorption XS at 2200m/s  : 98.65 barn
-   Free scattering XS        : 7.66702 barn
+   Free scattering XS        : 7.66712 barn
    Scattering length density : 4.49949 10^-6/Aa^2
 ----------------------------------------------------------------------------------------------------
 Temperature : 600 kelvin
@@ -58,6 +58,6 @@ Scattering cross sections of Au_sg225.ncmat (inmem)
   sigma_incoh_elas ( 0.5 Aa ) = 0.086260044334234 barn
   sigma_incoh_elas ( 2 Aa ) = 0.36984883015337 barn
   sigma_incoh_elas ( 5 Aa ) = 0.41953177666958 barn
-  sigma_inelas ( 0.5 Aa ) = 6.11168 barn
-  sigma_inelas ( 2 Aa ) = 1.028711 barn
-  sigma_inelas ( 5 Aa ) = 0.3146986 barn
+  sigma_inelas ( 0.5 Aa ) = 6.111755 barn
+  sigma_inelas ( 2 Aa ) = 1.028724 barn
+  sigma_inelas ( 5 Aa ) = 0.3147024 barn

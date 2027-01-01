@@ -77,7 +77,7 @@ def main():
     assert su(mat_al300k_v3)==su(mat_al300k_v4)
 
     mat_al300k_noxs = nccore.load("stdlib::Al_sg225.ncmat;temp=300K;atomdb="
-                                  "Al:26.981538408u:0fm:0b:0.231b")
+                                  "Al:26.981538408u:0fm:0b:0b")
 
     assert len(su(mat_al300k_noxs))==0
 
