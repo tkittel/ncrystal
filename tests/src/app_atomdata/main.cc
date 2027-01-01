@@ -20,6 +20,7 @@
 
 #include "NCrystal/interfaces/NCAtomData.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
+#include "NCrystal/internal/atomdb/NCAtomDataBuilder.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include <iostream>
@@ -32,6 +33,24 @@ static_assert( !std::is_copy_constructible<NC::AtomData>::value
                && !std::is_move_assignable<NC::AtomData>::value, "" );
 
 namespace {
+  NC::AtomDataSP atom( double incxs, double cohsl_fm, double absxs,
+                       double mass, unsigned Z, unsigned A = 0 )
+  {
+    NC::AtomDataBuilder::ElementBuilder b;
+    b.Z = Z;
+    b.A = A;
+    b.mass = NC::AtomMass{ mass };
+    b.coherentScatLen.value = cohsl_fm;
+    b.incoherentXS = NC::SigmaBound{ incxs };
+    b.captureXS = NC::SigmaAbsorption{ absxs };
+    return NC::AtomDataBuilder::buildAtomData( std::move( b ) );
+  }
+
+  NC::AtomDataSP mixture( NC::AtomDataBuilder::ComponentList components )
+  {
+    return NC::AtomDataBuilder::buildAtomData( std::move( components ) );
+  }
+
   //Natural abundances must add up to 1, and give the values of the natural
   //elements which are derived from isotopes or the other way around:
   void testNaturalAbundances()
@@ -78,29 +97,29 @@ int main()
 {
   testNaturalAbundances();
 
-  auto H_direct = std::make_shared<NC::AtomData>( NC::SigmaBound{80.26}, NC::AtomData::ScatLenFM{-3.7390}, NC::SigmaAbsorption{0.3326}, NC::AtomMass{1.007825032241}, 1 );
-  auto H1 = std::make_shared<NC::AtomData>( NC::SigmaBound{80.27}, NC::AtomData::ScatLenFM{-3.7406}, NC::SigmaAbsorption{0.3326}, NC::AtomMass{1.0078}, 1, 1 );
-  auto H2 = std::make_shared<NC::AtomData>( NC::SigmaBound{2.05}, NC::AtomData::ScatLenFM{6.671}, NC::SigmaAbsorption{0.000519}, NC::AtomMass{2.01410177811}, 1, 2 );
-  auto H3 = std::make_shared<NC::AtomData>( NC::SigmaBound{0.14}, NC::AtomData::ScatLenFM{4.792}, NC::SigmaAbsorption{0.0}, NC::AtomMass{3.01604928199}, 1, 3 );
+  auto H_direct = atom( 80.26, -3.7390, 0.3326, 1.007825032241, 1 );
+  auto H1 = atom( 80.27, -3.7406, 0.3326, 1.0078, 1, 1 );
+  auto H2 = atom( 2.05, 6.671, 0.000519, 2.01410177811, 1, 2 );
+  auto H3 = atom( 0.14, 4.792, 0.0, 3.01604928199, 1, 3 );
   std::cout<< *H1<<std::endl;
   std::cout<< *H2<<std::endl;
   std::cout<< *H3<<std::endl;
 
-  auto H_composed = std::make_shared<NC::AtomData>( NC::AtomData::ComponentList{ {0.99985,H1}, {0.00015,H2} } );
+  auto H_composed = mixture( { {0.99985,H1}, {0.00015,H2} } );
   std::cout<< *H_composed<<std::endl;
   std::cout<< *H_direct<<std::endl;
 
-  auto Ti_direct = std::make_shared<NC::AtomData>( NC::SigmaBound{2.87}, NC::AtomData::ScatLenFM{-3.438}, NC::SigmaAbsorption{6.09}, NC::AtomMass{47.867}, 22 );
-  auto Ti46 = std::make_shared<NC::AtomData>( NC::SigmaBound{0.0}, NC::AtomData::ScatLenFM{4.93}, NC::SigmaAbsorption{0.59}, NC::AtomMass{45.9526316}, 22, 46 );
-  auto Ti47 = std::make_shared<NC::AtomData>( NC::SigmaBound{1.5}, NC::AtomData::ScatLenFM{3.63}, NC::SigmaAbsorption{1.7}, NC::AtomMass{46.9517631}, 22, 47 );
-  auto Ti48 = std::make_shared<NC::AtomData>( NC::SigmaBound{0.}, NC::AtomData::ScatLenFM{-6.08}, NC::SigmaAbsorption{7.84}, NC::AtomMass{47.9479463}, 22, 48 );
-  auto Ti49 = std::make_shared<NC::AtomData>( NC::SigmaBound{3.3}, NC::AtomData::ScatLenFM{1.04}, NC::SigmaAbsorption{2.2}, NC::AtomMass{48.9478700}, 22, 49 );
-  auto Ti50 = std::make_shared<NC::AtomData>( NC::SigmaBound{0.}, NC::AtomData::ScatLenFM{6.18}, NC::SigmaAbsorption{0.179}, NC::AtomMass{49.9447912}, 22, 50 );
-  auto Ti_composed = std::make_shared<NC::AtomData>( NC::AtomData::ComponentList{ {0.082,Ti46},
-                                                                                  {0.074,Ti47},
-                                                                                  {0.738,Ti48},
-                                                                                  {0.054,Ti49},
-                                                                                  {0.052,Ti50} } );
+  auto Ti_direct = atom( 2.87, -3.438, 6.09, 47.867, 22 );
+  auto Ti46 = atom( 0.0, 4.93, 0.59, 45.9526316, 22, 46 );
+  auto Ti47 = atom( 1.5, 3.63, 1.7, 46.9517631, 22, 47 );
+  auto Ti48 = atom( 0., -6.08, 7.84, 47.9479463, 22, 48 );
+  auto Ti49 = atom( 3.3, 1.04, 2.2, 48.9478700, 22, 49 );
+  auto Ti50 = atom( 0., 6.18, 0.179, 49.9447912, 22, 50 );
+  auto Ti_composed = mixture( { {0.082,Ti46},
+                               {0.074,Ti47},
+                               {0.738,Ti48},
+                               {0.054,Ti49},
+                               {0.052,Ti50} } );
   std::cout<<*Ti46<<std::endl;
   std::cout<<*Ti47<<std::endl;
   std::cout<<*Ti48<<std::endl;

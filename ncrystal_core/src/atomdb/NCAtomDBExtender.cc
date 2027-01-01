@@ -20,11 +20,42 @@
 
 #include "NCrystal/internal/atomdb/NCAtomDBExtender.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
+#include "NCrystal/internal/atomdb/NCAtomDataBuilder.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 namespace NC = NCrystal;
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace {
+    //We group all entries in the global cache by their hash value. Whenever a
+    //given AtomDBExtender instance populates the cache, it will check if it is
+    //actually just replicating an AtomData instance which is already in the
+    //cache. If so, it will populate it's own instance-specific cache with the
+    //object from the global cache => same AtomData instance when e.g. loading
+    //two different NCMAT files with the same new atom defined inside.
+    static std::map<std::size_t,std::vector<AtomDataSP>> s_hash2atomdatas;
+    static std::mutex s_hash2atomdatas_mutex;
+
+    AtomDataSP cachedVersion( AtomDataSP ad )
+    {
+      NCRYSTAL_LOCK_GUARD(s_hash2atomdatas_mutex);
+      static bool first = true;
+      if (first) {
+        first = false;
+        registerCacheCleanupFunction( AtomDBExtender::clearGlobalCache );
+      }
+      auto & v = s_hash2atomdatas[ad->hash()];
+      for (auto& existing_ad : v) {
+        if ( ad->sameValuesAs(*existing_ad) )
+          return existing_ad;
+      }
+      v.push_back(ad);
+      return ad;
+    }
+  }
+}
 
 void NC::AtomDBExtender::addData( const std::string& line, unsigned format_version )
 {
@@ -75,7 +106,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
     //Proper mixture:
     unsigned ncomponents = (nwords - 2) / 2;
     nc_assert(ncomponents>=2);
-    AtomData::ComponentList components;
+    AtomDataBuilder::ComponentList components;
     components.reserve(ncomponents);
     StableSum totalfraction;
     for ( auto i : ncrange(ncomponents) ) {
@@ -98,8 +129,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
         return a.fraction>b.fraction;
       return *a.data < *b.data;
     });
-    populateDB(label,
-               std::make_shared<const AtomData>(components));
+    populateDB(label,AtomDataBuilder::buildAtomData(std::move(components)));
     return;
   } else {
 
@@ -127,7 +157,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
 
     //Data entry:
     double mass = getDblWithUnit(words.at(1),"u"_s,"mass",false,false);
-    AtomData::ScatLenFM csl{ getDblWithUnit(words.at(2),"fm"_s,"coherent scattering length",true,true) };
+    AtomDataBuilder::ScatLenFM csl{ getDblWithUnit(words.at(2),"fm"_s,"coherent scattering length",true,true) };
     double incxs = getDblWithUnit(words.at(3),"b"_s,"incoherent cross section",true,false);
     double absxs = getDblWithUnit(words.at(4),"b"_s,"absorption cross section",true,false);
     nc_assert( !(mass<=0.0) );
@@ -140,13 +170,15 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
     nc_assert(!sbl.isInvalid()&&!sbl.isCustomMarker());
     //Add entry for that element/isotope (note that label_trailingnumber is 0 if
     //we are not updating a specific isotope, which is as it should be for the
-    //AtomData constructor):
-    populateDB(label,
-               std::make_shared<const AtomData>(SigmaBound{DoValidate,incxs},
-                                                csl,
-                                                SigmaAbsorption{DoValidate,absxs},
-                                                AtomMass{DoValidate,mass},
-                                                sbl.Z(),sbl.A()));
+    //builder):
+    AtomDataBuilder::ElementBuilder b;
+    b.Z = sbl.Z();
+    b.A = sbl.A();
+    b.mass = AtomMass{DoValidate,mass};
+    b.coherentScatLen = csl;
+    b.incoherentXS = SigmaBound{DoValidate,incxs};
+    b.captureXS = SigmaAbsorption{DoValidate,absxs};
+    populateDB(label,AtomDataBuilder::buildAtomData(std::move(b)));
     return;
   }
   nc_assert(false);//should not get here
@@ -180,19 +212,6 @@ NC::AtomDataSP NC::AtomDBExtender::lookupAtomData(const std::string& lbl)
   return ad;
 }
 
-namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    //We group all entries in the global cache by their hash value. Whenever a
-    //given AtomDBExtender instance populates the cache, it will check if it is
-    //actually just replicating an AtomData instance which is already in the
-    //cache. If so, it will populate it's own instance-specific cache with the
-    //object from the global cache => same AtomData instance when e.g. loading
-    //two different NCMAT files with the same new atom defined inside.
-    static std::map<std::size_t,std::vector<AtomDataSP>> s_hash2atomdatas;
-    static std::mutex s_hash2atomdatas_mutex;
-  }
-}
-
 void NC::AtomDBExtender::clearGlobalCache()
 {
   NCRYSTAL_LOCK_GUARD(s_hash2atomdatas_mutex);
@@ -201,25 +220,5 @@ void NC::AtomDBExtender::clearGlobalCache()
 
 void NC::AtomDBExtender::populateDB(const std::string& lbl, NC::AtomDataSP ad)
 {
-  NCRYSTAL_LOCK_GUARD(s_hash2atomdatas_mutex);
-  static bool first = true;
-  if (first) {
-    first = false;
-    registerCacheCleanupFunction( clearGlobalCache );
-  }
-
-  std::size_t hashval = ad->hash();
-  auto & v = s_hash2atomdatas[hashval];
-  for (auto& existing_ad : v) {
-    //The hashes match, so the additional check of sameValuesAs should ensure a
-    //practically perfect comparison (we could of course also implement
-    //operator==).
-    if (ad->sameValuesAs(*existing_ad,1e-15,1e-15)) {
-      //Found existing instance with exact same values, prefer that one:
-      nc_map_force_emplace( m_db, lbl, existing_ad );
-      return;
-    }
-  }
-  v.push_back(ad);
-  nc_map_force_emplace( m_db, lbl, std::move(ad) );
+  nc_map_force_emplace( m_db, lbl, cachedVersion( std::move( ad ) ) );
 }

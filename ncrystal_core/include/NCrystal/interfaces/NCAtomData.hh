@@ -108,33 +108,19 @@ namespace NCRYSTAL_NAMESPACE {
     std::string description(bool includeValues=true) const;
     void descriptionToStream(std::ostream&,bool includeValues=true) const;
 
-    ///////////////////////////////
-    // Constructors and plumbing //
-    ///////////////////////////////
+    //////////////////////////
+    // Comparisons and hash //
+    //////////////////////////
 
-    //Coherent scattering length in fm:
-    struct ScatLenFM final { double value; };
-
-    //Natural elements (provide just Z) or single isotopes (provide both Z and A):
-    AtomData( SigmaBound incXS, ScatLenFM cohSL, SigmaAbsorption captureXS, AtomMass avrMassAMU, unsigned Z, unsigned A=0 );
-
-    //Composite:
-    using ComponentList = std::vector<Component>;
-    AtomData( const ComponentList& components );
-
-    ~AtomData();
     bool operator <(const AtomData&) const;//Sorts roughly by (Z,A,description,uniqueid)
     bool operator ==(const AtomData& o) const
     {
       return !( *this < o ) && !( o < *this );
     }
 
-    ///////////////////////////////////////////////////////////////////////////////
-    // Check if instance has values and composition identical to that of another //
-    // instance (within indicated relative and absolute tolerances in case of    //
-    // floating point numbers. In case of components, their order matter.        //
-    ///////////////////////////////////////////////////////////////////////////////
-    bool sameValuesAs(const AtomData&, double rtol=1.0e-10, double atol=1.0e-10) const;
+    //Check if values and components (including their order) are identical to
+    //those of another instance:
+    bool sameValuesAs( const AtomData& ) const;
 
     //Hash value:
     std::size_t hash() const;
@@ -146,6 +132,13 @@ namespace NCRYSTAL_NAMESPACE {
     static const std::string& elementZToName(unsigned);//returns empty string if invalid
     static unsigned elementNameToZ(const std::string&);//returns 0 if invalid
 
+    //////////////////////////////////////////////////////////
+    // Users should not construct AtomData objects directly //
+    //////////////////////////////////////////////////////////
+
+    struct InternalState;
+    AtomData( InternalState&& );
+    ~AtomData();
 
   private:
     AtomMass m_m;
@@ -154,8 +147,6 @@ namespace NCRYSTAL_NAMESPACE {
     int16_t m_classify;//>=1: 1 isotope with that A, 0: nat. elem., <0: composite with -m_classify parts.
     uint16_t m_z;//0 if not element
     std::shared_ptr<const detail::AtomDataExtra> m_extra;//reserved
-    struct Impl;
-    friend struct Impl;
   };
 
   inline std::ostream& operator<< (std::ostream& os, const AtomData& data)

@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
+#include "NCrystal/internal/atomdb/NCAtomDataBuilder.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
@@ -38,7 +39,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     namespace internal {
 
-      using ScatLenFM = AtomData::ScatLenFM;
+      using ScatLenFM = AtomDataBuilder::ScatLenFM;
 
       std::string atomDBDataString( double mass_amu, ScatLenFM csl,
                                     double inc_xs, double abs_xs )
@@ -80,12 +81,14 @@ namespace NCRYSTAL_NAMESPACE {
 
         AtomDataSP createAtomDataSP() const
         {
-          return std::make_shared<AtomData>( SigmaBound{m_inc_xs},
-                                             m_coh_sl,
-                                             SigmaAbsorption{m_abs_xs},
-                                             AtomMass{m_mass_amu},
-                                             this->Z(),
-                                             this->A() );
+          AtomDataBuilder::ElementBuilder b;
+          b.Z = Z();
+          b.A = A();
+          b.mass = AtomMass{ m_mass_amu };
+          b.coherentScatLen = m_coh_sl;
+          b.incoherentXS = SigmaBound{ m_inc_xs };
+          b.captureXS = SigmaAbsorption{ m_abs_xs };
+          return buildAtomData( std::move( b ) );
         }
         double naturalAbundance() const { return m_abundance; }
         void modifyIncXS(double newval) { m_inc_xs = newval; }//for fixing Xenon
@@ -224,7 +227,7 @@ double NC::AtomDB::getNaturalAbundance( unsigned Z, unsigned A )
 std::string NC::AtomDB::atomDBDataString( const AtomData& ad )
 {
   return internal::atomDBDataString( ad.averageMassAMU().dbl(),
-                                     AtomData::ScatLenFM{ ad.coherentScatLenFM() },
+                                     internal::ScatLenFM{ ad.coherentScatLenFM() },
                                      ad.incoherentXS().dbl(),
                                      ad.captureXS().dbl() );
 }
