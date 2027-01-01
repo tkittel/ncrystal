@@ -31,7 +31,7 @@ Code: `ncrystal_core/src/ncmat/`.
 | `@DEBYETEMPERATURE` global or per element (removed in v8; not needed for `vdos` elements from v4; global disallowed from v4) | v1 | Debye-Waller factors and the Debye fallback dynamics (chapters 31, 35) |
 | `@DYNINFO` `element`, `fraction`, `type` sterile/freegas/scatknl/vdos/vdosdebye, plus type-specific fields; v8 `msd`, `debye_temp`, `effective_temperature` | v2 | Inelastic model per element (chapters 30-35), displacements (35) |
 | `@DENSITY` for non-crystals | v2 | Macroscopic conversion (chapter 42) |
-| `@ATOMDB` constants, isotopes, mixtures, `nodefaults` | v3 | Scattering lengths, cross sections, masses (chapter 43) |
+| `@ATOMDB` constants, isotopes, mixtures, `nodefaults` (removed in v8), `constant` (from v8) | v3 | Scattering lengths, cross sections, masses, energy dependency on or off (chapter 43) |
 | `@CUSTOM_<NAME>` free-form lines | v3 | Plugins (chapter 53); the core's `@CUSTOM_HARDSPHERESANS` (chapter 41); `@CUSTOM_UNOFFICIALHACKS` for developer switches |
 | `@STATEOFMATTER` solid/liquid/gas (mandatory for non-crystals in v8) | v5 | Elastic physics of amorphous solids (chapter 24) |
 | `@OTHERPHASES` fraction + cfg-string lines | v6 | Multiphase materials (chapter 42) |

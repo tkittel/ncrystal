@@ -32,19 +32,21 @@ There is no `v4.4.6` tag. I used commit `aee2e1552` ("Update version numbers to 
 
 ## 3. Atom DB
 - **Files:** `src/atomdb/NCAtomDB.cc` (Delta0) and `NCAtomDBExtender.cc` (handles `@ATOMDB` and `atomdb=` lines; dedups identical AtomData instances via a global cache).
-- **Content:** 348 entries (natural elements and isotopes), keyed by (Z,A) with A=0 meaning the natural element. Values are mass, b_coh, sigma_inc and sigma_abs. The auto-generated table cites:
+- **Content:** 381 entries (natural elements and isotopes), keyed by (Z,A) with A=0 meaning the natural element. Values are mass, b_coh, sigma_inc and sigma_abs. The auto-generated table cites:
   - Scattering lengths: the ATI Vienna table (Scattering_lengths_table_20010419, parsed from the HTML), following Landolt-Bornstein I/16A and ADNDT 49 (1991) 65 (i.e. Sears 1992).
-  - Masses and natural abundances: AME2016 (Huang et al., CPC 41 030002). Natural-element masses are computed from isotopes, so they deviate slightly from CIAAW values.
+  - Isotope masses: AME2016 (Huang et al., CPC 41 030002).
+  - Natural abundances: "Isotopic compositions of the elements" of 2024 (CIAAW) or 2009 (Pure Appl. Chem. 83 (2011) 397). Natural-element masses are computed from isotopes.
 - **Manual fixes:**
   1. Four legacy elements kept from pre-v2.1.
-  2. Xe sigma_inc set to 1.16133 b (was 0).
-  3. Ca b_coh 4.7->5.795 fm and Ca40 -> 5.9096 fm, per NIMA 2019 doi:10.1016/j.nima.2019.02.072.
-- **Abundances:** natural abundances are present in the generator but commented out. Isotope mixtures are only via `@ATOMDB`.
+  2. Xe sigma_inc set to 1.30 b (was 0).
+  3. 33 isotopes which the table lacks.
+- **Abundances:** the natural abundances of isotopes are in the table, and are used in the energy dependent curves of natural elements. Isotope mixtures are only via `@ATOMDB`.
 - **Labels:** D and T are aliases for H2 and H3. Generic labels X, X1..X99 may denote mixtures only.
 - **`@ATOMDB` syntax** (NCMAT v3+):
   - `Sym mass u b_coh fm sigma_inc b sigma_abs b`
   - `X is f1 A f2 B ...`
-  - `nodefaults`
+  - `nodefaults` (only NCMAT v3 to v7)
+  - `constant` or `Ag constant` (from NCMAT v8), to turn off energy dependency
   - Lines are evaluated in order.
 - **`atomdb=` cfg:** same syntax, with `:` acting as a space and `@` as a line separator. It appends to the file's `@ATOMDB`.
 - **Quick factories** (`solid::`, `gasmix::`) accept atomdb lines with `_` separators, e.g. `B_is_0.95_B10_0.05_B11`.
