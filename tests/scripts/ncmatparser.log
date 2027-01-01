@@ -59,7 +59,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 8
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X 10.0u 1fm 2b 5b". Error is: Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X 10.0u 1fm 2b 5b": Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
 
 
 ==> Test 9
@@ -67,7 +67,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 10
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X 10.0u 1fm 2b 5b". Error is: Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X 10.0u 1fm 2b 5b": Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
 
 
 ==> Test 11
@@ -163,7 +163,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 34
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X 10.0u 1fm 2b 5b". Error is: Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X 10.0u 1fm 2b 5b": Invalid specification (label "X" is a custom marker, but those are not allowed in data entry lines)
 
 
 ==> Test 35
@@ -183,7 +183,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 39
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X17 10.0u 1fm 2b 5b". Error is: Invalid specification (label "X17" is a custom marker, but those are not allowed in data entry lines)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X17 10.0u 1fm 2b 5b": Invalid specification (label "X17" is a custom marker, but those are not allowed in data entry lines)
 
 
 ==> Test 40
@@ -203,7 +203,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 44
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X99 10.0u 1fm 2b 5b". Error is: Invalid specification (label "X99" is a custom marker, but those are not allowed in data entry lines)
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X99 10.0u 1fm 2b 5b": Invalid specification (label "X99" is a custom marker, but those are not allowed in data entry lines)
 
 
 ==> Test 45
@@ -1063,7 +1063,7 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 259
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "X1 is 0.5 Al 0.5 Q". Error is: Invalid specification. The label "Q" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X99 (or up to X9999 starting with NCMAT v8)).
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "X1 is 0.5 Al 0.5 Q": Invalid specification. The label "Q" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X99 (or up to X9999 starting with NCMAT v8)).
 
 
 ==> Test 260
@@ -1567,11 +1567,11 @@ Caught expected NCBadInput('"(anonymous TextData, 79bytes, type=ncmat)": wrong n
 
 
 ==> Test 385
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al nanu 3.449fm 0.0082b 0.231b". Error is: Invalid specification. Line has unsupported format: "Al nanu 3.449fm 0.0082b 0.231b"
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "Al nanu 3.449fm 0.0082b 0.231b": Invalid specification. Line has unsupported format: "Al nanu 3.449fm 0.0082b 0.231b"
 
 
 ==> Test 386
-==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line: "Al is nan Al 1 Cr". Error is: Invalid specification (invalid fraction: "nan" )
+==> Correct! NCBadInput: Invalid entry in @ATOMDB section in the line "Al is nan Al 1 Cr": Invalid specification (invalid fraction: "nan" )
 
 
 ==> Test 387

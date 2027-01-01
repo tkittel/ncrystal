@@ -157,7 +157,7 @@ sccutoff  ->  20  ->  sccutoff
   => Got expected ERROR: NC::BadInput: Syntax error in parameter string: forbidden "{" character encountered.
 
 ------> Parsing "vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 and lala ; ; ;vdoslux\n	=34":
-  => Got expected ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line: "B:is:B10:and:lala". Error is: Invalid specification. Line has unsupported format: "B is B10 and lala"
+  => Got expected ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "B:is:B10:and:lala": Invalid specification. Line has unsupported format: "B is B10 and lala"
 
 ------> Parsing "vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 ; ; ;vdoslux\n	=3":
   => Parsed 2 entries (+0 toplvl entries)
@@ -581,7 +581,7 @@ sccutoff  ->  20  ->  sccutoff
   => .get_temp(): 500K
 
 ------> Parsing "vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 and ala ; ; ;vdoslux\n	=34":
-  => Got expected ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line: "B:is:B10:and:ala". Error is: Invalid specification. Line has unsupported format: "B is B10 and ala"
+  => Got expected ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "B:is:B10:and:ala": Invalid specification. Line has unsupported format: "B is B10 and ala"
 
 ------> Parsing "vdoslux=2; ; ; ;  ;    ;;;;atomdb=  Al is Al27@B is B10 ; ; ;vdoslux\n	=34":
   => Got expected ERROR: NC::BadInput: vdoslux must be an integral value from 0 to 6 (or 100 to 106)

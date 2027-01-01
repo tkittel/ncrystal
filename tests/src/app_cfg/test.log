@@ -584,7 +584,7 @@ Dynamic info for He3 (100%):
 
 ---------------------------------------------------------------------------------
 MatCfg("fake.ncmat;inelas=freegas")
-Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line: "nodefaults He". Error is: Invalid specification. Line has unsupported format: "nodefaults He"
+Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "nodefaults He": Invalid specification. Line has unsupported format: "nodefaults He"
 
 ---------------------------------------------------------------------------------
 MatCfg("fake.ncmat;atomdb=nodefaults@He3:4u:1fm:1b:1b@He:is:He3;inelas=freegas")
