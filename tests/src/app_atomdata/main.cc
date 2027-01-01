@@ -24,6 +24,12 @@
 #include <iostream>
 namespace NC = NCrystal;
 
+//Copying the pointer to the components would free them twice:
+static_assert( !std::is_copy_constructible<NC::AtomData>::value
+               && !std::is_move_constructible<NC::AtomData>::value
+               && !std::is_copy_assignable<NC::AtomData>::value
+               && !std::is_move_assignable<NC::AtomData>::value, "" );
+
 int main()
 {
   auto H_direct = std::make_shared<NC::AtomData>( NC::SigmaBound{80.26}, NC::AtomData::ScatLenFM{-3.7390}, NC::SigmaAbsorption{0.3326}, NC::AtomMass{1.007825032241}, 1 );
