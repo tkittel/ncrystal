@@ -31,7 +31,7 @@ namespace NCRYSTAL_NAMESPACE {
   using AtomDataSP = shared_obj<const AtomData>;
   using OptionalAtomDataSP = std::shared_ptr<const AtomData>;
 
-  class NCRYSTAL_API AtomData : public UniqueID {
+  class NCRYSTAL_API AtomData : public UniqueID, private NoCopyMove {
   public:
 
     //Immutable data structure providing physical constants related to a
@@ -122,11 +122,6 @@ namespace NCRYSTAL_NAMESPACE {
     using ComponentList = std::vector<Component>;
     AtomData( const ComponentList& components );
 
-    AtomData ( AtomData && ) = default;
-    AtomData & operator= ( AtomData && ) = default;
-    AtomData ( const AtomData & ) = delete;
-    AtomData & operator= ( const AtomData & ) = delete;
-    AtomData() = delete;
     ~AtomData();
     bool operator <(const AtomData&) const;//Sorts roughly by (Z,A,description,uniqueid)
     bool operator ==(const AtomData& o) const
