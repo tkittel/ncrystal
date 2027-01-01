@@ -27,13 +27,13 @@ namespace NCRYSTAL_NAMESPACE {
 
   namespace AtomDataBuilder {
 
-    //Coherent scattering length in fm:
+    //Coherent scattering length in fm (real part):
     struct ScatLenFM final { double value; };
 
     using ComponentList = std::vector<AtomData::Component>;
 
-    //Natural element (A=0) or single isotope. The absorption cross section is
-    //the value at 2200m/s:
+    //Natural element (A=0) or single isotope. Scattering length and cross
+    //sections are the values at 2200m/s:
     struct ElementBuilder final {
       unsigned Z = 0;
       unsigned A = 0;

@@ -102,6 +102,10 @@ class AtomData:
     represent atoms in doped crystals. E.g. if a small fraction (0.1%) of
     Cr-ions replace some Al-ions in a Al2O3 lattice, the AtomData could
     represent a mix of 0.1% Cr and 99.9% Al.
+
+    All cross sections and scattering lengths are at 2200m/s. Scattering
+    lengths are complex numbers, but their imaginary part is only significant
+    for strong absorbers like Gd.
     """
     def __init__(self,fields,label='',components=()):
         """internal usage only"""
@@ -110,6 +114,7 @@ class AtomData:
         self.__m = fields['mass']
         self.__incxs = fields['incxs']
         self.__cohsl_fm = fields['cohsl_fm']
+        self.__cohxs = fields['cohxs']
         self.__absxs = fields['absxs']
         self.__dl = label
         self.__descr = fields['description']
@@ -123,14 +128,15 @@ class AtomData:
         """Atomic mass in Daltons (averaged appropriately over constituents)"""
         return self.__m
     def coherentScatLen(self):
-        """Coherent scattering length in sqrt(barn)=10fm"""
+        """Real part of the coherent scattering length in sqrt(barn)=10fm"""
         return self.__cohsl_fm*0.1#0.1 is fm/sqrt(barn)
     def coherentScatLenFM(self):
-        """Coherent scattering length in fm"""
+        """Real part of the coherent scattering length in fm"""
         return self.__cohsl_fm
     def coherentXS(self):
-        """Bound coherent cross section in barn. Same as 4*pi*coherentScatLen()**2"""
-        return _nc_constants.k4Pidiv100*self.__cohsl_fm**2
+        """Bound coherent cross section in barn. This is 4*pi*|b|**2, where b is
+        the complex coherent scattering length."""
+        return self.__cohxs
     def incoherentXS(self):
         """Bound incoherent cross section in barn"""
         return self.__incxs

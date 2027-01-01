@@ -35,6 +35,16 @@ std::string NC::AtomData::elementName() const
   return name;
 }
 
+NC::SigmaBound NC::AtomData::coherentXS() const
+{
+  constexpr double kkk = k4Pi*0.01;//0.01 is barn/fm^2
+  //Imaginary part of <b> in sqrt(barn):
+  constexpr double kim = ( AtomUtils::const_xssqrte2imscatlen
+                           *constexpr_sqrt( const_ekin_2200m_s.dbl() ) );
+  return SigmaBound{ ncfma( m_csl*m_csl, kkk,
+                            k4Pi*ncsquare( kim*m_axs ) ) };
+}
+
 std::string NC::AtomData::description(bool includeValues) const
 {
   std::ostringstream ss;

@@ -19,6 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/internal/atomdb/NCAtomDataBuilder.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 
@@ -134,13 +135,17 @@ NC::AtomDataSP NCADB::buildAtomData( ComponentList&& components )
   state.mass = AtomMass{ k*sum_wm.sum() };
   state.coherentScatLenFM = k*sum_wcsl.sum();
   state.captureXS = k*sum_waxs.sum();
-  //The incoherent cross section also gets the variance of the scattering
-  //length:
+  //The incoherent cross section also gets the variance of the (complex)
+  //scattering length:
+  constexpr double kim = ( AtomUtils::const_xssqrte2imscatlen
+                           *constexpr_sqrt( const_ekin_2200m_s.dbl() ) );
   StableSum sum_wixs;
   for ( const auto& cf : components ) {
     const AtomData& c = cf.data;
-    const double db = 0.1*( c.coherentScatLenFM()-state.coherentScatLenFM );
-    sum_wixs.add( cf.fraction*( c.incoherentXS().dbl() + k4Pi*db*db ) );
+    const double dre = 0.1*( c.coherentScatLenFM()-state.coherentScatLenFM );
+    const double dim = kim*( c.captureXS().dbl()-state.captureXS );
+    sum_wixs.add( cf.fraction*( c.incoherentXS().dbl()
+                                + k4Pi*( dre*dre + dim*dim ) ) );
   }
   state.incoherentXS = k*sum_wixs.sum();
   state.components = std::move( components );

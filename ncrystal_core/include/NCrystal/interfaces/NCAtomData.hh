@@ -45,20 +45,20 @@ namespace NCRYSTAL_NAMESPACE {
     //  Cross sections and mass //
     //////////////////////////////
 
-    //Cross sections are bound cross sections with a unit of barn, and values
-    //are combined from the constituents in the appropriate manner (which is
-    //averaging for mass and coherentScatLen, and a proper variance calculation
-    //for incoherentXS). Note that we use sqrt(barn)=10fm for the unit of
-    //scattering lengths, which is 10 times higher than the unit of fm often
-    //used in the field. With these units xs=4pi*(scatlen)^2.
+    //Scattering lengths and bound cross sections at 2200m/s. Scattering lengths
+    //are in sqrt(barn)=10fm, i.e. 10 times the unit of fm often used in the
+    //field. The scattering length b is a complex number. Its imaginary part
+    //follows from captureXS, and is only significant for strong absorbers like
+    //Gd. In the following, <..> is the average over all constituents, isotopes
+    //and spin states.
 
     AtomMass averageMassAMU() const;//in Daltons
-    double coherentScatLen() const;//units of sqrt(barn)=10fm
+    double coherentScatLen() const;//sqrt(barn), real part of <b>
     double coherentScatLenFM() const;//same in fm
-    SigmaBound coherentXS() const;//barn
-    SigmaBound incoherentXS() const;//barn
-    SigmaBound scatteringXS() const;//barn [=coherentXS()+incoherentXS()]
-    SigmaAbsorption captureXS() const;//barn, value at v_neutron = 2200m/s
+    SigmaBound coherentXS() const;//barn, 4pi*|<b>|^2
+    SigmaBound incoherentXS() const;//barn, 4pi*(<|b|^2>-|<b>|^2)
+    SigmaBound scatteringXS() const;//barn, 4pi*<|b|^2> [=coherentXS()+incoherentXS()]
+    SigmaAbsorption captureXS() const;//barn
 
     //Free rather than bound cross sections. The free cross sections are
     //obtained by multiplying the bound ones with (A/(1+A))^2 where A is the
@@ -220,17 +220,9 @@ inline double NCrystal::AtomData::coherentScatLenFM() const
   return m_csl;
 }
 
-inline NCrystal::SigmaBound NCrystal::AtomData::coherentXS() const
-{
-  constexpr double kkk = k4Pi*0.01;//0.01 is barn/fm^2
-  return NCrystal::SigmaBound{m_csl*m_csl*kkk};
-}
-
 inline NCrystal::SigmaBound NCrystal::AtomData::scatteringXS() const
 {
-  //Explicit fma, since contraction could differ between inlined copies:
-  constexpr double kkk = k4Pi*0.01;//0.01 is barn/fm^2
-  return NCrystal::SigmaBound{std::fma(m_csl*m_csl,kkk,m_ixs)};
+  return NCrystal::SigmaBound{coherentXS().dbl()+m_ixs};
 }
 
 inline NCrystal::SigmaAbsorption NCrystal::AtomData::captureXS() const

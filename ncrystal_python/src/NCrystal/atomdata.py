@@ -283,13 +283,20 @@ def _atomdb_row_strs( d, header ):
     #Text values of an atomdb entry. Values stored in the database (mass,
     #cohsl, incohxs, absxs) are formatted with at most 15 significant digits,
     #which reproduces their stored decimal form. Their uncertainty is taken
-    #as half a unit in their last digit, and propagated to the derived
-    #cohxs=4*pi*cohsl^2 and scatxs=cohxs+incohxs, which are rounded at the
-    #decimal place of the leading digit of their uncertainty (so rounding adds
-    #at most half of it).
+    #as half a unit in their last digit, and propagated to the derived cohxs
+    #and scatxs=cohxs+incohxs, which are rounded at the decimal place of the
+    #leading digit of their uncertainty (so rounding adds at most half of it).
+    #One part of cohxs is given by cohsl, and the rest is proportional to
+    #absxs^2 (from the imaginary part of the scattering length).
+    from .constants import k4Pidiv100
     stored = { k: _dbval_str( d[k] ) for k in ('mass','cohsl','incohxs','absxs') }
-    dcoh = ( d['cohxs'] * 2.0 * _half_ulp( stored['cohsl'] ) / abs( d['cohsl'] )
-             if d['cohsl'] else 0.0 )
+    cre = k4Pidiv100 * d['cohsl']**2
+    cim = max( 0.0, d['cohxs'] - cre )
+    dcoh = 0.0
+    if d['cohsl']:
+        dcoh += 2.0 * cre * _half_ulp( stored['cohsl'] ) / abs( d['cohsl'] )
+    if d['absxs']:
+        dcoh += 2.0 * cim * _half_ulp( stored['absxs'] ) / d['absxs']
     dinc = _half_ulp( stored['incohxs'] ) if d['incohxs'] else 0.0
     vals = dict( stored, cohxs = _fmt_with_uncertainty( d['cohxs'], dcoh ),
                  scatxs = _fmt_with_uncertainty( d['scatxs'], dcoh + dinc ) )

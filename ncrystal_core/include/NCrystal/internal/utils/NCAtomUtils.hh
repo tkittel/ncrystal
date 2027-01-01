@@ -22,6 +22,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/core/NCSmallVector.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/utils/NCStrView.hh"
 
 namespace NCRYSTAL_NAMESPACE {
@@ -137,6 +138,15 @@ namespace NCRYSTAL_NAMESPACE {
     //except when there is a single entry, which is written as just its name:
     using NamedCounts = std::vector<std::pair<std::string,double>>;
     std::string formatChemicalFormula( NamedCounts );
+
+    ////////////////////////
+    // Scattering lengths //
+    ////////////////////////
+
+    //Optical theorem: |Im(b)| in sqrt(barn) per (cross section)*sqrt(ekin) in
+    //barn*sqrt(eV):
+    constexpr double const_xssqrte2imscatlen
+    = 1e-4/(k4Pi*constexpr_sqrt(0.5*const_hhm));
 
     ////////////////////////////
     // Compositions of atoms. //

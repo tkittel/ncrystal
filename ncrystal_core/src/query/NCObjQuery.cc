@@ -273,10 +273,11 @@ namespace NCRYSTAL_NAMESPACE {
   namespace {
     void streamAtomDataFields( std::ostream& os, const AtomData& ad )
     {
-      //Opening brace and the fields mass (amu), cohsl_fm (fm), incxs and absxs
-      //(barn), z and a (0 if not well defined) and description:
+      //Opening brace and the fields mass (amu), cohsl_fm (fm), cohxs, incxs and
+      //absxs (barn), z and a (0 if not well defined) and description:
       streamJSONDictEntry( os, "mass", ad.averageMassAMU(), JSONDictPos::FIRST );
       streamJSONDictEntry( os, "cohsl_fm", ad.coherentScatLenFM() );
+      streamJSONDictEntry( os, "cohxs", ad.coherentXS() );
       streamJSONDictEntry( os, "incxs", ad.incoherentXS() );
       streamJSONDictEntry( os, "absxs", ad.captureXS() );
       streamJSONDictEntry( os, "z", ad.isElement() ? ad.Z() : 0u );
