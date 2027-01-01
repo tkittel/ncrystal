@@ -137,8 +137,9 @@ namespace NCRYSTAL_NAMESPACE {
 void NCAU::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
 {
   nc_assert(ncmat_version>=3);//all NCMAT versions >= v3 have the same ATOMDB
-                              //format, apart from the custom markers
-                              //beyond X99 added in v8
+                              //format, apart from the changes in v8: custom
+                              //markers beyond X99, and "constant" instead of
+                              //"nodefaults"
 
   auto isDblWithUnit = [](const std::string& s, const std::string& unit, double& val) -> bool
   {
@@ -164,13 +165,24 @@ void NCAU::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
       NCRYSTAL_THROW2(BadInput,"Invalid specification (must only contain a-zA-Z0-9 and "<<allowed_special_chars<<") :\""<<w<<"\"");
   }
 
-  if (nwords==1&&words.front()=="nodefaults")
+  if (nwords==1&&words.front()=="nodefaults") {
+    if ( ncmat_version >= 8 )
+      NCRYSTAL_THROW(BadInput,"the \"nodefaults\" keyword is not allowed in"
+                     " NCMAT v8 or later");
     return;//ok (if first line)
+  }
 
   auto joinedline = [&words](){ return joinstr(words); };
 
   auto throwGeneralError = [&joinedline]() { NCRYSTAL_THROW2(BadInput,"Invalid specification. Line"
                                                              " has unsupported format: \""<<joinedline()<<"\""); };
+
+  const bool mode_constant = nwords <= 2 && words.back() == "constant";
+  if ( mode_constant && ncmat_version < 8 )
+    NCRYSTAL_THROW(BadInput,"the \"constant\" keyword is only allowed in"
+                   " NCMAT v8 or later");
+  if ( mode_constant && nwords == 1 )
+    return;
 
   bool mode_is = (nwords==3||(nwords>=4&&nwords%2==0)) && words.at(1) == "is";
   double val_mass,val_csl, val_ixs,val_axs;
@@ -191,7 +203,7 @@ void NCAU::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
   }
 
   nc_assert(! (mode_is && mode_dataentry) );
-  if ( !mode_is && !mode_dataentry )
+  if ( !mode_is && !mode_dataentry && !mode_constant )
     throwGeneralError();
 
   //Check label at first position:
@@ -217,6 +229,8 @@ void NCAU::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
       invalidLabelError(lbl);
   };
   checkLabel(label);
+  if ( mode_constant )
+    return;
 
   //Data entry lines:
   if ( mode_dataentry ) {

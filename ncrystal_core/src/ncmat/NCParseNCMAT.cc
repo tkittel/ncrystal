@@ -1103,7 +1103,7 @@ void NC::NCMATParser::handleSectionData_ATOMDB(const Parts& parts, unsigned line
 {
   if (parts.empty())
     return;//end of section, nothing to do
-  if ( parts.at(0)!="nodefaults" )
+  if ( !isOneOf(parts.at(0),"nodefaults","constant") )
     validateElementName(parts.at(0),lineno);
   m_data.atomDBLines.emplace_back(parts);
 }

@@ -559,25 +559,17 @@ namespace NCRYSTAL_NAMESPACE {
       static constexpr auto name = "atomdb";
       static constexpr auto group = VarGroupId::Info;
       static constexpr auto description =
-        "Modify atomic definitions if supported"
-        " (in practice this is unlikely to be supported by anything"
-        " except NCMAT data). The string must follow a syntax"
-        " identical to that used in @ATOMDB sections of NCMAT file"
-        " (cf. https://github.com/mctools/ncrystal/wiki/NCMAT-format),"
-        " with a few exceptions explained here:"
-        " First of all, colons (':') are interpreted as whitespace characters,"
-        " which might occasionally be useful (e.g. on the command line). Next,"
-        " '@' characters play the role of line separators. Finally,"
-        " when used with an NCMAT file that already includes an"
-        " internal @ATOMDB section, the effect will essentially be to"
-        " combine the two sections by appending the atomdb lines from"
-        " this cfg parameter to the lines already present in the input"
-        " data. The exception is the case where the cfg parameter"
-        " contains an initial line with the single word \"nodefaults\""
-        " the effect of which will always be the same as if it was"
-        " placed on the very first line in the @ATOMDB section"
-        " (i.e. NCrystal's internal database of elements and isotopes"
-        " will be ignored)."
+        "Modify atomic definitions if supported (in practice this is unlikely"
+        " to be supported by anything except NCMAT data). The string must"
+        " follow the syntax of @ATOMDB sections in the latest version of the"
+        " NCMAT format (cf."
+        " https://github.com/mctools/ncrystal/wiki/NCMAT-format), with two"
+        " additions for whitespace and newlines: colons (':') are interpreted"
+        " as space characters and '@' characters play the role of line"
+        " separators. If used with an NCMAT file that already includes an"
+        " internal @ATOMDB section, the effect will essentially be to combine"
+        " the two sections by appending the atomdb lines from this cfg"
+        " parameter to the lines already present in the input data."
         ;
 
       static constexpr value_type default_value() { return StrView::make(""); }
@@ -598,8 +590,6 @@ namespace NCRYSTAL_NAMESPACE {
             NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter in the line \""
                             <<part_joined<<"\": "<<e.what());
           }
-          if ( part_joined == "nodefaults" && !result.empty() )
-            NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter (\"nodefaults\" must be the first line).");
           if ( !result.empty() )
             result += '@';
           result.append(part_joined.data(),part_joined.size());

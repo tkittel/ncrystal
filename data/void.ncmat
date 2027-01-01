@@ -8,8 +8,10 @@ NCMAT v8
 # if the material is converted for usage by other codes like Geant4 or OpenMC.
 #
 @ATOMDB
-   #Turn off physics on this modified hydrogen by putting cross sections to 0.
+   #Turn off physics on this modified hydrogen by putting cross sections to 0, at
+   #all energies.
    H 1.007975973752u 0fm 0b 0b
+   H constant
 @STATEOFMATTER
   gas
 @DYNINFO

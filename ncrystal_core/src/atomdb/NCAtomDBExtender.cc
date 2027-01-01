@@ -23,7 +23,6 @@
 #include "NCrystal/internal/atomdb/NCAtomDataBuilder.hh"
 #include "NCrystal/internal/fact_utils/NCFactoryUtils.hh"
 #include "NCrystal/internal/utils/NCString.hh"
-#include "NCrystal/internal/utils/NCAtomUtils.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCAtomCurvesDef.hh"
 
@@ -56,6 +55,30 @@ namespace NCRYSTAL_NAMESPACE {
       v.push_back(ad);
       return ad;
     }
+
+    //The same atom, but without any energy dependency:
+    AtomDataSP asConstant( const AtomDataSP& ad )
+    {
+      using AtomDataBuilder::buildAtomData;
+      if ( ad->isComposite() ) {
+        AtomDataBuilder::ComponentList components;
+        components.reserve( ad->nComponents() );
+        for ( auto i : ncrange( ad->nComponents() ) ) {
+          const auto& c = ad->getComponent(i);
+          components.push_back( { c.fraction, asConstant( c.data ) } );
+        }
+        return buildAtomData( std::move( components ) );
+      }
+      AtomDataBuilder::ElementBuilder b;
+      b.Z = ad->Z();
+      b.A = ad->isSingleIsotope() ? ad->A() : 0;
+      b.mass = ad->averageMassAMU();
+      b.coherentScatLen = { ad->coherentScatLenFM() };
+      b.incoherentXS = ad->incoherentXS();
+      b.captureXS = ad->captureXS();
+      auto res = buildAtomData( std::move( b ) );
+      return res->sameValuesAs( ad ) ? ad : res;
+    }
   }
 }
 
@@ -83,6 +106,23 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
   //won't get any "nodefaults" lines):
   AtomUtils::validateAtomDBLine( words, format_version );
 
+  if ( words.back() == "constant" ) {
+    //Applies to lines already added as well, so start over with those:
+    if ( words.size() == 1 )
+      m_allConstant = true;
+    else
+      m_constant.insert( AtomUtils::AtomSymbol( words.front() ) );
+    m_db.clear();
+    for ( auto& line : m_lines )
+      applyLine( line );
+    return;
+  }
+  applyLine( words );
+  m_lines.push_back( words );
+}
+
+void NC::AtomDBExtender::applyLine( const VectS& words )
+{
   nc_assert(words.size()<std::numeric_limits<unsigned>::max());
   const unsigned nwords = static_cast<unsigned>(words.size());
   nc_assert(nwords>=3);
@@ -195,7 +235,8 @@ NC::OptionalAtomDataSP NC::AtomDBExtender::lookupAtomDataAllowMissing(const std:
   if (m_allowInbuiltDB) {
     OptionalAtomDataSP ad = AtomDB::getIsotopeOrNatElem(lbl);
     if ( ad != nullptr )
-      return ad;
+      return ( isConstant( AtomUtils::AtomSymbol( lbl ) )
+               ? OptionalAtomDataSP( cachedVersion( asConstant( ad ) ) ) : ad );
   }
   return nullptr;
 }
@@ -221,7 +262,14 @@ void NC::AtomDBExtender::clearGlobalCache()
   s_hash2atomdatas.clear();
 }
 
+bool NC::AtomDBExtender::isConstant( const AtomUtils::AtomSymbol& symbol ) const
+{
+  return m_allConstant || m_constant.count( symbol );
+}
+
 void NC::AtomDBExtender::populateDB(const std::string& lbl, NC::AtomDataSP ad)
 {
+  if ( isConstant( AtomUtils::AtomSymbol( lbl ) ) )
+    ad = asConstant( ad );
   nc_map_force_emplace( m_db, lbl, cachedVersion( std::move( ad ) ) );
 }

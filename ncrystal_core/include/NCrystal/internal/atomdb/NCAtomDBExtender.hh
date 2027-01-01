@@ -22,6 +22,8 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/interfaces/NCAtomData.hh"
+#include "NCrystal/internal/utils/NCAtomUtils.hh"
+#include <set>
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -41,7 +43,12 @@ namespace NCRYSTAL_NAMESPACE {
   //be cleared by a call to the global clearCaches() function from NCMem.hh).
   //
   //Atoms with user provided values have the same energy dependency as those of
-  //the inbuilt database, adjusted to the values provided.
+  //the inbuilt database, adjusted to the values provided. A line like
+  //"Ag constant" removes all energy dependency from the atom with that label
+  //(but not from e.g. its isotopes), and "constant" does so for all atoms: the
+  //scattering length and incoherent cross section are then constant, and
+  //absorption follows 1/v, with the values at 2200m/s. This is no matter which
+  //other lines come before or after.
 
   class AtomDBExtender final : private MoveOnly {
   public:
@@ -80,8 +87,13 @@ namespace NCRYSTAL_NAMESPACE {
 
   private:
     bool m_allowInbuiltDB;
+    void applyLine( const VectS& );
+    bool isConstant( const AtomUtils::AtomSymbol& ) const;
     void populateDB(const std::string&,AtomDataSP);
     std::map<std::string,AtomDataSP> m_db;
+    std::vector<VectS> m_lines;//except those with "constant"
+    std::set<AtomUtils::AtomSymbol> m_constant;
+    bool m_allConstant = false;
   };
 
 }

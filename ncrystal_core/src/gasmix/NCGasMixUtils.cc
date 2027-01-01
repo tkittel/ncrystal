@@ -377,11 +377,8 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
 {
   //1) Set up atom db:
   AtomDBExtender atomdb;//<-- the database
-  for ( auto& a : req.atomDBLines ) {
-    if ( a.size() == 1 && a.front() == "nodefaults" )
-      NCRYSTAL_THROW(BadInput,"nodefaults keyword not allowed in gas mixture atomdb");
+  for ( auto& a : req.atomDBLines )
     atomdb.addData( a );
-  }
 
   //2) Handle relativeHumidity:
   if ( req.relativeHumidity > 0 ) {

@@ -85,10 +85,10 @@ namespace NCRYSTAL_NAMESPACE {
     // BadInput exception is thrown, which means that any code implementing   //
     // subsequent parsing of the lines is allowed to simply assume correct    //
     // format. Note that it only validates a single line at a time, and       //
-    // therefore does not verify that a line with the word "nodefaults" comes //
-    // first. It also does not verify if a line is missing previous           //
-    // definitions (i.e. if it refers to X5 it can't check if X5 was defined  //
-    // previously):                                                           //
+    // therefore does not verify that a line with the word "nodefaults" (v3   //
+    // to v7) comes first. It also does not verify if a line is missing       //
+    // previous definitions (i.e. if it refers to X5 it can't check if X5 was //
+    // defined previously):                                                   //
     ////////////////////////////////////////////////////////////////////////////
 
     void validateAtomDBLine( const VectS& words,

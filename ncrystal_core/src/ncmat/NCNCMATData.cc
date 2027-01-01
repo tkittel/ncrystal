@@ -811,7 +811,7 @@ void NC::NCMATData::validate() const
   //Check that any custom markers used in atompos/debyetemp/dyninfo sections are defined in atomdb section:
   std::set<std::string> atomdb_custommarkers;
   for(auto& e : atomDBLines) {
-    if (AtomUtils::AtomSymbol(e.at(0)).isCustomMarker())
+    if (e.back()!="constant"&&AtomUtils::AtomSymbol(e.at(0)).isCustomMarker())
       atomdb_custommarkers.insert(e.at(0));
   }
   for (auto& e : allElementNames) {

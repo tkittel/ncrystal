@@ -297,25 +297,21 @@ NC::Info NC::loadNCMAT( NCMATData&& data,
   /////////////////////////////////////////////////////////
 
   //Add AtomDB "lines", first from the NCMAT data itself and secondly from the
-  //configuration variable named atomdb. Both of these sources are allowed to
-  //start with an initial "line" containing the word "nodefaults". If either
-  //does, access to the in-built database of isotopes and natural elements is
-  //disabled (thus all atom data used in the file must be provided directly in
-  //the other AtomDB "lines").
-  const bool ncmat_atomdb_nodefs = (data.hasAtomDB() && data.atomDBLines.at(0).size()==1 && data.atomDBLines.at(0).at(0)=="nodefaults");
-  const bool cfgvar_atomdb_nodefs = ( !cfgvars.atomdb.empty() && cfgvars.atomdb.at(0).size()==1 && cfgvars.atomdb.at(0).at(0)=="nodefaults");
-  const bool allowInbuilt = !( ncmat_atomdb_nodefs || cfgvar_atomdb_nodefs );
+  //configuration variable named atomdb. In NCMAT v3 to v7, the former can start
+  //with the word "nodefaults". If so, access to the in-built database of
+  //isotopes and natural elements is disabled (thus all atom data used in the
+  //file must be provided directly in the other AtomDB "lines").
+  const bool nodefaults = ( data.hasAtomDB()
+                            && data.atomDBLines.front().size()==1
+                            && data.atomDBLines.front().front()=="nodefaults" );
 
-  AtomDBExtender atomdb(allowInbuilt);//<-- the database
+  AtomDBExtender atomdb(!nodefaults);//<-- the database
 
-  if (data.hasAtomDB()) {
-    for (unsigned i = (ncmat_atomdb_nodefs?1:0); i<data.atomDBLines.size(); ++i)
-      atomdb.addData(data.atomDBLines.at(i),data.version);
-  }
-  if ( !cfgvars.atomdb.empty() ) {
-    for (unsigned i = (cfgvar_atomdb_nodefs?1:0); i<cfgvars.atomdb.size(); ++i)
-      atomdb.addData(cfgvars.atomdb.at(i),NCMATData::latest_version);
-  }
+  for ( auto&& line : enumerate(data.atomDBLines) )
+    if ( line.idx > 0 || !nodefaults )
+      atomdb.addData(line.val,data.version);
+  for ( auto& line : cfgvars.atomdb )
+    atomdb.addData(line,NCMATData::latest_version);
 
   static_assert(AtomDBExtender::latest_version==NCMATData::latest_version,"inconsistent latest_version");//consistency check (putting in this file as it is convenient)
 

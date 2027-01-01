@@ -584,13 +584,9 @@ NC::InfoPtr NC::Lazy::buildInfo( const LazyCfgVars& cfg, const ParsedLazyData& d
   //dyninfos.reserve(data.chemform.size());
 
   //Setup atomdb (support atomdb cfg keyword):
-  const bool cfg_atomdb_nodefs = ( !cfg.atomdb.empty() && cfg.atomdb.at(0).size()==1
-                                   && cfg.atomdb.at(0).at(0)=="nodefaults");
-  AtomDBExtender atomdb(!cfg_atomdb_nodefs);//<-- the database
-  if ( !cfg.atomdb.empty() ) {
-    for (unsigned i = (cfg_atomdb_nodefs?1:0); i<cfg.atomdb.size(); ++i)
-      atomdb.addData(cfg.atomdb.at(i),AtomDBExtender::latest_version);
-  }
+  AtomDBExtender atomdb;//<-- the database
+  for ( auto& line : cfg.atomdb )
+    atomdb.addData(line);
 
   //Total number in chemform:
   std::uint64_t chemform_ntot = 0;
