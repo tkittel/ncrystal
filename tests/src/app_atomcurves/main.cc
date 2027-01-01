@@ -399,6 +399,82 @@ namespace {
     std::cout << "Values from users OK" << std::endl;
   }
 
+  bool isConstant( const NC::AtomData& atom )
+  {
+    const auto data = atom.createEnergyDependencyData( kRoomTemp );
+    return ( NCAC::cohScatLenReal( data )->x.size() == 2
+             && NCAC::captureXSTimesSqrtE( data )->x.size() == 2 );
+  }
+
+  void testKeywordConstant()
+  {
+    auto cd = getAtom( "Cd" ), al = getAtom( "Al" ), h3 = getAtom( "H3" );
+    REQUIRE( !isConstant( cd ) && !isConstant( al ) && isConstant( h3 ) );
+    const std::string mix = "X is 0.3 Cd 0.7 Al", values = "Cd 112u 5fm 4b 9b";
+    NC::OptionalAtomDataSP cd_constant;
+    for ( auto i : NC::ncrange( 3 ) ) {
+      //All atoms, no matter where the line is:
+      NC::AtomDBExtender db;
+      if ( i == 0 )
+        db.addData( "constant" );
+      db.addData( mix );
+      if ( i == 1 )
+        db.addData( "constant" );
+      db.addData( "X9 is Cd" );
+      if ( i == 2 )
+        db.addData( "constant" );
+      auto x = db.lookupAtomData( "X" );
+      REQUIRE( x->nComponents() == 2 && isConstant( x ) );
+      REQUIRE( isConstant( x->getComponent( 0 ).data ) );
+      REQUIRE( isConstant( x->getComponent( 1 ).data ) );
+      REQUIRE( isConstant( db.lookupAtomData( "Cd113" ) ) );
+      REQUIRE( db.lookupAtomData( "H3" ) == h3 );
+      //Always the same object, with the same values:
+      auto c = db.lookupAtomData( "Cd" );
+      REQUIRE( db.lookupAtomData( "X9" ) == c );
+      REQUIRE( !cd_constant || c == cd_constant );
+      cd_constant = c;
+      REQUIRE( isConstant( c ) && !c->sameValuesAs( cd ) );
+      REQUIRE( c->averageMassAMU() == cd->averageMassAMU()
+               && c->coherentScatLen() == cd->coherentScatLen()
+               && c->captureXS() == cd->captureXS()
+               && c->incoherentXS() == cd->incoherentXS() );
+    }
+    for ( bool first : { true, false } ) {
+      //Only a given label, not its isotopes, or other atoms it is part of:
+      NC::AtomDBExtender db;
+      if ( first )
+        db.addData( "Cd constant" );
+      db.addData( mix );
+      db.addData( values );
+      db.addData( "X1 is Cd" );
+      if ( !first )
+        db.addData( "Cd constant" );
+      auto x = db.lookupAtomData( "X" );
+      REQUIRE( x->getComponent( 0 ).data == al );
+      REQUIRE( x->getComponent( 1 ).data->sameValuesAs( *cd_constant ) );
+      REQUIRE( isConstant( db.lookupAtomData( "Cd" ) ) );
+      REQUIRE( db.lookupAtomData( "Cd" )->captureXS().dbl() == 9.0 );
+      REQUIRE( db.lookupAtomData( "X1" ) == db.lookupAtomData( "Cd" ) );
+      REQUIRE( db.lookupAtomData( "Cd113" ) == getAtom( "Cd113" ) );
+    }
+    {
+      //A mixture, but not the atoms it is made of, and an isotope with two
+      //names:
+      NC::AtomDBExtender db;
+      db.addData( mix );
+      db.addData( "X constant" );
+      db.addData( "D constant" );
+      auto x = db.lookupAtomData( "X" );
+      REQUIRE( isConstant( x ) && isConstant( x->getComponent( 1 ).data ) );
+      REQUIRE( db.lookupAtomData( "Cd" ) == cd );
+      REQUIRE( isConstant( db.lookupAtomData( "H2" ) ) );
+      REQUIRE( isConstant( db.lookupAtomData( "D" ) ) );
+      REQUIRE( db.lookupAtomData( "H" ) == getAtom( "H" ) );
+    }
+    std::cout << "Keyword \"constant\" OK" << std::endl;
+  }
+
   void testCaches()
   {
     //Atoms of the database are always the same, until caches are cleared:
@@ -425,6 +501,7 @@ int main()
   testConstantAtom();
   testMixtures();
   testValuesFromUsers();
+  testKeywordConstant();
   testCaches();
   return 0;
 }

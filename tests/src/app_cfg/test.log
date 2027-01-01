@@ -546,48 +546,17 @@ MatCfg("fake.ncmat;inelas=freegas")
 Got expected createInfo ERROR: NC::BadInput: Invalid AtomDB specification (component "He3" is not a known element, isotope, or mixture)
 
 ---------------------------------------------------------------------------------
-Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter ("nodefaults" must be the first line).
+Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "nodefaults": the "nodefaults" keyword is not allowed in NCMAT v8 or later
 
 ---------------------------------------------------------------------------------
-MatCfg("fake.ncmat;atomdb=nodefaults@He:is:He3@He3:4u:1fm:1b:1b;inelas=freegas")
-Got expected createInfo ERROR: NC::BadInput: Invalid AtomDB specification (component "He3" is not a known element, isotope, or mixture)
-
----------------------------------------------------------------------------------
-MatCfg("fake.ncmat;atomdb=nodefaults@He3:4u:1fm:1b:1b@He:is:He3;inelas=freegas")
-----------------------------------------------------------------------------------------------------
-------------------------------------   NCrystal Material Info   ------------------------------------
-----------------------------------------------------------------------------------------------------
-Data source: fake.ncmat
-----------------------------------------------------------------------------------------------------
-Process cfg hints: inelas=freegas
-----------------------------------------------------------------------------------------------------
-Density : 0.000178577 g/cm3, 2.68854e-05 atoms/Aa^3
-----------------------------------------------------------------------------------------------------
-Composition (by mole): 100% He3
-----------------------------------------------------------------------------------------------------
-Composition (by mass): 100% He3
-----------------------------------------------------------------------------------------------------
-Atom data:
-   He3 = He3(cohSL=1fm cohXS=0.125664barn incXS=1barn absXS=1barn mass=4u Z=2 A=3)
-----------------------------------------------------------------------------------------------------
-Averaged quantities:
-   Atomic mass               : 4u
-   Absorption XS at 2200m/s  : 1 barn
-   Free scattering XS        : 0.717934 barn
-   Scattering length density : 0.000268854 10^-6/Aa^2
-----------------------------------------------------------------------------------------------------
-Temperature : 293.15 kelvin
-----------------------------------------------------------------------------------------------------
-Dynamic info for He3 (100%):
-   type: freegas
-----------------------------------------------------------------------------------------------------
+Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "nodefaults": the "nodefaults" keyword is not allowed in NCMAT v8 or later
 
 ---------------------------------------------------------------------------------
 MatCfg("fake.ncmat;inelas=freegas")
 Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "nodefaults He": Invalid specification. Line has unsupported format: "nodefaults He"
 
 ---------------------------------------------------------------------------------
-MatCfg("fake.ncmat;atomdb=nodefaults@He3:4u:1fm:1b:1b@He:is:He3;inelas=freegas")
+MatCfg("fake.ncmat;atomdb=He3:4u:1fm:1b:1b@He:is:He3;inelas=freegas")
 ----------------------------------------------------------------------------------------------------
 ------------------------------------   NCrystal Material Info   ------------------------------------
 ----------------------------------------------------------------------------------------------------
@@ -617,7 +586,18 @@ Dynamic info for He3 (100%):
 ----------------------------------------------------------------------------------------------------
 
 ---------------------------------------------------------------------------------
-MatCfg("fake.ncmat;atomdb=nodefaults@He:4u:1fm:1b:1b;inelas=freegas")
+MatCfg("fake.ncmat;atomdb=He:is:He3;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: Invalid AtomDB specification (component "He3" is not a known element, isotope, or mixture)
+
+---------------------------------------------------------------------------------
+Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "nodefaults": the "nodefaults" keyword is not allowed in NCMAT v8 or later
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "nodefaults": the "nodefaults" keyword is not allowed in NCMAT v8 or later
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
 ----------------------------------------------------------------------------------------------------
 ------------------------------------   NCrystal Material Info   ------------------------------------
 ----------------------------------------------------------------------------------------------------
@@ -642,13 +622,125 @@ Averaged quantities:
 ----------------------------------------------------------------------------------------------------
 Temperature : 293.15 kelvin
 ----------------------------------------------------------------------------------------------------
+State of matter: Gas
+----------------------------------------------------------------------------------------------------
 Dynamic info for He (100%):
    type: freegas
 ----------------------------------------------------------------------------------------------------
 
 ---------------------------------------------------------------------------------
-MatCfg("fake.ncmat;atomdb=nodefaults;inelas=freegas")
-Got expected createInfo ERROR: NC::BadInput: Atom with label "He" is unknown (note that access to the inbuilt database was disabled).
+MatCfg("fake.ncmat;inelas=freegas")
+----------------------------------------------------------------------------------------------------
+------------------------------------   NCrystal Material Info   ------------------------------------
+----------------------------------------------------------------------------------------------------
+Data source: fake.ncmat
+----------------------------------------------------------------------------------------------------
+Process cfg hints: inelas=freegas
+----------------------------------------------------------------------------------------------------
+Density : 0.000178577 g/cm3, 2.68679e-05 atoms/Aa^3
+----------------------------------------------------------------------------------------------------
+Composition (by mole): 100% He
+----------------------------------------------------------------------------------------------------
+Composition (by mass): 100% He
+----------------------------------------------------------------------------------------------------
+Atom data:
+   He = He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00715barn mass=4.0026u Z=2)
+----------------------------------------------------------------------------------------------------
+Averaged quantities:
+   Atomic mass               : 4.0026u
+   Absorption XS at 2200m/s  : 0.00715 barn
+   Free scattering XS        : 0.854857 barn
+   Scattering length density : 0.000877367 10^-6/Aa^2
+----------------------------------------------------------------------------------------------------
+Temperature : 293.15 kelvin
+----------------------------------------------------------------------------------------------------
+State of matter: Gas
+----------------------------------------------------------------------------------------------------
+Dynamic info for He (100%):
+   type: freegas
+----------------------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;atomdb=constant;inelas=freegas")
+----------------------------------------------------------------------------------------------------
+------------------------------------   NCrystal Material Info   ------------------------------------
+----------------------------------------------------------------------------------------------------
+Data source: fake.ncmat
+----------------------------------------------------------------------------------------------------
+Process cfg hints: inelas=freegas
+----------------------------------------------------------------------------------------------------
+Density : 0.000178577 g/cm3, 2.68679e-05 atoms/Aa^3
+----------------------------------------------------------------------------------------------------
+Composition (by mole): 100% He
+----------------------------------------------------------------------------------------------------
+Composition (by mass): 100% He
+----------------------------------------------------------------------------------------------------
+Atom data:
+   He = He(cohSL=3.26548fm cohXS=1.34barn incXS=0barn absXS=0.00715barn mass=4.0026u Z=2)
+----------------------------------------------------------------------------------------------------
+Averaged quantities:
+   Atomic mass               : 4.0026u
+   Absorption XS at 2200m/s  : 0.00715 barn
+   Free scattering XS        : 0.854857 barn
+   Scattering length density : 0.000877367 10^-6/Aa^2
+----------------------------------------------------------------------------------------------------
+Temperature : 293.15 kelvin
+----------------------------------------------------------------------------------------------------
+Dynamic info for He (100%):
+   type: freegas
+----------------------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;atomdb=He:constant@He:is:He3@Ag:constant;inelas=freegas")
+----------------------------------------------------------------------------------------------------
+------------------------------------   NCrystal Material Info   ------------------------------------
+----------------------------------------------------------------------------------------------------
+Data source: fake.ncmat
+----------------------------------------------------------------------------------------------------
+Process cfg hints: inelas=freegas
+----------------------------------------------------------------------------------------------------
+Density : 0.000178577 g/cm3, 3.56567e-05 atoms/Aa^3
+----------------------------------------------------------------------------------------------------
+Composition (by mole): 100% He3
+----------------------------------------------------------------------------------------------------
+Composition (by mass): 100% He3
+----------------------------------------------------------------------------------------------------
+Atom data:
+   He3 = He3(cohSL=5.74fm cohXS=4.41664barn incXS=1.6barn absXS=5333barn mass=3.01603u Z=2 A=3)
+----------------------------------------------------------------------------------------------------
+Averaged quantities:
+   Atomic mass               : 3.01603u
+   Absorption XS at 2200m/s  : 5333 barn
+   Free scattering XS        : 3.37878 barn
+   Scattering length density : 0.00204669 10^-6/Aa^2
+----------------------------------------------------------------------------------------------------
+Temperature : 293.15 kelvin
+----------------------------------------------------------------------------------------------------
+Dynamic info for He3 (100%):
+   type: freegas
+----------------------------------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "constant": the "constant" keyword is only allowed in NCMAT v8 or later
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "He constant": the "constant" keyword is only allowed in NCMAT v8 or later
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: Invalid entry in @ATOMDB section in the line "He constant He3": Invalid specification. Line has unsupported format: "He constant He3"
+
+---------------------------------------------------------------------------------
+MatCfg("fake.ncmat;inelas=freegas")
+Got expected createInfo ERROR: NC::BadInput: fake.ncmat custom marker "X" is used but has no definition in the @ATOMDB section
+
+---------------------------------------------------------------------------------
+Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "Q:constant": Invalid specification. The label "Q" is neither a standard element name (e.g. Al, H), an isotope (e.g. Li6), or a custom marker (X, X1, X2, ..., X9999).
+
+---------------------------------------------------------------------------------
+Got expected MatCfg ERROR: NC::BadInput: Invalid entry in atomdb cfg parameter in the line "constant:He": Invalid specification. Line has unsupported format: "constant He"
 X:is:Al@Al:is:0.99:Al:0.0100000000000000000000000000000000001:Cr@Be10:0.1e-15u:1fm:1b:1e+5b
 MatCfg("Al_sg225.ncmat;sccutoff=1e-5;density=1.2gcm3")
 MatCfg("phases<0.2*Al_sg225.ncmat;sccutoff=1e-5;density=1.2gcm3&0.8*freegas::CO2/2kgm3;density=1.5x>")

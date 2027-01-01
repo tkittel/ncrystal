@@ -1043,6 +1043,7 @@ void test_filecfg()
 
 void test_atomdb() {
   static const std::string hegasncmat("NCMAT v3\n@DYNINFO\nelement He\nfraction 1\ntype freegas\n@DENSITY\n0.178577 kg_per_m3\n");
+  static const std::string hegasncmat_v8("NCMAT v8\n@STATEOFMATTER\ngas"+hegasncmat.substr(8));
   static const std::string hegasncmat_atomdb = hegasncmat + "@ATOMDB\nHe is He3\n";
   static const std::string hegasncmat_inconsistentatomdb = hegasncmat + "@ATOMDB\n\n   \nnodefaults\nHe is He3\n";
   static const std::string hegasncmat_atomdbsyntaxerror = hegasncmat + "@ATOMDB\nHe is He3\nnodefaults\n";
@@ -1084,12 +1085,23 @@ void test_atomdb() {
   testOK(hegasncmat + "@ATOMDB\n\n   \nnodefaults\nHe 4u 1fm 1b 1b\n");
   testBadLoad(hegasncmat + "@ATOMDB\n\n   \nnodefaults\nHe is He3\n");
   testBadCfg(hegasncmat,"atomdb=He is He3@nodefaults");
-  testBadLoad(hegasncmat,"atomdb=nodefaults@He is He3@He3:4u:1fm:1b:1b");
-  testOK(hegasncmat,"atomdb=nodefaults@He3:4u:1fm:1b:1b@He is He3");
+  testBadCfg(hegasncmat,"atomdb=nodefaults@He3:4u:1fm:1b:1b@He is He3");
   testBadLoad(hegasncmat + "@ATOMDB\n\n   \nnodefaults He\nHe 4u 1fm 1b 1b\n");
-  testOK(hegasncmat+"@ATOMDB\n\n   \nnodefaults\nHe 4u 1fm 1b 1b\n","atomdb=nodefaults@He3:4u:1fm:1b:1b@He is He3");
-  testOK(hegasncmat,"atomdb=nodefaults@He:4u:1fm:1b:1b");
-  testBadLoad(hegasncmat,"atomdb=nodefaults");
+  testOK(hegasncmat+"@ATOMDB\n\n   \nnodefaults\nHe 4u 1fm 1b 1b\n","atomdb=He3:4u:1fm:1b:1b@He is He3");
+  testBadLoad(hegasncmat+"@ATOMDB\nnodefaults\nHe 4u 1fm 1b 1b\n","atomdb=He is He3");
+  testBadCfg(hegasncmat,"atomdb=nodefaults");
+  testBadLoad(hegasncmat_v8+"@ATOMDB\nnodefaults\nHe 4u 1fm 1b 1b\n");
+  testOK(hegasncmat_v8+"@ATOMDB\nconstant\nHe 4u 1fm 1b 1b\n");
+  testOK(hegasncmat_v8+"@ATOMDB\nHe constant\nX constant\n");
+  testOK(hegasncmat,"atomdb=constant");
+  testOK(hegasncmat,"atomdb= He constant@He is He3@Ag:constant");
+  testBadLoad(hegasncmat+"@ATOMDB\nconstant\n");
+  testBadLoad(hegasncmat+"@ATOMDB\nHe constant\n");
+  testBadLoad(hegasncmat_v8+"@ATOMDB\nHe constant He3\n");
+  testBadLoad("NCMAT v8\n@STATEOFMATTER\ngas\n@DYNINFO\nelement X\nfraction 1\ntype freegas\n"
+              "@DENSITY\n0.17 kg_per_m3\n@ATOMDB\nX constant\n");
+  testBadCfg(hegasncmat,"atomdb=Q:constant");
+  testBadCfg(hegasncmat,"atomdb=constant:He");
 }
 
 void test_density_multiphase()
