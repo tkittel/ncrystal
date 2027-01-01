@@ -136,7 +136,7 @@ std::string NC::nxs2ncmat( const std::string& nxs_text,
         NCRYSTAL_THROW2( BadInput, ctx << "Invalid " << where() << ": \""
                          << value << "\" (expected 8 or 9 fields: label b_coh sigma_inc"
                          " sigma_abs molar_mass [debye_temp] x y z)" );
-      AtomSymbol sym( f.at(0) );
+      AtomUtils::AtomSymbol sym( f.at(0) );
       if ( !sym.isElement() && !sym.isIsotope() )
         NCRYSTAL_THROW2( BadInput, ctx << "Invalid " << where() << ": \""
                          << f.at(0) << "\" is not an element symbol" );

@@ -274,13 +274,14 @@ namespace NCRYSTAL_NAMESPACE {
               {"column_l","3"},
             };
 
-            NC::Optional<NC::DecodedChemForm> chemform;
+            NC::Optional<NC::AtomUtils::DecodedChemForm> chemform;
             NC::Optional<unsigned> formulaPerUnitCell;
             if ( this->hasKey("nformula_per_unitcell") && !this->hasKey("formula") )
               NCRYSTAL_THROW(BadInput,"Error in Lazy/Lau data: nformula_per_unitcell should not be used without the formula field as well");
 
             if ( this->hasKey("formula") ) {
-              chemform = decodeSimpleChemicalFormula( this->getStr("formula") );
+              chemform
+                = AtomUtils::decodeSimpleChemicalFormula( this->getStr("formula") );
               if ( !this->hasKey("nformula_per_unitcell") )
                 complainRequired("nformula_per_unitcell","4");
               formulaPerUnitCell = this->getPosInt( "nformula_per_unitcell" );
@@ -289,7 +290,8 @@ namespace NCRYSTAL_NAMESPACE {
               auto ss = this->getStr("TITLE");
               auto p1 = NC::StrView(ss).splitTrimmedNoEmpty('[');
               if ( !p1.empty() )
-                chemform =  NC::tryDecodeSimpleChemicalFormula( p1.at(0).to_string() );
+                chemform = AtomUtils::tryDecodeSimpleChemicalFormula(
+                  p1.at(0).to_string() );
               if ( !chemform.has_value () )
                 NCRYSTAL_THROW(BadInput,"Error in Lazy/Lau data: Could not extract valid chemical formula number from TITLE field"
                                " (expected format like \"TITLE Al2 O3 [whatever]\"). You should edit the file and insert dedicated \"formula\" field like \"#formula Al2O3\".");
@@ -603,7 +605,8 @@ NC::InfoPtr NC::Lazy::buildInfo( const LazyCfgVars& cfg, const ParsedLazyData& d
       NCRYSTAL_THROW2(BadInput,"Non-natural element found in chemical formula in input \""
                       <<cfg.dataSourceName<<"\"");
     const double fraction = ( double(e.first) / double(chemform_ntot) );
-    auto atomdatasp = atomdb.lookupAtomData( elementZToName( e.second.Z() ) );
+    auto atomdatasp
+      = atomdb.lookupAtomData( AtomUtils::elementZToName( e.second.Z() ) );
     IndexedAtomData iad{ atomdatasp, AtomIndex{atom_idx_counter++} };
     dyninfos.emplace_back( NC::ncmake_unique<DI_VDOSDebye>(fraction,
                                                            iad,

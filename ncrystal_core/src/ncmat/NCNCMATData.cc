@@ -298,7 +298,7 @@ void NC::NCMATData::validateAtomDB() const
     const AtomDBLine& line = e.val;
     nc_assert(!line.empty());
     try {
-      validateAtomDBLine( line, static_cast<unsigned>( version ) );
+      AtomUtils::validateAtomDBLine( line, static_cast<unsigned>( version ) );
     } catch (Error::BadInput&err) {
       NCRYSTAL_THROW2(BadInput,"Invalid entry in @ATOMDB section in the line: \""<<joinstr(line)<<"\". Error is: "<<err.what());
     }
@@ -336,7 +336,7 @@ void NC::NCMATData::validateOtherPhases() const
 void NC::NCMATData::validateElementNameByVersion(const std::string& s, unsigned theversion)
 {
   nc_assert_always(theversion>0&&theversion<=supported_ncmat_format_version_max);
-  AtomSymbol atomsymbol(s);
+  AtomUtils::AtomSymbol atomsymbol(s);
   if ( atomsymbol.isInvalid() )
     NCRYSTAL_THROW2(BadInput,"Invalid element name \""<<s<<"\"");//invalid in any version
   //custom markers with s.size()<=5 means X9999 at most:
@@ -811,11 +811,12 @@ void NC::NCMATData::validate() const
   //Check that any custom markers used in atompos/debyetemp/dyninfo sections are defined in atomdb section:
   std::set<std::string> atomdb_custommarkers;
   for(auto& e : atomDBLines) {
-    if (AtomSymbol(e.at(0)).isCustomMarker())
+    if (AtomUtils::AtomSymbol(e.at(0)).isCustomMarker())
       atomdb_custommarkers.insert(e.at(0));
   }
   for (auto& e : allElementNames) {
-    if ( AtomSymbol(e).isCustomMarker() && !atomdb_custommarkers.count(e))
+    if ( AtomUtils::AtomSymbol(e).isCustomMarker()
+         && !atomdb_custommarkers.count(e) )
       NCRYSTAL_THROW2(BadInput,sourceDescription<<" custom marker \""<<e<<"\" is used but has no definition in the @ATOMDB section");
   }
 

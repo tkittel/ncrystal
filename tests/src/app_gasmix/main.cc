@@ -202,7 +202,7 @@ void test_results()
       nc_assert_always(e.first.isElement());
       auto opt_stdnatelem = NC::AtomDB::getNaturalElement( e.first.Z() );
       bool isStdNaturalElem = opt_stdnatelem!=nullptr && opt_stdnatelem->getUniqueID() == e.second->getUniqueID();
-      auto eName = NC::elementZToName(e.first.Z());
+      auto eName = NC::AtomUtils::elementZToName(e.first.Z());
       std::cout<<"       | "<< eName<<" : "<<*e.second<<(isStdNaturalElem?" <<STANDARD-ELEM-DATA>>":"")<<std::endl;
     }
   };

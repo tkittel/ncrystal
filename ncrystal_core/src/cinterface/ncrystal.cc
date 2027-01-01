@@ -2023,7 +2023,7 @@ ncrystal_atomdata_t ncrystal_create_atomdata_fromdbstr( const char* name )
     wf("The ncrystal_create_atomdata_fromdbstr function is obsolete and should no"
        " longer be used.");
     nc_assert(name);
-    NC::AtomSymbol symb(name);
+    NC::AtomUtils::AtomSymbol symb(name);
     if (symb.isElement()||symb.isIsotope()) {
       z = symb.Z();
       a = symb.A();

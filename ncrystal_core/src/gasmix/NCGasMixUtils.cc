@@ -110,7 +110,7 @@ std::string NCGM::requestToString( const GasMixRequest& gm )
       first_comp=false;
       ss << fmt( c.first ) << 'x';
     }
-    streamSimpleChemicalFormula(ss,c.second);
+    AtomUtils::streamSimpleChemicalFormula(ss,c.second);
   }
   if ( gm.fracType == GasMixRequest::FracType::MassFraction )
     ss << "/massfractions";
@@ -230,10 +230,10 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
     if ( has_x && !has_plus ) {
       //Accept formulas like "1.0xCO2" (single component gas)
       auto parts = entry.splitTrimmed('x');
-      if ( parts.size()==2 && parts.front().toDbl().has_value() && tryDecodeSimpleChemicalFormula( parts.back().to_string() ).has_value() )
+      if ( parts.size()==2 && parts.front().toDbl().has_value() && AtomUtils::tryDecodeSimpleChemicalFormula( parts.back().to_string() ).has_value() )
         return ok();
     }
-    if ( !has_x && !has_plus && tryDecodeSimpleChemicalFormula( entry.to_string() ).has_value() ) {
+    if ( !has_x && !has_plus && AtomUtils::tryDecodeSimpleChemicalFormula( entry.to_string() ).has_value() ) {
       //Accept formulas like "CO2" (single component gas). Prefix with
       //"1.0x" to make handling of code easier.
       ok();
@@ -293,7 +293,7 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
       if ( e.contains("__") )
         NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Do not use double underscores as separators in ATOMDB sections: "<<e<<"\".");
       try {
-        validateAtomDBLine(parts, ncmat_version );
+        AtomUtils::validateAtomDBLine(parts, ncmat_version );
       } catch ( Error::BadInput& err ) {
         NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid ATOMDB syntax: "<<err.what()<<"\".");
       }
@@ -349,10 +349,10 @@ NCGM::GasMixRequest NCGM::requestFromString( const std::string& request )
   for ( auto e : StrView(formula.value()).splitTrimmed('+') ) {
     auto parts = e.splitTrimmed('x');
     double frac(-1.0);
-    Optional<DecodedChemForm> cf;
+    Optional<AtomUtils::DecodedChemForm> cf;
     if ( parts.size() == 2 ) {
       frac = parts.at(0).toDbl().value_or(-1.0);
-      cf = tryDecodeSimpleChemicalFormula( parts.at(1).to_string() );
+      cf = AtomUtils::tryDecodeSimpleChemicalFormula( parts.at(1).to_string() );
     }
     if ( !cf.has_value() || !(frac>=0.0) || !(frac<=1.0) )
       NCRYSTAL_THROW2(BadInput,errmsgprefix<<"invalid component entry: \""<<e<<"\"");
@@ -431,7 +431,7 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
 
     GasMixResult res = analyseGasMixRequest( req2 );
     //Make sure there was not water added explicitly as well in the component list:
-    auto cf_h2o = decodeSimpleChemicalFormula("H2O");
+    auto cf_h2o = AtomUtils::decodeSimpleChemicalFormula("H2O");
     for ( auto& e : res.components )
       if ( e.second == cf_h2o )
         NCRYSTAL_THROW(BadInput,"Water (H2O) molecules should not be added explicitly in the component list when setting a non-zero relhumidity value");
@@ -444,15 +444,16 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
     res.components.emplace_back( molarfrac_water, cf_h2o );
     std::stable_sort(res.components.begin(),res.components.end());
 
-    auto addElemIfAbsent = [&res]( const AtomSymbol& atom, const AtomDataSP& atomdatasp )
+    auto addElemIfAbsent = [&res]( const AtomUtils::AtomSymbol& atom,
+                                   const AtomDataSP& atomdatasp )
     {
       for ( auto& e : res.atomDB )
         if ( e.first == atom )
           return;
       res.atomDB.emplace_back(atom,atomdatasp);
     };
-    addElemIfAbsent( AtomSymbol("H"), atomH );
-    addElemIfAbsent( AtomSymbol("O"), atomO );
+    addElemIfAbsent( AtomUtils::AtomSymbol("H"), atomH );
+    addElemIfAbsent( AtomUtils::AtomSymbol("O"), atomO );
     std::stable_sort( res.atomDB.begin(), res.atomDB.end() );
     res.pressure.dbl() += Pwater.dbl();
     res.density.dbl() += RhoWater.dbl();
@@ -481,7 +482,7 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
     for ( auto& e : comps ) {
       if ( !(e.first>0.0) )
         continue;//skip frac=0 entries
-      auto norm_cf = normaliseSimpleChemicalFormula( e.second );
+      auto norm_cf = AtomUtils::normaliseSimpleChemicalFormula( e.second );
       bool found(false);
       for ( auto& o : newcomps ) {
         if ( o.second == norm_cf ) {
@@ -501,14 +502,14 @@ NCGM::GasMixResult NCGM::analyseGasMixRequest( const GasMixRequest& req )
 
   //Find molecular masses and fill the atomDB field at the same time:
   SmallVector<AtomMass,6> molecular_masses;
-  auto lookupAtom = [&atomdb,&res]( const AtomSymbol& atom )
+  auto lookupAtom = [&atomdb,&res]( const AtomUtils::AtomSymbol& atom )
   {
     //simple linear search for simplicity:
     for ( auto& e : res.atomDB )
       if ( e.first == atom )
         return e.second;
     nc_assert(atom.isElement());
-    auto atomdata = atomdb.lookupAtomData(elementZToName(atom.Z()));
+    auto atomdata = atomdb.lookupAtomData(AtomUtils::elementZToName(atom.Z()));
     res.atomDB.emplace_back( atom, atomdata );
     std::stable_sort(res.atomDB.begin(),res.atomDB.end());
     return atomdata;
@@ -603,7 +604,7 @@ std::ostream& NCGM::operator<<( std::ostream& os, const GasMixResult& gm )
       os<<'+';
     first = false;
     os << fmt(e.first)<<'x';
-    streamSimpleChemicalFormula( os, e.second );
+    AtomUtils::streamSimpleChemicalFormula( os, e.second );
   }
   os << "}";
   return os;
@@ -612,7 +613,7 @@ std::ostream& NCGM::operator<<( std::ostream& os, const GasMixResult& gm )
 NCGM::AtomicComponentList NCGM::flattenComponentList( const GasMixResult& gm )
 {
   NCGM::AtomicComponentList res;
-  auto addEntry = [&res]( double weight, const AtomSymbol& atom )
+  auto addEntry = [&res]( double weight, const AtomUtils::AtomSymbol& atom )
   {
     for ( auto& e : res ) {
       if ( e.second == atom ) {
@@ -646,7 +647,7 @@ std::ostream& NC::operator<<( std::ostream& os, const NCGM::AtomicComponentList&
       os<<'+';
     first = false;
     nc_assert_always(e.second.isElement());
-    os << fmt(e.first)<<'*'<<elementZToName(e.second.Z());
+    os << fmt(e.first)<<'*'<<AtomUtils::elementZToName(e.second.Z());
   }
   return os;
 

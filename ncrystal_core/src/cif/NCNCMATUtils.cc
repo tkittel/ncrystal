@@ -130,7 +130,7 @@ NCU::ParsedAtomComposition NCU::parseAtomComposition( StrView text )
   }
   if ( parts.empty() )
     badInput("");
-  AtomComposition c;
+  AtomUtils::AtomComposition c;
   if ( parts.size() == 1 ) {
     c.names.push_back( parts.front().to_string() );
     c.fractions.push_back( 1.0 );
@@ -146,14 +146,15 @@ NCU::ParsedAtomComposition NCU::parseAtomComposition( StrView text )
       c.fractions.push_back( fr.value() );
     }
   }
-  res.composition = normaliseAtomComposition( c );
+  res.composition = AtomUtils::normaliseAtomComposition( c );
   return res;
 }
 
-NCU::LabelAssignment NCU::assignLabels( Span<const AtomComposition> roles,
-                                        double rtol )
+NCU::LabelAssignment
+NCU::assignLabels( Span<const AtomUtils::AtomComposition> roles, double rtol )
 {
-  auto singleName = []( const AtomComposition& c ) -> const std::string*
+  auto singleName
+    = []( const AtomUtils::AtomComposition& c ) -> const std::string*
   {
     nc_assert( !c.names.empty() && c.names.size() == c.fractions.size() );
     return c.names.size() == 1 ? &c.names.front() : nullptr;

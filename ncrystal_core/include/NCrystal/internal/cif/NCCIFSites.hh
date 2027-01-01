@@ -34,7 +34,7 @@ namespace NCRYSTAL_NAMESPACE {
     //positive occupancy) at the same positions, merged into a composition:
     struct CIFAtom {
       std::vector<std::string> labels;//of the merged sites, in data order
-      AtomComposition composition;//normalised
+      AtomUtils::AtomComposition composition;//normalised
       double occupancy;//total, at most 1
       //Isotropic displacement (Aa^2), and the anisotropic one (Ustd, at the
       //first position, rescaled to have uiso as Ueq), absent if not given:

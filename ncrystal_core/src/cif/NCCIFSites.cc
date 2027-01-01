@@ -178,8 +178,8 @@ namespace NCRYSTAL_NAMESPACE {
                        StrView formula, const CIFWarnFct& warnfct )
       {
         auto marker = []( const CIFElement& e ) {
-          return elementZToName( e.Z ) + ( e.A ? std::to_string( e.A )
-                                           : std::string() );
+          return ( AtomUtils::elementZToName( e.Z )
+                   + ( e.A ? std::to_string( e.A ) : std::string() ) );
         };
         std::vector<std::pair<std::string,std::string>> examples;
         for ( auto i : ncrange( sites.size() ) ) {
@@ -484,7 +484,7 @@ namespace NCRYSTAL_NAMESPACE {
           }
           //Normalised, so equal compositions compare equal (e.g. two Fe
           //sites at the same positions give a single Fe entry):
-          a.composition = normaliseAtomComposition( a.composition );
+          a.composition = AtomUtils::normaliseAtomComposition( a.composition );
           a.occupancy = occupancy;
           a.uiso = s1.finalUiso;
           a.uij = s1.finalUij;

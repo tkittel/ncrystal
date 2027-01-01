@@ -41,7 +41,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct ParsedAtomComposition final : private MoveOnly {
       Optional<std::string> name;//the part before "is", if any
-      AtomComposition composition;
+      AtomUtils::AtomComposition composition;
     };
 
     ParsedAtomComposition parseAtomComposition( StrView );
@@ -60,7 +60,7 @@ namespace NCRYSTAL_NAMESPACE {
       SmallVector<std::string,6> atomdbLines;//e.g. "X1 is 0.5 Al 0.5 Cu"
     };
 
-    LabelAssignment assignLabels( Span<const AtomComposition>,
+    LabelAssignment assignLabels( Span<const AtomUtils::AtomComposition>,
                                   double rtol = defaultScalarRTol );
 
     /////////////////////////////////////////////////////////////////////////

@@ -59,9 +59,9 @@ namespace NCRYSTAL_NAMESPACE {
         NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Contains forbidden characters :\""<<request<<"\"");
 
       Optional<std::pair<std::string,std::string>> density_line;
-      Optional<std::pair<std::string,DecodedChemForm>> chemform;
+      Optional<std::pair<std::string,AtomUtils::DecodedChemForm>> chemform;
       //@DYNINFO lines with debye_temp or msd, per element or global:
-      std::map<AtomSymbol,std::string> dynLines;
+      std::map<AtomUtils::AtomSymbol,std::string> dynLines;
       Optional<std::string> globalDynLine;
       SmallVector<VectS,5> atomdb_lines;
 
@@ -130,7 +130,7 @@ namespace NCRYSTAL_NAMESPACE {
             globalDynLine = std::move(dynline);
           } else {
             nc_assert_always(parts.size()==2);
-            AtomSymbol as(parts.back());
+            AtomUtils::AtomSymbol as(parts.back());
             if (!as.isElement())
               NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Not a valid natural element \""<<parts.back()<<"\"");
             auto test = dynLines.insert( decltype(dynLines)::value_type{ as, std::move(dynline) } );
@@ -158,7 +158,7 @@ namespace NCRYSTAL_NAMESPACE {
         if ( handled )
           continue;
         //Chemical formula:
-        auto tmp_chemform = tryDecodeSimpleChemicalFormula( e );
+        auto tmp_chemform = AtomUtils::tryDecodeSimpleChemicalFormula( e );
         if ( tmp_chemform.has_value() ) {
           if ( chemform.has_value() )
             NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Multiple chemical formula entries.");
@@ -188,7 +188,7 @@ namespace NCRYSTAL_NAMESPACE {
             if ( contains(e,"__") )
               NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Do not use double underscores as separators in ATOMDB sections: "<<e<<"\".");
             try {
-              validateAtomDBLine(parts, ncmat_version );
+              AtomUtils::validateAtomDBLine(parts, ncmat_version );
             } catch ( Error::BadInput& err ) {
               NCRYSTAL_THROW2(BadInput,errmsgprefix<<"Invalid ATOMDB syntax: "<<err.what()<<"\".");
             }
@@ -227,7 +227,11 @@ namespace NCRYSTAL_NAMESPACE {
           globalDynLine = std::string("debye_temp 300");
       }
 
-      auto atomsymb2name = [](const AtomSymbol& as) { nc_assert(as.isElement()); return elementZToName(as.Z()); };
+      auto atomsymb2name = []( const AtomUtils::AtomSymbol& as )
+      {
+        nc_assert( as.isElement() );
+        return AtomUtils::elementZToName( as.Z() );
+      };
       os << "NCMAT v"<<ncmat_version<<"\n#\n# Automatically generated NCMAT data for "<<chemform.value().first
          <<" ("<<(qtype==QuickType::FreeGas?"free gas model":"amorphous solid, Debye model")<<")\n";
       os << "#\n# Request: \""<<(qtype == QuickType::FreeGas?"freegas::":"solid::")<<request_normalised<<"\"\n#\n";

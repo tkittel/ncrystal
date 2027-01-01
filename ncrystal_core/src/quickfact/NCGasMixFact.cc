@@ -65,7 +65,7 @@ namespace NCRYSTAL_NAMESPACE {
       for ( auto& comp : flat_comp ) {
         nc_assert_always(comp.second.isElement());
         os << "@DYNINFO\n  element  "
-           <<elementZToName(comp.second.Z())
+           <<AtomUtils::elementZToName(comp.second.Z())
            <<"\n  fraction " << fmt_frac(comp.first );
         os <<"\n  type     freegas\n";
       }

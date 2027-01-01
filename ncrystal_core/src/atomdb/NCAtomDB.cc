@@ -90,7 +90,7 @@ namespace NCRYSTAL_NAMESPACE {
         void modifyIncXS(double newval) { m_inc_xs = newval; }//for fixing Xenon
         std::string getAtomDBLine() const {
           std::ostringstream ss;
-          ss << elementZToName(Z());
+          ss << AtomUtils::elementZToName(Z());
           if ( A()!=0 )
             ss << A();
           ss << ' ' << atomDBDataString( m_mass_amu, m_coh_sl,
@@ -171,7 +171,7 @@ NC::OptionalAtomDataSP NC::AtomDB::getNaturalElement( unsigned Z )
 NC::OptionalAtomDataSP NC::AtomDB::getNaturalElement( const std::string& name )
 {
   //Could use AtomSymbol class, but too simple:
-  unsigned Z = elementNameToZ(name);
+  unsigned Z = AtomUtils::elementNameToZ(name);
   if (Z==0)
     return nullptr;
   return internal::getStdAtomDBFact().create(internal::AtomDBKey(Z,0));
@@ -186,7 +186,7 @@ NC::OptionalAtomDataSP NC::AtomDB::getIsotope( unsigned Z, unsigned A )
 
 NC::OptionalAtomDataSP NC::AtomDB::getIsotope( const std::string& name )
 {
-  AtomSymbol atomsymbol(name);
+  AtomUtils::AtomSymbol atomsymbol(name);
   if ( !atomsymbol.isIsotope() )
     return nullptr;
   return getIsotope(atomsymbol.Z(),atomsymbol.A());
@@ -201,7 +201,7 @@ NC::OptionalAtomDataSP NC::AtomDB::getIsotopeOrNatElem( unsigned Z, unsigned A )
 
 NC::OptionalAtomDataSP NC::AtomDB::getIsotopeOrNatElem( const std::string& name )
 {
-  AtomSymbol atomsymbol(name);
+  AtomUtils::AtomSymbol atomsymbol(name);
   if ( ! (atomsymbol.isIsotope() || atomsymbol.isElement() ) )
     return nullptr;
   unsigned Z = atomsymbol.Z();

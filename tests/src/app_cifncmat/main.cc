@@ -30,14 +30,15 @@ namespace NCC = NCrystal::CIF;
 
 namespace {
 
-  NC::AtomComposition compos( std::vector<std::pair<const char*,double>> v )
+  NC::AtomUtils::AtomComposition
+  compos( std::vector<std::pair<const char*,double>> v )
   {
-    NC::AtomComposition c;
+    NC::AtomUtils::AtomComposition c;
     for ( auto& e : v ) {
       c.names.push_back( e.first );
       c.fractions.push_back( e.second );
     }
-    return NC::normaliseAtomComposition( c );
+    return NC::AtomUtils::normaliseAtomComposition( c );
   }
 
   //Adds a role with one site to spec (uiso 0 means no displacement):

@@ -114,7 +114,8 @@ namespace NCRYSTAL_NAMESPACE {
             NCRYSTAL_THROW2( BadInput, "Invalid atom data line \"" << e
                              << "\" (should be like \"Si 28.09u 4.1491fm"
                              " 0.004b 0.171b\")" );
-          validateAtomDBLine( w, supported_ncmat_format_version_max );
+          AtomUtils::validateAtomDBLine( w,
+                                         supported_ncmat_format_version_max );
           m[w.front()] = joinstr( w, StrView::make(" ") );
         }
         VectS res;
@@ -137,10 +138,10 @@ namespace NCRYSTAL_NAMESPACE {
         return s.substr( 0, i ) + " (" + s.substr( i + 3 ) + ')';
       }
 
-      std::vector<std::pair<std::string,AtomComposition>>
+      std::vector<std::pair<std::string,AtomUtils::AtomComposition>>
       decodeRemap( const std::string& s )
       {
-        std::vector<std::pair<std::string,AtomComposition>> res;
+        std::vector<std::pair<std::string,AtomUtils::AtomComposition>> res;
         for ( auto& e : StrView( s ).split( '@' ) ) {
           auto pc = NCMATUtils::parseAtomComposition( e );
           nc_assert_always( pc.name.has_value() );

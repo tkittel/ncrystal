@@ -44,7 +44,7 @@ namespace NCRYSTAL_NAMESPACE {
 
     struct ParsedLazyData : private MoveOnly {
       StructureInfo structInfo;//NB: unit cell volume not initialised yet
-      DecodedChemForm chemform;
+      AtomUtils::DecodedChemForm chemform;
       Optional<Temperature> temp;
       DebyeTemperature debye_temp;
       VectS raw_header;

@@ -201,10 +201,10 @@ namespace NCRYSTAL_NAMESPACE {
         if ( nargs != 0 )
           invalid("no arguments should come after: [\"util\",\"elements\"]");
         os << '[';
-        for ( unsigned z = 1; !elementZToName( z ).empty(); ++z ) {
+        for ( unsigned z = 1; !AtomUtils::elementZToName( z ).empty(); ++z ) {
           if ( z > 1 )
             os << ',';
-          streamJSON( os, elementZToName( z ) );
+          streamJSON( os, AtomUtils::elementZToName( z ) );
         }
         os << ']';
       } else if ( key == sv_atomdb ) {
@@ -300,7 +300,7 @@ namespace NCRYSTAL_NAMESPACE {
         const VectD counts = QueryImpl::decodeHexDoubles( arg(0) );
         if ( counts.size() != nargs - 1 )
           invalid("the number of names and counts must be the same");
-        NamedCounts cf;
+        AtomUtils::NamedCounts cf;
         for ( auto i : ncrange( counts.size() ) ) {
           const double c = vectAt( counts, i );
           //(NaN check first, since ordered comparisons with NaN can raise
@@ -311,7 +311,7 @@ namespace NCRYSTAL_NAMESPACE {
             invalid("names must be non-empty");
           cf.emplace_back( arg(i+1).to_string(), c );
         }
-        streamJSON( os, formatChemicalFormula( std::move( cf ) ) );
+        streamJSON( os, AtomUtils::formatChemicalFormula( std::move( cf ) ) );
       } else if ( key == sv_linkedgroups ) {
         //["util","linkedgroups",HEXCLASSES,TOL1,HEXVALUES1,HEXSCALES1,...]:
         //the group index of each item from linkedGroups, with classes

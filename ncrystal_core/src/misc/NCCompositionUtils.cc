@@ -184,7 +184,7 @@ std::string NC::CU::ElementBreakdownLW::description(unsigned precision) const
 {
   const unsigned zval = Z();
   const unsigned N = nIsotopes();
-  auto elemname = elementZToName(zval);
+  auto elemname = AtomUtils::elementZToName(zval);
   if ( N == 0 )
     return elemname;//natural element
   std::ostringstream ss;

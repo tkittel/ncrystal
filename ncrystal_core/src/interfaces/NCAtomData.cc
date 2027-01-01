@@ -321,10 +321,10 @@ std::size_t NC::AtomData::hash() const
 
 const std::string& NC::AtomData::elementZToName(unsigned z)
 {
-  return ::NC::elementZToName(z);
+  return ::NC::AtomUtils::elementZToName(z);
 }
 
 unsigned NC::AtomData::elementNameToZ(const std::string& name)
 {
-  return ::NC::elementNameToZ(name);
+  return ::NC::AtomUtils::elementNameToZ(name);
 }

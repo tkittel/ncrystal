@@ -83,7 +83,7 @@ void NC::NCMATQuery::JSONQuery( std::ostream& os, const Query& query )
     if ( nargs < 2 )
       invalid("correct usage: [\"ncmat\",\"labels\",RTOL,ROLE1,ROLE2,...]");
     const double rtol = rtolArg( 0 );
-    SmallVector<AtomComposition,6> roles;
+    SmallVector<AtomUtils::AtomComposition,6> roles;
     for ( auto i : ncrange( std::size_t(1), nargs ) ) {
       auto r = NCMATUtils::parseAtomComposition( arg(i) );
       if ( r.name.has_value() )

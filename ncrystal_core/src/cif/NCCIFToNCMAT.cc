@@ -169,9 +169,9 @@ namespace NCRYSTAL_NAMESPACE {
 
       //Atom counts per unit cell of the elements and isotopes (sorted by
       //name):
-      NamedCounts atomCounts( const CrystalSpec& spec )
+      AtomUtils::NamedCounts atomCounts( const CrystalSpec& spec )
       {
-        NamedCounts res;
+        AtomUtils::NamedCounts res;
         for ( auto& r : spec.roles ) {
           std::uint64_t n = 0;
           for ( auto& s : r.sites )
@@ -295,7 +295,7 @@ NC::VectS NCC::headerComments( const CrystalSpec& spec, StrView prefix )
   VectS ll;
   const auto counts = atomCounts( spec );
   std::ostringstream ss;
-  ss << formatChemicalFormula( counts ) << " ("
+  ss << AtomUtils::formatChemicalFormula( counts ) << " ("
      << spec.setting.crystalSystem() << ", SG-" << spec.setting.number()
      << ")";
   ll.push_back( ss.str() );
@@ -385,7 +385,7 @@ std::string NCC::writeNCMAT( const CrystalSpec& spec, const CIFLoadCfg& cfg )
   const auto& sym = SGSymmetry::get( spec.setting );
   const auto& c = spec.cell;
   //Labels and @ATOMDB lines:
-  std::vector<AtomComposition> compos;
+  std::vector<AtomUtils::AtomComposition> compos;
   for ( auto& r : spec.roles )
     compos.push_back( r.composition );
   const auto labels = NCMATUtils::assignLabels( compos );
@@ -565,7 +565,8 @@ std::string NCC::writeNCMAT( const CrystalSpec& spec, const CIFLoadCfg& cfg )
 
 std::string NCC::suggestNCMATFileName( const CrystalSpec& spec )
 {
-  std::string res = ( "autogen_" + formatChemicalFormula( atomCounts( spec ) )
+  std::string res = ( "autogen_"
+                      + AtomUtils::formatChemicalFormula( atomCounts( spec ) )
                       + "_sg" + std::to_string( spec.setting.number() ) );
   const auto cod = metaValue( spec.sourceMetaData, "cod_id" );
   if ( !cod.empty() )

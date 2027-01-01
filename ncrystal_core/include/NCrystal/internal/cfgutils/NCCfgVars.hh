@@ -593,7 +593,7 @@ namespace NCRYSTAL_NAMESPACE {
             continue;
           auto part_joined = joinstr(parts,StrView::make(":"));
           try {
-            validateAtomDBLine( split2(part_joined,0,':') );
+            AtomUtils::validateAtomDBLine( split2(part_joined,0,':') );
           } catch (Error::BadInput&e) {
             NCRYSTAL_THROW2(BadInput,"Invalid entry in "<<name<<" cfg parameter in the line: \""
                             <<part_joined<<"\". Error is: "<<e.what());

@@ -22,35 +22,38 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 namespace NC = NCrystal;
+namespace NCAU = NCrystal::AtomUtils;
 
 namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    static const std::string s_natelemlist[] = { "H"_s, "He"_s, "Li"_s, "Be"_s, "B"_s, "C"_s,
-      "N"_s, "O"_s, "F"_s, "Ne"_s, "Na"_s, "Mg"_s, "Al"_s, "Si"_s, "P"_s, "S"_s, "Cl"_s,
-      "Ar"_s, "K"_s, "Ca"_s, "Sc"_s, "Ti"_s, "V"_s, "Cr"_s, "Mn"_s, "Fe"_s, "Co"_s,
-      "Ni"_s, "Cu"_s, "Zn"_s, "Ga"_s, "Ge"_s, "As"_s, "Se"_s, "Br"_s, "Kr"_s, "Rb"_s,
-      "Sr"_s, "Y"_s, "Zr"_s, "Nb"_s, "Mo"_s, "Tc"_s, "Ru"_s, "Rh"_s, "Pd"_s, "Ag"_s,
-      "Cd"_s, "In"_s, "Sn"_s, "Sb"_s, "Te"_s, "I"_s, "Xe"_s, "Cs"_s, "Ba"_s, "La"_s,
-      "Ce"_s, "Pr"_s, "Nd"_s, "Pm"_s, "Sm"_s, "Eu"_s, "Gd"_s, "Tb"_s, "Dy"_s, "Ho"_s,
-      "Er"_s, "Tm"_s, "Yb"_s, "Lu"_s, "Hf"_s, "Ta"_s, "W"_s, "Re"_s, "Os"_s, "Ir"_s,
-      "Pt"_s, "Au"_s, "Hg"_s, "Tl"_s, "Pb"_s, "Bi"_s, "Po"_s, "At"_s, "Rn"_s, "Fr"_s,
-      "Ra"_s, "Ac"_s, "Th"_s, "Pa"_s, "U"_s, "Np"_s, "Pu"_s, "Am"_s, "Cm"_s, "Bk"_s,
-      "Cf"_s, "Es"_s, "Fm"_s, "Md"_s, "No"_s, "Lr"_s, "Rf"_s, "Db"_s, "Sg"_s, "Bh"_s,
-      "Hs"_s, "Mt"_s, "Ds"_s, "Rg"_s, "Cn"_s, "Nh"_s, "Fl"_s, "Mc"_s, "Lv"_s, "Ts"_s,
-      "Og"_s };
-    static const std::map<std::string,unsigned> s_natelem_name2z_map = []()
-    {
-      std::map<std::string,unsigned> mm;
-      constexpr unsigned zmax = (sizeof(s_natelemlist)/sizeof(s_natelemlist[0]));
-      for (unsigned zm1 = 0; zm1<zmax; ++zm1)
-        mm[s_natelemlist[zm1]] = zm1+1;
-      return mm;
-    }();
+  namespace AtomUtils {
+    namespace {
+      static const std::string s_natelemlist[] = { "H"_s, "He"_s, "Li"_s, "Be"_s, "B"_s, "C"_s,
+        "N"_s, "O"_s, "F"_s, "Ne"_s, "Na"_s, "Mg"_s, "Al"_s, "Si"_s, "P"_s, "S"_s, "Cl"_s,
+        "Ar"_s, "K"_s, "Ca"_s, "Sc"_s, "Ti"_s, "V"_s, "Cr"_s, "Mn"_s, "Fe"_s, "Co"_s,
+        "Ni"_s, "Cu"_s, "Zn"_s, "Ga"_s, "Ge"_s, "As"_s, "Se"_s, "Br"_s, "Kr"_s, "Rb"_s,
+        "Sr"_s, "Y"_s, "Zr"_s, "Nb"_s, "Mo"_s, "Tc"_s, "Ru"_s, "Rh"_s, "Pd"_s, "Ag"_s,
+        "Cd"_s, "In"_s, "Sn"_s, "Sb"_s, "Te"_s, "I"_s, "Xe"_s, "Cs"_s, "Ba"_s, "La"_s,
+        "Ce"_s, "Pr"_s, "Nd"_s, "Pm"_s, "Sm"_s, "Eu"_s, "Gd"_s, "Tb"_s, "Dy"_s, "Ho"_s,
+        "Er"_s, "Tm"_s, "Yb"_s, "Lu"_s, "Hf"_s, "Ta"_s, "W"_s, "Re"_s, "Os"_s, "Ir"_s,
+        "Pt"_s, "Au"_s, "Hg"_s, "Tl"_s, "Pb"_s, "Bi"_s, "Po"_s, "At"_s, "Rn"_s, "Fr"_s,
+        "Ra"_s, "Ac"_s, "Th"_s, "Pa"_s, "U"_s, "Np"_s, "Pu"_s, "Am"_s, "Cm"_s, "Bk"_s,
+        "Cf"_s, "Es"_s, "Fm"_s, "Md"_s, "No"_s, "Lr"_s, "Rf"_s, "Db"_s, "Sg"_s, "Bh"_s,
+        "Hs"_s, "Mt"_s, "Ds"_s, "Rg"_s, "Cn"_s, "Nh"_s, "Fl"_s, "Mc"_s, "Lv"_s, "Ts"_s,
+        "Og"_s };
+      static const std::map<std::string,unsigned> s_natelem_name2z_map = []()
+      {
+        std::map<std::string,unsigned> mm;
+        constexpr unsigned zmax = (sizeof(s_natelemlist)/sizeof(s_natelemlist[0]));
+        for (unsigned zm1 = 0; zm1<zmax; ++zm1)
+          mm[s_natelemlist[zm1]] = zm1+1;
+        return mm;
+      }();
 
+    }
   }
 }
 
-const std::string& NC::elementZToName(unsigned z)
+const std::string& NCAU::elementZToName(unsigned z)
 {
   constexpr unsigned zmax = (sizeof(s_natelemlist)/sizeof(s_natelemlist[0]));
   if ( z < 1 || z > zmax ) {
@@ -60,12 +63,12 @@ const std::string& NC::elementZToName(unsigned z)
   return s_natelemlist[z-1];
 }
 
-unsigned NC::elementNameToZ(const std::string& name) {
+unsigned NCAU::elementNameToZ(const std::string& name) {
   auto it = s_natelem_name2z_map.find(name);
   return ( it == s_natelem_name2z_map.end() ? 0 : it->second );
 }
 
-void NC::AtomSymbol::longInit(const std::string& symbol)
+void NCAU::AtomSymbol::longInit(const std::string& symbol)
 {
   //NB: Keep in synch with describeError above.
   nc_assert(m_z==0&&m_a==0);
@@ -123,13 +126,15 @@ void NC::AtomSymbol::longInit(const std::string& symbol)
 }
 
 namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    static const std::string s_lowerabc = "abcdefghijklmnopqrstuvwxyz";
-    static const std::string s_upperabc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  namespace AtomUtils {
+    namespace {
+      static const std::string s_lowerabc = "abcdefghijklmnopqrstuvwxyz";
+      static const std::string s_upperabc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    }
   }
 }
 
-void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
+void NCAU::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
 {
   nc_assert(ncmat_version>=3);//all NCMAT versions >= v3 have the same ATOMDB
                               //format, apart from the custom markers
@@ -248,14 +253,14 @@ void NC::validateAtomDBLine(const VectS& words, unsigned ncmat_version )
   }
 }
 
-NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s )
+NC::Optional<NCAU::ChemFormTerms> NCAU::tryDecodeChemicalFormula( StrView s )
 {
   VectD rounding;
   return tryDecodeChemicalFormula( s, rounding );
 }
 
-NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s,
-                                                              VectD& rounding )
+NC::Optional<NCAU::ChemFormTerms>
+NCAU::tryDecodeChemicalFormula( StrView s, VectD& rounding )
 {
   auto isDigit = [](char c) { return c>='0'&&c<='9'; };
   ChemFormTerms res;
@@ -311,7 +316,8 @@ NC::Optional<NC::ChemFormTerms> NC::tryDecodeChemicalFormula( StrView s,
   return res;
 }
 
-NC::Optional<NC::DecodedChemForm> NC::tryDecodeSimpleChemicalFormula( std::string s )
+NC::Optional<NCAU::DecodedChemForm>
+NCAU::tryDecodeSimpleChemicalFormula( std::string s )
 {
   //Only elements with positive integral counts written as pure digits:
   if ( contains( s, '.' ) )
@@ -330,14 +336,15 @@ NC::Optional<NC::DecodedChemForm> NC::tryDecodeSimpleChemicalFormula( std::strin
   return normaliseSimpleChemicalFormula( cf );
 }
 
-NC::DecodedChemForm NC::decodeSimpleChemicalFormula( std::string s ) {
+NCAU::DecodedChemForm NCAU::decodeSimpleChemicalFormula( std::string s ) {
   auto cf = tryDecodeSimpleChemicalFormula(s);
   if (!cf.has_value())
     NCRYSTAL_THROW2(BadInput,"Invalid chemical formula: "<<s);
   return std::move(cf.value());
 }
 
-void NC::streamSimpleChemicalFormula( std::ostream& os, const DecodedChemForm& cf )
+void NCAU::streamSimpleChemicalFormula( std::ostream& os,
+                                        const DecodedChemForm& cf )
 {
   nc_assert( !cf.empty() );
   for ( auto& e : cf ) {
@@ -349,50 +356,52 @@ void NC::streamSimpleChemicalFormula( std::ostream& os, const DecodedChemForm& c
 }
 
 namespace NCRYSTAL_NAMESPACE {
-  namespace {
-    bool isNearInt( double v )
-    {
-      return ncabs( std::trunc( v ) - v ) < 1e-15;
-    }
-
-    //Fraction p/q (q up to 100) within 1e-15 of x, with the smallest q:
-    Optional<std::pair<std::int64_t,std::int64_t>> findFraction( double x )
-    {
-      for ( std::int64_t q = 1; q <= 100; ++q ) {
-        const double p = std::round( x * static_cast<double>( q ) );
-        if ( ncabs( p / static_cast<double>( q ) - x ) < 1e-15 )
-          return std::make_pair( static_cast<std::int64_t>( p ), q );
+  namespace AtomUtils {
+    namespace {
+      bool isNearInt( double v )
+      {
+        return ncabs( std::trunc( v ) - v ) < 1e-15;
       }
-      return NullOpt;
-    }
 
-    //Formula text, with counts divided by the gcd of the integral ones:
-    std::string formulaText( const NamedCounts& cf )
-    {
-      std::int64_t gcd = 0;
-      for ( auto& e : cf )
-        if ( isNearInt( e.second ) )
-          gcd = ncconstexpr_gcd( gcd, static_cast<std::int64_t>(
-                                   std::trunc( e.second ) ) );
-      const double g = static_cast<double>( gcd ? gcd : 1 );
-      std::ostringstream ss;
-      for ( auto& e : cf ) {
-        const double count = ( isNearInt( e.second )
-                               ? std::floor( e.second / g )
-                               : e.second / g );
-        if ( e.first.back() >= '0' && e.first.back() <= '9' )
-          ss << '{' << e.first << '}';
-        else
-          ss << e.first;
-        if ( count != 1.0 )
-          ss << fmt( count, "%g" );
+      //Fraction p/q (q up to 100) within 1e-15 of x, with the smallest q:
+      Optional<std::pair<std::int64_t,std::int64_t>> findFraction( double x )
+      {
+        for ( std::int64_t q = 1; q <= 100; ++q ) {
+          const double p = std::round( x * static_cast<double>( q ) );
+          if ( ncabs( p / static_cast<double>( q ) - x ) < 1e-15 )
+            return std::make_pair( static_cast<std::int64_t>( p ), q );
+        }
+        return NullOpt;
       }
-      return ss.str();
+
+      //Formula text, with counts divided by the gcd of the integral ones:
+      std::string formulaText( const NamedCounts& cf )
+      {
+        std::int64_t gcd = 0;
+        for ( auto& e : cf )
+          if ( isNearInt( e.second ) )
+            gcd = ncconstexpr_gcd( gcd, static_cast<std::int64_t>(
+                                     std::trunc( e.second ) ) );
+        const double g = static_cast<double>( gcd ? gcd : 1 );
+        std::ostringstream ss;
+        for ( auto& e : cf ) {
+          const double count = ( isNearInt( e.second )
+                                 ? std::floor( e.second / g )
+                                 : e.second / g );
+          if ( e.first.back() >= '0' && e.first.back() <= '9' )
+            ss << '{' << e.first << '}';
+          else
+            ss << e.first;
+          if ( count != 1.0 )
+            ss << fmt( count, "%g" );
+        }
+        return ss.str();
+      }
     }
   }
 }
 
-std::string NC::formatChemicalFormula( NamedCounts cf )
+std::string NCAU::formatChemicalFormula( NamedCounts cf )
 {
 #ifndef NDEBUG
   for ( auto& e : cf )
@@ -475,10 +484,11 @@ std::string NC::formatChemicalFormula( NamedCounts cf )
   return f1.size() < f2.size() ? f1 : f2;
 }
 
-NC::DecodedChemForm NC::normaliseSimpleChemicalFormula( const DecodedChemForm& input )
+NCAU::DecodedChemForm
+NCAU::normaliseSimpleChemicalFormula( const DecodedChemForm& input )
 {
   //Merge duplicates:
-  NC::DecodedChemForm res;
+  DecodedChemForm res;
   for ( const auto& e : input ) {
     nc_assert( e.second.isElement() );
     bool found = false;
@@ -533,7 +543,7 @@ NC::DecodedChemForm NC::normaliseSimpleChemicalFormula( const DecodedChemForm& i
   return res;
 }
 
-std::string NC::AtomSymbol::prettyName() const
+std::string NCAU::AtomSymbol::prettyName() const
 {
   if ( isCustomMarker() )
     return m_a == 1 ? std::string("X") : "X" + std::to_string( m_a - 1 );
@@ -543,7 +553,8 @@ std::string NC::AtomSymbol::prettyName() const
   return m_a ? nme + std::to_string( m_a ) : nme;
 }
 
-NC::AtomComposition NC::normaliseAtomComposition( const AtomComposition& in )
+NCAU::AtomComposition
+NCAU::normaliseAtomComposition( const AtomComposition& in )
 {
   AtomComposition c = in;
   if ( c.names.empty() )

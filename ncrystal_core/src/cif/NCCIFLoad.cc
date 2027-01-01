@@ -92,7 +92,7 @@ namespace NCRYSTAL_NAMESPACE {
 
       //A site, before grouping into roles:
       struct LoadedSite final : private MoveOnly {
-        AtomComposition composition;
+        AtomUtils::AtomComposition composition;
         double occupancy = 1.0;
         Optional<double> uiso;
         AtomRole::Site site;
@@ -141,7 +141,7 @@ namespace NCRYSTAL_NAMESPACE {
         in.setting = setting.settingIdx();
         //Atoms may only be merged if their compositions are equal and all or
         //none have Uiso (as mergedValues needs), so tags identify both:
-        std::vector<std::pair<const AtomComposition*,bool>> tagkeys;
+        std::vector<std::pair<const AtomUtils::AtomComposition*,bool>> tagkeys;
         for ( auto& a : atoms ) {
           RefinableStructure::Atom ra;
           for ( auto& l : a.labels )
@@ -405,8 +405,9 @@ namespace NCRYSTAL_NAMESPACE {
         if ( !formula.has_value() || isNull( formula.value() ) )
           return;
         VectD rounding;
-        const auto terms = tryDecodeChemicalFormula( formula.value().text,
-                                                     rounding );
+        const auto terms
+          = AtomUtils::tryDecodeChemicalFormula( formula.value().text,
+                                                 rounding );
         if ( !terms.has_value() )
           return;
         std::map<unsigned,PairDD> expected;
@@ -416,14 +417,14 @@ namespace NCRYSTAL_NAMESPACE {
           e.first += terms.value()[i].first;
           e.second += vectAt( rounding, i );
         }
-        NamedCounts named;
+        AtomUtils::NamedCounts named;
         for ( auto& r : roles ) {
           double npos = 0.0;
           for ( auto& site : r.sites )
             npos += site.multiplicity;
           for ( auto i : ncrange( r.composition.names.size() ) ) {
             const auto& nme = r.composition.names[i];
-            AtomSymbol sym( nme );
+            AtomUtils::AtomSymbol sym( nme );
             if ( !( sym.isElement() || sym.isIsotope() ) )
               return;
             const double n = npos * r.composition.fractions[i];
@@ -439,7 +440,8 @@ namespace NCRYSTAL_NAMESPACE {
               + describeLocation( b, formula.value().line ) + " (\""
               + formula.value().text.to_string() + "\")" );
         const std::string loaded
-          = "the loaded structure (" + formatChemicalFormula( named ) + ")";
+          = ( "the loaded structure ("
+              + AtomUtils::formatChemicalFormula( named ) + ")" );
         if ( sameProportions( expected, actualNoOccu ) ) {
           const auto nm = b.name();
           const bool ase = ( nm.startswith( "image" ) && nm.size() > 5
@@ -496,28 +498,29 @@ namespace NCRYSTAL_NAMESPACE {
       {
         if ( cfg.remap.empty() )
           return {};
-        std::vector<std::pair<std::string,const AtomComposition*>> remap;
+        using RemapEntry = std::pair<std::string,
+                                     const AtomUtils::AtomComposition*>;
+        std::vector<RemapEntry> remap;
         for ( auto& e : cfg.remap ) {
-          AtomSymbol sym( e.first );
+          AtomUtils::AtomSymbol sym( e.first );
           if ( !( sym.isElement() || sym.isIsotope() ) )
             NCRYSTAL_THROW2( BadInput, "Invalid element or isotope to remap:"
                              " \""<<e.first<<"\"" );
           remap.emplace_back( sym.prettyName(), &e.second );
         }
         std::sort( remap.begin(), remap.end(),
-                   []( const std::pair<std::string,const AtomComposition*>& a,
-                       const std::pair<std::string,const AtomComposition*>& b )
+                   []( const RemapEntry& a, const RemapEntry& b )
                    { return a.first < b.first; } );
         for ( auto i : ncrange( std::size_t(1), remap.size() ) )
           if ( remap[i].first == remap[i-1].first )
             NCRYSTAL_THROW2( BadInput, "Element or isotope remapped more than"
                              " once: \""<<remap[i].first<<"\"" );
         for ( auto& role : roles ) {
-          AtomComposition c;
+          AtomUtils::AtomComposition c;
           for ( auto i : ncrange( role.composition.names.size() ) ) {
             const auto& nme = role.composition.names[i];
             const double fr = role.composition.fractions[i];
-            const AtomComposition* rc = nullptr;
+            const AtomUtils::AtomComposition* rc = nullptr;
             for ( auto& e : remap )
               if ( e.first == nme )
                 rc = e.second;
@@ -531,7 +534,7 @@ namespace NCRYSTAL_NAMESPACE {
               c.fractions.push_back( fr * rc->fractions[j] );
             }
           }
-          role.composition = normaliseAtomComposition( c );
+          role.composition = AtomUtils::normaliseAtomComposition( c );
         }
         std::string descr;
         for ( auto& e : remap ) {

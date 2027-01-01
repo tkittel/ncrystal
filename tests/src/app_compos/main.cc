@@ -61,7 +61,7 @@ void test(const std::vector<std::string>& atomdb_lines) {
   std::cout<<"Full breakdown:"<<std::endl;
   auto breakdown = NCCU::createFullBreakdown(compos,abp);
   for (const auto& e : breakdown ) {
-    std::cout<<"    --->Z="<<e.first<<" "<<NC::elementZToName(e.first)<<std::endl;
+    std::cout<<"    --->Z="<<e.first<<" "<<NC::AtomUtils::elementZToName(e.first)<<std::endl;
     for ( const auto& A_frac : e.second )
       std::cout<<"        A="<<A_frac.first<<" "<<A_frac.second<<std::endl;
     //    continue;
@@ -85,7 +85,7 @@ void test(const std::vector<std::string>& atomdb_lines) {
   //abundances are needed):
   std::cout<<"Full breakdown keeping natural elements:"<<std::endl;
   for (const auto& e : NCCU::createFullBreakdown(compos,nullptr,NCCU::KeepNaturalElements) ) {
-    std::cout<<"    --->Z="<<e.first<<" "<<NC::elementZToName(e.first)<<std::endl;
+    std::cout<<"    --->Z="<<e.first<<" "<<NC::AtomUtils::elementZToName(e.first)<<std::endl;
     for ( const auto& A_frac : e.second )
       std::cout<<"        A="<<A_frac.first<<" "<<A_frac.second<<std::endl;
   }

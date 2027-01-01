@@ -48,7 +48,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
 
   //Extensive validation (after this we know we are in correct format, and we
   //won't get any "nodefaults" lines):
-  validateAtomDBLine( words, format_version );
+  AtomUtils::validateAtomDBLine( words, format_version );
 
   nc_assert(words.size()<std::numeric_limits<unsigned>::max());
   const unsigned nwords = static_cast<unsigned>(words.size());
@@ -134,7 +134,7 @@ void NC::AtomDBExtender::addData( const NC::VectS& words, unsigned format_versio
     nc_assert( !(incxs<0.0) );
     nc_assert( !(absxs<0.0) );
     nc_assert( !ncisnan(mass) );
-    AtomSymbol sbl(label);
+    AtomUtils::AtomSymbol sbl(label);
     if ( sbl.isInvalid()||sbl.isCustomMarker() )
       NCRYSTAL_THROW2(BadInput,"Invalid label in ATOMDB entry: \""<<label<<"\"");
     nc_assert(!sbl.isInvalid()&&!sbl.isCustomMarker());
@@ -169,7 +169,7 @@ NC::AtomDataSP NC::AtomDBExtender::lookupAtomData(const std::string& lbl)
 {
   auto ad = lookupAtomDataAllowMissing(lbl);
   if ( ad == nullptr ) {
-    AtomSymbol atomsymbol(lbl);
+    AtomUtils::AtomSymbol atomsymbol(lbl);
     NCRYSTAL_THROW2(BadInput,"Atom with label \""<<lbl<<"\" is unknown"
                     <<((atomsymbol.isIsotope()&&m_allowInbuiltDB)
                        ?". If it is a valid isotope which is simply missing in NCrystal's"

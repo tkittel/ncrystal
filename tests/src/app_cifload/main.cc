@@ -289,7 +289,7 @@ int main()
                                "Cl1 Cl 0.5 0.5 0.5 1 0.015\n" );
     test( "CsCl (sg 221 found)", cifData( cscl ), defaultCfg() );
     auto cfg = defaultCfg();
-    cfg.remap.emplace_back( "Cs", NC::AtomComposition() );
+    cfg.remap.emplace_back( "Cs", NC::AtomUtils::AtomComposition() );
     cfg.remap.back().second.names.push_back( "Rb" );
     cfg.remap.back().second.names.push_back( "K" );
     cfg.remap.back().second.fractions.push_back( 0.75 );
@@ -492,7 +492,7 @@ int main()
           withFormula( "Al2 O3", "image12", al2o3half ), cfg );
     test( "formula \"Al1.5 O3\" with an Al site half occupied",
           withFormula( "Al1.5 O3", "test", al2o3half ), cfg );
-    cfg.remap.emplace_back( "Al", NC::AtomComposition() );
+    cfg.remap.emplace_back( "Al", NC::AtomUtils::AtomComposition() );
     cfg.remap.back().second.names.push_back( "Cr" );
     cfg.remap.back().second.fractions.push_back( 1.0 );
     test( "formula \"Al2 O3\" with Al remapped to Cr",

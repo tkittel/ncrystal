@@ -714,7 +714,7 @@ NC::InfoPtr NC::InfoBuilder::buildInfoPtr( MultiPhaseBuilder&& bldr )  { return 
 
 NC::Info::Composition NC::InfoBuilder::buildCompositionFromChemForm( const std::string& cf_str )
 {
-  auto cf = tryDecodeSimpleChemicalFormula( cf_str );
+  auto cf = AtomUtils::tryDecodeSimpleChemicalFormula( cf_str );
   if ( !cf.has_value() )
     NCRYSTAL_THROW2(BadInput,"Could not decode chemical formula (needed for composition): \""<<cf_str<<"\"");
   Info::Composition composition;

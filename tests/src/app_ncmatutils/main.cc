@@ -49,7 +49,7 @@ namespace {
 
   void testLabels( std::vector<const char*> texts )
   {
-    std::vector<NC::AtomComposition> roles;
+    std::vector<NC::AtomUtils::AtomComposition> roles;
     std::cout << "labels";
     for ( auto t : texts ) {
       std::cout << " [" << t << "]";
@@ -120,7 +120,7 @@ int main()
                       VPDS{ { 1.5, "Al" } },
                       VPDS{} } ) {
       std::cout << "normalise";
-      NC::AtomComposition c;
+      NC::AtomUtils::AtomComposition c;
       for ( auto& e : v ) {
         std::cout << " (" << NC::fmt( e.first ) << "," << e.second << ")";
         c.fractions.push_back( e.first );
@@ -128,7 +128,7 @@ int main()
       }
       std::cout << ":";
       try {
-        auto r = NC::normaliseAtomComposition( c );
+        auto r = NC::AtomUtils::normaliseAtomComposition( c );
         for ( auto i : NC::ncrange( r.names.size() ) )
           std::cout << " " << NC::fmt( r.fractions[i] ) << " " << r.names[i];
         std::cout << std::endl;
@@ -142,7 +142,7 @@ int main()
   for ( auto n : { "Al", "B10", "H", "H1", "H2", "H3", "D", "T", "U238",
                    "X", "X1", "X99", "X9999", "Al5", "foo" } )
     std::cout << "prettyName " << n << ": "
-              << NC::AtomSymbol( n ).prettyName() << std::endl;
+              << NC::AtomUtils::AtomSymbol( n ).prettyName() << std::endl;
 
   //Labels:
   testLabels( { "Al" } );
@@ -154,13 +154,13 @@ int main()
   testLabels( { "D", "H2", "H" } );
   {
     //10000 roles (X1..X9999 and X), but not more:
-    std::vector<NC::AtomComposition> roles;
+    std::vector<NC::AtomUtils::AtomComposition> roles;
     for ( auto i : NC::ncrange( 10001 ) ) {
       (void)i;
       roles.push_back( std::move( NCU::parseAtomComposition( "Al" )
                                   .composition ) );
     }
-    NC::Span<const NC::AtomComposition> sp( roles );
+    NC::Span<const NC::AtomUtils::AtomComposition> sp( roles );
     auto r = NCU::assignLabels( sp.subspan( 0, 10000 ) );
     REQUIRE( r.labels.size() == 10000 );
     std::cout << "10000 labels: " << r.labels.front() << " " << r.labels[1]

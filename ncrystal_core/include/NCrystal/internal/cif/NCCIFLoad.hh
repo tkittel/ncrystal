@@ -50,7 +50,7 @@ namespace NCRYSTAL_NAMESPACE {
         double uiso = 0.0;//Aa^2 (a.k.a. msd)
         Temperature temperature;//at which uiso was measured
       };
-      AtomComposition composition;//normalised
+      AtomUtils::AtomComposition composition;//normalised
       double occupancy = 1.0;
       Optional<Displacement> displacement;
       std::vector<Site> sites;
@@ -99,7 +99,7 @@ namespace NCRYSTAL_NAMESPACE {
       //displacements within the tolerances) a common atom role in NCMAT:
       bool nomerge = false;
       //Replace elements or isotopes (first) by compositions (second):
-      std::vector<std::pair<std::string,AtomComposition>> remap;
+      std::vector<std::pair<std::string,AtomUtils::AtomComposition>> remap;
       //Temperature at which the uiso values were measured, which is otherwise
       //taken from the CIF data:
       Optional<Temperature> uisotemp;

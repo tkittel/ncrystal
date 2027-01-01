@@ -78,13 +78,13 @@ int main()
   auto testChemForm = [](const char* cf_str)
   {
     std::cout<<"Try decoding chem form \""<<cf_str<<"\""<<std::endl;
-    auto cf = NC::tryDecodeSimpleChemicalFormula( cf_str );
+    auto cf = NC::AtomUtils::tryDecodeSimpleChemicalFormula( cf_str );
     if (!cf.has_value()) {
       std::cout<<"  -> Decoding failed!!"<<std::endl;
     } else {
       for ( auto& n_smb : cf.value() ) {
         nc_assert_always(n_smb.second.isElement());
-        std::cout<<"  -> Got "<<n_smb.first<<" * "<<NC::elementZToName(n_smb.second.Z())<<std::endl;
+        std::cout<<"  -> Got "<<n_smb.first<<" * "<<NC::AtomUtils::elementZToName(n_smb.second.Z())<<std::endl;
       }
     }
     return cf;
@@ -107,7 +107,7 @@ int main()
   testChemForm("H102O");
   testChemForm("H2OH3");
   {
-    auto cf = NC::tryDecodeSimpleChemicalFormula( "H2OH3" );
+    auto cf = NC::AtomUtils::tryDecodeSimpleChemicalFormula( "H2OH3" );
     nc_assert_always( cf.has_value() && cf.value().size() == 2 );
   }
 
@@ -129,8 +129,8 @@ int main()
                            "Al2.000 O3.05 Cr0.0005" } ) {
     std::cout << "General chem form \"" << s << "\":";
     NC::VectD rounding{ 99.0 };
-    auto t = NC::tryDecodeChemicalFormula( s, rounding );
-    const auto t2 = NC::tryDecodeChemicalFormula( s );
+    auto t = NC::AtomUtils::tryDecodeChemicalFormula( s, rounding );
+    const auto t2 = NC::AtomUtils::tryDecodeChemicalFormula( s );
     nc_assert_always( t.has_value() == t2.has_value() );
     if ( !t.has_value() ) {
       std::cout << " invalid";
@@ -144,7 +144,7 @@ int main()
           std::cout << "+-" << NC::fmt( rounding[i] );
         std::cout << "*"
                   << ( e.second.isElement()
-                       ? NC::elementZToName( e.second.Z() )
+                       ? NC::AtomUtils::elementZToName( e.second.Z() )
                        : "Z" + std::to_string( e.second.Z() ) + "A"
                        + std::to_string( e.second.A() ) );
       }
@@ -153,7 +153,7 @@ int main()
   }
 
   //Formatting of formulas:
-  using NCs = NC::NamedCounts;
+  using NCs = NC::AtomUtils::NamedCounts;
   for ( const NCs& cf : {
       NCs{ {"Al",2}, {"O",3} }, NCs{ {"O",3}, {"Al",2} },
       NCs{ {"Al",4}, {"O",6} }, NCs{ {"Al",0.5}, {"O",1.5} },
@@ -173,7 +173,7 @@ int main()
     for ( auto& e : cf )
       std::cout << ( &e == &cf.front() ? "" : "," ) << e.first << ':'
                 << NC::fmt( e.second );
-    std::cout << ") = \"" << NC::formatChemicalFormula( cf ) << '"'
+    std::cout << ") = \"" << NC::AtomUtils::formatChemicalFormula( cf ) << '"'
               << std::endl;
   }
 

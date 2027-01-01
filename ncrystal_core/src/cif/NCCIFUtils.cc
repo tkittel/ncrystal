@@ -78,7 +78,7 @@ namespace NCRYSTAL_NAMESPACE {
         return CIFElement{ 1, 2 };
       if ( name == "T" )
         return CIFElement{ 1, 3 };
-      const unsigned z = elementNameToZ( name );
+      const unsigned z = AtomUtils::elementNameToZ( name );
       if ( z )
         return CIFElement{ z, 0 };
       return NullOpt;
@@ -249,7 +249,7 @@ NC::Optional<NC::CIFElement> NC::elementFromCIFLabel( StrView label,
       return NullOpt;
     return elementFromName( name );
   }
-  auto terms = tryDecodeChemicalFormula( formula );
+  auto terms = AtomUtils::tryDecodeChemicalFormula( formula );
   if ( !terms.has_value() )
     return NullOpt;
   auto inFormula = [&terms]( unsigned z ) {
