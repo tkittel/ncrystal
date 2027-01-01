@@ -1,0 +1,19 @@
+Input for the CHANGELOG from the work on energy dependent atom data
+(resonances), in the same spirit as changes_for_changelog.txt (to be curated
+into the real CHANGELOG at release time, after which this file is dropped).
+
+     * Add 33 isotopes to the internal atom database.
+     * Masses of natural elements are now based on the natural abundances of
+       IUPAC (changes of up to 0.03%).
+     * Absorption of natural He, Li and B now agrees with that of their isotopes
+       (changes of 4%, 1% and 0.5%).
+     * Fix incoherent cross section of Sm147 (14b instead of 143b).
+     * AtomData objects can now provide energy dependent scattering lengths and
+       cross sections, including resonances (not yet used by any process).
+     * New keyword "constant" in NCMAT v8 and the atomdb parameter, to turn off
+       this energy dependency.
+     * Remove keyword "nodefaults" from NCMAT v8 and the atomdb parameter.
+     * Coherent cross sections of atoms now include the imaginary part of the
+       scattering length. This only matters for strong absorbers.
+     * C++: AtomData objects can no longer be created directly in client code.
+     * Fix crash when moving AtomData objects with components in C++ code.
