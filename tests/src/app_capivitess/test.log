@@ -2,13 +2,13 @@ Material stdlib::Ge_sg227.ncmat;dcutoff=0.5;mos=40.0arcsec;dir1=@crys_hkl:5,1,1@
   State of matter: Solid
   Crystal (space group: 227)
   Number density: 0.0441826 [1/Aa^3]
-  Density: 5.3288 [g/cm3]
-  Component 0: Ge (Z=32, A=0) fraction=1 mass=72.6322
+  Density: 5.32862 [g/cm3]
+  Component 0: Ge (Z=32, A=0) fraction=1 mass=72.6298
   Bound coh/inc/abs xs per atom: 8.41874/0.18/2.2 [barn]
-  wl=0.5 Aa: xs=6.4692 barn, 1000 scatterings OK
-  wl=1.8 Aa: xs=1.2914 barn, 1000 scatterings OK
-  wl=4 Aa: xs=0.59723 barn, 1000 scatterings OK
-  wl=10 Aa: xs=0.74957 barn, 1000 scatterings OK
+  wl=0.5 Aa: xs=6.4693 barn, 1000 scatterings OK
+  wl=1.8 Aa: xs=1.2915 barn, 1000 scatterings OK
+  wl=4 Aa: xs=0.59724 barn, 1000 scatterings OK
+  wl=10 Aa: xs=0.74959 barn, 1000 scatterings OK
 Material stdlib::Al_sg225.ncmat;temp=200K:
   State of matter: Solid
   Crystal (space group: 225)
@@ -26,7 +26,7 @@ Material gasmix::He/1bar:
   Number density: 2.47074e-05 [1/Aa^3]
   Density: 0.000164217 [g/cm3]
   Component 0: He (Z=2, A=0) fraction=1 mass=4.0026
-  Bound coh/inc/abs xs per atom: 1.34/0/0.00747 [barn]
+  Bound coh/inc/abs xs per atom: 1.34/0/0.00715 [barn]
   wl=0.5 Aa: xs=0.86317 barn, 1000 scatterings OK
   wl=1.8 Aa: xs=0.96254 barn, 1000 scatterings OK
   wl=4 Aa: xs=1.3437 barn, 1000 scatterings OK
@@ -34,10 +34,10 @@ Material gasmix::He/1bar:
 Material stdlib::LiquidHeavyWaterD2O_T293.6K.ncmat:
   State of matter: Liquid
   No crystal structure
-  Number density: 0.0997033 [1/Aa^3]
+  Number density: 0.0997028 [1/Aa^3]
   Density: 1.10526 [g/cm3]
   Component 0: H2 (Z=1, A=2) fraction=0.666667 mass=2.0141
-  Component 1: O (Z=8, A=0) fraction=0.333333 mass=15.9993
+  Component 1: O (Z=8, A=0) fraction=0.333333 mass=15.9994
   Bound coh/inc/abs xs per atom: 5.13878/1.36693/0.000409333 [barn]
   wl=0.5 Aa: xs=3.6313 barn, 1000 scatterings OK
   wl=1.8 Aa: xs=4.6903 barn, 1000 scatterings OK

@@ -1,31 +1,31 @@
 cscl.cif:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl.cif;temp=200K;dcutoff=1:
   space group 221, a=4, temperature 200K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.00711726, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.00711726, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0137326, Debye temperature 126.983K
 cscl.cif;cif.refiner=none:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_notemp.cif:
 NCrystal WARNING: The CIF data specifies no temperature, so its Uiso (msd) values are assumed to be associated with a fallback temperature of 293K. Specify the temperature explicitly, as this is likely wrong.
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_notemp.cif;cif.uisotemp=100:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0265023, Debye temperature 214.656K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0265023, Debye temperature 214.655K
   Cs (Cs): 1 positions, occupancy 1, msd 0.057847, Debye temperature 74.5579K
 cscl.cif;cif.uisotemp=-173.15C:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0265023, Debye temperature 214.656K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0265023, Debye temperature 214.655K
   Cs (Cs): 1 positions, occupancy 1, msd 0.057847, Debye temperature 74.5579K
 cscl.cif;cif.remap=Cs is 0.75 Rb 0.25 K:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Mix (Mix{75%Rb+25%K}): 1 positions, occupancy 1, msd 0.02001, Debye temperature 170.675K
 cscl.cif;cif.remap=Cs is Rb@Cl is Br:
   space group 221, a=4, temperature 293.15K
@@ -41,42 +41,42 @@ cscl.cif;cif.atomdata=Cl 35.45u 9.577fm 1.3b 33.5b:
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_nou.cif;cif.uisotemp=300:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0137552, Debye temperature 300K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0137551, Debye temperature 300K
   Cs (Cs): 1 positions, occupancy 1, msd 0.00366922, Debye temperature 300K
 cscl_nou.cif;cif.uisotemp=300;cif.fallbackdt=200:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0304702, Debye temperature 200K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.03047, Debye temperature 200K
   Cs (Cs): 1 positions, occupancy 1, msd 0.00812797, Debye temperature 200K
 cscl_p1.cif:
 NCrystal WARNING: The atoms of the CIF data in "cscl_p1.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_p1.cif;cif.spacegroup=P m -3 m:
 NCrystal WARNING: Overriding spacegroup to "P m -3 m" due to explicit request
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl.cif;cif.spacegroup=P 1:
 NCrystal WARNING: Overriding spacegroup to "P 1" due to explicit request
 NCrystal WARNING: The structure has space group 1 (P1), and was not checked for further symmetry. Be wary!
   space group 1, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_p1.cif;cif.spacegroup=-P 4 2 3 @ 0 0 0:
 NCrystal WARNING: Overriding spacegroup to "-P 4 2 3" due to explicit request
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_p1off.cif:
 NCrystal WARNING: The atoms of the CIF data in "cscl_p1off.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl_p1off.cif;cif.tol_symprec=0.001:
 NCrystal WARNING: The atoms of the CIF data in "cscl_p1off.cif" (data_test) have the higher symmetry of space group setting 99 (in the same coordinates as the given setting 1). Setting 99 will be used instead.
   space group 99, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 bcc_p1.cif:
 NCrystal WARNING: The atoms of the CIF data in "bcc_p1.cif" (data_test) have the higher symmetry of space group setting 221 (in the same coordinates as the given setting 1). Setting 221 will be used instead.
@@ -102,19 +102,19 @@ cscl_formula.cif:
 cscl_formula.cif;cif.permissive=1:
 NCrystal WARNING: The chemical formula of the CIF data in "cscl_formula.cif" (data_test, line 10) ("Cs Cl2") does not match the loaded structure (ClCs) (ignored due to permissive mode)
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cif_twophases.cif;cif.block=nacl:
   space group 225, a=5.6402, temperature 293.15K
   Na (Na): 4 positions, occupancy 1, msd 0.0112051, Debye temperature 418.066K
-  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.384K
+  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.383K
 cif_twophases.cif;cif.block=si:
   space group 227, a=5.43102, temperature 293.15K
   Si (Si): 8 positions, occupancy 1, msd 0.00510214, Debye temperature 572.851K
 cif_twophases_v2.cif;cif.block=NaCl:
   space group 225, a=5.6402, temperature 293.15K
   Na (Na): 4 positions, occupancy 1, msd 0.0112051, Debye temperature 418.066K
-  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.384K
+  Cl (Cl): 4 positions, occupancy 1, msd 0.00980463, Debye temperature 357.383K
 cif_twophases_v2.cif;cif.block=Si:
   space group 227, a=5.43102, temperature 293.15K
   Si (Si): 8 positions, occupancy 1, msd 0.00510214, Debye temperature 572.851K
@@ -138,7 +138,7 @@ cif_twophases.cif;cif.block=data_si:
   -> BadInput: Invalid CIF data in "cif_twophases.cif": no such data block: data_data_si (blocks with a crystal structure: data_nacl, data_Si)
 cscl.cif;cif.block=test:
   space group 221, a=4, temperature 293.15K
-  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.65K
+  Cl (Cl): 1 positions, occupancy 1, msd 0.0100047, Debye temperature 353.649K
   Cs (Cs): 1 positions, occupancy 1, msd 0.0200101, Debye temperature 126.983K
 cscl.cif;cif.block=other:
   -> BadInput: Invalid CIF data in "cscl.cif": no such data block: data_other (blocks with a crystal structure: data_test)

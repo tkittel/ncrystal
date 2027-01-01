@@ -78,7 +78,7 @@ NCrystal WARNING: Incoherent-elastic scattering of solid material will be missin
     atominfo O: msd=0.005307 dt=430
 ==> Process inspection of virtual::probe_cell_scatknl_dt.ncmat:
     scatter comps: ElIncScatter+PowderBragg+SABScatter+SABScatter
-    comp=elas: null=False xs(3pts)=0.6064 1.859 0.1754
+    comp=elas: null=False xs(3pts)=0.6064 1.859 0.1753
     comp=inelas: null=False xs(3pts)=0.0002602 0.01129 1.614
 ==> load of virtual probe_cell_scatknl_v8.ncmat:
 ==> Info inspection of virtual::probe_cell_scatknl_v8.ncmat:

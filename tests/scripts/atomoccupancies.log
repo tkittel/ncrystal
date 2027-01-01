@@ -6,16 +6,16 @@ Na 9/10, Cl 2/3 (positions): n_positions=8 numberdensity=0.0349300560558 Na=0.57
 Na in two roles (0.9 and 1/2): n_positions=8 numberdensity=0.0312140926456 Na(a)=0.642857142857 Na(b)=0.357142857143
 exposure, no occupancies: n_positions=8 n_atoms_average=8 occupancies=(1.0, 1.0)
   AtomInfo(Na, 4, DebyeT=300K, MSD=0.021212Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=4 occupancy=1
-  AtomInfo(Cl, 4, DebyeT=300K, MSD=0.0137552Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=4 occupancy=1
+  AtomInfo(Cl, 4, DebyeT=300K, MSD=0.0137551Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=4 occupancy=1
   dump: Atoms / unit cell       : 8
   dump: 4 Na positions [T_Debye=300K, MSD=0.021212Aa^2]
-  dump: 4 Cl positions [T_Debye=300K, MSD=0.0137552Aa^2]
+  dump: 4 Cl positions [T_Debye=300K, MSD=0.0137551Aa^2]
 exposure, Na 9/10, Cl 2/3: n_positions=8 n_atoms_average=6.26666666667 occupancies=(0.9, 0.6666666666666666)
   AtomInfo(Na, 4, occupancy=0.9, DebyeT=300K, MSD=0.021212Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=3.6 occupancy=0.9
-  AtomInfo(Cl, 4, occupancy=0.666667, DebyeT=300K, MSD=0.0137552Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=2.66666666667 occupancy=0.666666666667
+  AtomInfo(Cl, 4, occupancy=0.666667, DebyeT=300K, MSD=0.0137551Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=2.66666666667 occupancy=0.666666666667
   dump: Atoms / unit cell       : 6.26667 (8 positions)
   dump: 4 Na positions [occupancy=0.9, T_Debye=300K, MSD=0.021212Aa^2]
-  dump: 4 Cl positions [occupancy=0.666667, T_Debye=300K, MSD=0.0137552Aa^2]
+  dump: 4 Cl positions [occupancy=0.666667, T_Debye=300K, MSD=0.0137551Aa^2]
 exposure, Na in two roles: n_positions=8 n_atoms_average=5.6 occupancies=(0.9, 0.5)
   AtomInfo(Na(a), 4, occupancy=0.9, DebyeT=300K, MSD=0.021212Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=3.6 occupancy=0.9
   AtomInfo(Na(b), 4, occupancy=0.5, DebyeT=250K, MSD=0.0302859Aa^2, hasPositions=yes) numberOfPositions=4 averageNumberOfAtoms=2 occupancy=0.5

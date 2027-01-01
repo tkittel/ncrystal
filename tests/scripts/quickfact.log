@@ -782,7 +782,7 @@ Trying to load "solid::Al2O3/2.0kgm3/msd0.01at300K_B"
 Got expected error: >>>Syntax error in solid specification: Debye temperature or msd specified for invalid (or unused) atom.<<<
 
 Loading Info for "solid::SiO2/2.2gcm3/msd0.015at300K":
-  O: TDebye=438.749K
+  O: TDebye=438.748K
   Si: TDebye=327.13K
 
 Loading Info for "solid::Al2O3/4gcm3/msd0.004at20K_Al/TDebye1000K_O":
@@ -1077,25 +1077,25 @@ Got TextData(uid=39) with contents:
 ----> #
 ----> #  T   = 250K
 ----> #  P   = 151987.5Pa
-----> #  Rho = 3.1288838505771617kg/m^3
+----> #  Rho = 3.1288820821958345kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   250
 ----> @DENSITY
----->   3.1288838505771617 kg_per_m3
+---->   3.1288820821958345 kg_per_m3
 ----> @DYNINFO
 ---->   element  Ar
----->   fraction 0.12496445530915704
+---->   fraction 0.12496382813574781
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  C
----->   fraction 0.2916785148969476
+---->   fraction 0.2916787239547507
 ---->   type     freegas
 ----> @DYNINFO
 ---->   element  O
----->   fraction 0.5833570297938953
+---->   fraction 0.5833574479095014
 ---->   type     freegas
 
 ====================================================================================================
@@ -1113,14 +1113,14 @@ Got TextData(uid=41) with contents:
 ----> #
 ----> #  T   = 293.15K
 ----> #  P   = 101325Pa
-----> #  Rho = 1.778851415565818kg/m^3
+----> #  Rho = 1.778850207558236kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   293.15
 ----> @DENSITY
----->   1.778851415565818 kg_per_m3
+---->   1.778850207558236 kg_per_m3
 ----> @DYNINFO
 ---->   element  H
 ---->   fraction 1.9239306255331645e-5
@@ -1153,14 +1153,14 @@ Got TextData(uid=42) with contents:
 ----> #
 ----> #  T   = 250K
 ----> #  P   = 151987.5Pa
-----> #  Rho = 3.1288635796914077kg/m^3
+----> #  Rho = 3.128861454827554kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   250
 ----> @DENSITY
----->   3.1288635796914077 kg_per_m3
+---->   3.128861454827554 kg_per_m3
 ----> @DYNINFO
 ---->   element  Ar
 ---->   fraction 1/8
@@ -1223,14 +1223,14 @@ Got TextData(uid=48) with contents:
 ----> #
 ----> #  T   = 293.15K
 ----> #  P   = 101325Pa
-----> #  Rho = 1.8295336754197786kg/m^3
+----> #  Rho = 1.829529494107617kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   293.15
 ----> @DENSITY
----->   1.8295336754197786 kg_per_m3
+---->   1.829529494107617 kg_per_m3
 ----> @DYNINFO
 ---->   element  C
 ---->   fraction 1/3
@@ -1254,7 +1254,7 @@ Got TextData(uid=50) with contents:
 ----> # Resulting gas parameters:
 ----> #
 ----> #  T   = 293.15K
-----> #  P   = 998678.1243254215Pa
+----> #  P   = 998678.1095559908Pa
 ----> #  Rho = 1.64kg/m^3
 ----> #
 ----> @STATEOFMATTER
@@ -1283,14 +1283,14 @@ Got TextData(uid=51) with contents:
 ----> #
 ----> #  T   = 293.15K
 ----> #  P   = 1e6Pa
-----> #  Rho = 1.6421707455620629kg/m^3
+----> #  Rho = 1.6421707698480936kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   293.15
 ----> @DENSITY
----->   1.6421707455620629 kg_per_m3
+---->   1.6421707698480936 kg_per_m3
 ----> @DYNINFO
 ---->   element  He
 ---->   fraction 1
@@ -1311,14 +1311,14 @@ Got TextData(uid=56) with contents:
 ----> #
 ----> #  T   = 293.15K
 ----> #  P   = 101325Pa
-----> #  Rho = 1.2041520979269056kg/m^3
+----> #  Rho = 1.2041500118029016kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   293.15
 ----> @DENSITY
----->   1.2041520979269056 kg_per_m3
+---->   1.2041500118029016 kg_per_m3
 ----> @DYNINFO
 ---->   element  Xe
 ---->   fraction 4.520221527418413e-8
@@ -1371,14 +1371,14 @@ Got TextData(uid=57) with contents:
 ----> #
 ----> #  T   = 263.15K
 ----> #  P   = 81060Pa
-----> #  Rho = 1.0727534535400651kg/m^3
+----> #  Rho = 1.072751597229546kg/m^3
 ----> #
 ----> @STATEOFMATTER
 ---->   gas
 ----> @TEMPERATURE
 ---->   263.15
 ----> @DENSITY
----->   1.0727534535400651 kg_per_m3
+---->   1.072751597229546 kg_per_m3
 ----> @DYNINFO
 ---->   element  Xe
 ---->   fraction 4.513674409195411e-8

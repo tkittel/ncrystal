@@ -21,6 +21,7 @@
 #include "NCrystal/interfaces/NCAtomData.hh"
 #include "NCrystal/internal/atomdb/NCAtomDB.hh"
 #include "NCrystal/internal/utils/NCAtomUtils.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
 #include <iostream>
 namespace NC = NCrystal;
 
@@ -30,8 +31,53 @@ static_assert( !std::is_copy_constructible<NC::AtomData>::value
                && !std::is_copy_assignable<NC::AtomData>::value
                && !std::is_move_assignable<NC::AtomData>::value, "" );
 
+namespace {
+  //Natural abundances must add up to 1, and give the values of the natural
+  //elements which are derived from isotopes or the other way around:
+  void testNaturalAbundances()
+  {
+    namespace DB = NC::AtomDB;
+    const auto entries = DB::getAllEntries();
+    for ( auto& elem : entries ) {
+      const auto Z = elem.first;
+      if ( elem.second )
+        continue;
+      nc_assert_always( DB::getNaturalAbundance( Z, 0 ) == 0.0 );
+      NC::StableSum sum, mass, scatlen, absxs;
+      for ( auto& iso : entries ) {
+        if ( iso.first != Z || !iso.second )
+          continue;
+        const double w = DB::getNaturalAbundance( Z, iso.second );
+        nc_assert_always( w >= 0.0 && w <= 1.0 );
+        auto ad = DB::getIsotope( Z, iso.second );
+        sum.add( w );
+        mass.add( w*ad->averageMassAMU().dbl() );
+        scatlen.add( w*ad->coherentScatLenFM() );
+        absxs.add( w*ad->captureXS().dbl() );
+      }
+      auto ad = DB::getNaturalElement( Z );
+      nc_assert_always( NC::floateq( sum.sum(), 1.0, 1e-7, 0.0 ) );
+      nc_assert_always( NC::floateq( mass.sum(), ad->averageMassAMU().dbl(),
+                                     1e-7, 0.0 ) );
+      if ( NC::isOneOf( Z, 36u, 44u, 54u, 80u ) )//Kr, Ru, Xe, Hg
+        nc_assert_always( NC::floateq( scatlen.sum(), ad->coherentScatLenFM(),
+                                       1e-3, 0.0 ) );
+      if ( NC::isOneOf( Z, 2u, 3u, 5u ) )//He, Li, B
+        nc_assert_always( NC::floateq( absxs.sum(), ad->captureXS().dbl(),
+                                       1e-3, 0.0 ) );
+    }
+    nc_assert_always( DB::getNaturalAbundance( 5, 10 ) == 0.199 );
+    nc_assert_always( DB::getNaturalAbundance( 43, 99 ) == 1.0 );
+    nc_assert_always( DB::getNaturalAbundance( 1, 3 ) == 0.0 );
+    nc_assert_always( DB::getNaturalAbundance( 5, 12 ) == 0.0 );//not in DB
+    nc_assert_always( DB::getNaturalAbundance( 0, 0 ) == 0.0 );//invalid
+  }
+}
+
 int main()
 {
+  testNaturalAbundances();
+
   auto H_direct = std::make_shared<NC::AtomData>( NC::SigmaBound{80.26}, NC::AtomData::ScatLenFM{-3.7390}, NC::SigmaAbsorption{0.3326}, NC::AtomMass{1.007825032241}, 1 );
   auto H1 = std::make_shared<NC::AtomData>( NC::SigmaBound{80.27}, NC::AtomData::ScatLenFM{-3.7406}, NC::SigmaAbsorption{0.3326}, NC::AtomMass{1.0078}, 1, 1 );
   auto H2 = std::make_shared<NC::AtomData>( NC::SigmaBound{2.05}, NC::AtomData::ScatLenFM{6.671}, NC::SigmaAbsorption{0.000519}, NC::AtomMass{2.01410177811}, 1, 2 );

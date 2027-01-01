@@ -17,27 +17,27 @@ Al_sg225.ncmat;temp=200K:
    braggthreshold: 4.6760522062098
    same as Info methods: True
 phases<0.4*Al_sg225.ncmat&0.6*Cu_sg225.ncmat>:
-   basic phases: [0.4, 0.6] density: 6.4403323364302 numberdensity: 0.074897285947592
-   bulk: {stateofmatter: solid, temperature: 293.15, sld: 4.7520443648181, xsect_absorption: 2.6383579604757, xsect_free: 5.73090291067}
+   basic phases: [0.4, 0.6] density: 6.4403660509229 numberdensity: 0.074897285947592
+   bulk: {stateofmatter: solid, temperature: 293.15, sld: 4.7520443648181, xsect_absorption: 2.6383579604757, xsect_free: 5.7309039486701}
    braggthreshold: NCBadInput: Info object is multi-phase, but HKL info is only available for single-phase objects
    same as Info methods: True
 gasmix::air:
-   basic phases: None density: 0.0012041520979269 numberdensity: 4.9845530370931e-05
-   bulk: {stateofmatter: gas, temperature: 293.15, sld: 0.0042740226411035, xsect_absorption: 1.493354058417, xsect_free: 8.6482430494595}
+   basic phases: None density: 0.0012041500118029 numberdensity: 4.9845530370931e-05
+   bulk: {stateofmatter: gas, temperature: 293.15, sld: 0.0042740226411035, xsect_absorption: 1.4933540575748, xsect_free: 8.648239122866}
    braggthreshold: None
    same as Info methods: True
 LiquidWaterH2O_T293.6K.ncmat:
-   basic phases: None density: 0.9982 numberdensity: 0.10010350139152
-   bulk: {stateofmatter: liquid, temperature: 293.6, sld: -0.55891121610268, xsect_absorption: 0.22179666666667, xsect_free: 14.908583127486}
+   basic phases: None density: 0.9982 numberdensity: 0.10010333595595
+   bulk: {stateofmatter: liquid, temperature: 293.6, sld: -0.55891029242073, xsect_absorption: 0.22179666666667, xsect_free: 14.908106589283}
    braggthreshold: None
    same as Info methods: True
 solid::B4C/2.52gcm3:
-   basic phases: None density: 2.52 numberdensity: 0.13733461791673
-   bulk: {stateofmatter: solid, temperature: 293.15, sld: 7.6484395410186, xsect_absorption: 613.6007, xsect_free: 4.4451639554394}
+   basic phases: None density: 2.52 numberdensity: 0.13732546026166
+   bulk: {stateofmatter: solid, temperature: 293.15, sld: 7.6479295328926, xsect_absorption: 610.4007, xsect_free: 4.4452153495724}
    braggthreshold: None
    same as Info methods: True
 Al2O3_sg167_Corundum.ncmat:
-   entry 0: {mass: 15.999304712099, cohsl_fm: 5.803, incxs: 0.0008, absxs: 0.00019, z: 8, a: 0, description: O, componentidxs: []}
+   entry 0: {mass: 15.999404924348, cohsl_fm: 5.803, incxs: 0.0008, absxs: 0.00019, z: 8, a: 0, description: O, componentidxs: []}
    entry 1: {mass: 26.981538408, cohsl_fm: 3.449, incxs: 0.0082, absxs: 0.231, z: 13, a: 0, description: Al, componentidxs: []}
    atomindices: [{label: O, atomdataidx: 0}, {label: Al, atomdataidx: 1}]
    atomindices same as Info AtomData: True
@@ -47,17 +47,17 @@ solid::B4C/2.52gcm3/B_is_0.95_B10_0.05_B11:
    entry 0: {mass: 10.0627552772, cohsl_fm: 0.2375, incxs: 3.1324637490305, absxs: 3643.250275, z: 5, a: 0, description: B{95%B10+5%B11}, componentidxs: [[0.95, 1], [0.05, 2]]}
    entry 1: {mass: 10.012936862, cohsl_fm: -0.1, incxs: 3, absxs: 3835, z: 5, a: 10, description: B10, componentidxs: []}
    entry 2: {mass: 11.009305166, cohsl_fm: 6.65, incxs: 0.21, absxs: 0.0055, z: 5, a: 11, description: B11, componentidxs: []}
-   entry 3: {mass: 12.011036903187, cohsl_fm: 6.646, incxs: 0.001, absxs: 0.0035, z: 6, a: 0, description: C, componentidxs: []}
+   entry 3: {mass: 12.010735896737, cohsl_fm: 6.646, incxs: 0.001, absxs: 0.0035, z: 6, a: 0, description: C, componentidxs: []}
    atomindices: [{label: B, atomdataidx: 0}, {label: C, atomdataidx: 3}]
    atomindices same as Info AtomData: True
    composition: [{fraction: 0.8, atomdataidx: 0, atomindex: 0}, {fraction: 0.2, atomdataidx: 3, atomindex: 1}]
    composition same as Info: True
 phases<0.4*Al_sg225.ncmat&0.6*solid::Cu/8.9gcm3>:
    entry 0: {mass: 26.981538408, cohsl_fm: 3.449, incxs: 0.0082, absxs: 0.231, z: 13, a: 0, description: Al, componentidxs: []}
-   entry 1: {mass: 63.545639907, cohsl_fm: 7.718, incxs: 0.55, absxs: 3.78, z: 29, a: 0, description: Cu, componentidxs: []}
+   entry 1: {mass: 63.546039545, cohsl_fm: 7.718, incxs: 0.55, absxs: 3.78, z: 29, a: 0, description: Cu, componentidxs: []}
    atomindices: []
    atomindices same as Info AtomData: True
-   composition: [{fraction: 0.32253180325721, atomdataidx: 0, atomindex: None}, {fraction: 0.67746819674279, atomdataidx: 1, atomindex: None}]
+   composition: [{fraction: 0.3225331774308, atomdataidx: 0, atomindex: None}, {fraction: 0.6774668225692, atomdataidx: 1, atomindex: None}]
    composition same as Info: True
 atomdb ['Al']: {mass: 26.981538408, cohsl_fm: 3.449, incxs: 0.0082, absxs: 0.231, z: 13, a: 0, description: Al, components: []} same: True
 atomdb ['D']: {mass: 2.01410177811, cohsl_fm: 6.671, incxs: 2.05, absxs: 0.000519, z: 1, a: 2, description: H2, components: []} same: True
@@ -69,10 +69,10 @@ atomdb unknown Z,A: None
 atomdb bad usage: NCBadInput: Invalid JSON query (correct usage: ["atomdb","atomdata",NAME] or ["atomdb","atomdata",Z,A])
 atomdb bad Z: NCBadInput: Invalid Z value: "x"
 Al2O3_sg167_Corundum.ncmat:
-   atominfos: [{atomindex: 0, npositions: 18, nsites: 1, occupancy: 1, debyetemp: 994.07430538586, msd: 0.0034769621179511}, {atomindex: 1, npositions: 12, nsites: 1, occupancy: 1, debyetemp: 742.6368186852, msd: 0.0033483511884332}]
+   atominfos: [{atomindex: 0, npositions: 18, nsites: 1, occupancy: 1, debyetemp: 994.07430538586, msd: 0.003476940340004}, {atomindex: 1, npositions: 12, nsites: 1, occupancy: 1, debyetemp: 742.6368186852, msd: 0.0033483511884332}]
    same as Info: True
 C_sg194_pyrolytic_graphite.ncmat:
-   atominfos: [{atomindex: 0, npositions: 4, nsites: 2, occupancy: 1, debyetemp: 859.8915079053, msd: 0.0058652483932103}]
+   atominfos: [{atomindex: 0, npositions: 4, nsites: 2, occupancy: 1, debyetemp: 859.8915079053, msd: 0.0058653953848364}]
    same as Info: True
 gasmix::air:
    atominfos: None

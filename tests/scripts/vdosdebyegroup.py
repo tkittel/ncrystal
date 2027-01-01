@@ -95,7 +95,7 @@ def main():
     sh103 = load( 103, with_h = True )
     print( sh103.dump_str(), end = '' )
     for scale, p in sh103.getSummary( short = False )['specific']['components']:
-        if p['specific']['summarystr'].endswith( 'sigma_free=20.4902barn' ):
+        if p['specific']['summarystr'].endswith( 'sigma_free=20.4895barn' ):
             print( scale, json.dumps( rnd( p ), indent = 1 ) )
     ref = 0.8 * sigfree( 'O' ) + 0.2 * sigfree( 'H' )
     xhi = sh.xsect( wl = NC.ekin2wl( 1e3 ) )

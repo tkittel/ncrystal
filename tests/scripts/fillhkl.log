@@ -24,36 +24,36 @@ Al_sg225.ncmat                           [dcutoff=0.3]: 95 families with space g
   Al_sg225.ncmat [no SG] 1,1,0: CalcError (The plane (1,1,0) selected via the envir...)
   Al_sg225.ncmat [no SG] 5,5,5: d=0.467605 F2=0.323996
   Al_sg225.ncmat [no SG] 10,10,10: outside d-spacing range
-  GaSe_sg194_GalliumSelenide.ncmat [SG] 1,0,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,1,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [SG] -1,1,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [SG] 1,-2,0: d=1.875 F2=30.9302
+  GaSe_sg194_GalliumSelenide.ncmat [SG] 1,0,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,1,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [SG] -1,1,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [SG] 1,-2,0: d=1.875 F2=30.9293
   GaSe_sg194_GalliumSelenide.ncmat [SG] 2,-1,3: CalcError (The plane (2,-1,3) selected via the envi...)
   GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,2: outside d-spacing range
   GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,1: outside d-spacing range
-  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,4: d=3.98 F2=9.75936
-  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,-4: d=3.98 F2=9.75936
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] 1,0,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,1,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] -1,1,0: d=3.2476 F2=8.75273
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] 1,-2,0: d=1.875 F2=30.9302
+  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,4: d=3.98 F2=9.75933
+  GaSe_sg194_GalliumSelenide.ncmat [SG] 0,0,-4: d=3.98 F2=9.75933
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] 1,0,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,1,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] -1,1,0: d=3.2476 F2=8.75265
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] 1,-2,0: d=1.875 F2=30.9293
   GaSe_sg194_GalliumSelenide.ncmat [no SG] 2,-1,3: CalcError (The plane (2,-1,3) selected via the envi...)
   GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,2: outside d-spacing range
   GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,1: outside d-spacing range
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,4: d=3.98 F2=9.75936
-  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,-4: d=3.98 F2=9.75936
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,4: d=3.98 F2=9.75933
+  GaSe_sg194_GalliumSelenide.ncmat [no SG] 0,0,-4: d=3.98 F2=9.75933
   Al2O3_sg167_Corundum.ncmat [SG] 1,0,4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [SG] 0,1,-4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [SG] -1,0,-4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [SG] 1,1,3: d=2.0846 F2=74.9373
   Al2O3_sg167_Corundum.ncmat [SG] 1,1,-3: d=2.0846 F2=74.9373
-  Al2O3_sg167_Corundum.ncmat [SG] 0,0,6: d=2.16462 F2=51.8415
+  Al2O3_sg167_Corundum.ncmat [SG] 0,0,6: d=2.16462 F2=51.8416
   Al2O3_sg167_Corundum.ncmat [no SG] 1,0,4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [no SG] 0,1,-4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [no SG] -1,0,-4: d=2.5501 F2=5.6695
   Al2O3_sg167_Corundum.ncmat [no SG] 1,1,3: d=2.0846 F2=74.9373
   Al2O3_sg167_Corundum.ncmat [no SG] 1,1,-3: d=2.0846 F2=74.9373
-  Al2O3_sg167_Corundum.ncmat [no SG] 0,0,6: d=2.16462 F2=51.8415
+  Al2O3_sg167_Corundum.ncmat [no SG] 0,0,6: d=2.16462 F2=51.8416
   invalid "1,1" [SG]: BadInput
   invalid "1,1" [no SG]: BadInput
   invalid "1,1,1,1" [SG]: BadInput

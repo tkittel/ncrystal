@@ -34,46 +34,46 @@ Aluminium PowderBragg diffraction cross-section @ [1, 2, 3, 4]Aa: [0.72722, 1.09
 Aluminium Bkgd cross-section @ 4.0Aa: 0.136029 barn
 Aluminium Bkgd+PowderBragg cross-section @ 4.0Aa: 1.76846 barn
 Aluminium absorption cross-section @ 4.0Aa: 0.513848 barn
-Germanium ScatFactSC cross-section @ 4.0Aa and (1.0, 0.15, 0.7): 0.597229 barn
-... same with xsect method: 0.597229 barn
-... same with xsect method2: 0.597229 barn
-... same with xsect method3: 0.597229 barn
+Germanium ScatFactSC cross-section @ 4.0Aa and (1.0, 0.15, 0.7): 0.597243 barn
+... same with xsect method: 0.597243 barn
+... same with xsect method2: 0.597243 barn
+... same with xsect method3: 0.597243 barn
 A few generated scattering angles using the full 3d vector interface:
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 105.505 deg and delta-E 0.0141461 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 166.225 deg and delta-E 0.00687448 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 166.219 deg and delta-E 0.00687448 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 112.803 deg and delta-E 0.00969678 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 85.0675 deg and delta-E 0 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 85.0674 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 154.331 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 66.0896 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 155.752 deg and delta-E 0.0357077 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 81.5887 deg and delta-E 0 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 81.5886 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 47.0728 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 70.0552 deg and delta-E 0.0128692 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6413 deg and delta-E 0.00951407 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6517 deg and delta-E 0.00956493 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 127.278 deg and delta-E 0.0140194 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 70.0538 deg and delta-E 0.0128692 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6397 deg and delta-E 0.00951407 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 79.6501 deg and delta-E 0.00956493 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 131.255 deg and delta-E 0.0151427 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 139.913 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 105.438 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 64.6232 deg and delta-E 0.0137751 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 64.6228 deg and delta-E 0.0137751 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 70.9016 deg and delta-E 0.00824944 eV
-scattering at 4 Aa from (1, 0.15, 0.7) happens at 132.332 deg and delta-E 0.0351616 eV
+scattering at 4 Aa from (1, 0.15, 0.7) happens at 132.331 deg and delta-E 0.0351616 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 58.5192 deg and delta-E 0.0114234 eV
 scattering at 4 Aa from (1, 0.15, 0.7) happens at 77.3398 deg and delta-E 0.00773983 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 87.8285 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 90.0591 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.0577 deg and delta-E -0.0027392 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 141.463 deg and delta-E 0.00784571 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.0461 deg and delta-E 0.0252028 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 28.8311 deg and delta-E 0.00841525 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 153.748 deg and delta-E 0.00353978 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.057 deg and delta-E -0.0027392 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 141.459 deg and delta-E 0.00784571 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 81.0442 deg and delta-E 0.0252028 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 28.8301 deg and delta-E 0.00841525 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 161.456 deg and delta-E 0.0356949 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 107.419 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 128.98 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 93.8926 deg and delta-E 0.0109852 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 93.8918 deg and delta-E 0.0109852 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 31.699 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 148.158 deg and delta-E 0 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 50.8706 deg and delta-E 0.00849039 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 41.2062 deg and delta-E 0.00717011 eV
-scattering at 4 Aa from (1, 0.15, 0.6) happens at 103.055 deg and delta-E 0.0124207 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 50.8702 deg and delta-E 0.00849039 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 41.2054 deg and delta-E 0.00717011 eV
+scattering at 4 Aa from (1, 0.15, 0.6) happens at 30.1297 deg and delta-E 0.0366625 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 92.208 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 99.5369 deg and delta-E 0 eV
 scattering at 4 Aa from (1, 0.15, 0.6) happens at 134.52 deg and delta-E 0.0115303 eV

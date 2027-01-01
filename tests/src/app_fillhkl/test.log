@@ -24,7 +24,7 @@ Al_sg225.ncmat (dcutoff=0.2): 3427 hkl points in 118 families (217 symmetry fami
 GaSe_sg194_GalliumSelenide.ncmat (dcutoff=0.4): 4812 hkl points in 536 families (553 symmetry families, 514 with varying F2), OK
 BaO_sg225_BariumOxide.ncmat (dcutoff=0.35): 1847 hkl points in 76 families (125 symmetry families, 0 with varying F2), OK
 Al2O3_sg167_Corundum.ncmat (dcutoff=0.5): 1216 hkl points in 210 families (233 symmetry families, 206 with varying F2), OK
-UF6_sg62_UraniumHexaflouride.ncmat (dcutoff=0.8): 1569 hkl points in 457 families (457 symmetry families, 436 with varying F2), OK
+UF6_sg62_UraniumHexaflouride.ncmat (dcutoff=0.8): 1569 hkl points in 457 families (457 symmetry families, 435 with varying F2), OK
 All OK
 ==== Range of HKL indices ====
 a,b,c=4,4,4 angles=90,90,90 dcutoff=1 : range=(4,4,4), max found=(4,4,4)

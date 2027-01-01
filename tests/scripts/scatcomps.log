@@ -21,7 +21,7 @@ phases<0.5*Al_sg225.ncmat;vdoslux=1&0.5*Cu_sg225.ncmat>;lux=2
   detect: ['coh_elas', 'incoh_elas', 'inelas']
   check:
     comps: ['coh_elas', 'incoh_elas', 'inelas']  ok: True
-    E=0.001eV total=0.742278b sum=0.742278b
+    E=0.001eV total=0.742276b sum=0.742276b
     E=0.0253eV total=4.79634b sum=4.79634b
     E=0.1eV total=5.05008b sum=5.05008b
     E=1eV total=5.12351b sum=5.12351b

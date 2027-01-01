@@ -1,8 +1,8 @@
 Cross sections agree within 2e-3
 Sampled distributions agree
 ProcComposition(2 components, isotropic)
-   |-- 0.2 * VDOSDebyeGroupScatter(n=1;nclusters=1;TDebye=600K;T=293.15K;M=1.00798u;sigma_free=20.4902barn)
-   \-- 0.8 * VDOSDebyeGroupScatter(n=5;nclusters=5;TDebye=250K..700K;T=293.15K;M=15.9993u;sigma_free=3.74537barn)
+   |-- 0.2 * VDOSDebyeGroupScatter(n=1;nclusters=1;TDebye=600K;T=293.15K;M=1.00794u;sigma_free=20.4895barn)
+   \-- 0.8 * VDOSDebyeGroupScatter(n=5;nclusters=5;TDebye=250K..700K;T=293.15K;M=15.9994u;sigma_free=3.74537barn)
 0.2 {
  "name": "VDOSDebyeGroupScatter",
  "materialType": "Isotropic",
@@ -14,15 +14,15 @@ ProcComposition(2 components, isotropic)
  ],
  "isNull": false,
  "specific": {
-  "summarystr": "n=1;nclusters=1;TDebye=600K;T=293.15K;M=1.00798u;sigma_free=20.4902barn",
+  "summarystr": "n=1;nclusters=1;TDebye=600K;T=293.15K;M=1.00794u;sigma_free=20.4895barn",
   "n": 1,
   "nclusters": 1,
   "TDebye_min": 600.0,
   "TDebye_max": 600.0,
   "T": 293.15,
-  "M": 1.00798,
+  "M": 1.00794,
   "sigma_bound": 82.0168,
-  "sigma_free": 20.4902,
+  "sigma_free": 20.4895,
   "clusters": [
    "n=1;scale=1;TDebye=600K;nalpha=280;nbeta=650;Emax=5eV"
   ]
@@ -39,13 +39,13 @@ ProcComposition(2 components, isotropic)
  ],
  "isNull": false,
  "specific": {
-  "summarystr": "n=5;nclusters=5;TDebye=250K..700K;T=293.15K;M=15.9993u;sigma_free=3.74537barn",
+  "summarystr": "n=5;nclusters=5;TDebye=250K..700K;T=293.15K;M=15.9994u;sigma_free=3.74537barn",
   "n": 5,
   "nclusters": 5,
   "TDebye_min": 250.0,
   "TDebye_max": 700.0,
   "T": 293.15,
-  "M": 15.9993,
+  "M": 15.9994,
   "sigma_bound": 4.2325,
   "sigma_free": 3.74537,
   "clusters": [
@@ -58,12 +58,12 @@ ProcComposition(2 components, isotropic)
  }
 }
 ProcComposition(6 components, isotropic)
-   |-- 0.2 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=1.00798u;extend=sct;sigma_free=20.4902barn)
-   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
-   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
-   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
-   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
-   \-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9993u;extend=sct;sigma_free=3.74537barn)
+   |-- 0.2 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=1.00794u;extend=sct;sigma_free=20.4895barn)
+   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9994u;extend=sct;sigma_free=3.74537barn)
+   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9994u;extend=sct;sigma_free=3.74537barn)
+   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9994u;extend=sct;sigma_free=3.74537barn)
+   |-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9994u;extend=sct;sigma_free=3.74537barn)
+   \-- 0.16 * SABScatter(nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=15.9994u;extend=sct;sigma_free=3.74537barn)
 0.2 {
  "name": "SABScatter",
  "materialType": "Isotropic",
@@ -75,14 +75,14 @@ ProcComposition(6 components, isotropic)
  ],
  "isNull": false,
  "specific": {
-  "summarystr": "nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=1.00798u;extend=sct;sigma_free=20.4902barn",
+  "summarystr": "nalpha=280;nbeta=650;Emax=5eV;T=293.15K;M=1.00794u;extend=sct;sigma_free=20.4895barn",
   "Emax": 5.0,
-  "Emin": 1.21634e-08,
+  "Emin": 1.21637e-08,
   "negrid": 229,
   "T": 293.15,
-  "M": 1.00798,
+  "M": 1.00794,
   "sigma_bound": 82.0168,
-  "sigma_free": 20.4902,
+  "sigma_free": 20.4895,
   "nalpha": 280,
   "nbeta": 650,
   "extension_method": "sct"

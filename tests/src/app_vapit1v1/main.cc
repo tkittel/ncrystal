@@ -95,7 +95,7 @@ int main() {
     double xs = virtapi->crossSectionUncached( *scat_scge, neutron );
     std::cout<<" GeSC: xs(" << wl << " Aa, dir1) = "
              << std::setprecision(7)<<xs << " barn/atom" << std::endl;
-    require_flteq( 591.0130117177632, xs );
+    require_flteq( 591.0119469321518, xs );
   }
   {
     double wl = 1.540;
@@ -103,7 +103,7 @@ int main() {
     double xs = virtapi->crossSectionUncached( *scat_scge, neutron );
     std::cout<<" GeSC: xs(" << wl << " Aa, dir2) = "
              << std::setprecision(7)<<xs << " barn/atom" << std::endl;
-    require_flteq( 1.6542753447504182, xs );
+    require_flteq( 1.6543163737230215, xs );
   }
 
   {
