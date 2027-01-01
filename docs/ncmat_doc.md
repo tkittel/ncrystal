@@ -529,7 +529,8 @@ internal database (at least not in NCrystal release v2.1.0), so NCMAT files
 referring to that isotope *must* provide values for it in the @ATOMDB
 section. It is possible (perhaps for validation purposes) to disable the inbuilt
 database, which is done by placing the keyword `nodefaults` on the first line of
-the @ATOMDB section:
+the @ATOMDB section (note that *NCMAT v8* removes support for the `nodefaults`
+keyword):
 
 ```
 @ATOMDB
@@ -896,9 +897,9 @@ scattering kernels (type *scatknl*), which can now both be used in crystalline
 materials and provide their own displacement and effective temperature data,
 rather than relying on the automatic estimation of these quantities directly
 from the kernels. Additionally, some rules concerning the @STATEOFMATTER,
-@SPACEGROUP, and @DYNINFO sections have been updated, the @DEBYETEMPERATURE
-section is no longer allowed, new @ATOMSITES and @ATOMOCCUPANCIES sections
-are introduced, and the generic labels of @ATOMDB go up to X9999.
+@SPACEGROUP, @ATOMDB, and @DYNINFO sections have been updated, the
+@DEBYETEMPERATURE section is no longer allowed, and new @ATOMSITES and
+@ATOMOCCUPANCIES sections are introduced.
 
 
 ## The @SPACEGROUP section accepts a setting ##
@@ -1134,9 +1135,27 @@ used in crystalline materials.
 
 ## Changes for the @ATOMDB section ##
 
-Starting with *NCMAT v8*, the generic labels described for *NCMAT v3* go up to
-X9999 rather than X99 (i.e. X, X1, X2, ..., X9999), for materials with many
-different mixtures.
+Starting with *NCMAT v8*, the generic labels described for *NCMAT v3* are
+supported up to X9999 rather than X99 (i.e. X, X1, X2, ...,
+X9999). Additionally, the keyword `nodefaults` is no longer supported.
+
+Finally, a new @ATOMDB keyword `constant` is introduced, which can be used to
+turn off the energy dependency of scattering lengths and cross
+sections. Scattering lengths and incoherent cross sections then have the same
+values at all energies as at a neutron speed of 2200 m/s, and absorption follows
+a simple 1/v law.  The keyword can be used to affect the entire material, or
+just a particular label:
+
+```
+@ATOMDB
+  constant # affects all atoms in the material
+  Ag constant # affects just the label 'Ag'
+  X12 constant # affects just the label 'X12'
+```
+
+Note that lines with `constant` can appear anywhere in the section, and that
+indicating an element label like 'Ag' does not affect explicit isotopes like
+Ag107.
 
 # EMACS Syntax highlighting #
 
