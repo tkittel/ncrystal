@@ -167,7 +167,7 @@ Two scalar quantities are extracted from the dynamics of each element:
 | Quantity | VDOS | Debye VDOS | direct kernel |
 |---|---|---|---|
 | Mean-squared displacement | from the VDOS | Debye model at the material temperature | the explicit NCMAT v8 `msd`/`debye_temp` value, otherwise estimated from the kernel (NCMAT v8 and non-NCMAT sources only) |
-| Effective temperature | from the VDOS | not needed | the explicit NCMAT v8 `effective_temperature`, otherwise estimated from the kernel |
+| Effective temperature | from the VDOS | from the Debye model | the explicit NCMAT v8 `effective_temperature`, otherwise estimated from the kernel |
 
 The displacement feeds the Debye-Waller factors of the elastic processes
 (Bragg structure factors and incoherent elastic scattering), the effective

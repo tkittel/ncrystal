@@ -5,7 +5,7 @@
 There is no `v4.4.6` tag. I used commit `aee2e1552` ("Update version numbers to 4.4.6") as the baseline: there are 447 commits since then. "NEW" below means the file or directory did not exist at that commit. "Deltan" is the number of commits touching the path since then. The two draft changelogs `docs/changes_for_changelog.txt` and `docs/changes_for_changelog2.txt` are both new and are the authoritative list of what changed on this branch.
 
 ## 1. Absorption
-- **Files:** `ncrystal_core/src/absfact/NCStdAbsFact.cc` (factory "stdabs", Priority 100, `MultiPhaseCapability::Both`) and `ncrystal_core/src/absoov/NCAbsOOV.cc` (class `AbsOOV`). Delta0 for both.
+- **Files:** `ncrystal_core/src/absfact/NCStdAbsFact.cc` (factory "stdabs", Priority 100, `MultiPhaseCapability::Both`) and `ncrystal_core/src/absorb/NCAbsOOV.cc` (class `AbsOOV`). Delta0 for both.
 - **Model:** only the pure 1/v law, `sigma(E) = sigma_2200 * sqrt(E_2200/E)`, implemented as `m_c/sqrt(E)` (infinite at E=0).
 - **Where sigma_2200 comes from:** `Info::getXSectAbsorption()` (`src/interfaces/NCInfo.cc:190`) is the composition-weighted sum of `AtomData::captureXS()`. So it comes from atomdb, `@ATOMDB` or the `atomdb=` cfg.
 - **Multiphase:** handled automatically because the Info carries the combined composition. `createMerged` adds the scaled coefficients.

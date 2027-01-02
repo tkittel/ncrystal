@@ -9,7 +9,7 @@ with volume fractions, composed either in the cfg-string
 (`phases<0.3*A&0.7*B>;common`) or inside NCMAT data (`@OTHERPHASES`), nested
 to any depth. Physics objects of a multiphase material are the fraction- and
 number-density-weighted sums of the phases' processes (per-atom cross
-sections), and the combined composition drives absorption and macroscopic
+sections), and the combined composition drives macroscopic
 conversions. Density, temperature and the state of matter are validated and
 completed by the `InfoBuilder`, and can be overridden or scaled from the
 cfg-string.
@@ -78,8 +78,8 @@ the average atom mass and the densities are completed (unit cell first,
 then given values, with compatibility checks), and the state of matter is
 completed. Cfg-level overrides such as `density` create variant `Info`
 objects sharing the heavy data (hkl lists, dynamics) with the original.
-The scatter object of an Info-level multiphase material is built from the
-phases' scatter objects (recursively for nested phases) merged with the
+The scatter and absorption objects of an Info-level multiphase material are
+built from those of the phases (recursively for nested phases) merged with the
 atom-count weights; cfg-level multiphase materials are handled by the
 configuration object itself, which forwards parameters to all phases.
 `Info`, `Scatter` and `Absorption` objects are cached per phase, so a phase

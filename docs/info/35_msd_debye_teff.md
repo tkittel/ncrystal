@@ -94,13 +94,16 @@ The displacements and Debye temperatures of a crystal are resolved when the
 the VDOS integrals and kernel analyses take milliseconds each), and stored
 per atom together with the structure; a refused estimate is a load-time
 error for crystals, naming the elements concerned. For non-crystalline
-solids and for the SCT extension the values are resolved from the dynamics
-when the processes are built. Python exposes them as
-`AtomInfo.meanSquaredDisplacement` and `.debyeTemperature`, through
+solids the displacements are resolved from the dynamics when the processes are
+built. Effective temperatures are also resolved when the `Info` object is
+built, independently of `vdoslux`, and are used for the SCT extension and for resonances in absorption
+(chapter 40). Python exposes them as
+`AtomInfo.meanSquaredDisplacement` and `.debyeTemperature`, as
+`DynamicInfo.teff`, through
 `NCrystal.vdos.analyseVDOS` (displacement, Debye temperature, $T_{eff}$ and
 the integrals of a VDOS), `debyeIsotropicMSD` and
 `debyeTempFromIsotropicMSD`; the `NCMATComposer` writes `msd` or Debye
-temperatures, and `nctool --dump` prints both per atom.
+temperatures, and `nctool --dump` prints both per atom, as well as $T_{eff}$.
 
 ## Validation
 

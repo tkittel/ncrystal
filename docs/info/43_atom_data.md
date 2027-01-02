@@ -13,7 +13,7 @@ of elements and isotopes (enrichment, doping, substitutional disorder) whose
 effective constants, including the disorder contribution to the incoherent
 cross section, are computed exactly. In addition, `AtomData` objects provide
 curves of how scattering lengths and cross sections depend on the neutron
-energy, including resonances (not used by the scattering and absorption
+energy, including resonances (used for absorption, but not by the scattering
 processes). The data can be browsed from the command line and Python.
 
 Code: `ncrystal_core/include/NCrystal/interfaces/NCAtomData.hh`,
@@ -154,8 +154,8 @@ with physics selections such as `-w "absxs > 1000 and natural"`, and
 
 ## Approximations and limitations
 
-- Scattering and absorption processes use the values at 2200 m/s at all
-  energies (with 1/v for absorption), and structure factors only use the real
+- Scattering processes use the values at 2200 m/s at all energies, and
+  structure factors only use the real
   part of scattering lengths; no magnetic form factors, no nuclear polarisation.
 - At 2200 m/s, natural elements have their own published values of $b$ and
   $\sigma$, which can differ from the average over their isotopes. Larger

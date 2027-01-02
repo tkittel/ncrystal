@@ -91,6 +91,14 @@ chapters that carry the details. The curated changelog input is in
 - Pending for the release: revisiting the free-gas sampler against
   the OpenMC/Gelbard scheme; SANS and $S(q,\omega)$ in NCMAT.
 
+## Atom data and absorption (chapters 40, 43)
+
+- `AtomData` objects provide energy dependent scattering lengths and cross
+  sections, including resonances, based on ENDF/B-VIII.1. They are used for
+  absorption, which was always $1/v$ before.
+- Effective temperatures of atoms on the `Info` object, used for resonances
+  and for the extension of kernels.
+
 ## Numerics and performance (chapter 70)
 
 - Cross-platform bit-reproducibility of the VDOS-to-kernel pipeline,
@@ -123,8 +131,7 @@ chapters that carry the details. The curated changelog input is in
   (multi-energy cross-section evaluation, combined cross-section and
   sampling calls, a pure-elastic flag), the sites' anisotropic
   displacement tensors and their eigenvalues on the `Info` object, and the
-  pending discussion items (site occupancy, effective-temperature data on
-  direct kernels, origin-shifted cells).
+  pending discussion items (site occupancy, origin-shifted cells).
 - Obsolete and removed: global Debye temperature accessors, `packfact`,
   `bkgd`, `ucnmode`, the 2.0.0-4.4.6 inelastic algorithms.
 

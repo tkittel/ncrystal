@@ -78,7 +78,8 @@ data (e.g. the ENDF/B-VIII.0 kernels converted to NCMAT) and utilities.
 
 - Core NCrystal: kinematic Bragg diffraction (powder, mosaic single
   crystal, layered), incoherent elastic, kernel-based inelastic from VDOS or
-  kernels, free gas, $1/v$ absorption, hard-sphere SANS, multiphase.
+  kernels, free gas, absorption including resonances, hard-sphere SANS,
+  multiphase.
 - With plugins: extinction, texture, coherent one-phonon inelastic, liquid
   diffusion models with $S(Q)$, paramagnetic scattering, nanodiamond SANS,
   and more materials.

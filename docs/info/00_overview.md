@@ -61,7 +61,7 @@ processes (chapters 10, 30, 42, 43).
 | Gas | composition, density (or `gasmix::`) | none | free gas | 34, 42 |
 | Multiphase | phases with volume fractions | sum of the phases + SANS between phases | sum | 41, 42 |
 
-Absorption is $1/v$ for everything (chapter 40); atomic data and mixtures
+Absorption includes resonances (chapter 40); atomic data and mixtures
 in chapter 43; the input formats in chapters 50-53; tools in 60-61;
 numerics in 70.
 
