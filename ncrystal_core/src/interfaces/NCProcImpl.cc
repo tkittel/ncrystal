@@ -212,6 +212,10 @@ namespace NCRYSTAL_NAMESPACE {
           auto merged_process = e.process->createMerged( *process,
                                                          e.scale,
                                                          scale );
+          if ( merged_process == nullptr )//perhaps the other knows how to:
+            merged_process = process->createMerged( *e.process,
+                                                    scale,
+                                                    e.scale );
           if ( merged_process != nullptr ) {
             e.process = std::move(merged_process);
             e.scale = 1.0;

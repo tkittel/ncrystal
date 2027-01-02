@@ -20,8 +20,6 @@
 
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
-#include "NCrystal/internal/utils/NCIter.hh"
-#include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/internal/extd_utils/NCProcCompBldr.hh"
 
 namespace NC = NCrystal;
@@ -55,46 +53,18 @@ namespace NCRYSTAL_NAMESPACE {
 
     ProcImpl::ProcPtr produce( const FactImpl::ScatterRequest& request ) const final
     {
-      //NB: Nested create-scatter calls in this method use
-      //FactImpl::createScatter, and not globalCreateScatter typically used in
-      //other plugins. This is because the individual phases in a multiphase
-      //material might themselves be multiphase, meaning that we actually WANT
-      //to chain the call back to ourselves (which globalCreateScatter is
-      //designed to prevent).
-
-      //Note that in order to calculate the scale factors, it is not enough to
-      //use the phase-volume fractions. We must also take the differences in
-      //number densities of each phase into account (since we are providing
-      //cross sections per-atom, not per-volume).
-
-      nc_assert( request.isMultiPhase() );
-
-      Utils::ProcCompBldr scatter_phases;
-
-      const double totnd = request.info().getNumberDensity().dbl();
-      if ( ! ( totnd > 0.0 ) )
-        return ProcImpl::getGlobalNullScatter();//should not be possible but just to be safe
-
-      for ( auto&& info_ph : enumerate( request.info().getPhases() ) ) {
-
-        //Create corresponding scatter object and add:
-        const double phase_fraction = info_ph.val.first * ( info_ph.val.second->getNumberDensity().dbl() /  totnd ) ;
-        if ( ! phase_fraction )
-          continue;
-
-        auto child_request = request.createChildRequest( info_ph.idx );
-        scatter_phases.addfct_cl( [child_request,phase_fraction]()
-        {
-          ProcImpl::ProcComposition::ComponentList complist;
-          complist.emplace_back( phase_fraction, FactImpl::createScatter( child_request ) );
-          return complist;
-        } );
-
-      }
+      //NB: Using FactImpl::create rather than globalCreateScatter typically
+      //used in plugins, since the individual phases might themselves be
+      //multiphase, meaning that we actually WANT to chain the call back to
+      //ourselves (which globalCreateScatter is designed to prevent).
+      Utils::ProcCompBldr bldr;
+      Utils::addPhases( bldr, request,
+                        []( const FactImpl::ScatterRequest& r )
+                        { return FactImpl::create( r ); } );
 
       //NB: When we add support for SANS physics in NCMAT files (not via
       //@CUSTOM_ sections), we will handle it here.
-      return scatter_phases.finalise_scatter();
+      return bldr.finalise_scatter();
     }
   };
 

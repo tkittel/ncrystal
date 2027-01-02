@@ -23,6 +23,7 @@
 
 #include "NCrystal/core/NCDefs.hh"
 #include "NCrystal/interfaces/NCProcImpl.hh"
+#include "NCrystal/internal/utils/NCMath.hh"
 
 namespace NCRYSTAL_NAMESPACE {
 
@@ -59,6 +60,44 @@ namespace NCRYSTAL_NAMESPACE {
       struct Impl;
       Pimpl<Impl> m_impl;
     };
+
+    //Add the processes of all phases of a multi-phase request, each made with
+    //create(request_of_phase), which might be called concurrently:
+    template<class TRequest, class TCreate>
+    void addPhases( ProcCompBldr&, const TRequest&, TCreate );
+
+  }
+}
+
+
+////////////////////////////
+// Inline implementations //
+////////////////////////////
+
+namespace NCRYSTAL_NAMESPACE {
+  namespace Utils {
+    template<class TRequest, class TCreate>
+    inline void addPhases( ProcCompBldr& bldr, const TRequest& request,
+                           TCreate create )
+    {
+      nc_assert( request.isMultiPhase() );
+      //Cross sections are per atom, so scales are the fractions of atoms in
+      //each phase (not the volume fractions):
+      const double ntot = request.info().getNumberDensity().dbl();
+      auto& phases = request.info().getPhases();
+      for ( auto i : ncrange( phases.size() ) ) {
+        auto& ph = vectAt( phases, i );
+        const double scale
+          = ph.first * ( ph.second->getNumberDensity().dbl() / ntot );
+        auto child = request.createChildRequest( static_cast<unsigned>( i ) );
+        bldr.addfct_cl( [child,scale,create]()
+        {
+          ProcCompBldr::ComponentList l;
+          l.emplace_back( scale, create( child ) );
+          return l;
+        } );
+      }
+    }
   }
 }
 
