@@ -86,7 +86,7 @@ namespace NCRYSTAL_NAMESPACE {
     // Process::createIsoXSTable) are sampled, and features narrower
     // than the sampling, which are not known in advance, can not be found
     // reliably. Therefore a warning is emitted for such physics processes not
-    // known to be free of such features (e.g. a future process with absorption
+    // known to be free of such features (e.g. a process of a plugin with
     // resonances). Exceptions are thrown if the cross section is not finite or
     // negative, if it does not converge for wavelength -> 0, or if an
     // unexpected discontinuity is found.

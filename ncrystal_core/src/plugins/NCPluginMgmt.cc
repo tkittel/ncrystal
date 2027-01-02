@@ -434,6 +434,9 @@ extern "C" void NCRYSTAL_APPLY_C_NAMESPACE(register_stdmpscat_factory)();
 #ifndef NCRYSTAL_DISABLE_STDABS
 extern "C" void NCRYSTAL_APPLY_C_NAMESPACE(register_stdabs_factory)();
 #endif
+#ifndef NCRYSTAL_DISABLE_STDMPABS
+extern "C" void NCRYSTAL_APPLY_C_NAMESPACE(register_stdmpabs_factory)();
+#endif
 #ifndef NCRYSTAL_DISABLE_STDNCMAT
 extern "C" void NCRYSTAL_APPLY_C_NAMESPACE(register_stdncmat_factory)();
 #endif
@@ -517,6 +520,7 @@ void NCP::ensurePluginsLoaded()
     loadstdplugin("NCFactoryLaz","stdlaz","register_stdlaz_factory");
     loadstdplugin("NCFactoryLaz","stdnxs","register_stdnxs_factory");
     loadstdplugin("NCAbsFact","stdabs","register_stdabs_factory");
+    loadstdplugin("NCAbsFact","stdmpabs","register_stdmpabs_factory");
     loadstdplugin("NCFactoryNCMAT","stdncmat","register_stdncmat_factory");
     loadstdplugin("NCQuickFact","stdquick","register_quick_factory");
     loadstdplugin("NCCifFact","stdcif","register_stdcif_factory");
@@ -545,6 +549,9 @@ void NCP::ensurePluginsLoaded()
 #  endif
 #  ifndef NCRYSTAL_DISABLE_STDABS
     loadBuiltinPluginImpl("stdabs",NCRYSTAL_APPLY_C_NAMESPACE(register_stdabs_factory));
+#  endif
+#  ifndef NCRYSTAL_DISABLE_STDMPABS
+    loadBuiltinPluginImpl("stdmpabs",NCRYSTAL_APPLY_C_NAMESPACE(register_stdmpabs_factory));
 #  endif
 #  ifndef NCRYSTAL_DISABLE_NCMAT
     loadBuiltinPluginImpl("stdncmat",NCRYSTAL_APPLY_C_NAMESPACE(register_stdncmat_factory));

@@ -74,7 +74,7 @@ namespace NCRYSTAL_NAMESPACE {
       //miss: they are smooth, apart from the boundaries of their energy domains
       //(which are included explicitly). Null processes and processes with
       //tables (smooth between their breakpts) need no such validation. Any
-      //other process (e.g. a process with absorption resonances) gives a
+      //other process (e.g. a process of a plugin with resonances) gives a
       //warning, and must be studied before being added here.
       bool isValidatedUntabulated( const std::string& name )
       {

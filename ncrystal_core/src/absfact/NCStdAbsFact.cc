@@ -20,19 +20,16 @@
 
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/internal/absorb/NCAbsOOV.hh"
-#include "NCrystal/internal/utils/NCMath.hh"
+#include "NCrystal/internal/absorb/NCAbsTabulated.hh"
+#include "NCrystal/internal/absorb/NCAbsUtils.hh"
 
 namespace NC = NCrystal;
 
 //////////////////////////////////////////////////////////////////
 //
-// The standard absorption factory, handling both single-phase and multi-phase
-// materials, with the simple 1/v model. Note that multiple phases might be
-// defined at the MatCfg level, but can also appear only at the Info level
-// (e.g. if a single NCMAT file produced multiple phases). This factory
-// trivially deals with both kinds since the resulting Info object is always
-// guaranteed to provide the combined composition and hence average absorption
-// cross section.
+// The standard absorption factory for single-phase materials, adding up the
+// energy dependent absorption of the atoms (see NCStdMPAbsFact.cc for
+// multi-phase materials).
 //
 //////////////////////////////////////////////////////////////////
 
@@ -42,11 +39,6 @@ namespace NCRYSTAL_NAMESPACE {
   public:
     const char * name() const noexcept override { return "stdabs"; }
 
-    MultiPhaseCapability multiPhaseCapability() const override
-    {
-      return MultiPhaseCapability::Both;
-    }
-
     Priority query( const FactImpl::AbsorptionRequest& ) const override
     {
       return Priority{100};
@@ -54,7 +46,10 @@ namespace NCRYSTAL_NAMESPACE {
 
     ProcImpl::ProcPtr produce( const FactImpl::AbsorptionRequest& cfg ) const override
     {
-      return makeSO<AbsOOV>( cfg.info().getXSectAbsorption() );
+      auto table = AbsUtils::createAbsorptionTable( cfg.info() );
+      if ( !table.has_value() )
+        return makeSO<AbsOOV>( cfg.info() );
+      return makeSO<AbsTabulated>( std::move( table.value() ) );
     }
 
   };
