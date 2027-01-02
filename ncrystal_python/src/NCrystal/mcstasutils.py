@@ -32,6 +32,20 @@ from . import api as _NC
 from ._common import warn as _nc_warn
 
 
+def _warn_if_not_1_over_v( cfgstr, info ):
+    #McStas only gets the absorption at 2200m/s, and assumes that it is
+    #proportional to 1/v.
+    xs_2200 = info.getXSectAbsorption()
+    absn = _NC.createAbsorption( cfgstr )
+    emin, emax, n, tol = 1e-5, 0.5, 500, 0.05
+    for i in range(n):
+        e = emin * ( emax / emin )**( i / ( n - 1 ) )
+        ref = xs_2200 * ( 0.0253 / e )**0.5
+        if abs( absn.crossSectionIsotropic( e ) - ref ) > tol * ref:
+            _nc_warn( 'Absorption in this material is not simply 1/v,'
+                      ' which McStas will assume.' )
+            return
+
 def cfgstr_2_unioncfg( *, cfgstr, split_by_physics = False ):
     """Analyse cfg-string and return data needed in order to set up Union
     components accordingly. Specifically the function returns
@@ -46,6 +60,7 @@ def cfgstr_2_unioncfg( *, cfgstr, split_by_physics = False ):
     info=_NC.createInfo(cfgstr)
     inv_pen_depth_2200 = ( 100.0 * info.getNumberDensity()
                            * info.getXSectAbsorption() )# in inverse meters
+    _warn_if_not_1_over_v( cfgstr, info )
     if split_by_physics:
         from .misc import cfgstr_detect_components as cdc
         return inv_pen_depth_2200, cdc( cfgstr )
@@ -286,6 +301,7 @@ def cfgstr_2_hkl(*, cfgstr, tgtformat, verbose=True, fp_format = '%.14g' ):
     yield f'# sigma_coh {fmtfp_header(sigma_coh)} [barn/atom]'
     yield f'# sigma_inc {fmtfp_header(sigma_inc)} [barn/atom]'
     yield f'# sigma_abs {fmtfp_header(sigma_abs)} [barn/atom]'
+    _warn_if_not_1_over_v( cfgstr, info )
     yield '#'
 
     has_debye_temp = True
