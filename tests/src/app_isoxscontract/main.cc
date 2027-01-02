@@ -24,7 +24,7 @@
 #include "NCrystal/internal/utils/NCMath.hh"
 #include "NCrystal/factories/NCFactImpl.hh"
 #include "NCrystal/factories/NCMatCfg.hh"
-#include "NCrystal/internal/absoov/NCAbsOOV.hh"
+#include "NCrystal/internal/absorb/NCAbsOOV.hh"
 #include <iostream>
 
 namespace NC = NCrystal;

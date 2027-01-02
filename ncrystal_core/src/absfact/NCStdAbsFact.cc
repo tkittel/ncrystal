@@ -19,7 +19,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include "NCrystal/factories/NCFactImpl.hh"
-#include "NCrystal/internal/absoov/NCAbsOOV.hh"
+#include "NCrystal/internal/absorb/NCAbsOOV.hh"
 #include "NCrystal/internal/utils/NCMath.hh"
 
 namespace NC = NCrystal;

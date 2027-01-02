@@ -33,7 +33,7 @@ class Cfg:
 
     def sbpkgname_comp(self, compname):
         orig = """NCAbsFact NCBkgdExtCurve NCCore NCElIncScatter NCFactories
-                NCFreeGas NCInterfaces NCPowderBragg NCScatFact NCDump NCAbsOOV
+                NCFreeGas NCInterfaces NCPowderBragg NCScatFact NCDump NCAbsorb
                 NCCfgUtils NCData NCExperimental NCFactoryLaz NCGasMix
                 NCLCBragg NCPubUtils NCSAB NCSCBragg NCUtils NCAtomDB
                 NCCInterface NCDynInfoUtils NCExtdUtils NCFactoryNCMAT
