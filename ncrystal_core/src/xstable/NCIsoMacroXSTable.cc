@@ -386,8 +386,9 @@ namespace NCRYSTAL_NAMESPACE {
         //the level of rounding errors (e.g. where the tables of the processes
         //are continuous) are not treated as discontinuities or kinks (the
         //latter would add a repeated table point, depending on rounding). The
-        //slopes are compared by their effect on the value over a wavelength
-        //range of the size of the wavelength:
+        //slopes are compared by their effect on the value over the longer of
+        //the two neighbouring segments (slopes, and their rounding errors, can
+        //be very large at narrow resonances):
         auto below = [&]( std::size_t m, double& y, double& s ) { tab.eval( reg[m-1], lam[m], y, s ); };
         auto above = [&]( std::size_t m, double& y, double& s )
         {
@@ -397,7 +398,8 @@ namespace NCRYSTAL_NAMESPACE {
             below( m, yb, sb );
             if ( ncabs( y - yb ) <= 1e-12 * ncmax( y, yb ) ) {
               y = yb;
-              if ( ncabs( s - sb ) * lam[m] <= 1e-12 * ncmax( y, yb ) )
+              const double h = ncmax( lam[m+1] - lam[m], lam[m] - lam[m-1] );
+              if ( ncabs( s - sb ) * h <= 1e-10 * y )
                 s = sb;
             }
           }
