@@ -117,10 +117,12 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for F (66.6667%):
    type: S(alpha,beta) [from VDOS]
+   T_eff: 329.784 K
    VDOS Source: 2134 points
    VDOS E_max: 48.2676 meV
 Dynamic info for Sr (33.3333%):
    type: S(alpha,beta) [from VDOS]
+   T_eff: 307.33 K
    VDOS Source: 2134 points
    VDOS E_max: 48.2676 meV
 ----------------------------------------------------------------------------------------------------
@@ -170,6 +172,7 @@ State of matter: Solid (amorphous)
 ----------------------------------------------------------------------------------------------------
 Dynamic info for H (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 308.313 K
    VDOS E_max: 25.852 meV
 ----------------------------------------------------------------------------------------------------
 ===========================================
@@ -177,7 +180,7 @@ Dynamic info for H (100%):
 ==> Debugging cfg-string: "dummyAl.ncmat"
 ==> Normalised cfg-string : "dummyAl.ncmat"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.3326barn)
+                           AbsTabulated(npoints=4;sigma_2200=0.3326barn)
 ==> Scattering process (code level objects):
                            ProcComposition(2 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=82.0168barn)
@@ -187,7 +190,7 @@ Dynamic info for H (100%):
 ==> Debugging cfg-string: "dummyAl.ncmat;temp=300K"
 ==> Normalised cfg-string : "dummyAl.ncmat;temp=300"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.3326barn)
+                           AbsTabulated(npoints=4;sigma_2200=0.3326barn)
 ==> Scattering process (code level objects):
                            ProcComposition(2 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=82.0168barn)
@@ -730,7 +733,7 @@ Testing work_in_tmpdir()
 ==> Debugging cfg-string: "dummyAl.ncmat;temp=300K"
 ==> Normalised cfg-string : "dummyAl.ncmat;temp=300"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.3326barn)
+                           AbsTabulated(npoints=4;sigma_2200=0.3326barn)
 ==> Scattering process (code level objects):
                            ProcComposition(2 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=82.0168barn)
@@ -751,7 +754,7 @@ NCMAT v5
 ==> Debugging cfg-string: "stdlib::Al_sg225.ncmat;temp=300K"
 ==> Normalised cfg-string : "stdlib::Al_sg225.ncmat;temp=300"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
@@ -765,7 +768,7 @@ Caught expected NCFileNotFound('Could not find data: "missing.ncmat"')
 ==> Debugging cfg-string: "missing.ncmat;temp=300K"
 ==> Normalised cfg-string : "missing.ncmat;temp=300"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.3326barn)
+                           AbsTabulated(npoints=4;sigma_2200=0.3326barn)
 ==> Scattering process (code level objects):
                            ProcComposition(2 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=82.0168barn)
@@ -781,7 +784,7 @@ Caught expected NCFileNotFound('Could not find data: "missing.ncmat"')
 ==> Debugging cfg-string: "Al_sg225.ncmat;dcutoff=0.5;vdoslux=2"
 ==> Normalised cfg-string : "Al_sg225.ncmat;dcutoff=0.5;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
@@ -792,7 +795,7 @@ Caught expected NCFileNotFound('Could not find data: "missing.ncmat"')
 ==> Debugging cfg-string: "Al_sg225.ncmat;dcutoff=0.5;vdoslux=2"
 ==> Normalised cfg-string : "Al_sg225.ncmat;dcutoff=0.5;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
@@ -860,7 +863,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --coh_elas flag specified: "incoh_elas=0;inelas=0;sans=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;dcutoff=0.5;incoh_elas=0;inelas=0;sans=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            PowderBragg(nplanes=22;2dmax=4.67605Aa;max_contrib=1.67315barn)
 ===========================================
@@ -869,7 +872,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --coh_elas flag specified: "incoh_elas=0;inelas=0;sans=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;dcutoff=0.5;incoh_elas=0;inelas=0;sans=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            PowderBragg(nplanes=22;2dmax=4.67605Aa;max_contrib=1.67315barn)
 ===========================================
@@ -878,7 +881,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --incoh_elas flag specified: "coh_elas=0;inelas=0;sans=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;coh_elas=0;dcutoff=0.5;inelas=0;sans=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ElIncScatter(nelements=1;max_contrib=0.0082barn)
 ===========================================
@@ -887,7 +890,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --sans flag specified: "coh_elas=0;incoh_elas=0;inelas=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;coh_elas=0;dcutoff=0.5;incoh_elas=0;inelas=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            NullScatter
 ===========================================
@@ -896,7 +899,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --elastic flag specified: "inelas=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;dcutoff=0.5;inelas=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(2 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
@@ -907,7 +910,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Adding due to --inelastic flag specified: "elas=0"
 ==> Normalised cfg-string : "Al_sg225.ncmat;coh_elas=0;dcutoff=0.5;incoh_elas=0;sans=0;vdoslux=2"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            SABScatter(nalpha=170;nbeta=400;Emax=5eV;T=293.15K;M=26.9815u;extend=sct;sigma_free=1.39667barn)
 ===========================================
@@ -919,7 +922,7 @@ Caught expected RuntimeError('Obsolete --mc syntax detected. Please use the new 
 ==> Debugging cfg-string: "Al_sg225.ncmat;vdoslux=1;temp=1000K"
 ==> Normalised cfg-string : "Al_sg225.ncmat;temp=1000;vdoslux=1"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)
@@ -930,7 +933,7 @@ Caught expected RuntimeError('Currently we do not support switching back and for
 ==> Debugging cfg-string: "phases<0.65*Al_sg225.ncmat&0.35*MgO_sg225_Periclase.ncmat>;temp=100K"
 ==> Normalised cfg-string : "phases<0.65*Al_sg225.ncmat&0.35*MgO_sg225_Periclase.ncmat>;temp=100"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.133448barn)
+                           AbsTabulated(npoints=51;sigma_2200=0.133448barn)
 ==> Scattering process (code level objects):
                            ProcComposition(5 components, isotropic)
                               |-- ElIncScatter(nelements=3;max_contrib=0.0239527barn)
@@ -943,7 +946,7 @@ Caught expected RuntimeError('Currently we do not support switching back and for
 ==> Debugging cfg-string: "phases<0.65*Al_sg225.ncmat&0.35*MgO_sg225_Periclase.ncmat>;temp=100K"
 ==> Normalised cfg-string : "phases<0.65*Al_sg225.ncmat&0.35*MgO_sg225_Periclase.ncmat>;temp=100"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.133448barn)
+                           AbsTabulated(npoints=51;sigma_2200=0.133448barn)
 ==> Scattering process (code level objects):
                            ProcComposition(5 components, isotropic)
                               |-- ElIncScatter(nelements=3;max_contrib=0.0239527barn)

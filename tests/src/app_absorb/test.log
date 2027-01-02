@@ -1,0 +1,32 @@
+stdlib::Al_sg225.ncmat;temp=20: AbsTabulated, relative to 1/v at 1meV: 1.0000, 2200m/s: 1.0000, 1eV: 0.9998
+stdlib::Ag_sg225.ncmat;temp=20: AbsTabulated, relative to 1/v at 1meV: 0.9950, 2200m/s: 0.9999, 1eV: 1.2995
+solid::Cd/8.65gcm3;temp=20: AbsTabulated, relative to 1/v at 1meV: 0.7666, 2200m/s: 0.9969, 1eV: 0.0403
+solid::Gd2O3/7.41gcm3;temp=20: AbsTabulated, relative to 1/v at 1meV: 0.7823, 2200m/s: 1.0012, 1eV: 0.0038
+stdlib::Al_sg225.ncmat;temp=293.15: AbsTabulated, relative to 1/v at 1meV: 1.0000, 2200m/s: 1.0000, 1eV: 0.9997
+stdlib::Ag_sg225.ncmat;temp=293.15: AbsTabulated, relative to 1/v at 1meV: 0.9950, 2200m/s: 1.0000, 1eV: 1.2996
+solid::Cd/8.65gcm3;temp=293.15: AbsTabulated, relative to 1/v at 1meV: 0.7684, 2200m/s: 1.0003, 1eV: 0.0403
+solid::Gd2O3/7.41gcm3;temp=293.15: AbsTabulated, relative to 1/v at 1meV: 0.7842, 2200m/s: 0.9999, 1eV: 0.0038
+stdlib::Al_sg225.ncmat;temp=1000: AbsTabulated, relative to 1/v at 1meV: 1.0000, 2200m/s: 1.0000, 1eV: 0.9997
+stdlib::Ag_sg225.ncmat;temp=1000: AbsTabulated, relative to 1/v at 1meV: 0.9952, 2200m/s: 1.0002, 1eV: 1.3002
+solid::Cd/8.65gcm3;temp=1000: AbsTabulated, relative to 1/v at 1meV: 0.7748, 2200m/s: 1.0123, 1eV: 0.0404
+solid::Gd2O3/7.41gcm3;temp=1000: AbsTabulated, relative to 1/v at 1meV: 0.7911, 2200m/s: 0.9952, 1eV: 0.0038
+stdlib::LiquidWaterH2O_T293.6K.ncmat: AbsTabulated, relative to 1/v at 1meV: 1.0000, 2200m/s: 1.0000, 1eV: 1.0000
+gasmix::Kr: AbsTabulated, relative to 1/v at 1meV: 1.0042, 2200m/s: 1.0000, 1eV: 0.8531
+gasmix::Kr/1000K: AbsTabulated, relative to 1/v at 1meV: 1.0041, 2200m/s: 0.9998, 1eV: 0.8530
+Keyword constant OK
+Info without dynamic info OK
+Merging OK
+Phases OK
+Al_sg225.ncmat: T_eff(Al)=320.226K
+Al_sg225.ncmat;temp=20: T_eff(Al)=149.489K
+debye.ncmat: T_eff(Al)=319.855K
+debye.ncmat;temp=20: T_eff(Al)=150.049K
+debye_aniso.ncmat: T_eff(Al)=328.254K
+debye_aniso.ncmat;temp=20: T_eff(Al)=193.747K
+gasmix::Ar: T_eff(Ar)=293.15K (temperature)
+LiquidWaterH2O_T293.6K.ncmat: T_eff(H)=1196.6K T_eff(O)=293.6K (temperature)
+h2o.ncmat: T_eff(H)=600K T_eff(O)=293.6K (temperature)
+void.ncmat: T_eff(H)=293.15K (temperature)
+Al_sg225.ncmat;temp=1e6: T_eff(Al)=1e+06K (temperature)
+Factory for a single phase OK
+Tests completed

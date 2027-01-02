@@ -68,6 +68,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 308.313 K
    VDOS E_max: 25.852 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -96,7 +97,7 @@ ProcComposition(3 components, isotropic)
 
 >>> Absorption process (object tree):
 
-AbsOOV(sigma_2200=0.231barn)
+AbsTabulated(npoints=32;sigma_2200=0.231barn)
 
 
   ================> Al example 2
@@ -262,7 +263,7 @@ ProcComposition(4 components, isotropic)
 
 >>> Absorption process (object tree):
 
-AbsOOV(sigma_2200=0.231barn)
+AbsTabulated(npoints=32;sigma_2200=0.231barn)
 
 
   ================> verify_crystal_structure

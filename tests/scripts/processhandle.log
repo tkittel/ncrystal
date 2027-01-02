@@ -1,7 +1,7 @@
 scatter describe: ProcComposition scatter False [0.0, inf] uid same: True details: ['domain', 'isNull', 'isOriented']
 scatter xsect same as Python: True
 scatter clone xsect same: True
-absorption describe: AbsOOV absorption False [0.0, inf] uid same: True details: ['domain', 'isNull', 'isOriented']
+absorption describe: AbsTabulated absorption False [0.0, inf] uid same: True details: ['domain', 'isNull', 'isOriented']
 absorption xsect same as Python: True
 absorption clone xsect same: True
 single crystal isoriented: True

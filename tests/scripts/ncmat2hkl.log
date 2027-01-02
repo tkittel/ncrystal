@@ -195,6 +195,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 321.473 K
    VDOS E_max: 35.5212 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -394,6 +395,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 321.473 K
    VDOS E_max: 35.5212 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -587,12 +589,15 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Ca (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 Dynamic info for Si (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -814,12 +819,15 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Ca (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 Dynamic info for Si (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 340.824 K
    VDOS E_max: 46.4474 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -1054,12 +1062,15 @@ Atoms / unit cell       : 64
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (62.5%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 Dynamic info for Si (12.5%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 Dynamic info for Y (25%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -1262,12 +1273,15 @@ Atoms / unit cell       : 64
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (62.5%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 Dynamic info for Si (12.5%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 Dynamic info for Y (25%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 322.316 K
    VDOS E_max: 36.0586 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -1469,12 +1483,15 @@ Atoms / unit cell       : 28
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Mg (28.5714%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 Dynamic info for O (57.1429%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 Dynamic info for Si (14.2857%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -1676,12 +1693,15 @@ Atoms / unit cell       : 28
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Mg (28.5714%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 Dynamic info for O (57.1429%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 Dynamic info for Si (14.2857%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 369.726 K
    VDOS E_max: 59.5562 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -1906,9 +1926,11 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 297.227 K
    VDOS E_max: 13.3445 meV
 Dynamic info for Pb (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 297.227 K
    VDOS E_max: 13.3445 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -2138,9 +2160,11 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 297.227 K
    VDOS E_max: 13.3445 meV
 Dynamic info for Pb (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 297.227 K
    VDOS E_max: 13.3445 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -2379,12 +2403,15 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for C (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 Dynamic info for Mg (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -2602,12 +2629,15 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for C (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 Dynamic info for Mg (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 368.09 K
    VDOS E_max: 58.8779 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -2807,9 +2837,11 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (40%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 429.863 K
    VDOS E_max: 81.515 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 429.863 K
    VDOS E_max: 81.515 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3003,9 +3035,11 @@ Atoms / unit cell       : 30
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (40%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 429.863 K
    VDOS E_max: 81.515 meV
 Dynamic info for O (60%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 429.863 K
    VDOS E_max: 81.515 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3199,9 +3233,11 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 327.947 K
    VDOS E_max: 39.4759 meV
 Dynamic info for Zn (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 327.947 K
    VDOS E_max: 39.4759 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3402,9 +3438,11 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 327.947 K
    VDOS E_max: 39.4759 meV
 Dynamic info for Zn (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 327.947 K
    VDOS E_max: 39.4759 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3607,6 +3645,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for C (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 408.099 K
    VDOS E_max: 74.0997 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3811,6 +3850,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for C (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 408.099 K
    VDOS E_max: 74.0997 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -3966,6 +4006,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 321.224 K
    VDOS E_max: 35.3616 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -4156,6 +4197,7 @@ Atoms / unit cell       : 4
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 321.224 K
    VDOS E_max: 35.3616 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup

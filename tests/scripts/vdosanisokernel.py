@@ -223,8 +223,10 @@ for lux, same in ( ( 1, True ), ( 101, False ), ( 2, False ) ):
                for i in ( info_a, info_i ) )
     assert same == all( np.array_equal( a, b ) for a, b in
                         zip( kernel_arrays( ka ), kernel_arrays( ki ) ) )
-    #The effective temperature (used with the kernel) follows the kernel:
-    assert same == ( ka['teff'] == ki['teff'] )
+    #The effective temperature does not depend on vdoslux:
+    assert ka['teff'] == info_a.dyninfos[0].teff
+    assert ki['teff'] == info_i.dyninfos[0].teff
+    assert ka['teff'] != ki['teff']
     print( f'vdosdebye vdoslux={lux}: kernel is',
            'isotropic' if same else 'anisotropic',
            f'(Teff {ka["teff"]:.6g}K, isotropic {ki["teff"]:.6g}K)' )

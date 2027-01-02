@@ -37,6 +37,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 319.855 K
    VDOS E_max: 34.4693 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -95,6 +96,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Bi (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 295.561 K
    VDOS E_max: 10.2546 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -153,6 +155,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Bi (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 295.561 K
    VDOS E_max: 10.2546 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -214,9 +217,11 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Cl (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 298.351 K
    VDOS E_max: 15.0803 meV
 Dynamic info for Cs (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 298.351 K
    VDOS E_max: 15.0803 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -279,9 +284,11 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for O (20%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 313.698 K
    VDOS E_max: 30.1607 meV
 Dynamic info for Fe (80%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 313.698 K
    VDOS E_max: 30.1607 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -343,9 +350,11 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for D (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 371.589 K
    VDOS E_max: 60.3213 meV
 Dynamic info for Li (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 371.589 K
    VDOS E_max: 60.3213 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -401,6 +410,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Mg (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 319.855 K
    VDOS E_max: 34.4693 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -462,9 +472,11 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Na (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 305.46 K
    VDOS E_max: 23.2668 meV
 Dynamic info for Cl (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 310.373 K
    VDOS E_max: 27.5755 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -523,6 +535,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Si (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 360.352 K
    VDOS E_max: 55.5818 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup
@@ -580,6 +593,7 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Sn (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 299.935 K
    VDOS E_max: 17.2347 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup

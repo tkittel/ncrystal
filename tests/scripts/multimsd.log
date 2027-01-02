@@ -41,9 +41,11 @@ Atomic sites:
 ----------------------------------------------------------------------------------------------------
 Dynamic info for Al(a) (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 321.23 K
    VDOS E_max: 35.3655 meV
 Dynamic info for Al(b) (50%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 293.167 K
    VDOS E_max: 0.861733 meV
 ----------------------------------------------------------------------------------------------------
 HKL info type: SymEqvGroup

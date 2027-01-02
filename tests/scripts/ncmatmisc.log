@@ -25,6 +25,7 @@ State of matter: Solid (amorphous)
 ----------------------------------------------------------------------------------------------------
 Dynamic info for H (66.6667%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 308.313 K
    VDOS E_max: 25.852 meV
 Dynamic info for C (33.3333%):
    type: freegas

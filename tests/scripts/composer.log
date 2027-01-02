@@ -72,7 +72,7 @@ c_gas.load(doInfo=False,doScatter=False).dump() ::
 
 >>> Absorption process (object tree):
 
-AbsOOV(sigma_2200=0.0100165barn)
+AbsTabulated(npoints=28;sigma_2200=0.0100165barn)
 
 c_gas.load().dump() ::
 
@@ -118,7 +118,7 @@ ProcComposition(2 components, isotropic)
 
 >>> Absorption process (object tree):
 
-AbsOOV(sigma_2200=0.0100165barn)
+AbsTabulated(npoints=28;sigma_2200=0.0100165barn)
 ProcComposition(2 components, isotropic)
    |-- 0.91 * FreeGas(sigma_free=0.854857barn;T=50K;M=4.0026u)
    \-- 0.09 * FreeGas(sigma_free=2.38364barn;T=50K;M=20.18u)
@@ -203,6 +203,7 @@ State of matter: Solid (amorphous)
 ----------------------------------------------------------------------------------------------------
 Dynamic info for U232 (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 308.313 K
    VDOS E_max: 25.852 meV
 ----------------------------------------------------------------------------------------------------
 
@@ -262,6 +263,7 @@ State of matter: Solid (amorphous)
 ----------------------------------------------------------------------------------------------------
 Dynamic info for U232 (100%):
    type: S(alpha,beta) [from VDOSDebye]
+   T_eff: 308.313 K
    VDOS E_max: 25.852 meV
 ----------------------------------------------------------------------------------------------------
 

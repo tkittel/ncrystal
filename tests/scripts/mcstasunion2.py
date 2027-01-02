@@ -29,6 +29,7 @@ for cfg in ( ('phases<0.9*stdlib::Al_sg225.ncma'
               't&0.1*stdlib::void.ncmat;temp=50K>;vdoslux=5;temp = 200K'),
              'stdlib::Al_sg225.ncmat',
              'solid::B4C/2.52gcm3/B_is_0.95_B10_0.05_B11',
+             'solid::Cd/8.65gcm3',#warns (absorption not 1/v)
              'stdlib::Polyethylene_CH2.ncmat',
              'customdirs::Al_sg225_with_voids.ncmat' ):
     for split in (True,False):
@@ -50,3 +51,10 @@ for cfg in ( ('phases<0.9*stdlib::Al_sg225.ncma'
         s = ncm.cfgstr_2_union_instrument_code( **args )
         print( s.replace(f'NCrystal v{ncversion} via',
                          'NCrystal v<current> via',) )
+
+#Files with reflections also assume 1/v, so there is a warning for Ag:
+for cfg in ( 'stdlib::Al_sg225.ncmat', 'stdlib::Ag_sg225.ncmat' ):
+    print( '===>', cfg )
+    for line in ncm.cfgstr_2_hkl( cfgstr = f'{cfg};dcutoff=1', tgtformat='laz' ):
+        if line.startswith('# sigma_abs'):
+            print( line )

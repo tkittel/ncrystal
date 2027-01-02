@@ -33,7 +33,7 @@ Aluminium PowderBragg diffraction cross-section @ 4.0Aa: 1.63244 barn
 Aluminium PowderBragg diffraction cross-section @ [1, 2, 3, 4]Aa: [0.72722, 1.09644, 0.918245, 1.63244] barn
 Aluminium Bkgd cross-section @ 4.0Aa: 0.136029 barn
 Aluminium Bkgd+PowderBragg cross-section @ 4.0Aa: 1.76846 barn
-Aluminium absorption cross-section @ 4.0Aa: 0.513848 barn
+Aluminium absorption cross-section @ 4.0Aa: 0.513852 barn
 Germanium ScatFactSC cross-section @ 4.0Aa and (1.0, 0.15, 0.7): 0.597243 barn
 ... same with xsect method: 0.597243 barn
 ... same with xsect method2: 0.597243 barn

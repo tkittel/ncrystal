@@ -165,7 +165,7 @@ The full list of available modules are:
 ==> Debugging cfg-string: "Al_sg225.ncmat ;temp=200K"
 ==> Normalised cfg-string : "Al_sg225.ncmat;temp=200"
 ==> Absorption process (code level objects):
-                           AbsOOV(sigma_2200=0.231barn)
+                           AbsTabulated(npoints=32;sigma_2200=0.231barn)
 ==> Scattering process (code level objects):
                            ProcComposition(3 components, isotropic)
                               |-- ElIncScatter(nelements=1;max_contrib=0.0082barn)

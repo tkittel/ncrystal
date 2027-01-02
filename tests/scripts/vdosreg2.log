@@ -1484,3 +1484,5 @@ NCrystal: regulariseVDOSGrid Checking best tol (from k=252):  4.59816e-08 versus
 NCrystal: regulariseVDOSGrid new binwidth=2.0832619047619e-05, emin=0.00524982, emax=0.048269178333333, npts=2066
 NCrystal: regulariseVDOSGrid Grid was regularised using 2066 equidistant points on interval [0.00524982, 0.0482692]
 NCrystal: VDOSEval constructed (2066 density pts on egrid spanning [0.00524982, 0.048269178333333])
+NCrystal: VDOSEval constructed (2066 density pts on egrid spanning [0.00524982, 0.048269178333333])
+NCrystal: VDOSEval constructed (2066 density pts on egrid spanning [0.00524982, 0.048269178333333])
