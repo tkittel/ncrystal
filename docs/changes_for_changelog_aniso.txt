@@ -53,8 +53,7 @@ CHANGELOG at release time, after which this file is dropped).
      * Nearly isotropic displacement tensors are taken as isotropic in
        inelastic scattering, when the estimated change of the inelastic cross
        section is below a threshold per vdoslux (0.1 at vdoslux 0 down to
-       5e-5 at vdoslux 6). The effective temperature used to extend a kernel
-       beyond its range uses the same tensors as the kernel.
+       5e-5 at vdoslux 6). Effective temperatures always use the tensors.
      * AtomInfo::Site::uijEigenvalues (of the new type UijEigenvalues) holds
        the eigenvalues of the Cartesian tensors, also available as
        'uij_eigenvalues' in the "sites" JSON query and the Python

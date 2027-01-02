@@ -9,11 +9,19 @@ into the real CHANGELOG at release time, after which this file is dropped).
        (changes of 4%, 1% and 0.5%).
      * Fix incoherent cross section of Sm147 (14b instead of 143b).
      * AtomData objects can now provide energy dependent scattering lengths and
-       cross sections, including resonances (not yet used by any process).
+       cross sections, including resonances.
+     * Absorption is now energy dependent in the same way, rather than always
+       1/v.
      * New keyword "constant" in NCMAT v8 and the atomdb parameter, to turn off
        this energy dependency.
      * Remove keyword "nodefaults" from NCMAT v8 and the atomdb parameter.
      * Coherent cross sections of atoms now include the imaginary part of the
        scattering length. This only matters for strong absorbers.
+     * Info objects now provide the effective temperature of each atom (C++:
+       DynamicInfo::effectiveTemperature(), Python: DynamicInfo.teff).
+     * The absorption factory "stdabs" now only handles single-phase materials,
+       like "stdscat" does for scattering.
+     * ncrystal_mcstasunion and ncrystal_ncmat2hkl now warn if the absorption of
+       the material is not simply 1/v.
      * C++: AtomData objects can no longer be created directly in client code.
      * Fix crash when moving AtomData objects with components in C++ code.
