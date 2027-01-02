@@ -106,8 +106,14 @@ double NC::Info::hklDMaxVal() const
 NC::DynamicInfo::DynamicInfo(double fr, NC::IndexedAtomData atom, Temperature tt)
   : m_fraction(fr),
     m_atom(atom),
-    m_temperature(tt)
+    m_temperature(tt),
+    m_teff(tt)
 {
+}
+
+void NC::DynamicInfo::detail_setEffectiveTemperature( Temperature teff )
+{
+  m_teff = teff;
 }
 
 NC::DI_ScatKnlDirect::DI_ScatKnlDirect( double fraction, IndexedAtomData atom,

@@ -85,8 +85,11 @@ namespace NCRYSTAL_NAMESPACE {
           msd_vdos = ve.getMSD( ve.calcGamma0() );
         }
         const VDOS::VDOSLux vdoslux( cfg.get_vdoslux() );
+        Optional<Temperature> teff;
+        if ( di_knl->effectiveTemperature() != di_knl->temperature() )
+          teff = di_knl->effectiveTemperature();
         return { DynInfoUtils::extractSABDataFromDynInfo( di_knl, vdoslux ),
-                 DynInfoUtils::extractTeffFromDynInfo( di_knl, vdoslux ),
+                 teff,
                  teff_vdos,
                  msd_vdos,
                  di_knl->energyGrid(),

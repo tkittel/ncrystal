@@ -297,15 +297,18 @@ namespace NCRYSTAL_NAMESPACE {
         if ( emax != 0.0 )
           opts.emax = NeutronEnergy{ emax };
         opts.orderScaling = PhononOrderScaling( s_orders.to_string() );
-        auto shapes = prepareInelasticShapes( parseShapes( s_shapes ),
-                                              opts.vdoslux, tdebye, temp,
-                                              mass );
+        auto shapesAt = [&s_shapes,tdebye,temp,mass]( VDOSLux vdoslux )
+        {
+          return prepareInelasticShapes( parseShapes( s_shapes ),
+                                         vdoslux, tdebye, temp, mass );
+        };
+        //(as DynamicInfo::effectiveTemperature, same for all vdoslux):
         const auto teff = DynInfoUtils::calcDebyeModelEffectiveTemperature
-          ( tdebye, temp, mass, shapes );
+          ( tdebye, temp, mass, shapesAt( VDOSLux( 106 ) ) );
         QueryImpl::streamKernelJSON
           ( os, DynInfoUtils::extractSABDataFromVDOSDebyeModel
             ( tdebye, temp, SigmaBound{ str2dbl( s_xs, errmsg ) }, mass, opts,
-              true, std::move( shapes ) ),
+              true, shapesAt( opts.vdoslux ) ),
             opts.orderScaling.isTrivial(), teff );
       }
     }

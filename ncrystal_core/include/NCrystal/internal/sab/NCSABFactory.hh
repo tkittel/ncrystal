@@ -33,9 +33,9 @@ namespace NCRYSTAL_NAMESPACE {
     ////////////////////////
 
     //teff is the effective temperature used by the (default) SCT
-    //extension model; without it (e.g. for direct kernels, where no
-    //VDOS is available to derive it from) the free-gas extender is
-    //used instead:
+    //extension model; without it, or if it equals the temperature of the
+    //kernel (cf. DynamicInfo::effectiveTemperature), the free-gas extender
+    //is used instead:
     shared_obj<const SAB::SABExtended>
     createSABExtendedNoCache( int knllux,
                               shared_obj<const SABData>,

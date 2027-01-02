@@ -350,6 +350,9 @@ namespace NCRYSTAL_NAMESPACE {
     void changeFraction(double f) { m_fraction = f; }
     Temperature temperature() const;//same as on associated Info object
 
+    //T_eff (mean kinetic energy of the atom is (3k/2)*T_eff):
+    Temperature effectiveTemperature() const;
+
     const IndexedAtomData& atom() const { return m_atom; }
     AtomDataSP atomDataSP() const { return m_atom.atomDataSP; }
     const AtomData& atomData() const { return m_atom.data(); }
@@ -357,10 +360,13 @@ namespace NCRYSTAL_NAMESPACE {
     //Corresponding AtomInfo object on the same Info (nullptr if not available):
     const AtomInfo* correspondingAtomInfo() const { return m_atomInfo; }
 
+    void detail_setEffectiveTemperature( Temperature );//for InfoBuilder
+
   private:
     double m_fraction;
     IndexedAtomData m_atom;
     Temperature m_temperature;
+    Temperature m_teff;
     AtomInfo* m_atomInfo = nullptr;
     std::shared_ptr<const detail::DynamicInfoExtra> m_extra;//reserved
     friend class AtomInfo;
@@ -492,6 +498,7 @@ namespace NCRYSTAL_NAMESPACE {
 namespace NCRYSTAL_NAMESPACE {
   inline double DynamicInfo::fraction() const { return m_fraction; }
   inline Temperature DynamicInfo::temperature() const { return m_temperature; }
+  inline Temperature DynamicInfo::effectiveTemperature() const { return m_teff; }
   inline DI_VDOSDebye::DI_VDOSDebye( double fr, IndexedAtomData aaa, Temperature tt, DebyeTemperature dt )
     : DI_ScatKnl(fr,std::move(aaa),tt),m_dt(dt) { nc_assert(m_dt.get()>0.0); }
   inline DebyeTemperature DI_VDOSDebye::debyeTemperature() const { return m_dt; }

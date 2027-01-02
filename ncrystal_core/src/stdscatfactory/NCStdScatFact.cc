@@ -581,16 +581,11 @@ namespace NCRYSTAL_NAMESPACE {
                                                orderScaling ) );
                 if ( sabdata->boundXS() ) {
                   nc_assert( knllux >= 0 && knllux <= 6 );
-                  //Effective temperature for the (default) SCT
-                  //extension model, available when the kernel derives
-                  //from a VDOS. Direct kernels provide none and fall
-                  //back to the free-gas extender for now:
-                  Optional<Temperature> teff
-                    = NCDI::extractTeffFromDynInfo( di_scatknl,
-                                                    vdosluxCfg );
                   auto sabext =
-                    SAB::createSABExtendedWithCache(knllux, sabdata, teff,
-                                                    di_scatknl->energyGrid());
+                    SAB::createSABExtendedWithCache( knllux, sabdata,
+                                                     di_scatknl
+                                                     ->effectiveTemperature(),
+                                                     di_scatknl->energyGrid() );
                   auto scat = makeSO<SABScatter>(std::move(sabext),
                                                  sabdata->boundXS());
                   complist.emplace_back(scale,std::move(scat));

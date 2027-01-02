@@ -932,6 +932,7 @@ class Info(RCBase):
             self._atomidx = entry['atomindex']
             self.__fraction = entry['fraction']
             self.__tt = entry['temperature']
+            self.__teff = entry['teff']
             self.__correspAtomInfo_wp = None
 
         def _infoquery( self, *query ):
@@ -987,6 +988,12 @@ class Info(RCBase):
         def temperature(self):
             """Material temperature (same value as on associated Info object)"""
             return self.__tt
+
+        @property
+        def teff(self):
+            """Effective temperature of the atom (kelvin). The mean kinetic energy of
+            the atom is (3k/2)*T_eff."""
+            return self.__teff
 
         @property
         def atomData(self):

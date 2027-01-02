@@ -24,6 +24,7 @@
 #include "NCrystal/internal/utils/NCString.hh"
 #include "NCrystal/internal/utils/NCIter.hh"
 #include "NCrystal/internal/cfgutils/NCCfgManip.hh"
+#include "NCrystal/internal/dyninfoutils/NCDynInfoUtils.hh"
 #include "NCInfoBldStructure.hh"
 #include "NCInfoBldComposition.hh"
 #include "NCInfoBldOverrides.hh"
@@ -168,6 +169,18 @@ namespace NCRYSTAL_NAMESPACE {
       //The links are raw pointers, so this must only be called once the lists
       //are in their final location (moving a SmallVector with inline storage
       //moves its elements):
+      void setupEffectiveTemperatures( DynamicInfoList& dynamics )
+      {
+        for ( auto& di : dynamics ) {
+          auto di_sk = dynamic_cast<const DI_ScatKnl*>( di.get() );
+          if ( !di_sk )
+            continue;
+          auto teff = DynInfoUtils::extractTeffFromDynInfo( di_sk );
+          if ( teff.has_value() )
+            di->detail_setEffectiveTemperature( teff.value() );
+        }
+      }
+
       void setupAtomInfoDynInfoLinks( AtomInfoList& atomlist, DynamicInfoList& dynamics )
       {
         const auto idx = matchAtomInfoDynInfo( atomlist, dynamics );
@@ -495,6 +508,8 @@ namespace NCRYSTAL_NAMESPACE {
           out.dyninfolist = std::move( in.dynamics.value() );
         if ( !out.atomlist.empty() && !out.dyninfolist.empty() )
           setupAtomInfoDynInfoLinks( out.atomlist, out.dyninfolist );
+        //Needs the links (for anisotropic displacements):
+        setupEffectiveTemperatures( out.dyninfolist );
 
         out.composition = std::move( in.composition.value() );
         if ( in.customData.has_value() )

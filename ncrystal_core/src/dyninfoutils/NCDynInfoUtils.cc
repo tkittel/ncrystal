@@ -119,8 +119,7 @@ namespace NCRYSTAL_NAMESPACE {
         return VDOS::extractDisplacementShapes( *ai );
       }
 
-      //Shapes of a VDOSDebye entry for its inelastic scattering at vdoslux
-      //(as used for both its kernel and its effective temperature):
+      //Shapes of a VDOSDebye entry for its inelastic scattering at vdoslux:
       Optional<VDOS::DisplacementShapesPtr>
       inelasticShapesOf( const DI_VDOSDebye& di, VDOSLux vdoslux )
       {
@@ -425,20 +424,8 @@ NCDI::extractSABDataFromDynInfo( const NC::DI_ScatKnl* di,
 }
 
 NC::Optional<NC::Temperature>
-NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di, VDOS::VDOSLux vdoslux )
+NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di )
 {
-  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) )
-    return calcDebyeModelEffectiveTemperature
-      ( di_vdebye->debyeTemperature(), di->temperature(),
-        di->atomData().averageMassAMU(),
-        DICache::inelasticShapesOf( *di_vdebye, vdoslux ) );
-  if ( auto di_vdos = dynamic_cast<const DI_VDOS*>( di ) ) {
-    //NB: both VDOSEval and the DoValidate constructor here guard the
-    //sanity of the value (as does the SCT code itself later):
-    return Temperature{ DoValidate,
-                        VDOS::VDOSEval( di_vdos->vdosData() )
-                        .calcEffectiveTemperature() };
-  }
   if ( auto di_direct = dynamic_cast<const DI_ScatKnlDirect*>( di ) ) {
     const auto& teff = di_direct->providedTeffMSD().effectiveTemperature;
     if ( teff.has_value() )
@@ -446,6 +433,22 @@ NCDI::extractTeffFromDynInfo( const DI_ScatKnl* di, VDOS::VDOSLux vdoslux )
     return ( SABAnalyser::
              estimateTeffMSD( *di_direct->ensureBuildThenReturnSAB() )
              .effectiveTemperature );
+  }
+  //At the top of the supported range Teff might be just above it, and is not
+  //available (but is the same as the temperature within 1e-5):
+  if ( di->temperature().dbl() > 0.99 * Temperature::allowed_range.second )
+    return NullOpt;
+  if ( auto di_vdebye = dynamic_cast<const DI_VDOSDebye*>( di ) )
+    return calcDebyeModelEffectiveTemperature
+      ( di_vdebye->debyeTemperature(), di->temperature(),
+        di->atomData().averageMassAMU(),
+        DICache::inelasticShapesOf( *di_vdebye, VDOS::VDOSLux( 106 ) ) );
+  if ( auto di_vdos = dynamic_cast<const DI_VDOS*>( di ) ) {
+    //NB: both VDOSEval and the DoValidate constructor here guard the
+    //sanity of the value (as does the SCT code itself later):
+    return Temperature{ DoValidate,
+                        VDOS::VDOSEval( di_vdos->vdosData() )
+                        .calcEffectiveTemperature() };
   }
   return NullOpt;
 }

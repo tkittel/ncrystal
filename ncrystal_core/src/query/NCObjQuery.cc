@@ -209,7 +209,7 @@ namespace NCRYSTAL_NAMESPACE {
       QueryImpl::streamKernelJSON
         ( os, DynInfoUtils::extractSABDataFromDynInfo( di, opts ),
           opts.orderScaling.isTrivial(),
-          DynInfoUtils::extractTeffFromDynInfo( di, opts.vdoslux ),
+          di->effectiveTemperature(),
           egrid ? egrid.get() : &noegrid );
     }
   }
@@ -473,8 +473,9 @@ namespace NCRYSTAL_NAMESPACE {
     void queryimpl_dyninfos( std::ostream& os, const Info& info )
     {
       //["dyninfos"]: per dynamic info entry (in order) its atomindex,
-      //fraction, temperature (K), type (see QueryImpl::dynInfoTypeName) and
-      //debyetemp (K, null unless type is "vdosdebye"):
+      //fraction, temperature (K), teff (effective temperature, K), type (see
+      //QueryImpl::dynInfoTypeName) and debyetemp (K, null unless type is
+      //"vdosdebye"):
       os << '[';
       bool first = true;
       for ( auto& di : info.getDynamicInfoList() ) {
@@ -485,6 +486,7 @@ namespace NCRYSTAL_NAMESPACE {
                              JSONDictPos::FIRST );
         streamJSONDictEntry( os, "fraction", di->fraction() );
         streamJSONDictEntry( os, "temperature", di->temperature().dbl() );
+        streamJSONDictEntry( os, "teff", di->effectiveTemperature().dbl() );
         streamJSONDictEntry( os, "type", QueryImpl::dynInfoTypeName( *di ) );
         auto didebye = dynamic_cast<const DI_VDOSDebye*>( di.get() );
         if ( didebye )

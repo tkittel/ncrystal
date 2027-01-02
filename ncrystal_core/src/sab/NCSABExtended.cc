@@ -265,11 +265,12 @@ SABExtended::create( const SABCfg::Cfg& cfg,
                      std::shared_ptr<const VectD> egrid,
                      SupportXS supportxs )
 {
+  const bool has_teff = ( teff.has_value()
+                          && teff.value() != sab->temperature() );
   auto processor = makeSO<SAB::SABProcessor>( cfg,
                                               std::move(sab),
                                               std::move(egrid) );
-  if ( cfg.extender_model == SABCfg::ExtenderModel::SCT
-       && teff.has_value() )
+  if ( cfg.extender_model == SABCfg::ExtenderModel::SCT && has_teff )
     return createWithSCTExtender( std::move(processor),
                                   teff.value(), cfg, supportxs );
   return createWithFGExtender( std::move(processor), supportxs );

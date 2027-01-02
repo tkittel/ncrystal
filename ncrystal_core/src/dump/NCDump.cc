@@ -300,6 +300,8 @@ void NCrystal::dump( std::ostream& os, const Info&c, DumpVerbosity verbosityVal 
           os<<"   type: S(alpha,beta)"
             <<(di_vdos?" [from VDOS]":(di_vdosdebye?" [from VDOSDebye]":""))
             <<'\n';
+          if ( di->effectiveTemperature() != di->temperature() )
+            os<<"   T_eff: "<<fmtg(di->effectiveTemperature().dbl())<<" K\n";
           auto sp_egrid = di_knl->energyGrid();
           bool eg_is_auto = !sp_egrid || (sp_egrid->size()==3 && sp_egrid->at(0)==0.0 && sp_egrid->at(1)==0.0 && sp_egrid->at(2)==0.0);
           if (!eg_is_auto) {
